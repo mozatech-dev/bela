@@ -1,0 +1,241 @@
+{
+  "schemaVersion": "1.0",
+  "caseId": "case_sintetis_03",
+  "createdAt": "2026-12-19T09:10:00+07:00",
+  "sintetis": true,
+  "label": "SINTETIS — data buatan untuk uji, bukan data asli",
+  "incidentStatus": "menunggu",
+  "extraction": {
+    "mode": "mock_vision",
+    "modesUsed": [
+      "mock_vision",
+      "fallback_deterministic"
+    ],
+    "tool": "vision.extract",
+    "providerLabel": "mock_vision (bukan OCR/vision asli; membaca transkrip fixture)",
+    "status": "lengkap",
+    "attempts": [
+      {
+        "provider": "mock_vision",
+        "evidenceId": "ev_01",
+        "ok": true,
+        "error": null
+      },
+      {
+        "provider": "mock_vision",
+        "evidenceId": "ev_02",
+        "ok": false,
+        "error": "vision_timeout (simulasi kegagalan provider)"
+      }
+    ],
+    "errors": [
+      "ev_02: vision gagal — vision_timeout (simulasi kegagalan provider)"
+    ],
+    "warnings": [
+      "ev_02: memakai fallback deterministik dari ocr_text; confidence dibatasi 0,70",
+      "rekening pengirim/pribadi diabaikan sebagai tujuan: 8801122334"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "ev_01",
+      "kind": "screenshot_chat",
+      "fileName": "fixtures/screenshots/sintetis-03-chat.png",
+      "uploadedAt": "2026-12-19T09:07:00+07:00",
+      "extractionMode": "mock_vision",
+      "ok": true,
+      "lineCount": 4
+    },
+    {
+      "id": "ev_02",
+      "kind": "bukti_transfer",
+      "fileName": "fixtures/screenshots/sintetis-03-bukti-transfer.png",
+      "uploadedAt": "2026-12-19T09:08:00+07:00",
+      "extractionMode": "fallback_deterministic",
+      "ok": true,
+      "lineCount": 9
+    }
+  ],
+  "victim": {
+    "name": {
+      "value": "Rina Kartika",
+      "raw": "Rina Kartika",
+      "confidence": 0.95,
+      "source": "user_input",
+      "evidenceId": null,
+      "evidenceIds": [],
+      "verification": "belum_diverifikasi",
+      "note": "diisi sendiri oleh pelapor di formulir intake; belum diverifikasi"
+    },
+    "phone": {
+      "value": "0812-0000-0001",
+      "raw": "0812-0000-0001",
+      "confidence": 0.95,
+      "source": "user_input",
+      "evidenceId": null,
+      "evidenceIds": [],
+      "verification": "belum_diverifikasi",
+      "note": "diisi sendiri oleh pelapor di formulir intake; belum diverifikasi"
+    },
+    "email": {
+      "value": "rina.sintetis@contoh.test",
+      "raw": "rina.sintetis@contoh.test",
+      "confidence": 0.95,
+      "source": "user_input",
+      "evidenceId": null,
+      "evidenceIds": [],
+      "verification": "belum_diverifikasi",
+      "note": "diisi sendiri oleh pelapor di formulir intake; belum diverifikasi"
+    }
+  },
+  "incident": {
+    "occurredAt": {
+      "value": "2026-12-18T14:05:00+07:00",
+      "raw": "18/12/2026 14:05 WIB",
+      "confidence": 0.7,
+      "source": "bukti_transfer",
+      "evidenceId": "ev_02",
+      "evidenceIds": [
+        "ev_02"
+      ],
+      "verification": "belum_diverifikasi"
+    },
+    "channel": {
+      "value": "marketplace",
+      "raw": "Chat: Toko Sinar Jaya (Shopee)",
+      "confidence": 0.75,
+      "source": "screenshot_chat",
+      "evidenceId": "ev_01",
+      "evidenceIds": [
+        "ev_01"
+      ],
+      "verification": "belum_diverifikasi",
+      "note": "dipetakan dari platform 'Shopee'"
+    },
+    "modus": {
+      "value": null,
+      "raw": null,
+      "confidence": 0.0,
+      "source": null,
+      "evidenceId": null,
+      "evidenceIds": [],
+      "verification": "belum_ada"
+    },
+    "lossAmount": {
+      "value": 1500000,
+      "raw": "1,5jt",
+      "confidence": 0.83,
+      "source": "screenshot_chat",
+      "evidenceId": "ev_01",
+      "evidenceIds": [
+        "ev_01"
+      ],
+      "verification": "belum_diverifikasi"
+    },
+    "paymentMethod": {
+      "value": "transfer_bank",
+      "raw": "Penjual: Transfer ke BCA 5271048392 a.n Budi Santoso ya kak.",
+      "confidence": 0.88,
+      "source": "screenshot_chat",
+      "evidenceId": "ev_01",
+      "evidenceIds": [
+        "ev_01"
+      ],
+      "verification": "belum_diverifikasi"
+    },
+    "referenceNumber": {
+      "value": "9081726354",
+      "raw": "No. Ref: 9081726354",
+      "confidence": 0.85,
+      "source": "screenshot_chat",
+      "evidenceId": "ev_01",
+      "evidenceIds": [
+        "ev_01"
+      ],
+      "verification": "belum_diverifikasi"
+    },
+    "bankTargets": {
+      "value": [
+        {
+          "bank": "BCA",
+          "accountNumber": "5271048392",
+          "accountHolder": "Budi Santoso"
+        }
+      ],
+      "raw": "Penjual: Transfer ke BCA 5271048392 a.n Budi Santoso ya kak.",
+      "confidence": 0.94,
+      "source": "screenshot_chat",
+      "evidenceId": "ev_01",
+      "evidenceIds": [
+        "ev_01"
+      ],
+      "verification": "belum_diverifikasi",
+      "note": "setiap rekening tujuan unik menjadi satu Form IASC"
+    }
+  },
+  "counterparty": {
+    "sellerName": {
+      "value": "Toko Sinar Jaya",
+      "raw": "Chat: Toko Sinar Jaya (Shopee)",
+      "confidence": 0.72,
+      "source": "screenshot_chat",
+      "evidenceId": "ev_01",
+      "evidenceIds": [
+        "ev_01"
+      ],
+      "verification": "belum_diverifikasi",
+      "warning": "nama dari tampilan chat, bukan verifikasi identitas"
+    },
+    "platform": {
+      "value": "Shopee",
+      "raw": "Chat: Toko Sinar Jaya (Shopee)",
+      "confidence": 0.75,
+      "source": "screenshot_chat",
+      "evidenceId": "ev_01",
+      "evidenceIds": [
+        "ev_01"
+      ],
+      "verification": "belum_diverifikasi"
+    },
+    "domains": [],
+    "urls": [],
+    "phones": []
+  },
+  "timeline": [
+    {
+      "at": "2026-12-18T14:05:00+07:00",
+      "label": "Transaksi / pembayaran",
+      "detail": "Transfer Rp1.500.000 ke BCA 5271048392 a.n Budi Santoso.",
+      "source": "bukti_transfer",
+      "evidenceId": "ev_02",
+      "confidence": 0.7
+    },
+    {
+      "at": null,
+      "label": "Komunikasi dengan penjual",
+      "detail": "Chat dengan penjual Toko Sinar Jaya via Shopee. Waktu komunikasi belum ada di bukti.",
+      "source": "screenshot_chat",
+      "evidenceId": "ev_01",
+      "confidence": 0.72
+    }
+  ],
+  "missingFields": [],
+  "openQuestions": [],
+  "kelengkapan": {
+    "wajibTerisi": [
+      "victim.name",
+      "victim.phone",
+      "counterparty.sellerName",
+      "incident.occurredAt",
+      "incident.lossAmount",
+      "incident.paymentMethod",
+      "incident.bankTargets[0].bank",
+      "incident.bankTargets[0].accountNumber",
+      "incident.bankTargets[0].accountHolder"
+    ],
+    "wajibKosong": [],
+    "wajibKonflik": [],
+    "persenWajib": 100.0,
+    "siapGerbang1": true
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "sintetis": true,
+  "label": "SINTETIS — data buatan untuk uji, bukan data asli",
+  "catatan": "Kasus 3: chat + bukti transfer dengan beberapa jebakan: nominal '1,5jt' singkat, tanggal relatif 'kemarin', rekening pengirim vs penerima, biaya admin & saldo yang bukan nominal transfer, dan vision simulasi gagal pada bukti transfer sehingga fallback deterministik ke ocr_text dipakai.",
+  "input": {
+    "caseId": "case_sintetis_03",
+    "createdAt": "2026-12-19T09:10:00+07:00",
+    "referenceDate": "2026-12-19",
+    "konteks_pelapor": {
+      "nama": "Rina Kartika",
+      "telepon": "0812-0000-0001",
+      "email": "rina.sintetis@contoh.test"
+    },
+    "evidence": [
+      {
+        "evidence_id": "ev_01",
+        "sumber": "screenshot_chat",
+        "file": "fixtures/screenshots/sintetis-03-chat.png",
+        "uploadedAt": "2026-12-19T09:07:00+07:00",
+        "mock_vision": {
+          "status": "ok",
+          "lines": [
+            "Chat: Toko Sinar Jaya (Shopee)",
+            "Penjual: Transfer ke BCA 5271048392 a.n Budi Santoso ya kak.",
+            "Pembeli: Sudah transfer 1,5jt kemarin.",
+            "Penjual: No. Ref: 9081726354. Ditunggu ya."
+          ]
+        }
+      },
+      {
+        "evidence_id": "ev_02",
+        "sumber": "bukti_transfer",
+        "file": "fixtures/screenshots/sintetis-03-bukti-transfer.png",
+        "uploadedAt": "2026-12-19T09:08:00+07:00",
+        "mock_vision": {
+          "status": "error",
+          "error": "vision_timeout (simulasi kegagalan provider)"
+        },
+        "ocr_text": [
+          "BUKTI TRANSFER SINTETIS",
+          "Tanggal: 18/12/2026 14:05 WIB",
+          "Dari Rek: 8801122334 a.n Rina Kartika",
+          "Ke Rek: 5271048392 a.n Budi Santoso",
+          "Bank Tujuan: BCA",
+          "Nominal Transfer: Rp1.500.000",
+          "Biaya admin: Rp5.000",
+          "Saldo: Rp250.000",
+          "No. Referensi: 9081726354"
+        ]
+      }
+    ]
+  },
+  "harapan": {
+    "extraction_status": "lengkap",
+    "siap_gerbang_1": true,
+    "mode": "mock_vision",
+    "modes_used": ["mock_vision", "fallback_deterministic"],
+    "nilai": {
+      "victim.name": "Rina Kartika",
+      "victim.phone": "0812-0000-0001",
+      "victim.email": "rina.sintetis@contoh.test",
+      "counterparty.sellerName": "Toko Sinar Jaya",
+      "counterparty.platform": "Shopee",
+      "incident.channel": "marketplace",
+      "incident.lossAmount": 1500000,
+      "incident.occurredAt": "2026-12-18T14:05:00+07:00",
+      "incident.paymentMethod": "transfer_bank",
+      "incident.referenceNumber": "9081726354",
+      "incident.bankTargets": [
+        { "bank": "BCA", "accountNumber": "5271048392", "accountHolder": "Budi Santoso" }
+      ]
+    },
+    "nilai_harus_bukan": {
+      "incident.lossAmount": 5000,
+      "incident.bankTargets[0].accountNumber": "8801122334"
+    },
+    "jumlah_pertanyaan": 0
+  }
+}

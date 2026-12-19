@@ -1,0 +1,36 @@
+$ python3 -m unittest discover -s spikes/chat-to-json -p "test_*.py" -v
+test_case_01_lengkap (test_spike.FixtureTests.test_case_01_lengkap) ... ok
+test_case_02_bukti_kurang (test_spike.FixtureTests.test_case_02_bukti_kurang) ... ok
+test_case_03_fallback_ambigu (test_spike.FixtureTests.test_case_03_fallback_ambigu) ... ok
+test_tolak_data_tidak_berlabel_sintetis (test_spike.FixtureTests.test_tolak_data_tidak_berlabel_sintetis) ... ok
+test_vision_gagal_total (test_spike.FixtureTests.test_vision_gagal_total) ... ok
+test_fallback_cap_070 (test_spike.NominalTests.test_fallback_cap_070) ... ok
+test_koma_tanpa_sufiks_ambigu (test_spike.NominalTests.test_koma_tanpa_sufiks_ambigu) ... ok
+test_konteks_penawaran_confidence_rendah (test_spike.NominalTests.test_konteks_penawaran_confidence_rendah) ... ok
+test_rupiah_dengan_minus (test_spike.NominalTests.test_rupiah_dengan_minus) ... ok
+test_rupiah_titik_ribuan (test_spike.NominalTests.test_rupiah_titik_ribuan) ... ok
+test_saldo_dan_admin_diabaikan (test_spike.NominalTests.test_saldo_dan_admin_diabaikan) ... ok
+test_sufiks_juta_dan_ribu (test_spike.NominalTests.test_sufiks_juta_dan_ribu) ... ok
+test_sufiks_juta_desimal_koma (test_spike.NominalTests.test_sufiks_juta_desimal_koma) ... ok
+test_titik_tunggal_tidak_lazim_ambigu (test_spike.NominalTests.test_titik_tunggal_tidak_lazim_ambigu) ... ok
+test_nominal_dan_no_ref_bukan_rekening (test_spike.RekeningTests.test_nominal_dan_no_ref_bukan_rekening) ... ok
+test_normalisasi_pisah_dan_pemilik (test_spike.RekeningTests.test_normalisasi_pisah_dan_pemilik) ... ok
+test_pengirim_vs_penerima (test_spike.RekeningTests.test_pengirim_vs_penerima) ... ok
+test_placeholder_diabaikan (test_spike.RekeningTests.test_placeholder_diabaikan) ... ok
+test_tanpa_an_tidak_salah_tangkap_kata (test_spike.RekeningTests.test_tanpa_an_tidak_salah_tangkap_kata) ... ok
+test_telepon_bukan_rekening (test_spike.RekeningTests.test_telepon_bukan_rekening) ... ok
+test_ddmmyy_ambigu_dikurangi_confidence (test_spike.TanggalWaktuTests.test_ddmmyy_ambigu_dikurangi_confidence) ... ok
+test_dmy_numerik (test_spike.TanggalWaktuTests.test_dmy_numerik) ... ok
+test_iso (test_spike.TanggalWaktuTests.test_iso) ... ok
+test_nama_bulan_indonesia (test_spike.TanggalWaktuTests.test_nama_bulan_indonesia) ... ok
+test_relatif_kemarin (test_spike.TanggalWaktuTests.test_relatif_kemarin) ... ok
+test_relatif_tanpa_referensi_ambigu (test_spike.TanggalWaktuTests.test_relatif_tanpa_referensi_ambigu) ... ok
+test_tahun_dua_digit (test_spike.TanggalWaktuTests.test_tahun_dua_digit) ... ok
+test_tanggal_masa_depan_turun_confidence (test_spike.TanggalWaktuTests.test_tanggal_masa_depan_turun_confidence) ... ok
+test_tanpa_konteks_waktu_tidak_diparse (test_spike.TanggalWaktuTests.test_tanpa_konteks_waktu_tidak_diparse) ... ok
+test_waktu_wib (test_spike.TanggalWaktuTests.test_waktu_wib) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 0.204s
+
+OK

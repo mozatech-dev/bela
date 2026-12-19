@@ -1,0 +1,274 @@
+{
+  "schemaVersion": "1.0",
+  "caseId": "case_sintetis_02",
+  "createdAt": "2026-12-19T09:05:00+07:00",
+  "sintetis": true,
+  "label": "SINTETIS — data buatan untuk uji, bukan data asli",
+  "incidentStatus": "menunggu",
+  "extraction": {
+    "mode": "mock_vision",
+    "modesUsed": [
+      "mock_vision"
+    ],
+    "tool": "vision.extract",
+    "providerLabel": "mock_vision (bukan OCR/vision asli; membaca transkrip fixture)",
+    "status": "sebagian",
+    "attempts": [
+      {
+        "provider": "mock_vision",
+        "evidenceId": "ev_01",
+        "ok": true,
+        "error": null
+      }
+    ],
+    "errors": [],
+    "warnings": [
+      "nominal 2jt berasal dari konteks penawaran harga",
+      "tanggal: tanggal relatif 'kemarin' diselesaikan terhadap reference_date 2026-12-19"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "ev_01",
+      "kind": "screenshot_chat",
+      "fileName": "fixtures/screenshots/sintetis-02-bukti-kurang.png",
+      "uploadedAt": "2026-12-19T09:02:00+07:00",
+      "extractionMode": "mock_vision",
+      "ok": true,
+      "lineCount": 5
+    }
+  ],
+  "victim": {
+    "name": {
+      "value": null,
+      "raw": null,
+      "confidence": 0.0,
+      "source": null,
+      "evidenceId": null,
+      "evidenceIds": [],
+      "verification": "belum_ada"
+    },
+    "phone": {
+      "value": null,
+      "raw": null,
+      "confidence": 0.0,
+      "source": null,
+      "evidenceId": null,
+      "evidenceIds": [],
+      "verification": "belum_ada"
+    },
+    "email": {
+      "value": null,
+      "raw": null,
+      "confidence": 0.0,
+      "source": null,
+      "evidenceId": null,
+      "evidenceIds": [],
+      "verification": "belum_ada"
+    }
+  },
+  "incident": {
+    "occurredAt": {
+      "value": "2026-12-18",
+      "raw": "kemarin",
+      "confidence": 0.6,
+      "source": "screenshot_chat",
+      "evidenceId": "ev_01",
+      "evidenceIds": [
+        "ev_01"
+      ],
+      "verification": "belum_diverifikasi",
+      "warning": "tanggal relatif 'kemarin' diselesaikan terhadap reference_date 2026-12-19"
+    },
+    "channel": {
+      "value": "marketplace",
+      "raw": "Chat: Toko Sinar Jaya (Shopee)",
+      "confidence": 0.75,
+      "source": "screenshot_chat",
+      "evidenceId": "ev_01",
+      "evidenceIds": [
+        "ev_01"
+      ],
+      "verification": "belum_diverifikasi",
+      "note": "dipetakan dari platform 'Shopee'"
+    },
+    "modus": {
+      "value": null,
+      "raw": null,
+      "confidence": 0.0,
+      "source": null,
+      "evidenceId": null,
+      "evidenceIds": [],
+      "verification": "belum_ada"
+    },
+    "lossAmount": {
+      "value": 2000000,
+      "raw": "2jt",
+      "confidence": 0.55,
+      "source": "screenshot_chat",
+      "evidenceId": "ev_01",
+      "evidenceIds": [
+        "ev_01"
+      ],
+      "verification": "belum_diverifikasi",
+      "warning": "nominal berasal dari konteks harga/penawaran, bukan bukti transfer"
+    },
+    "paymentMethod": {
+      "value": null,
+      "raw": null,
+      "confidence": 0.0,
+      "source": null,
+      "evidenceId": null,
+      "evidenceIds": [],
+      "verification": "belum_ada"
+    },
+    "referenceNumber": {
+      "value": null,
+      "raw": null,
+      "confidence": 0.0,
+      "source": null,
+      "evidenceId": null,
+      "evidenceIds": [],
+      "verification": "belum_ada"
+    },
+    "bankTargets": {
+      "value": null,
+      "raw": null,
+      "confidence": 0.0,
+      "source": null,
+      "evidenceId": null,
+      "evidenceIds": [],
+      "verification": "belum_ada"
+    }
+  },
+  "counterparty": {
+    "sellerName": {
+      "value": "Toko Sinar Jaya",
+      "raw": "Chat: Toko Sinar Jaya (Shopee)",
+      "confidence": 0.72,
+      "source": "screenshot_chat",
+      "evidenceId": "ev_01",
+      "evidenceIds": [
+        "ev_01"
+      ],
+      "verification": "belum_diverifikasi",
+      "warning": "nama dari tampilan chat, bukan verifikasi identitas"
+    },
+    "platform": {
+      "value": "Shopee",
+      "raw": "Chat: Toko Sinar Jaya (Shopee)",
+      "confidence": 0.75,
+      "source": "screenshot_chat",
+      "evidenceId": "ev_01",
+      "evidenceIds": [
+        "ev_01"
+      ],
+      "verification": "belum_diverifikasi"
+    },
+    "domains": [],
+    "urls": [],
+    "phones": []
+  },
+  "timeline": [
+    {
+      "at": "2026-12-18",
+      "label": "Transaksi / pembayaran",
+      "detail": "Klaim pembayaran Rp2.000.000 (nominal belum terverifikasi).",
+      "source": "screenshot_chat",
+      "evidenceId": "ev_01",
+      "confidence": 0.55
+    },
+    {
+      "at": null,
+      "label": "Komunikasi dengan penjual",
+      "detail": "Chat dengan penjual Toko Sinar Jaya via Shopee. Waktu komunikasi belum ada di bukti.",
+      "source": "screenshot_chat",
+      "evidenceId": "ev_01",
+      "confidence": 0.72
+    }
+  ],
+  "missingFields": [
+    "victim.name",
+    "victim.phone",
+    "incident.paymentMethod",
+    "incident.bankTargets[0].bank",
+    "incident.bankTargets[0].accountNumber",
+    "incident.bankTargets[0].accountHolder"
+  ],
+  "openQuestions": [
+    {
+      "id": "q_01",
+      "field": "incident.lossAmount",
+      "question": "Bukti menyebut 2jt sebagai harga. Berapa nominal yang benar-benar ditransfer?",
+      "reason": "nominal hanya disebut dalam konteks harga/penawaran, bukan bukti transfer",
+      "priority": "tinggi"
+    },
+    {
+      "id": "q_02",
+      "field": "victim.name",
+      "question": "Siapa nama lengkap pelapor/korban?",
+      "reason": "tidak ditemukan di bukti",
+      "priority": "tinggi"
+    },
+    {
+      "id": "q_03",
+      "field": "victim.phone",
+      "question": "Nomor telepon aktif pelapor untuk dihubungi bank/IASC?",
+      "reason": "tidak ditemukan di bukti",
+      "priority": "tinggi"
+    },
+    {
+      "id": "q_04",
+      "field": "incident.occurredAt",
+      "question": "Tanggal dan jam berapa transfer dilakukan? (DD/MM/YYYY HH:MM) Mohon konfirmasi nilai yang diekstrak.",
+      "reason": "confidence 0.60 di bawah 0,70",
+      "priority": "tinggi"
+    },
+    {
+      "id": "q_05",
+      "field": "incident.paymentMethod",
+      "question": "Apa metode pembayaran yang dipakai: transfer bank, e-wallet, atau QRIS?",
+      "reason": "tidak ditemukan di bukti",
+      "priority": "tinggi"
+    },
+    {
+      "id": "q_06",
+      "field": "incident.bankTargets[0].bank",
+      "question": "Ke bank atau e-wallet apa transfer dikirim?",
+      "reason": "tidak ditemukan di bukti",
+      "priority": "tinggi"
+    },
+    {
+      "id": "q_07",
+      "field": "incident.bankTargets[0].accountNumber",
+      "question": "Apa nomor rekening/e-wallet tujuan transfer? Tulis persis seperti di bukti.",
+      "reason": "tidak ditemukan di bukti",
+      "priority": "tinggi"
+    },
+    {
+      "id": "q_08",
+      "field": "incident.bankTargets[0].accountHolder",
+      "question": "Atas nama siapa rekening/e-wallet tujuan terdaftar?",
+      "reason": "tidak ditemukan di bukti",
+      "priority": "tinggi"
+    }
+  ],
+  "kelengkapan": {
+    "wajibTerisi": [
+      "counterparty.sellerName",
+      "incident.occurredAt",
+      "incident.lossAmount"
+    ],
+    "wajibKosong": [
+      "victim.name",
+      "victim.phone",
+      "incident.paymentMethod",
+      "incident.bankTargets[0].bank",
+      "incident.bankTargets[0].accountNumber",
+      "incident.bankTargets[0].accountHolder"
+    ],
+    "wajibKonflik": [],
+    "persenWajib": 33.3,
+    "siapGerbang1": false
+  }
+}

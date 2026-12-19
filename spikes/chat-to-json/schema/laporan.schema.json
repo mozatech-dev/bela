@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bela.example/schema/laporan.schema.json",
+  "title": "BELA — JSON Laporan (ReportDraft) v1.0",
+  "description": "Kontrak JSON laporan hasil ekstraksi bukti, selaras dengan ReportDraft docs/SPEC.md §8. Semua fixture berlabel sintetis.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "caseId", "createdAt", "sintetis", "label", "incidentStatus",
+    "extraction", "evidence", "victim", "incident", "counterparty",
+    "timeline", "missingFields", "openQuestions", "kelengkapan"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "caseId": { "type": "string", "minLength": 1 },
+    "createdAt": { "type": ["string", "null"] },
+    "sintetis": { "const": true },
+    "label": { "type": "string" },
+    "incidentStatus": {
+      "enum": ["menunggu", "memeriksa", "disetujui", "terkirim"],
+      "description": "Ekstraktor selalu mengeluarkan 'menunggu'; transisi status milik backend."
+    },
+    "extraction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "modesUsed", "tool", "providerLabel", "status", "attempts", "errors", "warnings"],
+      "properties": {
+        "mode": { "enum": ["vision_llm", "mock_vision", "fallback_deterministic", "gagal"] },
+        "modesUsed": {
+          "type": "array",
+          "items": { "enum": ["vision_llm", "mock_vision", "fallback_deterministic"] },
+          "uniqueItems": true
+        },
+        "tool": { "const": "vision.extract" },
+        "providerLabel": { "type": "string" },
+        "status": { "enum": ["lengkap", "sebagian", "gagal"] },
+        "attempts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["provider", "evidenceId", "ok", "error"],
+            "properties": {
+              "provider": { "type": "string" },
+              "evidenceId": { "type": "string" },
+              "ok": { "type": "boolean" },
+              "error": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "errors": { "type": "array", "items": { "type": "string" } },
+        "warnings": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "fileName", "uploadedAt", "extractionMode", "ok", "lineCount"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "enum": ["screenshot_chat", "bukti_transfer", "mutasi", "tautan"] },
+          "fileName": { "type": ["string", "null"] },
+          "uploadedAt": { "type": ["string", "null"] },
+          "extractionMode": { "enum": ["vision_llm", "mock_vision", "fallback_deterministic", "gagal"] },
+          "ok": { "type": "boolean" },
+          "lineCount": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "victim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "phone", "email"],
+      "properties": {
+        "name": { "$ref": "#/$defs/field" },
+        "phone": { "$ref": "#/$defs/field" },
+        "email": { "$ref": "#/$defs/field" }
+      }
+    },
+    "incident": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["occurredAt", "channel", "modus", "lossAmount", "paymentMethod", "referenceNumber", "bankTargets"],
+      "properties": {
+        "occurredAt": { "$ref": "#/$defs/field" },
+        "channel": { "$ref": "#/$defs/field" },
+        "modus": { "$ref": "#/$defs/field" },
+        "lossAmount": { "$ref": "#/$defs/field" },
+        "paymentMethod": { "$ref": "#/$defs/field" },
+        "referenceNumber": { "$ref": "#/$defs/field" },
+        "bankTargets": { "$ref": "#/$defs/field" }
+      }
+    },
+    "counterparty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sellerName", "platform", "domains", "urls", "phones"],
+      "properties": {
+        "sellerName": { "$ref": "#/$defs/field" },
+        "platform": { "$ref": "#/$defs/field" },
+        "domains": { "type": "array", "items": { "type": "string" } },
+        "urls": { "type": "array", "items": { "type": "string" } },
+        "phones": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["at", "label", "detail", "source", "evidenceId", "confidence"],
+        "properties": {
+          "at": { "type": ["string", "null"] },
+          "label": { "type": "string" },
+          "detail": { "type": "string" },
+          "source": { "enum": ["screenshot_chat", "bukti_transfer", "mutasi", "user_input", null] },
+          "evidenceId": { "type": ["string", "null"] },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
+    "missingFields": { "type": "array", "items": { "type": "string" } },
+    "openQuestions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "field", "question", "reason", "priority"],
+        "properties": {
+          "id": { "type": "string" },
+          "field": { "type": "string" },
+          "question": { "type": "string" },
+          "reason": { "type": "string" },
+          "priority": { "enum": ["tinggi", "sedang", "rendah"] },
+          "options": { "type": "array" }
+        }
+      }
+    },
+    "kelengkapan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["wajibTerisi", "wajibKosong", "wajibKonflik", "persenWajib", "siapGerbang1"],
+      "properties": {
+        "wajibTerisi": { "type": "array", "items": { "type": "string" } },
+        "wajibKosong": { "type": "array", "items": { "type": "string" } },
+        "wajibKonflik": { "type": "array", "items": { "type": "string" } },
+        "persenWajib": { "type": "number", "minimum": 0, "maximum": 100 },
+        "siapGerbang1": { "type": "boolean" }
+      }
+    }
+  },
+  "$defs": {
+    "bankTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bank", "accountNumber", "accountHolder"],
+      "properties": {
+        "bank": { "type": ["string", "null"] },
+        "accountNumber": { "type": ["string", "null"] },
+        "accountHolder": { "type": ["string", "null"] }
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "raw", "confidence", "source", "evidenceId", "evidenceIds", "verification"],
+      "properties": {
+        "value": {
+          "oneOf": [
+            { "type": "string" },
+            { "type": "integer" },
+            { "type": "array", "items": { "$ref": "#/$defs/bankTarget" } },
+            { "type": "null" }
+          ]
+        },
+        "raw": { "type": ["string", "null"] },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "source": {
+          "enum": ["screenshot_chat", "bukti_transfer", "mutasi", "user_input", null]
+        },
+        "evidenceId": { "type": ["string", "null"] },
+        "evidenceIds": { "type": "array", "items": { "type": "string" } },
+        "verification": {
+          "enum": ["belum_ada", "belum_diverifikasi", "terkonfirmasi", "dikoreksi", "konflik"]
+        },
+        "warning": { "type": ["string", "null"] },
+        "note": { "type": ["string", "null"] },
+        "options": { "type": "array" }
+      }
+    }
+  }
+}
