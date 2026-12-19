@@ -56,3 +56,20 @@ Repository Postgres (`src/lib/db/postgres-repository.ts`) menulis agregat ke
 memerlukan Postgres hidup. Driver default `demo` (file JSON lokal di
 `.data/demo-db.json`); set `BELA_REPO_DRIVER=postgres` + `DATABASE_URL` untuk
 Postgres.
+
+## Runner migrasi & deployment (Railway)
+
+`npm run db:migrate` (`node db/migrate.mjs`) membuat tabel `schema_migrations`,
+menerapkan `0001_init.sql` lalu `0002_sprint1.sql` yang belum tercatat, dan
+menjalankan seed `laporan_demo.sql` (idempoten). Bila `DATABASE_URL` kosong dan
+mode demo (`BELA_STORE`/`BELA_REPO_DRIVER=demo`), runner mencetak
+`lewati migrasi: mode demo` dan selesai dengan exit 0. `BELA_STORE` adalah
+alias `BELA_REPO_DRIVER` (`demo|postgres`).
+
+- `npm run start:railway` = `db:migrate && next start` (listen `0.0.0.0:$PORT`).
+- `npm run worker` menjalankan pembersih retensi 24 jam tiap 15 menit.
+- Untuk volume Railway, set `BELA_DATA_DIR=/data/bela` dan/atau
+  `BELA_STORAGE_DIR=/data/uploads`; tanpa env, default lokal tetap
+  `.data` dan `.data/storage`. Tidak ada penulisan file saat build/import.
+- Postgres live belum diuji otomatis di CI (build/test tidak memerlukan DB
+  hidup); jalankan migrasi + smoke terhadap DB nyata saat deploy.

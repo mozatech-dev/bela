@@ -5,10 +5,13 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -H 0.0.0.0 -p ${PORT:-3000}",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test $(find src -name '*.test.ts' | sort)"
+    "test": "tsx --test $(find src -name '*.test.ts' | sort)",
+    "db:migrate": "node db/migrate.mjs",
+    "start:railway": "npm run db:migrate && npm run start",
+    "worker": "tsx src/worker.ts"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",
