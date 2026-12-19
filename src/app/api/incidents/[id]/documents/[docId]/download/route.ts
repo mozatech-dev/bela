@@ -48,12 +48,13 @@ export async function GET(
     const docId = safeDecodeParam(rawDocId);
     const { deps, record } = await getAuthContext(request, id);
     const url = new URL(request.url);
-    const versionParam = url.searchParams.get("version");
+    const versionParam =
+      url.searchParams.get("version") ?? url.searchParams.get("watermark");
     const version = versionParam ? versionParam.trim().toLowerCase() : null;
     if (version !== null && version !== "" && version !== "draft" && version !== "final") {
       throw new DomainError(
         "VALIDATION_ERROR",
-        `Parameter version tidak dikenal: "${versionParam}". Gunakan draft atau final.`,
+        `Parameter version/watermark tidak dikenal: "${versionParam}". Gunakan draft atau final.`,
       );
     }
     const doc = record.documents.find((d) => d.id === docId);

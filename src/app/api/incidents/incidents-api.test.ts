@@ -164,6 +164,41 @@ test("API routes end-to-end: create, upload, run, edit, approve, deliver, audit,
     assert.equal(dlBefore.status, 403);
     assert.equal((await dlBefore.json()).error.code, "APPROVAL_REQUIRED");
 
+    // Alias watermark=FINAL (case-insensitive) sebelum approval -> 403 APPROVAL_REQUIRED
+    const dlBeforeWatermark = await downloadGET(
+      new Request(`${base}/documents/${draftDoc.id}/download?watermark=FiNaL`, {
+        headers: { cookie },
+      }),
+      params({ docId: draftDoc.id }),
+    );
+    assert.equal(dlBeforeWatermark.status, 403);
+    assert.equal((await dlBeforeWatermark.json()).error.code, "APPROVAL_REQUIRED");
+
+    // Alias watermark=DRAFT selalu mengembalikan dokumen draf
+    const dlDraftWatermark = await downloadGET(
+      new Request(`${base}/documents/${draftDoc.id}/download?watermark=DRAFT`, {
+        headers: { cookie },
+      }),
+      params({ docId: draftDoc.id }),
+    );
+    assert.equal(dlDraftWatermark.status, 200);
+    assert.equal(dlDraftWatermark.headers.get("content-type"), "application/pdf");
+    const draftBytes = Buffer.from(await dlDraftWatermark.arrayBuffer());
+    assert.equal(
+      createHash("sha256").update(draftBytes).digest("hex"),
+      draftDoc.sha256,
+    );
+
+    // Nilai watermark tidak dikenal -> 400 VALIDATION_ERROR
+    const dlBadWatermark = await downloadGET(
+      new Request(`${base}/documents/${draftDoc.id}/download?watermark=FINAL2`, {
+        headers: { cookie },
+      }),
+      params({ docId: draftDoc.id }),
+    );
+    assert.equal(dlBadWatermark.status, 400);
+    assert.equal((await dlBadWatermark.json()).error.code, "VALIDATION_ERROR");
+
     // Summary shape
     const sumRes = await summaryGET(
       new Request(`${base}/documents/${draftDoc.id}/summary`, {
@@ -254,6 +289,21 @@ test("API routes end-to-end: create, upload, run, edit, approve, deliver, audit,
       params({ docId: finalDoc.id }),
     );
     assert.equal(dlDefault.status, 200);
+
+    // Alias watermark=FINAL setelah approval -> 200 PDF dengan sha256 cocok
+    const dlWatermarkFinal = await downloadGET(
+      new Request(`${base}/documents/${finalDoc.id}/download?watermark=FINAL`, {
+        headers: { cookie },
+      }),
+      params({ docId: finalDoc.id }),
+    );
+    assert.equal(dlWatermarkFinal.status, 200);
+    assert.equal(dlWatermarkFinal.headers.get("content-type"), "application/pdf");
+    const watermarkFinalBytes = Buffer.from(await dlWatermarkFinal.arrayBuffer());
+    assert.equal(
+      createHash("sha256").update(watermarkFinalBytes).digest("hex"),
+      finalDoc.sha256,
+    );
 
     // Deliver
     const deliverRes = await deliverPOST(
