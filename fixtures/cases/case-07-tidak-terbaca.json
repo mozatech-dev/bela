@@ -1,0 +1,71 @@
+{
+  "sintetis": true,
+  "label": "SINTETIS — data buatan untuk uji, bukan data asli",
+  "catatan": "Tidak terbaca: vision gagal dan tidak ada ocr_text -> unreadable true, mode gagal, semua field bukti null + pertanyaan.",
+  "caseId": "case_sintetis_07",
+  "createdAt": "2026-12-19T09:00:00+07:00",
+  "referenceDate": "2026-12-19",
+  "evidence": [
+    {
+      "evidence_id": "ev_01",
+      "sumber": "screenshot_chat",
+      "storageKey": "fixture://case_sintetis_07/ev_01",
+      "mimeType": "image/png",
+      "sha256": "synthetic-sha256-case_sintetis_07-ev_01",
+      "file": null,
+      "uploadedAt": "2026-12-19T09:18:00+07:00",
+      "mock_vision": {
+        "status": "error",
+        "error": "gambar buram / tidak terbaca (simulasi)"
+      }
+    }
+  ],
+  "harapan": {
+    "extractionStatus": "gagal",
+    "siapGerbang1": false,
+    "mode": "gagal",
+    "modesUsed": [],
+    "nilai": {
+      "victim.name": "Rina Kartika",
+      "victim.phone": "0812-0000-0001",
+      "victim.email": "rina.sintetis@contoh.test"
+    },
+    "nilaiHarusKosong": {
+      "counterparty.sellerName": null,
+      "incident.occurredAt": null,
+      "incident.lossAmount": null,
+      "incident.paymentMethod": null,
+      "incident.bankTargets": null
+    },
+    "unreadableEvidence": [
+      "ev_01"
+    ],
+    "missingFields": [
+      "counterparty.sellerName",
+      "incident.occurredAt",
+      "incident.lossAmount",
+      "incident.paymentMethod",
+      "incident.bankTargets[0].bank",
+      "incident.bankTargets[0].accountNumber",
+      "incident.bankTargets[0].accountHolder"
+    ],
+    "questionsHigh": [
+      "counterparty.sellerName",
+      "incident.occurredAt",
+      "incident.lossAmount",
+      "incident.paymentMethod",
+      "incident.bankTargets[0].bank",
+      "incident.bankTargets[0].accountNumber",
+      "incident.bankTargets[0].accountHolder"
+    ],
+    "totalQuestions": 7,
+    "errorsInclude": [
+      "vision gagal"
+    ]
+  },
+  "konteks_pelapor": {
+    "nama": "Rina Kartika",
+    "telepon": "0812-0000-0001",
+    "email": "rina.sintetis@contoh.test"
+  }
+}

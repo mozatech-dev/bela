@@ -227,7 +227,7 @@ Implementasi referensi: [`spikes/chat-to-json/parsers.py`](../spikes/chat-to-jso
 | `2jt aja` (konteks harga) | `2000000` | ≤ 0,55 | konteks `penawaran`; memicu pertanyaan verifikasi |
 
 3. **Ambigu — jangan menebak:** koma tanpa sufiks (`Rp 1,500`) atau titik tunggal non-lazim (`1.5jt`) tidak menghasilkan nilai; masuk daftar ambigu dan memicu pertanyaan. `1.500.000` valid karena berpola ribuan 3 digit.
-4. **Konteks yang dikecualikan:** baris dengan `saldo`, `sisa`, `biaya admin`/`biaya`/`admin`/`fee`, `kembalian`, `limit`, `diskon` diabaikan bila tidak ada kata transaksi (`transfer`, `kirim`, `bayar`, `nominal`, `jumlah`, `total`).
+4. **Konteks yang dikecualikan:** baris dengan `saldo`, `sisa`, `biaya admin`/`biaya`/`admin`/`fee`, `kembalian`, `limit`, `diskon` diabaikan bila tidak ada kata transaksi (`transfer`, `kirim`, `bayar`, `nominal`, `jumlah`, `total`, `debit`, `keluar`). **Mutasi:** baris `Debit`/`keluar` dianggap transaksi keluar (nominal kerugian); baris `Kredit`/`masuk`/`pemasukan`/`diterima` dikecualikan.
 5. **Konteks penawaran:** baris dengan `harga`, `aja/saja`, `nego`, `ongkos` tanpa kata transaksi → `confidence` ≤ 0,55 + warning; nilai tetap kandidat tapi wajib ditanya.
 6. **Pemilihan:** kandidat dikelompokkan per nilai. Satu nilai unik → ambil confidence tertinggi. Beberapa nilai → utamakan konteks `transaksi`; bila tetap >1 nilai berbeda → `verification: "konflik"`, `value: null`, `options`.
 7. **Fallback cap:** kandidat yang berasal dari `via_fallback` (OCR deterministik setelah vision gagal) dibatasi confidence ≤ 0,70.
@@ -358,6 +358,6 @@ Status: **30 tes lulus** (parser nominal/rekening/tanggal/waktu/telepon, 3 fixtu
 
 ## 11. Berkas terkait
 
-- Fixture: [`fixtures/`](../fixtures/) — [`README.md`](../fixtures/README.md), 3 kasus sintetis, 4 screenshot sintetis.
+- Fixture: [`fixtures/`](../fixtures/) — [`README.md`](../fixtures/README.md), 3 kasus sintetis + 4 screenshot sintetis untuk spike Sprint 0; set kanonik Sprint 1 (10 kasus) ada di [`fixtures/cases/`](../fixtures/cases/) beserta [`README.md`](../fixtures/cases/README.md).
 - Spike: [`spikes/chat-to-json/`](../spikes/chat-to-json/) — [`README.md`](../spikes/chat-to-json/README.md), `extract.py`, `parsers.py`, `mock_vision.py`, `test_spike.py`, `schema/laporan.schema.json`, `output/`, `tools/make_screenshots.py`.
 - Dokumen terkait: [SPEC.md](SPEC.md) §4, §8, §11; [ARCHITECTURE.md](ARCHITECTURE.md) §4–5; [UX-FLOW.md](UX-FLOW.md); [TEST-PLAN.md](TEST-PLAN.md).

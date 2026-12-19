@@ -1,0 +1,65 @@
+{
+  "sintetis": true,
+  "label": "SINTETIS — data buatan untuk uji, bukan data asli",
+  "catatan": "Bukti kurang: hanya chat singkat; tidak ada bank/rekening/pemilik/metode; nominal hanya harga ('2jt aja'); tanggal relatif 'kemarin'.",
+  "caseId": "case_sintetis_02",
+  "createdAt": "2026-12-19T09:00:00+07:00",
+  "referenceDate": "2026-12-19",
+  "evidence": [
+    {
+      "evidence_id": "ev_01",
+      "sumber": "screenshot_chat",
+      "storageKey": "fixture://case_sintetis_02/ev_01",
+      "mimeType": "image/png",
+      "sha256": "synthetic-sha256-case_sintetis_02-ev_01",
+      "file": "fixtures/screenshots/sintetis-02-bukti-kurang.png",
+      "uploadedAt": "2026-12-19T09:02:00+07:00",
+      "mock_vision": {
+        "status": "ok",
+        "lines": [
+          "Chat: Toko Sinar Jaya (Shopee)",
+          "Pembeli: Kak, barangnya masih ada?",
+          "Penjual: Ada kak, 2jt aja.",
+          "Pembeli: Oke, kemarin udah aku bayar ya.",
+          "Penjual: Siap kak."
+        ]
+      }
+    }
+  ],
+  "harapan": {
+    "extractionStatus": "sebagian",
+    "siapGerbang1": false,
+    "nilai": {
+      "counterparty.sellerName": "Toko Sinar Jaya",
+      "counterparty.platform": "Shopee",
+      "incident.channel": "marketplace",
+      "incident.lossAmount": 2000000,
+      "incident.occurredAt": "2026-12-18"
+    },
+    "nilaiHarusKosong": {
+      "victim.name": null,
+      "victim.phone": null,
+      "victim.email": null,
+      "incident.bankTargets": null
+    },
+    "missingFields": [
+      "victim.name",
+      "victim.phone",
+      "incident.paymentMethod",
+      "incident.bankTargets[0].bank",
+      "incident.bankTargets[0].accountNumber",
+      "incident.bankTargets[0].accountHolder"
+    ],
+    "questionsHigh": [
+      "victim.name",
+      "victim.phone",
+      "incident.occurredAt",
+      "incident.lossAmount",
+      "incident.paymentMethod",
+      "incident.bankTargets[0].bank",
+      "incident.bankTargets[0].accountNumber",
+      "incident.bankTargets[0].accountHolder"
+    ],
+    "totalQuestions": 8
+  }
+}

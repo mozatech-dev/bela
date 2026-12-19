@@ -2,6 +2,8 @@
 
 > **SEMUA DATA DI SINI SINTETIS** — nama, nomor rekening, nomor telepon, email, toko, dan transaksi adalah buatan untuk pengujian. Bukan data pribadi atau transaksi asli. Setiap file JSON memiliki `"sintetis": true` dan spike menolak menjalankan fixture yang tidak berlabel sintetis.
 
+> **Sprint 1:** set kanonik 10 kasus uji untuk modul TypeScript ada di [`fixtures/cases/`](cases/) (lihat [`cases/README.md`](cases/README.md)). Folder ini mempertahankan 3 fixture + screenshot untuk spike Sprint 0.
+
 Tiga kasus uji untuk kontrak [`docs/EXTRACTION-CONTRACT.md`](../docs/EXTRACTION-CONTRACT.md) dan spike [`spikes/chat-to-json/`](../spikes/chat-to-json/):
 
 | Fixture | Fokus | Bukti | Hasil yang diharapkan |

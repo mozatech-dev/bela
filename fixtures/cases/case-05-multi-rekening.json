@@ -1,0 +1,96 @@
+{
+  "sintetis": true,
+  "label": "SINTETIS — data buatan untuk uji, bukan data asli",
+  "catatan": "Multi-rekening tujuan: dua rekening berbeda dari chat + satu bukti transfer; bankTargets berisi dua entri unik.",
+  "caseId": "case_sintetis_05",
+  "createdAt": "2026-12-19T09:00:00+07:00",
+  "referenceDate": "2026-12-19",
+  "evidence": [
+    {
+      "evidence_id": "ev_01",
+      "sumber": "screenshot_chat",
+      "storageKey": "fixture://case_sintetis_05/ev_01",
+      "mimeType": "image/png",
+      "sha256": "synthetic-sha256-case_sintetis_05-ev_01",
+      "file": null,
+      "uploadedAt": "2026-12-19T09:13:00+07:00",
+      "mock_vision": {
+        "status": "ok",
+        "lines": [
+          "Chat: Toko Sinar Jaya (Shopee)",
+          "Penjual: Transfer ke BCA 5271048392 a.n Budi Santoso ya kak."
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev_02",
+      "sumber": "screenshot_chat",
+      "storageKey": "fixture://case_sintetis_05/ev_02",
+      "mimeType": "image/png",
+      "sha256": "synthetic-sha256-case_sintetis_05-ev_02",
+      "file": null,
+      "uploadedAt": "2026-12-19T09:14:00+07:00",
+      "mock_vision": {
+        "status": "ok",
+        "lines": [
+          "Penjual: Atau ke BRI 3170098765 a.n Siti Aminah ya kak."
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev_03",
+      "sumber": "bukti_transfer",
+      "storageKey": "fixture://case_sintetis_05/ev_03",
+      "mimeType": "image/png",
+      "sha256": "synthetic-sha256-case_sintetis_05-ev_03",
+      "file": null,
+      "uploadedAt": "2026-12-19T09:15:00+07:00",
+      "mock_vision": {
+        "status": "ok",
+        "lines": [
+          "BUKTI TRANSFER SINTETIS",
+          "Tanggal: 18/12/2026 14:05 WIB",
+          "Ke Rek: 5271048392 a.n Budi Santoso",
+          "Bank Tujuan: BCA",
+          "Nominal Transfer: Rp1.500.000",
+          "Biaya admin: Rp5.000",
+          "Saldo: Rp250.000"
+        ]
+      }
+    }
+  ],
+  "harapan": {
+    "extractionStatus": "lengkap",
+    "siapGerbang1": true,
+    "nilai": {
+      "victim.name": "Rina Kartika",
+      "victim.phone": "0812-0000-0001",
+      "victim.email": "rina.sintetis@contoh.test",
+      "counterparty.sellerName": "Toko Sinar Jaya",
+      "incident.channel": "marketplace",
+      "incident.occurredAt": "2026-12-18T14:05:00+07:00",
+      "incident.lossAmount": 1500000,
+      "incident.paymentMethod": "transfer_bank",
+      "incident.bankTargets": [
+        {
+          "bank": "BCA",
+          "accountNumber": "5271048392",
+          "accountHolder": "Budi Santoso"
+        },
+        {
+          "bank": "BRI",
+          "accountNumber": "3170098765",
+          "accountHolder": "Siti Aminah"
+        }
+      ]
+    },
+    "missingFields": [],
+    "questionsHigh": [],
+    "totalQuestions": 0
+  },
+  "konteks_pelapor": {
+    "nama": "Rina Kartika",
+    "telepon": "0812-0000-0001",
+    "email": "rina.sintetis@contoh.test"
+  }
+}
