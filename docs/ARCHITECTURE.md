@@ -326,29 +326,33 @@ Aturan:
 
 ## 10. Rencana deployment publik tanpa login
 
-**Target:** URL publik HTTPS yang bisa dibuka siapa saja tanpa akun, hidup sampai **19 Jan 2027**; deploy otomatis dari `main`; reset/bersih-bersih data otomatis tiap 24 jam.
+**Target:** URL publik HTTPS yang bisa dibuka siapa saja tanpa akun, hidup sampai **19 Jan 2027**; deploy dari `main`; reset/bersih-bersih data otomatis tiap 24 jam.
 
-**Bentuk deploy (rekomendasi):** satu container aplikasi (Next.js standalone + proses worker antrean di entrypoint yang sama) + Postgres terkelola + object storage S3-compatible.
+**Keputusan owner (Sprint 1, 19–20 Des 2026): platform deployment = Railway.** Bentuk deploy: satu service aplikasi Next.js (Nixpacks, `npm run build` → `npm run start:railway`) + plugin Postgres Railway (opsional; default demo memakai repo JSON + volume) + volume Railway untuk berkas (`/data/uploads`, `BELA_STORAGE_DIR`). Tanpa secret di repo; semua kredensial di environment Railway.
 
-| Komponen | Pilihan utama | Alternatif cadangan |
+| Komponen | Pilihan utama (Railway) | Alternatif cadangan |
 |---|---|---|
-| Aplikasi | **Fly.io** (region `sin`/`sgp`), 1 mesin `shared-cpu-1x` 1 GB, auto-stop off untuk demo, health check `/api/health` | VPS kecil (mis. 1 vCPU/1 GB) + Docker Compose + Caddy (TLS otomatis) |
-| Postgres | **Neon** free tier (region Singapore) atau Fly Postgres | Postgres di VPS yang sama (Compose) |
-| Object storage | **Cloudflare R2** (S3 API, private bucket, lifecycle 1 hari) | MinIO di VPS / Supabase Storage privat |
-| SMTP (mode sandbox) | kredensial SMTP demo (mis. Resend/Mailtrap/akun demo) hanya ke alamat demo | outbox lokal (tidak mengirim keluar) saat demo offline |
-| CI/CD | GitHub Actions CI (lint/typecheck/test/build) + deploy job/steps ke Fly via token di secrets | deploy manual `fly deploy` dari mesin tim; CI tetap wajib hijau |
+| Aplikasi | **Railway** service dari repo GitHub (`railway.json`: `builder: NIXPACKS`, `buildCommand: npm run build`, `startCommand: npm run start:railway`, `healthcheckPath: /api/health`) | VPS kecil (1 vCPU/1 GB) + Docker Compose + Caddy |
+| Start | `next start -H 0.0.0.0 -p ${PORT:-3000}` (menghormati `PORT` Railway) | — |
+| Postgres | **Railway Postgres** (`DATABASE_URL`); aplikasi memilih adapter lewat `BELA_STORE=postgres` (alias `BELA_REPO_DRIVER=postgres`). Tanpa `DATABASE_URL`/mode demo memakai repo JSON di `BELA_DATA_DIR` (mis. `/data/bela`) | Neon free tier (Singapore) |
+| Object storage | **Volume Railway** di `/data/uploads` (`BELA_STORAGE_DRIVER=local`, `BELA_STORAGE_DIR=/data/uploads`); adapter `ObjectStorage` siap diganti S3-compatible | Cloudflare R2 / MinIO |
+| Migrasi & seed | `npm run db:migrate` (one-off/start; idempoten via tabel `schema_migrations`, menghormati `DATABASE_URL`, seed `laporan_demo.sql` `ON CONFLICT DO NOTHING`; no-op di mode demo) | dijalankan manual dari mesin tim |
+| SMTP (mode sandbox) | `BELA_DELIVERY_MODE=sandbox`: hanya menulis outbox/inbox demo di volume; tidak ada email ke bank asli | kredensial SMTP demo di env Railway untuk mode live |
+| Vision / tool | Default `BELA_TOOL_MODE=fixture`, `BELA_VISION_MODE=fixture` (deterministik, tanpa jaringan); mode live opsional lewat env (`WEBRISK_API_KEY`, `BELA_VISION_ENDPOINT`, `BELA_VISION_API_KEY`, `SMTP_*`) | mode `auto` dengan fallback fixture |
+| CI/CD | GitHub Actions CI (lint/typecheck/test/build); deploy Railway dari `main` (token Railway hanya di secrets/akun platform) | deploy manual `railway up` dari mesin tim |
 
 **Langkah rilis:**
-1. `Dockerfile` multi-stage (deps → build → runner `node:server.js` standalone, non-root), `fly.toml` (health check, `min_machines_running=1`, env non-rahasia).
-2. Secrets diatur di platform (bukan repo): `DATABASE_URL`, `STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY`, `SMTP_HOST/PORT/USER/PASS`, `MAIL_FROM`, `BELA_DEMO_RECIPIENT`, `WEBRISK_API_KEY`, `VISION_API_KEY`, `SESSION_SECRET`, `BELA_TOOL_MODE`, `BELA_DELIVERY_MODE`.
-3. Migrasi DB dijalankan saat rilis (`npm run db:migrate` idempoten) + seed `laporan_demo.sql`.
-4. Deploy dari `main` setelah CI hijau; smoke test publik: `GET /api/health` 200, buat insiden dengan fixture, 3 dokumen terender, tombol Setujui, mode sandbox.
-5. Cron/job di worker: pembersih retensi 24 jam (interval 15 menit), pemroses `agent_runs`, pengingat follow-up.
-6. Operasi sampai 19 Jan 2027: uptime monitor eksternal (cek `/api/health` tiap 5 menit, alert ke tim), log tanpa PII, kuota/rate limit, banner "demo — data sintetis/otomatis dihapus 24 jam", mode fixture bila API eksternal down. Anggaran: $0–10/bulan; jadwalkan review biaya/uptime tiap gate.
+1. Push `main` → Railway build (`npm run build`) → start (`npm run db:migrate && npm run start`). Healthcheck `/api/health` 200 JSON.
+2. Set variabel di Railway (bukan repo; placeholder di `.env.example`): `BELA_STORE` (`demo|postgres`), `DATABASE_URL` (bila postgres), `BELA_DATA_DIR=/data/bela`, `BELA_STORAGE_DIR=/data/uploads`, `BELA_TOOL_MODE=fixture`, `BELA_VISION_MODE=fixture`, `BELA_DELIVERY_MODE=sandbox`, `BELA_DEMO_BANK_EMAIL`, `MAIL_FROM`, `WEBRISK_API_KEY`, `BELA_VISION_ENDPOINT/API_KEY/MODEL`, `SMTP_*`, `APP_BASE_URL`. Tanpa secret di repo/CI.
+3. Attach volume Railway ke `/data`; pastikan direktori upload/data dapat ditulis; bukti & dokumen disimpan privat (tidak ada akses publik tanpa sesi).
+4. Migrasi + seed idempoten saat start (`db/migrate.mjs`); bila mode demo, step ini no-op dan aplikasi tetap jalan tanpa DB.
+5. Deploy dari `main` setelah CI hijau; smoke test publik (`scripts/smoke.mjs` QA): `GET /api/health` 200, buat insiden, unggah fixture, 6 langkah, ask-back, review 3 dokumen DRAF, Setujui, Kirim ke bank (sandbox outbox), status `terkirim`, audit, unduh FINAL.
+6. Pembersih retensi 24 jam: `npm run worker` (interval 15 menit) dan/atau cek kedaluwarsa lazily di setiap GET; hapus storage prefix + record.
+7. Operasi sampai 19 Jan 2027: uptime monitor eksternal (cek `/api/health` tiap 5 menit, alert ke tim), log tanpa PII, rate limit, banner "demo — data sintetis/otomatis dihapus 24 jam", mode fixture bila API eksternal down. Anggaran: $0–10/bulan; review biaya/uptime tiap gate.
 
-**Alternatif tanpa layanan terkelola (cadangan):** satu VPS + Docker Compose (`app`, `postgres`, `minio`, `caddy`) — semua di satu mesin; tetap URL HTTPS publik, tanpa login, retensi sama. Dipilih bila layanan terkelola bermasalah atau tim butuh kontrol penuh saat demo.
+**Alternatif tanpa layanan terkelola (cadangan):** satu VPS + Docker Compose (`app`, `postgres`, `minio`, `caddy`) — tetap URL HTTPS publik, tanpa login, retensi sama.
 
-**Variabel lingkungan (`.env.example`, tanpa nilai rahasia):** `DATABASE_URL`, `STORAGE_*`, `SESSION_SECRET`, `BELA_TOOL_MODE`, `BELA_DELIVERY_MODE`, `SMTP_*`, `MAIL_FROM`, `BELA_DEMO_RECIPIENT`, `VISION_API_KEY`, `WEBRISK_API_KEY`, `APP_BASE_URL`, `NEXT_PUBLIC_APP_NAME`.
+**Variabel lingkungan (`.env.example`, tanpa nilai rahasia):** `PORT`, `APP_BASE_URL`, `BELA_STORE`, `BELA_REPO_DRIVER`, `DATABASE_URL`, `BELA_DATA_DIR`, `BELA_STORAGE_DRIVER`, `BELA_STORAGE_DIR`, `BELA_TOOL_MODE`, `BELA_VISION_MODE`, `BELA_VISION_ENDPOINT`, `BELA_VISION_API_KEY`, `BELA_VISION_MODEL`, `BELA_VISION_TIMEOUT_MS`, `BELA_FIXTURE_CASES_DIR`, `BELA_DELIVERY_MODE`, `BELA_DEMO_BANK_EMAIL`, `MAIL_FROM`, `BELA_FOLLOWUP_CHANNEL`, `BELA_RATE_LIMIT`, `WEBRISK_API_KEY`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `NEXT_PUBLIC_APP_NAME`.
 
 ---
 
@@ -382,7 +386,7 @@ Aturan:
 ## 13. Keputusan yang perlu dikonfirmasi di G1
 
 1. Kontrak `ReportDraft` v1.0 sudah terbit di [`EXTRACTION-CONTRACT.md`](EXTRACTION-CONTRACT.md); `src/lib/contracts/report.ts` dan `facts.path` mengikuti kontrak tersebut. Perlu konfirmasi final di G1 hanya untuk pemetaan label verifikasi UI (`UX-FLOW.md`) ke status kontrak.
-2. Platform deployment final (Fly.io + Neon/R2 vs VPS Compose) dan siapa memegang akun/secrets (tidak masuk repo).
+2. Platform deployment final sudah dipilih owner: **Railway** (dengan volume untuk storage; Postgres Railway opsional). Akun/secrets dipegang pemilik, tidak masuk repo.
 3. Apakah `smtp.send` demo mengirim ke inbox demo tim (sandbox) atau hanya outbox lokal.
 4. Bentuk retensi audit: ikut hapus dengan insiden (usul backend) vs anonimisasi metadata.
 5. Daftar field wajib final untuk memblokir Gerbang 2 (usul §6 SPEC).

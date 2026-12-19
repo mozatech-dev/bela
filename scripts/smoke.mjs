@@ -526,6 +526,11 @@ async function main() {
       const deliver = await client.json("POST", `/api/incidents/${encodeURIComponent(context.incidentId)}/deliver`, { json: {} });
       expect(GUARD_REJECT.has(deliver.status),
         `POST deliver sebelum Setujui harus 4xx guard, dapat ${deliver.status}: ${short(deliver.text)}`);
+      const errCode = deliver.data?.error?.code ?? deliver.data?.code;
+      if (errCode) {
+        expect(["APPROVAL_REQUIRED", "ILLEGAL_TRANSITION", "FORBIDDEN", "GATE1_NOT_PASSED", "VALIDATION_ERROR"]
+          .includes(String(errCode)), `kode error deliver sebelum Setujui=${errCode}`);
+      }
       const after = await getState();
       expect(getStatus(after) === "menunggu", `status berubah jadi ${getStatus(after)} setelah deliver ditolak`);
       expect(getDelivery(after)?.status !== "terkirim", "pengiriman.status terkirim sebelum Setujui");
@@ -533,7 +538,7 @@ async function main() {
       expect(!/delivery\.sent/i.test(auditPre), "audit memuat delivery.sent sebelum Setujui");
       expect(!/smtp\.send/i.test(auditPre), "audit memuat smtp.send sebelum Setujui");
       const docId = getDocId(draftDocs[0]);
-      const dl = await client.raw("GET", `/api/incidents/${encodeURIComponent(context.incidentId)}/documents/${encodeURIComponent(docId)}/download?watermark=FINAL`);
+      const dl = await client.raw("GET", `/api/incidents/${encodeURIComponent(context.incidentId)}/documents/${encodeURIComponent(docId)}/download?version=final`);
       if (dl.status === 200) {
         const buf = Buffer.from(await dl.arrayBuffer());
         const textish = buf.toString("latin1");
@@ -674,15 +679,18 @@ async function main() {
       }
       // unduh dokumen final setelah approval
       const docId = getDocId(getDocs(state)[0]);
-      let dl = await client.raw("GET", `/api/incidents/${encodeURIComponent(context.incidentId)}/documents/${encodeURIComponent(docId)}/download`);
+      let dl = await client.raw("GET", `/api/incidents/${encodeURIComponent(context.incidentId)}/documents/${encodeURIComponent(docId)}/download?version=final`);
       if (dl.status !== 200) {
-        dl = await client.raw("GET", `/api/incidents/${encodeURIComponent(context.incidentId)}/documents/${encodeURIComponent(docId)}/download?watermark=FINAL`);
+        dl = await client.raw("GET", `/api/incidents/${encodeURIComponent(context.incidentId)}/documents/${encodeURIComponent(docId)}/download`);
       }
       expect(dl.status === 200, `unduh dokumen final status ${dl.status}`);
       const buf = Buffer.from(await dl.arrayBuffer());
       expect(buf.length > 100, "PDF final kosong/terlalu kecil");
       const reqHash = crypto.createHash("sha256").update(buf).digest("hex");
       const expected = getDocHash(getDocs(state)[0]);
+      if (expected) {
+        expect(reqHash === String(expected), `SHA-256 PDF final (${reqHash.slice(0, 12)}…) tidak cocok dengan hash dokumen (${String(expected).slice(0, 12)}…)`);
+      }
       return `status=terkirim; messageId=${msgId ?? "via audit"}; pdf=${buf.length}B sha256=${reqHash.slice(0, 12)}… expected=${expected ? String(expected).slice(0, 12) : "?"}`;
     });
 
