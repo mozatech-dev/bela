@@ -327,8 +327,8 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 │ h1  Periksa berkas laporan                                │  PANEL KANAN (sticky, 340px)    │
 │     Semua dokumen adalah draft untuk diperiksa sebelum    │                                 │
 │     lapor. Belum ada yang dikirim ke bank atau portal.    │  ┌─ GERBANG 1 · Validasi fakta ┐ │
-│                                                           │  │ [✓] 9 dari 9 field wajib    │ │
-│ ┌─ Pelapor, penjual & rekening tujuan ──────────────────┐ │  │     sudah diperiksa         │ │
+│                                                           │  │ [✓] 9 dari 9 field wajib siap │ │
+│ ┌─ Pelapor, penjual & rekening tujuan ──────────────────┐ │  │     siap diproses           │ │
 │ │ Nama pelapor         Rina W.                          │ │  │ [✓] 2 field dikoreksi       │ │
 │ │                      Keyakinan 99% (Tinggi)           │ │  └─────────────────────────────┘ │
 │ │                      [FileSearch] Isian awal · 2      │ │  ┌─ DOKUMEN · 3 draf siap ─────┐ │
@@ -381,11 +381,12 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 ### 7.2 Baris field (anatomi + state)
 
 ```
- Normal (terverifikasi parser)
+ Normal (status perlu_dicek · Keyakinan tinggi · badge terpisah "Terbaca otomatis")
  ┌────────────────────────────────────────────────────────────────────────────┐
  │ Nominal                                         [ Ubah ]                   │
  │ Rp18.500.000                                                               │
- │ Keyakinan 99% (Tinggi)   [FileSearch] Bukti transfer · 14 Des 2026 19:42  │
+ │ Keyakinan 99% (Tinggi) · [Perlu dicek] · [Terbaca otomatis]               │
+ │ [FileSearch] Bukti transfer · 14 Des 2026 19:42                            │
  └────────────────────────────────────────────────────────────────────────────┘
 
  Keyakinan rendah — wajib dikonfirmasi (Gerbang 1)
@@ -408,7 +409,7 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
  └────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- Setiap baris field: label 14/500 `--ink-2`, nilai 16/400 `--ink`, confidence + chip sumber di baris metadata, tombol `Ubah` (ghost) di kanan. Wireframe di atas meringkas sebagian baris; implementasi menampilkan 9 field wajib `docs/EXTRACTION-CONTRACT.md` §4 (termasuk telepon pelapor, nama penjual/akun, metode pembayaran) + kronologi singkat + temuan.
+- Setiap baris field: label 14/500 `--ink-2`, nilai 16/400 `--ink`, confidence + status verifikasi (`perlu_dicek` untuk semua field `belum_diverifikasi`, badge "Terbaca otomatis" terpisah bila hasil parser; `terverifikasi` hanya setelah dikonfirmasi manusia) + chip sumber di baris metadata, tombol `Ubah` (ghost) di kanan. Wireframe di atas meringkas sebagian baris; implementasi menampilkan 9 field wajib `docs/EXTRACTION-CONTRACT.md` §4 (termasuk telepon pelapor, nama penjual/akun, metode pembayaran) + kronologi singkat + temuan.
 - Input edit memiliki label programatik, `aria-describedby` untuk pesan bantuan/error, dan tombol `Simpan koreksi` primer-kecil + `Batal`.
 - Validasi: rekening hanya angka (6–20 digit), nominal > 0, tanggal valid; error inline `CircleAlert` + saran.
  Field `belum_ada`: tampil dengan latar `#FDF3DC` tipis, teks "Belum ada — jawab pertanyaan atau tambah bukti", tombol `Tambah bukti` / `Lihat pertanyaan`.
@@ -434,7 +435,7 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 │ ...konten field, dokumen, KTP diblur... │
 │                                         │
 ├─────────────────────────────────────────┤
-│ Gerbang 1: 9 dari 9 field diperiksa  ✓  │
+│ Gerbang 1: 9 dari 9 field siap  ✓       │
 │ ([[ Setujui ]])                         │
 │ Belum ada yang dikirim. Setujui         │
 │ mengunci berkas; kirim langkah terpisah.│
@@ -442,7 +443,7 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 ```
 
 - Menempel di bawah (`position: sticky; bottom: 0`), latar `--surface`, garis atas `--line`, padding bawah `env(safe-area-inset-bottom)`.
-- Bila Gerbang 1 belum lulus: tombol nonaktif (`aria-disabled`), teks bantuan spesifik: "Setujui aktif setelah 2 field wajib diperiksa: Nama pemilik rekening, Tanggal transfer."; tombol `[Lihat field yang tersisa]` menggulir dan memfokuskan field pertama yang belum selesai.
+- Bila Gerbang 1 belum lulus: tombol nonaktif (`aria-disabled`), teks bantuan spesifik: "Setujui aktif setelah 2 field wajib siap: Nama pemilik rekening, Tanggal transfer."; tombol `[Lihat field yang tersisa]` menggulir dan memfokuskan field pertama yang belum selesai. Field `perlu_dicek` berkeyakinan Tinggi/Sedang tidak dihitung sebagai penghalang.
 - `scroll-padding-bottom` ≥ tinggi action bar agar field terakhir tidak tertutup saat difokus.
 
 ### 7.5 Dialog konfirmasi Gerbang 2 (`Setujui`)

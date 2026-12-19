@@ -52,7 +52,8 @@ Semua data contoh di dokumen ini **sintetis**.
     └──────► memeriksa ◄────┘        LAYAR REVIEW
                                     GERBANG 1 — validasi fakta
                                     (edit field, confidence, sumber)
-                                             │ semua field wajib selesai
+                                             │ Gerbang 1 lulus (siapGerbang1
+                                             │ + tidak ada pertanyaan tinggi)
                                              ▼
                                     GERBANG 2 — tombol [ Setujui ]
                                     dialog konfirmasi isi yang dikunci
@@ -130,7 +131,7 @@ Label status selalu **ikon + teks**, tidak pernah warna saja (WCAG 1.4.1).
 | `memeriksa` | `menunggu` (menunggu persetujuan) | 6 langkah selesai dan 3 dokumen berstatus `siap` | Tidak ada field wajib yang kosong tanpa penanda; minimal 3 dokumen untuk kasus standar | Timer **berhenti**; event `berhenti_untuk_manusia` tercatat |
 | `memeriksa` | `menunggu` (terhenti) | Satu tool/langkah gagal | Error tercatat apa adanya | Banner error + tombol `Coba lagi`; tidak ada hasil palsu |
 | `menunggu` (terhenti) | `memeriksa` | Korban menekan `Coba lagi` | — | Percobaan ke-*n* tercatat; timer tetap jalan |
-| `menunggu` (menunggu persetujuan) | `disetujui` | Korban menekan **Setujui** di dialog konfirmasi | **Gerbang 1 lulus**: semua field wajib `terverifikasi`/`dikoreksi_manusia`; semua dokumen `siap` dan bukan `usang` | Status `disetujui`; field terkunci; hash + versi berkas, waktu, id sesi, isi persetujuan tercatat di audit |
+| `menunggu` (menunggu persetujuan) | `disetujui` | Korban menekan **Setujui** di dialog konfirmasi | **Gerbang 1 lulus** (`kelengkapan.siapGerbang1`): tidak ada field wajib `belum_ada`/`konflik`; semua field wajib < 70% dan `konflik` sudah dikonfirmasi/dikoreksi manusia; tidak ada pertanyaan prioritas `tinggi` terbuka. Field `belum_diverifikasi` berkeyakinan Tinggi/Sedang boleh tetap `perlu_dicek` dan tidak memblokir. Semua dokumen `siap` dan bukan `usang` | Status `disetujui`; field terkunci; hash + versi berkas, waktu, id sesi, isi persetujuan tercatat di audit |
 | `disetujui` | `menunggu` (menunggu persetujuan) | Korban memilih `Batalkan persetujuan` (hanya sebelum terkirim) | Belum ada pengiriman sukses | Kunci dilepas; pembatalan tercatat di audit; dokumen tetap ada |
 | `disetujui` | `terkirim` | Korban menekan **Kirim ke bank** lalu mengonfirmasi; `smtp.send` sukses | Sudah disetujui; belum pernah terkirim | `smtp.send` sukses → event `kirim`; `calendar.schedule` dijalankan; id pesan tercatat; layar hasil |
 | `disetujui` | `disetujui` | `smtp.send` gagal | — | Tetap `disetujui`; error jujur; tombol `Coba kirim lagi`; tidak ada klaim terkirim |
@@ -154,16 +155,16 @@ Guard yang tidak boleh dilanggar (diuji di `TEST-PLAN.md` E05, E06, E08):
 
 - **Tempat:** layar review (wireframe R6).
 - **Yang terlihat per field:** label awam, nilai, **skor keyakinan** (`Tinggi` ≥ 85% · `Sedang` 70–84% · `Rendah` < 70% — angka dan label ditampilkan; ambang mengikuti `docs/EXTRACTION-CONTRACT.md` §3.5), chip **sumber** (bukti mana, mis. "Bukti transfer · 14/12/2026 19:42"), dan status verifikasi field.
-- **Status verifikasi field (label UI):** `belum_ada` · `perlu_dicek` · `konflik` (dua sumber berbeda, mis. nominal transfer vs mutasi) · `terverifikasi` (parser deterministik atau ditinjau manusia) · `dikoreksi_manusia`. Pemetaan dari status kontrak Backend/AI (`belum_ada` · `belum_diverifikasi` · `terkonfirmasi` · `dikoreksi` · `konflik`, lihat `docs/EXTRACTION-CONTRACT.md` §1 butir 5 dan `docs/SPEC.md` §8) dilakukan di lapisan API/UI.
+- **Status verifikasi field (label UI) dan pemetaannya dari kontrak** (`EXTRACTION-CONTRACT.md` §3.6; `verification` → `statusUI`): `belum_ada` → `belum_ada`; `belum_diverifikasi` (semua confidence, termasuk ≥ 85%) → `perlu_dicek`; `terkonfirmasi` → `terverifikasi` (hanya setelah manusia mengonfirmasi di Gerbang 1, nilai `1.0`); `dikoreksi` → `dikoreksi_manusia`; `konflik` → `konflik` (dua sumber berbeda, mis. nominal transfer vs mutasi). Label keyakinan `Tinggi`/`Sedang`/`Rendah` tetap ditampilkan terpisah dari status; badge **"Terbaca otomatis / parser deterministik"** boleh tampil sebagai badge terpisah untuk nilai hasil parser, tanpa mengubah status `perlu_dicek`. Pemetaan dilakukan di lapisan API/UI.
 - **Yang bisa dilakukan korban:** mengedit nilai apa pun secara inline (teks, nominal, rekening, bank, tanggal/waktu, nama penjual, telepon, kronologi ringkas); mengembalikan ke nilai ekstraksi; membuka bukti sumber dengan sorotan; mengonfirmasi field berkeyakinan rendah (`Ya, ini benar`); memilih nilai yang benar pada field `konflik` (kedua nilai ditampilkan berdampingan dengan sumbernya); menambah bukti; menghapus bukti yang salah unggah.
-- **Aturan lulus:**
-  1. Semua field **wajib** berstatus `terverifikasi` atau `dikoreksi_manusia` (tidak ada `belum_ada` / `perlu_dicek`).
-  2. Setiap field berkeyakinan `Rendah` (< 70%) atau berkeyakinan `null` harus dikonfirmasi atau dikoreksi manusia secara eksplisit.
-  3. Tidak ada field `konflik` yang belum dipilih manusia; agen tidak pernah memilih otomatis.
-  4. Tidak ada pertanyaan terbuka berprioritas `tinggi` (selaras `kelengkapan.siapGerbang1` di `docs/EXTRACTION-CONTRACT.md` §3.3).
+- **Aturan lulus (selaras `kelengkapan.siapGerbang1`, `EXTRACTION-CONTRACT.md` §4):**
+  1. Tidak ada field **wajib** berstatus `belum_ada` atau `konflik` yang belum diselesaikan manusia.
+  2. Tidak ada pertanyaan terbuka berprioritas `tinggi` (selaras `kelengkapan.siapGerbang1` di `docs/EXTRACTION-CONTRACT.md` §3.3 & §4).
+  3. Setiap field wajib berkeyakinan `Rendah` (< 70%) atau `null`, serta setiap field `konflik`, sudah dikonfirmasi atau dikoreksi manusia secara eksplisit.
+  4. Field wajib `belum_diverifikasi` berkeyakinan `Tinggi` (≥ 85%) atau `Sedang` (70–84%) **boleh tetap berstatus `perlu_dicek` dan tidak memblokir Gerbang 1**; nilainya layak dipakai sebagai kandidat dan tetap bisa dikoreksi kapan pun sebelum Setujui. Status `terverifikasi` hanya untuk field `terkonfirmasi` (`1.0`).
   5. Setiap koreksi memicu render ulang dokumen (`pdf.render`); dokumen lama ditandai `usang` sampai render selesai. Ada penanda "Dokumen diperbarui · 10:42" dan korban bisa melihat pratinjau versi terbaru.
 - **Pratinjau vs final:** sebelum **Setujui**, dokumen adalah pratinjau ber-watermark **`DRAF — BELUM DISETUJUI`**; unduhan hanya versi draf ber-watermark, dan tidak ada berkas final yang bisa dikirim. Setelah **Setujui**, sistem merender versi final dari snapshot yang disetujui dan tombol unduh/kirim final terbuka. Semua tombol yang memicu render ulang memakai label "Merakit ulang draf…".
-- **Penanda progres:** "Gerbang 1 · Validasi fakta — 7 dari 9 field wajib diperiksa". Tombol **Setujui** nonaktif dengan teks bantuan yang menyebut field yang tertinggal (bukan kunci tanpa alasan).
+- **Penanda progres:** "Gerbang 1 · Validasi fakta — 7 dari 9 field wajib siap; 0 pertanyaan tinggi terbuka". Tombol **Setujui** nonaktif dengan teks bantuan yang menyebut field/pertanyaan yang tertinggal (bukan kunci tanpa alasan); field `perlu_dicek` berkeyakinan Tinggi/Sedang tidak dihitung sebagai penghalang.
 - **Field contoh (sintetis, mengikuti 9 field wajib `EXTRACTION-CONTRACT.md` §4):** nama pelapor (Rina W.), telepon pelapor (0812••••3456), nama penjual/akun (toko-style-id), tanggal & jam kejadian (`14 Des 2026 · 19:42 WIB`), nominal (`Rp18.500.000`), metode pembayaran (transfer bank), bank tujuan (`BCA`), nomor rekening tujuan (ditampilkan termask `8830••••429` di UI, lengkap hanya di dokumen), nama pemilik rekening (`Budi S.`); ditambah turunan kronologi singkat dan bukti transaksi yang terlampir.
 
 ### 4.2 Gerbang 2 — Persetujuan kirim
@@ -321,13 +322,172 @@ Semua pesan error: **apa yang gagal · apakah ada data hilang · langkah berikut
 
 ---
 
-## 10. Kontrak Data UI (usulan untuk G1)
+## 10. Kontrak Data UI (final — selaras `ReportDraft` v1.0)
 
-Kontrak ini adalah **kebutuhan UI** terhadap bentuk laporan/insiden. Nama field final disepakati di G1 bersama `docs/SPEC.md` (BELA Backend) dan `docs/EXTRACTION-CONTRACT.md` (BELA AI); makna dan guard di bawah tidak berubah. Contoh nilai sintetis.
+Status: **dikunci di G1 (21 Des 2026)**. Bentuk data laporan mengikuti sumber kebenaran [`docs/EXTRACTION-CONTRACT.md`](EXTRACTION-CONTRACT.md) **v1.0** (`ReportDraft`, JSON Schema `spikes/chat-to-json/schema/laporan.schema.json`, fixture sintetis). Amplop insiden (status, timer, gerbang, dokumen, pengiriman) mengikuti [`docs/SPEC.md`](SPEC.md) dan [`docs/ARCHITECTURE.md`](ARCHITECTURE.md). UI **tidak menyimpan salinan field laporan terpisah**: baris field, label awam, dan penanda tampilan diturunkan dari `laporan` (`ReportDraft`) + peta label di UI. Contoh nilai sintetis.
+
+### 10.1 `ReportDraft` v1.0 (ringkas, mengikat)
 
 ```ts
 type StatusInsiden = 'menunggu' | 'memeriksa' | 'disetujui' | 'terkirim';
 
+type FieldSource = 'screenshot_chat' | 'bukti_transfer' | 'mutasi' | 'user_input';
+
+type VerificationStatus =
+  | 'belum_ada'          // value null; belum ditemukan di bukti
+  | 'belum_diverifikasi' // hasil ekstraksi, menunggu Gerbang 1
+  | 'terkonfirmasi'      // ditulis backend dari Gerbang 1
+  | 'dikoreksi'          // ditulis backend dari Gerbang 1
+  | 'konflik';           // bukti bertabrakan; value null + options
+
+type FieldPath =
+  | 'victim.name' | 'victim.phone' | 'victim.email'
+  | 'counterparty.sellerName' | 'counterparty.platform'
+  | 'incident.occurredAt' | 'incident.lossAmount' | 'incident.paymentMethod'
+  | 'incident.bankTargets[0].bank' | 'incident.bankTargets[0].accountNumber'
+  | 'incident.bankTargets[0].accountHolder'
+  | 'incident.channel' | 'incident.modus' | 'incident.referenceNumber';
+
+interface ExtractedField<T> {
+  value: T | null;
+  raw: string | null;            // kutipan teks bukti; null jika value null
+  confidence: number;            // 0..1
+  source: FieldSource | null;    // null jika value null
+  evidenceId: string | null;     // bukti utama; = elemen pertama evidenceIds
+  evidenceIds: string[];         // semua bukti pendukung
+  verification: VerificationStatus;
+  warning?: string | null;
+  note?: string | null;
+  options?: Array<string | number | { bank: string; accountNumber: string; accountHolder: string | null }>; // hanya saat konflik
+}
+
+interface ReportTimelineEvent {   // kronologi kejadian (ditampilkan di layar review)
+  at: string | null;              // ISO-8601; event tanpa waktu di akhir
+  label: string;
+  detail: string;
+  source: FieldSource;
+  evidenceId: string | null;
+  confidence: number;
+}
+
+interface OpenQuestion {
+  id: string;                     // mis. 'q_01'
+  field: FieldPath;
+  question: string;               // Bahasa Indonesia awam, spesifik
+  reason: string;                 // mis. 'tidak ditemukan di bukti' / 'konflik nilai di bukti'
+  priority: 'tinggi' | 'sedang' | 'rendah'; // 'tinggi' = ask-back/blocker
+  options?: Array<string | number | { bank: string; accountNumber: string; accountHolder: string | null }>;
+}
+
+interface Kelengkapan {
+  wajibTerisi: string[];          // path wajib yang value-nya ada
+  wajibKosong: string[];
+  wajibKonflik: string[];
+  persenWajib: number;
+  siapGerbang1: boolean;          // true bila tidak ada wajib kosong/konflik & tidak ada pertanyaan prioritas tinggi
+}
+
+interface ReportEvidence {
+  id: string;                     // 'ev_01', ...
+  kind: 'screenshot_chat' | 'bukti_transfer' | 'mutasi' | 'tautan';
+  fileName: string | null;
+  uploadedAt: string | null;
+  extractionMode: 'vision_llm' | 'mock_vision' | 'fallback_deterministic' | 'gagal';
+  ok: boolean;
+  lineCount: number;
+}
+
+interface ReportExtraction {
+  mode: 'vision_llm' | 'mock_vision' | 'fallback_deterministic' | 'gagal';
+  modesUsed: string[];
+  tool: string;
+  providerLabel: string;
+  status: 'lengkap' | 'sebagian' | 'gagal';
+  attempts: unknown[];
+  errors: string[];
+  warnings: string[];
+}
+
+interface ReportDraft {
+  schemaVersion: '1.0';
+  caseId: string;                 // = Insiden.id
+  createdAt: string | null;
+  sintetis: true;
+  label: string;                  // "SINTETIS — data buatan untuk uji, bukan data asli"
+  incidentStatus: StatusInsiden;  // ekstraktor selalu 'menunggu'; transisi milik backend
+  extraction: ReportExtraction;
+  evidence: ReportEvidence[];
+  victim: {
+    name: ExtractedField<string>;
+    phone: ExtractedField<string>;
+    email: ExtractedField<string>; // opsional
+  };
+  incident: {
+    occurredAt: ExtractedField<string>;        // ISO-8601; +07:00 bila jam ada
+    channel: ExtractedField<string>;           // marketplace | whatsapp | instagram | facebook | telegram | lainnya
+    modus: ExtractedField<string>;             // ekstraktor selalu null; diisi orkestrator/Gerbang 1
+    lossAmount: ExtractedField<number>;        // rupiah bulat
+    paymentMethod: ExtractedField<'transfer_bank' | 'ewallet' | 'qris'>;
+    referenceNumber: ExtractedField<string>;   // opsional
+    bankTargets: ExtractedField<Array<{ bank: string; accountNumber: string; accountHolder: string | null }>>;
+  };
+  counterparty: {
+    sellerName: ExtractedField<string>;
+    platform: ExtractedField<string>;
+    domains: string[];
+    urls: string[];
+    phones: string[];
+  };
+  timeline: ReportTimelineEvent[];
+  missingFields: string[];        // path wajib yang value-nya null (kosong atau konflik)
+  openQuestions: OpenQuestion[];
+  kelengkapan: Kelengkapan;
+}
+```
+
+**Field wajib (9 path, `EXTRACTION-CONTRACT.md` §4):** `victim.name`, `victim.phone`, `counterparty.sellerName`, `incident.occurredAt`, `incident.lossAmount`, `incident.paymentMethod`, `incident.bankTargets[0].bank`, `incident.bankTargets[0].accountNumber`, `incident.bankTargets[0].accountHolder`. Opsional: `victim.email`, `counterparty.platform`, `incident.referenceNumber`, `incident.channel`, `incident.modus`, `counterparty.domains/urls/phones`.
+
+**Ambang keyakinan (mengikat):** `Tinggi` ≥ 85% (`>= 0.85`) · `Sedang` 70–84% (`0.70–0.84`) · `Rendah` < 70% (`< 0.70`, termasuk `0.0`/`null`). Ekstraksi otomatis tidak pernah mengeluarkan `1.0`; nilai `1.0`/`terkonfirmasi` hanya dari Gerbang 1.
+
+### 10.2 Tampilan field di UI (turunan dari `ReportDraft`, tidak disimpan terpisah)
+
+```ts
+type StatusFieldUI = 'belum_ada' | 'perlu_dicek' | 'konflik' | 'terverifikasi' | 'dikoreksi_manusia';
+type TingkatUI = 'tinggi' | 'sedang' | 'rendah' | null;
+
+interface BarisField {            // view-model per baris di layar review
+  path: FieldPath;                // kunci stabil, mis. 'incident.lossAmount'
+  label: string;                  // label awam Indonesia (peta di UI)
+  grup: 'pelapor' | 'penjual' | 'transaksi' | 'rekening_tujuan' | 'opsional';
+  tipe: 'teks' | 'nominal' | 'rekening' | 'tanggal' | 'telepon' | 'pilihan' | 'url';
+  wajib: boolean;                 // true untuk 9 path wajib
+  field: ExtractedField<unknown>; // nilai mentah dari ReportDraft
+  tingkat: TingkatUI;             // turunan confidence: >=0.85 tinggi; 0.70-0.84 sedang; <0.70 rendah
+  statusUI: StatusFieldUI;        // pemetaan §10.3; belum_diverifikasi -> perlu_dicek untuk SEMUA confidence
+  badgeKeyakinan?: 'terbaca_otomatis' | null; // badge terpisah utk hasil parser deterministik; tidak mengubah statusUI
+  bisaDiedit: true;               // semua field bisa dikoreksi di Gerbang 1, termasuk yang berkeyakinan Tinggi
+}
+```
+
+### 10.3 Pemetaan status verifikasi → label UI
+
+| `verification` (kontrak) | `confidence` | `statusUI` (label tampilan) | `tingkat` | Perilaku Gerbang 1 |
+|---|---|---|---|---|
+| `belum_ada` | `0.0` | `belum_ada` ("Belum ada") | `null` | Wajib → pertanyaan `tinggi`; memblokir Gerbang 1 |
+| `belum_diverifikasi` | ≥ 0.85 | `perlu_dicek` ("Perlu dicek"; badge terpisah "Terbaca otomatis / parser deterministik" bila hasil parser) | `tinggi` | **Tidak memblokir Gerbang 1**; nilai kandidat layak pakai; tetap bisa dikoreksi. Bukan `terverifikasi` |
+| `belum_diverifikasi` | 0.70–0.84 | `perlu_dicek` ("Perlu dicek") | `sedang` | Disorot di Gerbang 1; **tidak memblokir** (tidak memicu pertanyaan `tinggi`); tetap bisa dikoreksi |
+| `belum_diverifikasi` | < 0.70 | `perlu_dicek` ("Perlu dikonfirmasi") | `rendah` | Wajib dikonfirmasi/dikoreksi manusia; field wajib memicu pertanyaan `tinggi` dan memblokir sampai selesai |
+| `konflik` | `0.0` | `konflik` ("Perlu Anda pilih") | `null` | `options` ditampilkan berdampingan; manusia memilih; memblokir Gerbang 1 |
+| `terkonfirmasi` | `1.0` | `terverifikasi` ("Sudah Anda konfirmasi") | `tinggi` | Ditulis backend dari Gerbang 1; **satu-satunya sumber `terverifikasi`** |
+| `dikoreksi` | `1.0` | `dikoreksi_manusia` ("Anda koreksi") | `tinggi` | Ditulis backend dari Gerbang 1; nilai lama/baru di audit |
+
+**Aturan pemetaan (EXTRACTION-CONTRACT §3.6):** `belum_diverifikasi` **selalu** dipetakan ke `perlu_dicek`, untuk semua confidence termasuk ≥ 0.85. Label keyakinan `Tinggi`/`Sedang`/`Rendah` ditampilkan terpisah; badge "Terbaca otomatis / parser deterministik" boleh tampil sebagai badge terpisah. `terverifikasi` hanya untuk `terkonfirmasi` (`1.0`), `dikoreksi_manusia` untuk `dikoreksi`, `konflik` untuk `konflik`, `belum_ada` untuk `belum_ada`.
+
+Nilai kosong selalu `value: null` + `raw: null` + `source: null` (tidak pernah string kosong/pengganti); chip sumber diturunkan dari `source`, `evidenceId`, `evidenceIds`, `raw`.
+
+### 10.4 Amplop insiden & state UI (dari backend)
+
+```ts
 type SubStatus =
   | 'menunggu_bukti'
   | 'menunggu_jawaban'
@@ -336,51 +496,29 @@ type SubStatus =
   | 'siap_dikirim'
   | 'sedang_mengirim';
 
-type JenisBukti = 'screenshot_chat' | 'bukti_transfer' | 'mutasi' | 'tautan' | 'ktp' | 'lainnya';
+type JenisBuktiUI = ReportEvidence['kind'] | 'ktp' | 'lainnya'; // 'ktp' = tambahan amplop UI, tidak masuk evidence ekstraksi
 type StatusBukti = 'mengunggah' | 'diproses' | 'selesai' | 'gagal' | 'duplikat';
 
-type StatusField =
-  | 'belum_ada'            // tidak ditemukan di bukti
-  | 'perlu_dicek'          // confidence rendah / ambigu, wajib dikonfirmasi manusia
-  | 'konflik'              // dua sumber berbeda; manusia wajib memilih
-  | 'terverifikasi'        // parser deterministik atau ditinjau manusia
-  | 'dikoreksi_manusia';   // nilai diubah oleh korban
-
-type TingkatKeyakinan = 'tinggi' | 'sedang' | 'rendah'; // tinggi >=85, sedang 60-84, rendah <60
-
-interface FieldLaporan {
-  key: string;                 // mis. 'nominal', 'rekening_tujuan', 'tanggal_transfer'
-  label: string;               // label awam Indonesia
-  grup: 'terlapor' | 'transaksi' | 'kronologi' | 'identitas';
-  tipe: 'teks' | 'nominal' | 'rekening' | 'tanggal' | 'waktu' | 'url' | 'pilihan';
-  nilai: string | number | null;
-  nilaiEkstraksi: string | number | null;   // untuk 'kembalikan ke nilai ekstraksi'
-  wajib: boolean;
-  bisaDiedit: boolean;
-  confidence: { skor: number; tingkat: TingkatKeyakinan; alasan?: string } | null;
-  status: StatusField;
-  sumber: { buktiId: string; lokasi: string; kutipan?: string } | null; // lokasi = area/halaman
-  olehManusia: boolean;
-}
-
-interface Bukti {
-  id: string;
-  jenis: JenisBukti;
-  namaFile: string;
+interface BuktiUI {
+  id: string;                     // = ReportEvidence.id
+  kind: JenisBuktiUI;
+  fileName: string | null;
+  uploadedAt: string | null;
+  extractionMode?: ReportEvidence['extractionMode'];
+  ok?: boolean;
+  lineCount?: number;
   ukuranByte: number;
   mime: string;
-  status: StatusBukti;
-  thumbnailUrl: string | null;   // untuk KTP: sudah terblur (server-side)
-  diblur: boolean;               // true untuk KTP
+  statusUnggah: StatusBukti;
+  thumbnailUrl: string | null;    // KTP: derivatif terblur server-side (bukan file asli)
+  diblur: boolean;                // true untuk KTP
   duplikatDari?: string;
-  jumlahFieldTerekstrak?: number;
   error?: string;
-  diunggahPada: string;          // ISO-8601
 }
 
 type StatusLangkah = 'menunggu' | 'berjalan' | 'selesai' | 'sebagian' | 'gagal' | 'dilewati';
 
-interface EventTimeline {
+interface EventAgen {             // jejak agen 6 langkah + event; beda dari laporan.timeline (kronologi kejadian)
   id: string;
   langkah: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7; // 1-6 = langkah agen; 0 = unggah; 7 = gerbang/kirim
   jenis: 'unggah' | 'langkah' | 'tool' | 'tanya' | 'jawab' | 'gerbang' | 'kirim' | 'galat';
@@ -401,53 +539,61 @@ interface TemuanLawanTransaksi {
   statusRingkas: 'lengkap' | 'sebagian' | 'gagal';
 }
 
-type JenisDokumen = 'form_iasc' | 'surat_bank' | 'aduan_cekrekening' | 'draft_lp';
+type DocType = 'form_iasc' | 'surat_bank' | 'aduan_cekrekening' | 'draft_lp'; // = docType ARCHITECTURE/SPEC
 type StatusDokumen = 'belum_ada' | 'draft' | 'siap' | 'usang' | 'final'; // 'siap' = draf ber-watermark; 'final' = setelah Setujui
 
 interface Dokumen {
-  id: string;
-  jenis: JenisDokumen;
-  judul: string;                 // mis. "Form IASC — Rekening BCA 8830••••429"
-  rekeningTujuan?: string;       // untuk Form IASC per rekening
+  id: string;                     // documentId
+  docType: DocType;
+  judul: string;                  // mis. "Form IASC — Rekening BCA 8830••••429"
+  rekeningTujuan?: string;        // untuk Form IASC per rekening
   status: StatusDokumen;
-  watermarkDraf: boolean;        // true sebelum Setujui: "DRAF — BELUM DISETUJUI"
-  versi: number;
-  pratinjauUrl: string | null;   // selalu ber-watermark sebelum Setujui
-  pdfFinalUrl: string | null;    // null sebelum Setujui
-  halaman: number | null;
+  watermark: 'DRAFT' | 'FINAL';   // DRAFT sebelum Setujui: "DRAF — BELUM DISETUJUI"
+  version: number;
+  storageKey: string | null;
+  pratinjauUrl: string | null;    // selalu ber-watermark DRAFT sebelum Setujui
+  pdfFinalUrl: string | null;     // null sebelum Setujui
+  pageCount: number | null;
   sha256: string | null;
+  renderedAt: string | null;
   ringkasanTigaPoin: [string, string, string];
-  teksWhatsapp: string | null;   // ringkasan siap salin
-  deepLinkIasc?: string;         // hanya untuk Form IASC; korban yang mengirim sendiri
-  diperbaruiPada: string;
+  teksWhatsapp: string | null;    // ringkasan siap salin
+  deepLinkIasc?: string;          // hanya untuk Form IASC; korban yang mengirim sendiri
   error?: string;
 }
 
-interface Pertanyaan {
-  id: string;                    // mis. 'q_01' (EXTRACTION-CONTRACT §4)
-  teks: string;                  // question
-  alasan: string;                // reason
-  prioritas: 'tinggi' | 'sedang';
-  jenis: 'pilihan' | 'teks' | 'angka' | 'tanggal' | 'unggah';
-  pilihan?: string[];            // options (nilai yang bertabrakan)
-  fieldPath: string;             // mis. 'incident.lossAmount'
-  langkahTerkait: 1 | 2 | 3 | 4;
+interface Pertanyaan {            // = OpenQuestion + state jawaban (amplop backend)
+  id: string;
+  field: FieldPath;
+  question: string;
+  reason: string;
+  priority: 'tinggi' | 'sedang' | 'rendah';
+  options?: Array<string | number | { bank: string; accountNumber: string; accountHolder: string | null }>;
+  jenis: 'pilihan' | 'teks' | 'angka' | 'tanggal' | 'unggah'; // diturunkan UI dari tipe field/options
+  langkahTerkait: 1 | 2 | 3 | 4;   // diturunkan UI/backend dari field
   status: 'terbuka' | 'dijawab' | 'dilewati';
-  jawaban: string | { buktiId: string } | null;
+  jawaban: string | number | { buktiId: string } | null;
   dijawabPada: string | null;
 }
 
 interface Gerbang {
   gerbang1: {
-    totalFieldWajib: number;
-    fieldSelesai: number;
-    lulus: boolean;                       // true bila tidak ada field wajib belum_ada/perlu_dicek/konflik dan tidak ada pertanyaan prioritas tinggi terbuka
+    totalFieldWajib: number;      // 9
+    fieldSelesai: number;         // dari kelengkapan + field yang sudah dikonfirmasi
+    wajibKosong: string[];        // = kelengkapan.wajibKosong
+    wajibKonflik: string[];       // = kelengkapan.wajibKonflik
+    pertanyaanTinggiTerbuka: number;
+    lulus: boolean;               // = kelengkapan.siapGerbang1 && pertanyaanTinggiTerbuka === 0
+                                  //   (tidak ada wajib belum_ada/konflik; field wajib <0.70 & konflik
+                                  //    sudah dikonfirmasi/dikoreksi; field belum_diverifikasi >=0.70
+                                  //    boleh tetap perlu_dicek dan TIDAK memblokir)
   };
   gerbang2: {
     disetujui: boolean;
     pada: string | null;
     olehSesi: string | null;
-    versiBerkas: Array<{ dokumenId: string; versi: number; sha256: string }>;
+    documentHashes: Array<{ dokumenId: string; version: number; sha256: string }>; // = approvals.documentHashes[]
+    factsSnapshotHash: string | null;
   };
 }
 
@@ -455,51 +601,52 @@ type StatusKirim = 'belum' | 'mengirim' | 'terkirim' | 'gagal';
 
 interface Pengiriman {
   status: StatusKirim;
-  emailBank: string | null;      // penerima yang ditampilkan di dialog konfirmasi
+  emailBank: string | null;       // penerima yang ditampilkan di dialog konfirmasi
   subjek: string | null;
-  lampiran: string[];            // dokumenId
-  pesanId: string | null;
+  lampiran: string[];             // dokumenId
+  pesanId: string | null;         // messageId dari smtp.send
   dikirimPada: string | null;
-  error: string | null;
+  error: string | null;           // lastError jujur
   followUp: { dijadwalkan: boolean; pada: string | null; error?: string };
 }
 
 interface Insiden {
-  id: string;
-  status: StatusInsiden;
-  subStatus: SubStatus | null;   // turunan, bukan status resmi
-  dibuatPada: string;
-  timer: {
-    mulaiPada: string | null;    // diisi saat unggah pertama diterima
-    berhentiPada: string | null; // diisi saat 3 dokumen siap
-    durasiMs: number | null;     // utama: unggah -> 3 dokumen siap
-    totalSampaiTerkirimMs?: number | null; // sekunder di layar terkirim
-    targetMs: 300000;            // 5 menit
-  };
-  consent: { diberikan: boolean; pada: string | null };
-  modeDemoSintetis: boolean;
-  bukti: Bukti[];
-  timeline: EventTimeline[];
-  field: FieldLaporan[];
+  id: string;                     // = laporan.caseId
+  status: StatusInsiden;          // sinkron dengan laporan.incidentStatus
+  subStatus: SubStatus | null;    // turunan, bukan status resmi
+  laporan: ReportDraft;           // §10.1 — sumber semua field
+  bukti: BuktiUI[];               // gabungan ReportEvidence + metadata unggah UI
+  timelineAgen: EventAgen[];      // jejak 6 langkah + event (bukan kronologi kejadian)
   temuan: TemuanLawanTransaksi;
   pertanyaan: Pertanyaan[];
   dokumen: Dokumen[];
   gerbang: Gerbang;
   pengiriman: Pengiriman;
+  timer: {
+    mulaiPada: string | null;     // diisi saat unggah pertama diterima
+    berhentiPada: string | null;  // diisi saat 3 dokumen siap
+    durasiMs: number | null;      // utama: unggah -> 3 dokumen siap
+    totalSampaiTerkirimMs?: number | null; // sekunder di layar terkirim
+    targetMs: 300000;             // 5 menit
+  };
+  consent: { diberikan: boolean; pada: string | null };
+  modeDemoSintetis: boolean;
   privasi: { hapusOtomatisPada: string; bisaDihapusSekarang: boolean };
 }
 ```
 
-### 10.1 Aturan turunan & guard UI
+### 10.5 Aturan turunan & guard UI
 
-1. **Warna & label status** diambil dari `status`; `subStatus` hanya mengubah teks bantuan, bukan warna/ikon utama.
-2. **Field wajib** = 9 path di `docs/EXTRACTION-CONTRACT.md` §4: `victim.name`, `victim.phone`, `counterparty.sellerName`, `incident.occurredAt`, `incident.lossAmount`, `incident.paymentMethod`, `incident.bankTargets[0].bank`, `incident.bankTargets[0].accountNumber`, `incident.bankTargets[0].accountHolder`; ditambah turunan kronologi singkat dan bukti transaksi. `victim.email` opsional.
-3. **Dokumen `usang`** terjadi saat field yang dipakai dokumen berubah setelah render; dokumen tidak bisa disetujui sampai dirender ulang menjadi `siap`. Semua dokumen sebelum **Setujui** berstatus `siap`/`draft` dengan `watermarkDraf: true` dan `pdfFinalUrl: null`; hanya setelah `disetujui` dokumen menjadi `final` (`watermarkDraf: false`, `pdfFinalUrl` terisi).
-4. **Setujui** hanya aktif bila `gerbang.gerbang1.lulus === true` dan semua dokumen yang dipilih berstatus `siap` (tidak ada `belum_ada`, `usang`, `draft`) dengan `watermarkDraf: true`.
-5. **Kirim** hanya mungkin bila `gerbang.gerbang2.disetujui === true` dan `pengiriman.status` ∈ {`belum`, `gagal`}; `smtp.send` tidak pernah dipanggil dari aksi selain tombol kirim eksplisit, dan hanya dengan token persetujuan yang cocok dengan hash dokumen final (`docs/SPEC.md` §5, §7).
-6. **Timer** dibaca dari timestamp server (`timer.mulaiPada`, `timer.berhentiPada`), bukan akumulasi lokal; UI hanya menampilkan turunannya per detik.
-7. **KTP:** `bukti.jenis === 'ktp'` selalu `diblur: true` dan `thumbnailUrl` yang dikirim ke UI adalah derivatif terblur; tidak ada endpoint "unblur" untuk UI review.
-8. **Temuan** (`temuan`) bersifat informatif: label sumber dan status keterbatasan tampil; tidak pernah disebut sebagai putusan hukum atau jaminan.
+1. **Warna & label status** diambil dari `status`; `subStatus` hanya mengubah teks bantuan, bukan warna/ikon utama. `status` selalu sinkron dengan `laporan.incidentStatus`.
+2. **Field laporan** hanya dibaca dari `laporan` (`ReportDraft`); UI tidak menyimpan field terpisah. Nama, label, dan urutan tampilan dipetakan dari `FieldPath` (9 wajib + opsional); daftar wajib mengikuti `EXTRACTION-CONTRACT.md` §4.
+3. **Ambang keyakinan** mengikat: `Tinggi` ≥ 0.85 · `Sedang` 0.70–0.84 · `Rendah` < 0.70 (`0.0`/`null` = belum ada). `terkonfirmasi`/`dikoreksi` (nilai `1.0`) ditulis backend dari Gerbang 1, bukan dari ekstraksi.
+4. **Dokumen `usang`** terjadi saat field yang dipakai dokumen berubah setelah render; dokumen tidak bisa disetujui sampai dirender ulang menjadi `siap`. Semua dokumen sebelum **Setujui** berstatus `siap`/`draft` dengan `watermark: 'DRAFT'` dan `pdfFinalUrl: null`; hanya setelah `disetujui` dokumen menjadi `final` (`watermark: 'FINAL'`, `pdfFinalUrl` terisi; hash cocok dengan `documentHashes`).
+5. **Setujui** hanya aktif bila `gerbang.gerbang1.lulus === true` dan semua dokumen yang dipilih berstatus `siap` (tidak ada `belum_ada`, `usang`, `draft`) dengan `watermark: 'DRAFT'`.
+6. **Kirim** hanya mungkin bila `gerbang.gerbang2.disetujui === true` dan `pengiriman.status` ∈ {`belum`, `gagal`}; `smtp.send` tidak pernah dipanggil dari aksi selain tombol kirim eksplisit, dan hanya dengan token persetujuan yang cocok dengan hash dokumen final (`docs/SPEC.md` §5, §7).
+7. **Timer** dibaca dari timestamp server (`timer.mulaiPada`, `timer.berhentiPada`), bukan akumulasi lokal; UI hanya menampilkan turunannya per detik.
+8. **KTP:** `bukti.kind === 'ktp'` selalu `diblur: true` dan `thumbnailUrl` yang dikirim ke UI adalah derivatif terblur; tidak ada endpoint "unblur" untuk UI review. KTP tidak masuk `laporan.evidence` (yang berisi 4 jenis ekstraksi) dan tidak dilampirkan otomatis ke dokumen.
+9. **Temuan** (`temuan`) bersifat informatif: label sumber dan status keterbatasan tampil; tidak pernah disebut sebagai putusan hukum atau jaminan.
+10. **Kronologi:** `laporan.timeline` adalah kronologi kejadian dari kontrak AI (ditampilkan di layar review dan dokumen); `timelineAgen` adalah jejak 6 langkah + event gerbang/kirim untuk audit. Keduanya tidak dicampur.
 
 ---
 
@@ -521,12 +668,14 @@ interface Insiden {
 
 ---
 
-## 12. Keputusan yang perlu disepakati di G1
+## 12. Keputusan G1 — DISETUJUI
 
-Usulan BELA Frontend; bila Vibe coder/Backend/AI memutuskan lain, dokumen ini diperbarui sebelum dikunci.
+Status: **disetujui Vibe coder, 19 Des 2026**. Kelima butir di bawah berlaku sebagai acuan; perubahan berikutnya hanya lewat kesepakatan baru dan pembaruan dokumen ini.
 
-1. **Pengiriman eksplisit** setelah **Setujui** (`Setujui` → `disetujui`; `Kirim ke bank` → `terkirim`) — mengikuti `TEST-PLAN.md` T09/E05/E08; tidak ada auto-send saat Setujui.
-2. **Timer utama berhenti saat 3 dokumen siap**; waktu total sampai `terkirim` ditampilkan sebagai angka sekunder di layar hasil.
-3. **`Batalkan persetujuan`** hanya boleh sebelum pengiriman sukses; setelah `terkirim` bersifat final.
-4. **Gerbang 1 lulus** = semua field wajib tidak lagi `belum_ada`/`perlu_dicek`/`konflik`, setiap field dengan keyakinan < 70% (`Rendah`) sudah dikonfirmasi/dikoreksi manusia, dan tidak ada pertanyaan prioritas `tinggi` yang terbuka (`docs/EXTRACTION-CONTRACT.md` §4).
-5. **Nama field & daftar field wajib** pada §10 diselaraskan dengan `docs/SPEC.md` dan `docs/EXTRACTION-CONTRACT.md`; perubahan bentuk data tidak boleh mengubah guard di §3 dan §4.
+| # | Keputusan | Status | Catatan |
+|---|---|---|---|
+| 1 | **Pengiriman eksplisit** setelah **Setujui** (`Setujui` → `disetujui`; `Kirim ke bank` → `terkirim`); tidak ada auto-send saat Setujui | **DISETUJUI** | Selaras `TEST-PLAN.md` T09/E05/E08 dan `SPEC.md` §5/§7 |
+| 2 | **Timer utama berhenti saat 3 dokumen siap**; waktu total sampai `terkirim` ditampilkan sebagai angka sekunder di layar hasil | **DISETUJUI** | Definisi metrik < 5 menit (README, TEST-PLAN) |
+| 3 | **`Batalkan persetujuan`** hanya boleh sebelum pengiriman sukses; setelah `terkirim` bersifat final | **DISETUJUI** | Selaras `SPEC.md` §5 (`approval.revoked`) |
+| 4 | **Gerbang 1 lulus** = `kelengkapan.siapGerbang1`: tidak ada field wajib `belum_ada`/`konflik`, tidak ada pertanyaan prioritas `tinggi` terbuka; field wajib `belum_diverifikasi` berkeyakinan Tinggi/Sedang boleh tetap `perlu_dicek` dan tidak memblokir; field Rendah (< 70%) dan `konflik` wajib sudah dikonfirmasi/dikoreksi manusia | **DISETUJUI** | = `kelengkapan.siapGerbang1` (`EXTRACTION-CONTRACT.md` §4); `SPEC.md` §8 sudah diselaraskan Backend |
+| 5 | **Kontrak data UI §10 diselaraskan dengan `ReportDraft` v1.0 final** (`EXTRACTION-CONTRACT.md` + JSON Schema), amplop insiden mengikuti `SPEC.md`/`ARCHITECTURE.md`; ambang keyakinan mengikat **Tinggi ≥ 85 · Sedang 70–84 · Rendah < 70**; field wajib **9 path**; pemetaan status UI: `belum_ada`→`belum_ada`, `belum_diverifikasi`→`perlu_dicek` (semua confidence), `terkonfirmasi`→`terverifikasi`, `dikoreksi`→`dikoreksi_manusia`, `konflik`→`konflik` | **SELESAI** | `SPEC.md` §8 dan kontrak UI ini memakai nama field `ReportDraft` final (`victim.name`, `incident.lossAmount`, `incident.bankTargets[0].*`, `openQuestions[].priority`, `kelengkapan.siapGerbang1`, `timeline` kronologi vs `timelineAgen`) |
