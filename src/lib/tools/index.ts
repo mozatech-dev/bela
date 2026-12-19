@@ -3,6 +3,7 @@
  */
 
 export { TOOLS, executeTool, redactToolInput, toolCacheKey, ToolError } from "./registry";
+export { visionExtractTool, resolveFixtureHint, buildEffectiveVisionInput } from "./vision.extract";
 export type {
   ToolExecutionResult,
   ToolFailure,

@@ -60,8 +60,10 @@ export function getConfig(
     ? path.resolve(cwd, storageDirRaw)
     : path.join(dataDir, "storage");
 
+  const repoDriverRaw =
+    nonEmpty(env.BELA_REPO_DRIVER) ?? nonEmpty(env.BELA_STORE);
   const repoDriver: RepoDriver =
-    nonEmpty(env.BELA_REPO_DRIVER) === "postgres" ? "postgres" : "demo";
+    repoDriverRaw === "postgres" ? "postgres" : "demo";
 
   const toolModeRaw = nonEmpty(env.BELA_TOOL_MODE);
   const toolMode: ToolMode =

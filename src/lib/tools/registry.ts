@@ -37,8 +37,8 @@ import { laporanSearchTool } from "./laporan.search";
 import { pdfRenderTool } from "./pdf.render";
 import { rdapLookupTool } from "./rdap.lookup";
 import { smtpSendTool } from "./smtp.send";
-import type { ToolImpl } from "./tool";
-import { z } from "zod";
+import type { ToolImpl, ToolModeUsed } from "./tool";
+import { visionExtractTool } from "./vision.extract";
 import { webriskLookupTool } from "./webrisk.lookup";
 
 export interface ToolInputMap {
@@ -61,7 +61,7 @@ export interface ToolOutputMap {
   "calendar.schedule": CalendarScheduleOutput;
 }
 
-export type ToolModeUsed = "fixture" | "live" | "fixture_fallback";
+export type { ToolModeUsed } from "./tool";
 
 export interface ToolSuccess<O = unknown> {
   ok: true;
@@ -82,23 +82,6 @@ export interface ToolFailure {
 }
 
 export type ToolExecutionResult<O = unknown> = ToolSuccess<O> | ToolFailure;
-
-const visionExtractTool: ToolImpl<VisionExtractInput, VisionExtractOutput> = {
-  id: "vision.extract",
-  description:
-    "Ekstrak field terstruktur dari screenshot chat, bukti transfer, mutasi, atau tautan (Phase 2).",
-  status: "stub",
-  cacheable: false,
-  liveCapable: false,
-  autoFallback: false,
-  inputSchema: z.unknown() as unknown as z.ZodType<VisionExtractInput>,
-  async run() {
-    throw new ToolError(
-      "not_configured",
-      "vision.extract diimplementasikan Phase 2 (adapter ke src/lib/extraction).",
-    );
-  },
-};
 
 function widen<I, O>(tool: ToolImpl<I, O>): ToolImpl<unknown, unknown> {
   return tool as unknown as ToolImpl<unknown, unknown>;
@@ -418,17 +401,18 @@ async function executeInternal(
 
   const durationMs = elapsed();
   if (attempt.ok) {
+    const finalModeUsed = tool.modeUsedFromOutput?.(attempt.output) ?? modeUsed;
     recordToolCall(name, parsed.data, ctx, {
       ok: true,
       output: attempt.output,
       cached: attempt.cached,
       durationMs,
-      modeUsed,
+      modeUsed: finalModeUsed,
     });
     return {
       ok: true,
       output: attempt.output,
-      modeUsed,
+      modeUsed: finalModeUsed,
       cached: attempt.cached,
       durationMs,
       ...(warning ? { warning } : {}),

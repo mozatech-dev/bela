@@ -47,6 +47,8 @@ export interface VisionExtractInput {
   hints?: string[];
   /** Tanggal acuan ISO untuk menyelesaikan tanggal relatif (mis. "kemarin"). */
   referenceDate?: string;
+  /** Opsional: nama berkas asli untuk pemetaan fixture sintetis di tool adapter. */
+  fileName?: string | null;
 }
 
 export interface VisionExtractedField {

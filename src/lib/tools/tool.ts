@@ -8,6 +8,15 @@ import type { ToolName } from "../contracts/tools";
 import type { BelaConfig } from "../config";
 import type { ToolExecutionMode, ToolRunContext } from "./context";
 
+export type ToolModeUsed =
+  | "fixture"
+  | "live"
+  | "fixture_fallback"
+  | "vision_llm"
+  | "mock_vision"
+  | "fallback_deterministic"
+  | "gagal";
+
 export interface ToolImpl<I = unknown, O = unknown> {
   id: ToolName;
   description: string;
@@ -21,5 +30,7 @@ export interface ToolImpl<I = unknown, O = unknown> {
   inputSchema: ZodType<I>;
   /** Opsional: tentukan mode efektif (mis. smtp.send mengikuti deliveryMode). */
   resolveMode?: (config: BelaConfig) => ToolExecutionMode;
+  /** Opsional: laporkan modeUsed dari isi output (mis. mode ekstraksi vision). */
+  modeUsedFromOutput?: (output: unknown) => ToolModeUsed | undefined;
   run: (input: I, ctx: ToolRunContext) => Promise<O>;
 }
