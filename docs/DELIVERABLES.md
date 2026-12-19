@@ -1,0 +1,102 @@
+# Checklist 6 Deliverable Resmi BELA
+
+Tenggat submit: **6 Jan 2027, 23:59 WIB** (target unggah 5 Jan, submit sebelum 6 Jan 15.00 WIB). Deployment publik wajib hidup sampai **19 Jan 2027**. Status awal per **19 Des 2026 (Sprint 0)** — belum ada deliverable final yang selesai.
+
+## Ringkasan
+
+| # | Deliverable | Kriteria lulus | Pemilik | Tenggat internal | Status awal |
+|---|---|---|---|---|---|
+| 1 | Proposal teknis | PDF, **maks. 10 halaman**; masalah + angka bersumber, solusi 6 langkah/2 gerbang, arsitektur, metrik < 5 menit, batas & etika, tim | D (QA) dengan review Vibe coder & A/B/C | G3 · 2 Jan (versi 1) | Belum mulai |
+| 2 | Poster 4:5 + QR | **1080×1350** (rasio 4:5), QR mengarah ke deployment publik dan sudah dipindai, pesan utama jelas, tanpa klaim terlarang | B (Frontend/Desain), review Vibe coder & QA | G3 · 2 Jan (versi 1) | Belum mulai |
+| 3 | Repo publik + README | Repo bisa diakses publik; README **9 bagian wajib**; CI lulus; fixture sintetis berlabel; tanpa secret/data pribadi asli | A (Backend) + D (README) + Vibe coder | G1 · 21 Des (repo + CI), G3 · 2 Jan (README lengkap) | Repo lokal ada; publikasi & CI belum |
+| 4 | Deployment publik tanpa login | URL publik bisa dibuka tanpa akun; alur inti jalan; hidup sampai **19 Jan 2027**; dicek berkala | A (Backend), cek oleh QA | G2 · 28 Des (end-to-end) | Belum mulai |
+| 5 | Video demo | **90–180 detik**, **satu take**, resolusi **720p+**, memperlihatkan unggah → 6 langkah → 2 gerbang → 3 dokumen; tanpa klaim terlarang | D (QA) + operator demo | G3 · 2 Jan (draft), G4 · 4 Jan (final) | Belum mulai |
+| 6 | Surat orisinalitas + deklarasi AI | Dokumen resmi bertanda tangan seluruh anggota; deklarasi penggunaan AI jujur; karya asli; tanggal sebelum tenggat | D (QA) + semua anggota | G3 · 2 Jan (draft), unggah 5 Jan | Belum mulai |
+
+## 1. Proposal teknis (PDF, ≤ 10 halaman)
+
+- [ ] Format PDF, jumlah halaman ≤ 10 (dihitung termasuk lampiran).
+- [ ] Judul, ringkasan solusi, dan nama tim.
+- [ ] Masalah dengan angka README dan atribusi (Rp104,3 T OJK 2026; 80% lapor >12 jam; 3% pelapor; 12% uang kembali; jendela emas 30–60 menit).
+- [ ] Solusi: 3 fitur utama, 6 langkah agen, 2 gerbang manusia, 4 status insiden.
+- [ ] Arsitektur & stack: Next.js, orkestrator agen, Postgres, object storage, 6 tool + kalender, jejak audit.
+- [ ] Metrik: dari rata-rata 12 jam → target < 5 menit; definisi selesai (3 dokumen siap, 0 kirim tanpa Setujui, 10/10 latihan, hidup sampai 19 Jan).
+- [ ] Batas produk & etika: draft untuk diperiksa, user yang mengirim, bukan pengganti kuasa hukum, data sintetis, daftar yang sengaja tidak dibangun.
+- [ ] Tim & pembagian peran.
+- [ ] Audit klaim: tidak ada kalimat terlarang.
+
+## 2. Poster 4:5 + QR (1080×1350)
+
+- [ ] Ukuran tepat 1080×1350 piksel, rasio 4:5.
+- [ ] Pesan utama terbaca dalam 3 detik: masalah + solusi ("Satu ruang insiden. Enam langkah agen. Satu tombol manusia.").
+- [ ] QR terlihat dan terbukti mengarah ke URL deployment publik (diuji dengan ponsel).
+- [ ] Tidak ada login yang diperlukan setelah QR dipindai.
+- [ ] Tidak ada klaim terlarang; satu baris draft disclaimer.
+- [ ] Kualitas ekspor final (tidak buram/terpotong); file sumber tersimpan di repo atau folder deliverable.
+
+## 3. Repo publik + README (9 bagian wajib)
+
+Usulan 9 bagian (konfirmasi ke Vibe coder bila memo menyebut daftar berbeda):
+
+- [ ] 1. Ringkasan produk & tautan deployment/video.
+- [ ] 2. Masalah (angka bersumber).
+- [ ] 3. Solusi & tiga fitur utama.
+- [ ] 4. Alur agen 6 langkah, 4 status, dan 2 gerbang manusia.
+- [ ] 5. Arsitektur & stack (Next.js, orkestrator, Postgres, object storage, daftar tool).
+- [ ] 6. Cara menjalankan lokal + fixture demo sintetis.
+- [ ] 7. Deployment publik tanpa login & status hidup sampai 19 Jan 2027.
+- [ ] 8. Metrik, rubrik, QA, dan hasil 10/10 latihan.
+- [ ] 9. Batasan, etika, larangan klaim, lisensi/data sintetis, tim.
+
+Cek repo:
+- [ ] Repo publik bisa dibuka tanpa login.
+- [ ] CI (build + test) hijau atau bukti status terakhir jelas.
+- [ ] Tidak ada secret, kunci, data pribadi asli, atau rekening asli di riwayat.
+- [ ] Semua fixture diberi label sintetis.
+- [ ] Lisensi/atribusi aset pihak ketiga ada.
+
+## 4. Deployment publik tanpa login (hidup sampai 19 Jan 2027)
+
+- [ ] URL publik HTTPS dapat diakses tanpa akun.
+- [ ] Ruang insiden, unggah bukti, review, Setujui, dan 3 dokumen berfungsi end-to-end.
+- [ ] Health check tersedia dan dipantau.
+- [ ] Tidak ada dokumen terkirim tanpa Setujui.
+- [ ] Biaya/kuota/token cukup sampai 19 Jan; ada cadangan bila layanan eksternal gagal.
+- [ ] Jadwal cek QA: harian 7–19 Jan; catat tanggal, status, dan bukti.
+- [ ] Rencana bila down: dicatat, diperbaiki, dan dilaporkan ke Vibe coder.
+
+## 5. Video demo (90–180 detik, satu take, 720p+)
+
+- [ ] Durasi 90–180 detik (cek file final).
+- [ ] Satu take tanpa potongan; resolusi minimal 1280×720, 30 fps.
+- [ ] Suara jelas atau subtitle akurat.
+- [ ] Menampilkan: unggah bukti sintetis → 6 langkah agen → Gerbang 1 review/koreksi → 3 dokumen siap → Gerbang 2 **Setujui** → 0 dokumen terkirim sebelum Setujui.
+- [ ] Waktu unggah → 3 dokumen < 5 menit ditampilkan/disampaikan.
+- [ ] Tidak ada klaim terlarang (cek audio dan teks).
+- [ ] File video diunggah ke kanal yang diminta dan tersedia untuk ditonton.
+
+## 6. Surat orisinalitas + deklarasi AI
+
+- [ ] Surat orisinalitas: pernyataan karya asli, tidak plagiat, sesuai ketentuan lomba, tanda tangan semua anggota.
+- [ ] Deklarasi AI: daftar alat AI yang dipakai, bagian pekerjaan yang dibantu AI, dan pernyataan tanggung jawab manusia.
+- [ ] Nama tim, judul proyek, dan tanggal benar.
+- [ ] Format dan kanal pengumpulan sesuai ketentuan lomba.
+- [ ] Draf siap G3 (2 Jan); tanda tangan lengkap sebelum unggah 5 Jan.
+
+## Gerbang & tenggat
+
+| Tanggal | Gerbang | Syarat lulus |
+|---|---|---|
+| 21 Des | G1 | Demo internal 60 detik; spesifikasi & wireframe terkunci; repo + CI; spike screenshot → JSON laporan jalan |
+| 28 Des | G2 | End-to-end lulus di deployment publik tanpa login |
+| 2 Jan | G3 | Semua 6 deliverable versi pertama ada |
+| 4 Jan | G4 | Latihan 10 kali lulus; freeze fitur |
+| 5 Jan | Unggah | Semua file final terunggah di kanal resmi |
+| 6 Jan · sebelum 15.00 WIB | Submit | Konfirmasi submit tersimpan |
+| 19 Jan | Keberlanjutan | Deployment publik masih hidup (target sampai 19 Jan 2027) |
+
+## Status perubahan
+
+| Tanggal | Perubahan | Oleh |
+|---|---|---|
+| 19 Des 2026 | Checklist awal dibuat dari README & SPRINT-0 | BELA QA |
