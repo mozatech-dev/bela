@@ -6,7 +6,13 @@
  * ada panggilan jaringan dan semua stub menolak eksekusi untuk sementara.
  */
 
-import type { FieldSource } from "./report";
+import type {
+  ExtractionMetadata,
+  FieldOption,
+  FieldSource,
+  ReportFieldValue,
+  VerificationStatus,
+} from "./report";
 
 export const TOOL_NAMES = [
   "vision.extract",
@@ -39,20 +45,30 @@ export interface VisionExtractInput {
   mimeType: string;
   sha256: string;
   hints?: string[];
+  /** Tanggal acuan ISO untuk menyelesaikan tanggal relatif (mis. "kemarin"). */
+  referenceDate?: string;
 }
 
 export interface VisionExtractedField {
   path: string;
-  value: unknown;
+  value: ReportFieldValue;
+  raw: string | null;
   confidence: number;
-  source: FieldSource;
-  evidenceId: string;
+  source: FieldSource | null;
+  evidenceId: string | null;
+  evidenceIds: string[];
+  verification: VerificationStatus;
+  warning?: string | null;
+  note?: string | null;
+  /** Hanya ada saat verification === "konflik". */
+  options?: FieldOption[];
 }
 
 export interface VisionExtractOutput {
   evidenceId: string;
   fields: VisionExtractedField[];
   rawText?: string;
+  extraction: ExtractionMetadata;
   engine: "vision" | "deterministic_parser";
   unreadable: boolean;
 }

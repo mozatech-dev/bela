@@ -1,4 +1,5 @@
--- BELA — skema awal Postgres 15+ (Sprint 0, selaras docs/ARCHITECTURE.md §5).
+-- BELA — skema awal Postgres 15+ (Sprint 0, selaras docs/ARCHITECTURE.md §5
+-- dan ReportDraft v1.0 docs/EXTRACTION-CONTRACT.md).
 -- Jalankan: psql "$DATABASE_URL" -f db/migrations/0001_init.sql
 -- Tidak memerlukan ekstensi (gen_random_uuid() bawaan Postgres 13+).
 -- Semua data di repo ini sintetis; jangan menaruh PII/data pribadi asli.
@@ -67,28 +68,40 @@ CREATE TABLE facts (
   incident_id uuid NOT NULL REFERENCES incidents (id) ON DELETE CASCADE,
   path text NOT NULL CHECK (length(trim(path)) > 0),
   value jsonb,
+  raw text,
   confidence numeric(4, 3) NOT NULL
     CHECK (confidence >= 0 AND confidence <= 1),
-  source text NOT NULL
-    CHECK (source IN (
+  -- Kontrak v1.0: source null hanya saat value null; agent_inference dihapus.
+  source text
+    CHECK (source IS NULL OR source IN (
       'screenshot_chat',
       'bukti_transfer',
       'mutasi',
-      'user_input',
-      'agent_inference'
+      'user_input'
     )),
   evidence_id uuid REFERENCES evidence (id) ON DELETE SET NULL,
-  verification text NOT NULL DEFAULT 'belum_diverifikasi'
+  evidence_ids text[] NOT NULL DEFAULT '{}'::text[],
+  -- Default 'belum_ada' untuk field kosong (value null), sesuai kontrak v1.0.
+  verification text NOT NULL DEFAULT 'belum_ada'
     CHECK (verification IN (
+      'belum_ada',
       'belum_diverifikasi',
       'terkonfirmasi',
       'dikoreksi',
       'konflik'
     )),
+  warning text,
+  note text,
+  -- Opsi konflik; hanya sah saat verification = 'konflik'.
+  options jsonb,
   corrected_by text,
   corrected_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT facts_value_source_pair_chk
+    CHECK ((value IS NULL AND source IS NULL) OR (value IS NOT NULL AND source IS NOT NULL)),
+  CONSTRAINT facts_options_conflict_chk
+    CHECK (options IS NULL OR verification = 'konflik'),
   CONSTRAINT facts_correction_pair_chk
     CHECK ((corrected_by IS NULL) = (corrected_at IS NULL))
 );

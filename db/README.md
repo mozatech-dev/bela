@@ -26,3 +26,6 @@ export DATABASE_URL="postgresql://bela:bela@localhost:5432/bela"
   `source = 'synthetic_demo_db'`). Jangan pernah mengisi PII/data pribadi asli.
 - Status insiden dibatasi CHECK ke `menunggu | memeriksa | disetujui | terkirim`;
   rentang `facts.confidence` dibatasi 0..1.
+- Tabel `facts` selaras ReportDraft v1.0: `source` nullable tanpa
+  `agent_inference`, `verification` mencakup `belum_ada..konflik`, plus kolom
+  `raw`, `evidence_ids`, `warning`, `note`, dan `options` (hanya untuk konflik).
