@@ -209,8 +209,9 @@ export interface ToolDefinition<I = unknown, O = unknown> {
   /**
    * "stub": implementasi nyata baru ada di Sprint 1. Jangan dipanggil
    * sebagai tool produksi sebelum diganti.
+   * "implemented": implementasi nyata tersedia di src/lib/tools.
    */
-  status: "stub";
+  status: "stub" | "implemented";
   execute: (input: I) => Promise<O>;
 }
 

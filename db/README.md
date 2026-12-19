@@ -29,3 +29,30 @@ export DATABASE_URL="postgresql://bela:bela@localhost:5432/bela"
 - Tabel `facts` selaras ReportDraft v1.0: `source` nullable tanpa
   `agent_inference`, `verification` mencakup `belum_ada..konflik`, plus kolom
   `raw`, `evidence_ids`, `warning`, `note`, dan `options` (hanya untuk konflik).
+
+## Migrasi Sprint 1 (`0002_sprint1.sql`)
+
+Jalankan setelah `0001_init.sql`:
+
+```bash
+psql "$DATABASE_URL" -f db/migrations/0002_sprint1.sql
+```
+
+Isi migrasi:
+
+- `incidents.state jsonb NOT NULL DEFAULT '{}'::jsonb` — menyimpan agregat
+  `IncidentRecord` lengkap (sumber kebenaran aplikasi) plus kolom
+  `sub_status`, `timer_started_at`, `timer_stopped_at`.
+- `followups.ics_storage_key text` — kunci object storage berkas `.ics`.
+- Tabel `outbox_messages` (`id`, `incident_id`, `approval_id`, `to_addresses`,
+  `subject`, `body_text`, `attachments jsonb`, `message_id UNIQUE`,
+  `created_at`) untuk mode pengiriman sandbox/outbox demo.
+
+Repository Postgres (`src/lib/db/postgres-repository.ts`) menulis agregat ke
+`incidents.state` dan mencerminkan best-effort ke tabel ternormalisasi
+(`evidence`, `facts`, `open_questions`, `agent_runs`, `agent_steps`,
+`tool_calls`, `documents`, `approvals`, `deliveries`, `followups`,
+`audit_events`) dalam satu transaksi. Pool `pg` dibuat malas; build/test tidak
+memerlukan Postgres hidup. Driver default `demo` (file JSON lokal di
+`.data/demo-db.json`); set `BELA_REPO_DRIVER=postgres` + `DATABASE_URL` untuk
+Postgres.
