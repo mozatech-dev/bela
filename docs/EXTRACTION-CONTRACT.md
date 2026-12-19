@@ -134,6 +134,26 @@ Catatan final dibanding usulan backend:
 - Ambang ask-back memakai **`< 0.70`** (bukan `< 0.65`).
 - Confidence adalah prioritas pemeriksaan, bukan probabilitas kebenaran hukum.
 
+### 3.6 Pemetaan label UI Frontend (`docs/UX-FLOW.md`)
+
+Kontrak ini memakai **status dan ambang operasional**; `docs/UX-FLOW.md` memakai label tampilan. Pemetaan yang disarankan (dilakukan lapisan API/UI, bukan mengubah JSON kontrak):
+
+| Status kontrak v1.0 | Label UI (`UX-FLOW`) | Catatan |
+|---|---|---|
+| `belum_ada` | `belum_ada` | Nilai `null`. |
+| `belum_diverifikasi` | `perlu_dicek` | Termasuk hasil parser deterministik (confidence ≥ 0,85) — belum ada yang otomatis `terverifikasi` sebelum Gerbang 1. UI boleh menampilkan badge "parser deterministik" terpisah. |
+| `terkonfirmasi` | `terverifikasi` | Ditulis backend setelah korban mengonfirmasi di Gerbang 1. |
+| `dikoreksi` | `dikoreksi_manusia` | Ditulis backend setelah koreksi di Gerbang 1. |
+| `konflik` | `konflik` | Nilai `null` + `options` sampai manusia memilih. |
+
+| Label UI keyakinan | Rentang kontrak | Perilaku operasional |
+|---|---|---|
+| Tinggi | `>= 0.85` (0,85–1,0) | Dipakai; tetap bisa dikoreksi. |
+| Sedang | `0.70–0.84` | Disorot di Gerbang 1. |
+| Rendah | `< 0.70` | **Wajib dikonfirmasi manusia**; field wajib memicu ask-back `priority: "tinggi"`. |
+
+Catatan: `UX-FLOW.md` bagian 4.1 dan kriteria lulus Gerbang 1 sudah memakai ambang `< 0.70` untuk Rendah/wajib konfirmasi; komentar tipe `TingkatKeyakinan` di UX-FLOW masih menulis "sedang 60-84, rendah <60". Bila dipertahankan sebagai label kosmetik, rentang 0,60–0,69 tetap berstatus operasional **Rendah** (wajib konfirmasi/ask-back) walaupun UI menampilkannya "Sedang"; disarankan Frontend menyamakan komentar tipe menjadi `tinggi >=85, sedang 70-84, rendah <70` agar tidak ada field 0,60–0,69 yang lolos tanpa konfirmasi.
+
 ---
 
 ## 4. Daftar field wajib
