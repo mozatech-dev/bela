@@ -70,10 +70,22 @@ test("tidak ada klaim terlarang di kode/teks produk", async () => {
     const text = await readTextSafe(file);
     if (text == null) continue;
     for (const re of forbidden) {
-      assert.ok(!re.test(text), `${path.relative(REPO_ROOT, file)} memuat klaim terlarang: ${re}`);
+      const flags = re.flags.includes("g") ? re.flags : `${re.flags}g`;
+      const global = new RegExp(re.source, flags);
+      let m;
+      while ((m = global.exec(text)) !== null) {
+        const before = text.slice(Math.max(0, m.index - 24), m.index).toLowerCase();
+        // Penyangkalan eksplisit ("tidak tersambung ke IASC") adalah kalimat aman, bukan klaim.
+        if (/(tidak|bukan|jangan|tanpa)\s*$/.test(before)) continue;
+        assert.fail(`${path.relative(REPO_ROOT, file)} memuat klaim terlarang: ${re} (konteks: ${shortContext(text, m.index)})`);
+      }
     }
   }
 });
+
+function shortContext(text, index) {
+  return text.slice(Math.max(0, index - 40), index + 80).replace(/\s+/g, " ").trim();
+}
 
 async function walkMany(dirs) {
   const all = [];

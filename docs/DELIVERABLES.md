@@ -1,19 +1,32 @@
 # Checklist 6 Deliverable Resmi BELA
 
-Tenggat submit: **6 Jan 2027, 23:59 WIB** (target unggah 5 Jan, submit sebelum 6 Jan 15.00 WIB). Deployment publik wajib hidup sampai **19 Jan 2027**. Status per **19 Des 2026 (awal Sprint 1)** — belum ada deliverable final yang selesai; dokumen QA Sprint 0/1 sudah ada, aplikasi end-to-end belum berjalan.
+Tenggat submit: **6 Jan 2027, 23:59 WIB** (target unggah 5 Jan, submit sebelum 6 Jan 15.00 WIB). Deployment publik wajib hidup sampai **19 Jan 2027**. Status per **19 Des 2026 (Sprint 2 — penyiapan deliverable)** — belum ada deliverable final yang selesai/ditandatangani/dipublikasikan; draf konten sudah ada untuk beberapa deliverable.
 
 Catatan Sprint 1 (19 Des 2026): repo lokal sudah punya scaffold Sprint 0 + CI workflow, tetapi repo publik/remote belum dikonfigurasi; API/UI Sprint 1 belum tersedia sehingga status deliverable di bawah belum berubah dari Sprint 0. Bukti QA: `docs/G2-ACCEPTANCE.md`, `scripts/smoke.mjs`, `tests/qa-static.test.mjs`, `docs/QA-STATUS.md`.
+
+Catatan Sprint 2 (19 Des 2026): draf konten versi pertama tersedia — `docs/PROPOSAL.md` (siap diekspor PDF ≤10 halaman), `docs/README-FINAL-DRAFT.md` (9 bagian, belum disalin ke `README.md`), `docs/VIDEO-SCRIPT.md` (skrip 160–175 dtk satu take), `docs/ORIGINALITY-AI.md` (template surat + deklarasi AI). Belum ada PDF, video, poster final, repo publik, deployment live, atau tanda tangan.
+
+## Status bukti Sprint 2
+
+| Deliverable | File nyata yang ada | Belum ada / blocker |
+|---|---|---|
+| 1. Proposal teknis | `docs/PROPOSAL.md` (konten lengkap, anggaran ≤10 halaman) | Ekspor PDF final, isi nama/NIM/tanggal tim, bukti hasil uji final |
+| 2. Poster 4:5 + QR | `docs/POSTER-CONCEPT.md` (brief/konsep Frontend) | PNG final 1080×1350, QR ke URL publik yang sudah live & diuji pindai |
+| 3. Repo publik + README | `docs/README-FINAL-DRAFT.md` (9 bagian), `README.md` lama, `.github/workflows/ci.yml` | Terapkan README final setelah approval, publikasi repo + remote, CI hijau terbukti, nama/NIM/lisensi final |
+| 4. Deployment publik | — (Railway ditetapkan 19 Des; konfigurasi milik Backend) | URL publik live tanpa login, smoke G2 lulus, cek uptime sampai 19 Jan 2027 |
+| 5. Video demo | `docs/VIDEO-SCRIPT.md` | Rekaman satu take 90–180 dtk 720p+, unggah video, tautan final |
+| 6. Surat orisinalitas + AI | `docs/ORIGINALITY-AI.md` (template) | Isi nama/NIM, daftar alat AI faktual, tanda tangan semua anggota, unggah ke kanal resmi |
 
 ## Ringkasan
 
 | # | Deliverable | Kriteria lulus | Pemilik | Tenggat internal | Status awal |
 |---|---|---|---|---|---|
-| 1 | Proposal teknis | PDF, **maks. 10 halaman**; masalah + angka bersumber, solusi 6 langkah/2 gerbang, arsitektur, metrik < 5 menit, batas & etika, tim | D (QA) dengan review Vibe coder & A/B/C | G3 · 2 Jan (versi 1) | Belum mulai |
-| 2 | Poster 4:5 + QR | **1080×1350** (rasio 4:5), QR mengarah ke deployment publik dan sudah dipindai, pesan utama jelas, tanpa klaim terlarang | B (Frontend/Desain), review Vibe coder & QA | G3 · 2 Jan (versi 1) | Belum mulai (baru brief/konsep di repo) |
-| 3 | Repo publik + README | Repo bisa diakses publik; README **9 bagian wajib**; CI lulus; fixture sintetis berlabel; tanpa secret/data pribadi asli | A (Backend) + D (README) + Vibe coder | G1 · 21 Des (repo + CI), G3 · 2 Jan (README lengkap) | Repo lokal + workflow CI ada; belum publik/remote; README masih draft awal |
-| 4 | Deployment publik tanpa login | URL publik bisa dibuka tanpa akun; alur inti jalan; hidup sampai **19 Jan 2027**; dicek berkala | A (Backend), cek oleh QA | G2 · 28 Des (end-to-end) | Belum mulai |
-| 5 | Video demo | **90–180 detik**, **satu take**, resolusi **720p+**, memperlihatkan unggah → 6 langkah → 2 gerbang → 3 dokumen; tanpa klaim terlarang | D (QA) + operator demo | G3 · 2 Jan (draft), G4 · 4 Jan (final) | Belum mulai |
-| 6 | Surat orisinalitas + deklarasi AI | Dokumen resmi bertanda tangan seluruh anggota; deklarasi penggunaan AI jujur; karya asli; tanggal sebelum tenggat | D (QA) + semua anggota | G3 · 2 Jan (draft), unggah 5 Jan | Belum mulai |
+| 1 | Proposal teknis | PDF, **maks. 10 halaman**; masalah + angka bersumber, solusi 6 langkah/2 gerbang, arsitektur, metrik < 5 menit, batas & etika, tim | D (QA) dengan review Vibe coder & A/B/C | G3 · 2 Jan (versi 1) | Draf konten siap (`docs/PROPOSAL.md`); PDF belum |
+| 2 | Poster 4:5 + QR | **1080×1350** (rasio 4:5), QR mengarah ke deployment publik dan sudah dipindai, pesan utama jelas, tanpa klaim terlarang | B (Frontend/Desain), review Vibe coder & QA | G3 · 2 Jan (versi 1) | Baru brief/konsep (`docs/POSTER-CONCEPT.md`); PNG final belum |
+| 3 | Repo publik + README | Repo bisa diakses publik; README **9 bagian wajib**; CI lulus; fixture sintetis berlabel; tanpa secret/data pribadi asli | A (Backend) + D (README) + Vibe coder | G1 · 21 Des (repo + CI), G3 · 2 Jan (README lengkap) | Draf README 9 bagian siap (`docs/README-FINAL-DRAFT.md`); belum diterapkan ke `README.md`; repo belum publik/remote |
+| 4 | Deployment publik tanpa login | URL publik bisa dibuka tanpa akun; alur inti jalan; hidup sampai **19 Jan 2027**; dicek berkala | A (Backend), cek oleh QA | G2 · 28 Des (end-to-end) | Belum live; Railway ditetapkan, menunggu konfigurasi Backend/owner |
+| 5 | Video demo | **90–180 detik**, **satu take**, resolusi **720p+**, memperlihatkan unggah → 6 langkah → 2 gerbang → 3 dokumen; tanpa klaim terlarang | D (QA) + operator demo | G3 · 2 Jan (draft), G4 · 4 Jan (final) | Skrip siap (`docs/VIDEO-SCRIPT.md`, 160–175 dtk); belum direkam |
+| 6 | Surat orisinalitas + deklarasi AI | Dokumen resmi bertanda tangan seluruh anggota; deklarasi penggunaan AI jujur; karya asli; tanggal sebelum tenggat | D (QA) + semua anggota | G3 · 2 Jan (draft), unggah 5 Jan | Template siap (`docs/ORIGINALITY-AI.md`); belum diisi/ditandatangani |
 
 ## 1. Proposal teknis (PDF, ≤ 10 halaman)
 
@@ -102,3 +115,5 @@ Cek repo:
 | Tanggal | Perubahan | Oleh |
 |---|---|---|
 | 19 Des 2026 | Checklist awal dibuat dari README & SPRINT-0 | BELA QA |
+| 19 Des 2026 | Sprint 1: tambah G2 acceptance, smoke, QA status, update TEST-PLAN & DELIVERABLES | BELA QA |
+| 19 Des 2026 | Sprint 2: draf PROPOSAL.md, README-FINAL-DRAFT.md, VIDEO-SCRIPT.md, ORIGINALITY-AI.md; update status DELIVERABLES | BELA QA |
