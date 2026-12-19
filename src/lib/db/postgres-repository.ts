@@ -1,0 +1,660 @@
+/**
+ * BELA — repository Postgres (pg Pool) untuk produksi/demo dengan DB.
+ *
+ * Build-safe: modul ini TIDAK membuat koneksi saat import; Pool dibuat malas
+ * pada pemanggilan method pertama. Agregat insiden disimpan lengkap di
+ * `incidents.state` (jsonb) dan dicerminkan best-effort ke tabel ternormalisasi
+ * di dalam satu transaksi.
+ */
+
+import { createHash } from "node:crypto";
+import { Pool, type PoolClient } from "pg";
+
+import type { IncidentRecord } from "../domain/types";
+import type { LaporanSearchMatch } from "../contracts/tools";
+import {
+  matchLaporanRows,
+  type BelaRepository,
+  type LaporanSeedRow,
+  type OutboxMessage,
+} from "./repository";
+
+export interface PostgresRepositoryOptions {
+  connectionString: string;
+  /** Pool injectable untuk test (tanpa koneksi nyata). */
+  pool?: Pool;
+}
+
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Mapping id domain (mis. "ev_01") ke UUID deterministik untuk kolom uuid. */
+export function toPgUuid(id: string): string {
+  if (UUID_RE.test(id)) return id.toLowerCase();
+  const hex = createHash("md5").update(id).digest("hex");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+}
+
+function toIso(value: unknown): string | null {
+  if (value === null || value === undefined) return null;
+  if (value instanceof Date) return value.toISOString();
+  return String(value);
+}
+
+function json(value: unknown): string {
+  return JSON.stringify(value ?? null);
+}
+
+function rowToOutbox(row: Record<string, unknown>): OutboxMessage {
+  const attachmentsRaw = row.attachments;
+  const attachments = Array.isArray(attachmentsRaw)
+    ? (attachmentsRaw as unknown[]).map((x) => String(x))
+    : [];
+  return {
+    id: String(row.id),
+    incidentId: row.incident_id ? String(row.incident_id) : "",
+    approvalId: row.approval_id ? String(row.approval_id) : "",
+    to: Array.isArray(row.to_addresses)
+      ? (row.to_addresses as unknown[]).map((x) => String(x))
+      : [],
+    subject: (row.subject as string | null) ?? "",
+    bodyText: (row.body_text as string | null) ?? "",
+    attachments,
+    messageId: (row.message_id as string | null) ?? "",
+    createdAt: toIso(row.created_at) ?? new Date(0).toISOString(),
+  };
+}
+
+async function bestEffort(
+  client: PoolClient,
+  savepoint: string,
+  fn: () => Promise<void>,
+): Promise<void> {
+  await client.query(`SAVEPOINT ${savepoint}`);
+  try {
+    await fn();
+    await client.query(`RELEASE SAVEPOINT ${savepoint}`);
+  } catch {
+    await client.query(`ROLLBACK TO SAVEPOINT ${savepoint}`);
+  }
+}
+
+function reportFieldEntries(rec: IncidentRecord): Array<[string, unknown]> {
+  const r = rec.reportDraft;
+  return [
+    ["victim.name", r.victim.name],
+    ["victim.phone", r.victim.phone],
+    ["victim.email", r.victim.email],
+    ["counterparty.sellerName", r.counterparty.sellerName],
+    ["counterparty.platform", r.counterparty.platform],
+    ["incident.occurredAt", r.incident.occurredAt],
+    ["incident.channel", r.incident.channel],
+    ["incident.modus", r.incident.modus],
+    ["incident.lossAmount", r.incident.lossAmount],
+    ["incident.paymentMethod", r.incident.paymentMethod],
+    ["incident.referenceNumber", r.incident.referenceNumber],
+    ["incident.bankTargets", r.incident.bankTargets],
+  ];
+}
+
+export class PostgresRepository implements BelaRepository {
+  private readonly connectionString: string;
+  private pool: Pool | null;
+
+  constructor(options: PostgresRepositoryOptions) {
+    this.connectionString = options.connectionString;
+    this.pool = options.pool ?? null;
+  }
+
+  private getPool(): Pool {
+    if (!this.pool) {
+      if (!this.connectionString) {
+        throw new Error("DATABASE_URL belum diatur untuk repository Postgres.");
+      }
+      this.pool = new Pool({ connectionString: this.connectionString, max: 5 });
+    }
+    return this.pool;
+  }
+
+  private incidentColumnValues(rec: IncidentRecord): unknown[] {
+    const draft = rec.reportDraft;
+    return [
+      toPgUuid(rec.id),
+      rec.caseId,
+      rec.status,
+      rec.sessionHash,
+      rec.consentAt,
+      draft.counterparty.sellerName.value ?? null,
+      draft.incident.channel.value ?? null,
+      draft.incident.modus.value ?? null,
+      draft.incident.occurredAt.value ?? null,
+      draft.incident.lossAmount.value ?? null,
+      json(rec.routePlan),
+      rec.lastError ? json(rec.lastError) : null,
+      rec.expiresAt,
+      rec.createdAt,
+      rec.updatedAt,
+      json(rec),
+      rec.subStatus,
+      rec.timer.startedAt,
+      rec.timer.stoppedAt,
+    ];
+  }
+
+  private static readonly INCIDENT_COLUMNS =
+    "id, case_id, status, session_hash, consent_at, title, channel, modus, occurred_at, loss_amount, route_plan, last_error, expires_at, created_at, updated_at, state, sub_status, timer_started_at, timer_stopped_at";
+
+  async createIncident(rec: IncidentRecord): Promise<void> {
+    const pool = this.getPool();
+    const values = this.incidentColumnValues(rec);
+    const placeholders = values
+      .map((_, i) => {
+        const n = i + 1;
+        if (i === 0) return `$${n}::uuid`;
+        if (i === 4 || i === 8 || i === 12 || i === 13 || i === 14 || i === 17 || i === 18)
+          return `$${n}::timestamptz`;
+        if (i === 9) return `$${n}::numeric`;
+        if (i === 10 || i === 11 || i === 15) return `$${n}::jsonb`;
+        return `$${n}`;
+      })
+      .join(", ");
+    await pool.query(
+      `INSERT INTO incidents (${PostgresRepository.INCIDENT_COLUMNS}) VALUES (${placeholders})`,
+      values,
+    );
+  }
+
+  async getIncident(id: string): Promise<IncidentRecord | null> {
+    const pool = this.getPool();
+    const res = await pool.query(
+      "SELECT state FROM incidents WHERE id = $1::uuid OR case_id = $2 LIMIT 1",
+      [toPgUuid(id), id],
+    );
+    const row = res.rows[0] as { state?: unknown } | undefined;
+    if (!row || !row.state || typeof row.state !== "object") return null;
+    const state = row.state as Partial<IncidentRecord>;
+    if (!state.id || !state.reportDraft) return null;
+    return state as IncidentRecord;
+  }
+
+  async saveIncident(rec: IncidentRecord): Promise<void> {
+    const pool = this.getPool();
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const values = this.incidentColumnValues(rec);
+      const placeholders = values
+        .map((_, i) => {
+          const n = i + 1;
+          if (i === 0) return `$${n}::uuid`;
+          if (i === 4 || i === 8 || i === 12 || i === 13 || i === 14 || i === 17 || i === 18)
+            return `$${n}::timestamptz`;
+          if (i === 9) return `$${n}::numeric`;
+          if (i === 10 || i === 11 || i === 15) return `$${n}::jsonb`;
+          return `$${n}`;
+        })
+        .join(", ");
+      const updateSet = PostgresRepository.INCIDENT_COLUMNS.split(", ")
+        .filter((c) => c !== "id")
+        .map((c) => `${c} = EXCLUDED.${c}`)
+        .join(", ");
+      await client.query(
+        `INSERT INTO incidents (${PostgresRepository.INCIDENT_COLUMNS}) VALUES (${placeholders})
+         ON CONFLICT (id) DO UPDATE SET ${updateSet}`,
+        values,
+      );
+      await this.writeNormalized(client, rec);
+      await client.query("COMMIT");
+    } catch (err) {
+      await client.query("ROLLBACK").catch(() => undefined);
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+
+  private async writeNormalized(
+    client: PoolClient,
+    rec: IncidentRecord,
+  ): Promise<void> {
+    const incidentUuid = toPgUuid(rec.id);
+
+    // Bersihkan mirror lama (urutan aman terhadap FK).
+    const deletes = [
+      "deliveries",
+      "followups",
+      "documents",
+      "approvals",
+      "facts",
+      "open_questions",
+      "agent_steps",
+      "tool_calls",
+      "agent_runs",
+      "evidence",
+      "audit_events",
+    ];
+    for (const table of deletes) {
+      await bestEffort(client, `del_${table}`, async () => {
+        await client.query(
+          `DELETE FROM ${table} WHERE incident_id = $1::uuid`,
+          [incidentUuid],
+        );
+      });
+    }
+
+    const evidenceIds = new Set(rec.evidences.map((e) => e.id));
+
+    for (const ev of rec.evidences) {
+      if (ev.kind === "ktp") continue;
+      await bestEffort(client, "ins_evidence", async () => {
+        await client.query(
+          `INSERT INTO evidence (id, incident_id, kind, file_name, mime_type, size_bytes, sha256, storage_key, uploaded_at, metadata)
+           VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6::bigint, $7, $8, $9::timestamptz, $10::jsonb)
+           ON CONFLICT DO NOTHING`,
+          [
+            toPgUuid(ev.id),
+            incidentUuid,
+            ev.kind,
+            ev.fileName || `${ev.id}.bin`,
+            ev.mimeType || null,
+            ev.sizeBytes,
+            ev.sha256,
+            ev.storageKey,
+            ev.uploadedAt,
+            json({
+              recordId: ev.id,
+              extractionMode: ev.extractionMode ?? null,
+              ok: ev.ok ?? null,
+              lineCount: ev.lineCount ?? null,
+              diblur: ev.diblur,
+              statusUnggah: ev.statusUnggah,
+              error: ev.error ?? null,
+            }),
+          ],
+        );
+      });
+    }
+
+    for (const appr of rec.approvals) {
+      await bestEffort(client, "ins_approvals", async () => {
+        await client.query(
+          `INSERT INTO approvals (id, incident_id, gate, actor_session, document_hashes, facts_snapshot_hash, created_at, revoked_at, revoke_reason)
+           VALUES ($1::uuid, $2::uuid, $3, $4, $5::text[], $6, $7::timestamptz, $8::timestamptz, $9)
+           ON CONFLICT DO NOTHING`,
+          [
+            toPgUuid(appr.id),
+            incidentUuid,
+            appr.gate,
+            appr.actorSession,
+            appr.documentHashes.map((h) => JSON.stringify(h)),
+            appr.factsSnapshotHash,
+            appr.createdAt,
+            appr.revokedAt ?? null,
+            appr.revokeReason ?? null,
+          ],
+        );
+      });
+    }
+
+    for (const [path, fieldRaw] of reportFieldEntries(rec)) {
+      const field = fieldRaw as {
+        value?: unknown;
+        raw?: string | null;
+        confidence?: number;
+        source?: string | null;
+        evidenceId?: string | null;
+        evidenceIds?: string[];
+        verification?: string;
+        warning?: string | null;
+        note?: string | null;
+        options?: unknown;
+      };
+      await bestEffort(client, "ins_facts", async () => {
+        await client.query(
+          `INSERT INTO facts (incident_id, path, value, raw, confidence, source, evidence_id, evidence_ids, verification, warning, note, options)
+           VALUES ($1::uuid, $2, $3::jsonb, $4, $5::numeric, $6, $7::uuid, $8::text[], $9, $10, $11, $12::jsonb)`,
+          [
+            incidentUuid,
+            path,
+            field.value === undefined ? null : json(field.value),
+            field.raw ?? null,
+            typeof field.confidence === "number" ? field.confidence : 0,
+            field.source ?? null,
+            field.evidenceId && evidenceIds.has(field.evidenceId)
+              ? toPgUuid(field.evidenceId)
+              : null,
+            field.evidenceIds ?? [],
+            field.verification ?? "belum_ada",
+            field.warning ?? null,
+            field.note ?? null,
+            field.options === undefined ? null : json(field.options),
+          ],
+        );
+      });
+    }
+
+    for (const q of rec.questions) {
+      const status =
+        q.status === "dijawab"
+          ? "answered"
+          : q.status === "dilewati"
+            ? "skipped"
+            : "open";
+      await bestEffort(client, "ins_questions", async () => {
+        await client.query(
+          `INSERT INTO open_questions (id, incident_id, field, question, reason, status, answer_value, asked_at, answered_at)
+           VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7::jsonb, $8::timestamptz, $9::timestamptz)
+           ON CONFLICT DO NOTHING`,
+          [
+            toPgUuid(q.id),
+            incidentUuid,
+            q.field,
+            q.question,
+            q.reason,
+            status,
+            q.jawaban === null ? null : json(q.jawaban),
+            rec.createdAt,
+            q.dijawabPada,
+          ],
+        );
+      });
+    }
+
+    for (const run of rec.runs) {
+      await bestEffort(client, "ins_runs", async () => {
+        await client.query(
+          `INSERT INTO agent_runs (id, incident_id, status, current_step, started_at, finished_at, error, created_at)
+           VALUES ($1::uuid, $2::uuid, $3, $4, $5::timestamptz, $6::timestamptz, $7::jsonb, $8::timestamptz)
+           ON CONFLICT DO NOTHING`,
+          [
+            toPgUuid(run.id),
+            incidentUuid,
+            run.status,
+            run.currentStep ?? null,
+            run.startedAt ?? null,
+            run.finishedAt ?? null,
+            run.error ? json(run.error) : null,
+            run.createdAt,
+          ],
+        );
+      });
+    }
+
+    for (const step of rec.steps) {
+      await bestEffort(client, "ins_steps", async () => {
+        await client.query(
+          `INSERT INTO agent_steps (id, run_id, incident_id, step_no, name, status, summary, input, output, started_at, finished_at)
+           VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, $8::jsonb, $9::jsonb, $10::timestamptz, $11::timestamptz)
+           ON CONFLICT DO NOTHING`,
+          [
+            toPgUuid(step.id),
+            toPgUuid(step.runId),
+            incidentUuid,
+            step.stepNo,
+            step.name,
+            step.status,
+            step.summary ?? null,
+            step.input === undefined ? null : json(step.input),
+            step.output === undefined ? null : json(step.output),
+            step.startedAt ?? null,
+            step.finishedAt ?? null,
+          ],
+        );
+      });
+    }
+
+    for (const tc of rec.toolCalls) {
+      await bestEffort(client, "ins_tool_calls", async () => {
+        await client.query(
+          `INSERT INTO tool_calls (id, incident_id, run_id, step_no, tool, input_redacted, output, status, error_code, duration_ms, cached, created_at)
+           VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6::jsonb, $7::jsonb, $8, $9, $10, $11, $12::timestamptz)
+           ON CONFLICT DO NOTHING`,
+          [
+            toPgUuid(tc.id),
+            incidentUuid,
+            tc.runId ? toPgUuid(tc.runId) : null,
+            tc.stepNo ?? null,
+            tc.tool,
+            json(tc.inputRedacted),
+            tc.output === undefined ? null : json(tc.output),
+            tc.status,
+            tc.errorCode ?? null,
+            tc.durationMs ?? null,
+            tc.cached,
+            tc.createdAt,
+          ],
+        );
+      });
+    }
+
+    for (const doc of rec.documents) {
+      await bestEffort(client, "ins_documents", async () => {
+        await client.query(
+          `INSERT INTO documents (id, incident_id, doc_type, version, watermark, file_name, sha256, storage_key, template_version, snapshot_hash, page_count, rendered_at, approval_id, created_at, updated_at)
+           VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::timestamptz, $13::uuid, $12::timestamptz, $12::timestamptz)
+           ON CONFLICT DO NOTHING`,
+          [
+            toPgUuid(doc.id),
+            incidentUuid,
+            doc.docType,
+            doc.version,
+            doc.watermark,
+            `${doc.id}.pdf`,
+            doc.sha256,
+            doc.storageKey,
+            doc.templateVersion,
+            doc.snapshotHash,
+            doc.pageCount,
+            doc.renderedAt,
+            doc.approvalId ? toPgUuid(doc.approvalId) : null,
+          ],
+        );
+      });
+    }
+
+    for (const d of rec.deliveries) {
+      await bestEffort(client, "ins_deliveries", async () => {
+        await client.query(
+          `INSERT INTO deliveries (id, incident_id, approval_id, tool_call_id, channel, to_addresses, subject, document_ids, idempotency_key, status, message_id, error, attempt, sent_at)
+           VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6::text[], $7, $8::uuid[], $9, $10, $11, $12, $13, $14::timestamptz)
+           ON CONFLICT DO NOTHING`,
+          [
+            toPgUuid(d.id),
+            incidentUuid,
+            toPgUuid(d.approvalId),
+            d.toolCallId ? toPgUuid(d.toolCallId) : null,
+            d.channel,
+            d.toAddresses,
+            d.subject,
+            d.documentIds.map(toPgUuid),
+            d.idempotencyKey,
+            d.status,
+            d.messageId ?? null,
+            d.error ?? null,
+            d.attempt,
+            d.sentAt ?? null,
+          ],
+        );
+      });
+    }
+
+    for (const f of rec.followups) {
+      await bestEffort(client, "ins_followups", async () => {
+        await client.query(
+          `INSERT INTO followups (id, incident_id, approval_id, title, scheduled_for, channel, status, note, created_at, ics_storage_key)
+           VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::timestamptz, $6, $7, $8, $9::timestamptz, $10)
+           ON CONFLICT DO NOTHING`,
+          [
+            toPgUuid(f.id),
+            incidentUuid,
+            toPgUuid(f.approvalId),
+            f.title,
+            f.scheduledFor,
+            f.channel,
+            f.status,
+            f.note ?? null,
+            f.createdAt,
+            f.icsStorageKey ?? null,
+          ],
+        );
+      });
+    }
+
+    for (const ev of rec.auditEvents) {
+      await bestEffort(client, "ins_audit", async () => {
+        await client.query(
+          `INSERT INTO audit_events (incident_id, actor_type, actor_ref, event_type, payload, created_at)
+           VALUES ($1::uuid, $2, $3, $4, $5::jsonb, $6::timestamptz)`,
+          [
+            incidentUuid,
+            ev.actorType,
+            ev.actorRef ?? null,
+            ev.eventType,
+            json(ev.payload),
+            ev.createdAt,
+          ],
+        );
+      });
+    }
+  }
+
+  async deleteIncident(id: string): Promise<void> {
+    const pool = this.getPool();
+    await pool.query(
+      "DELETE FROM incidents WHERE id = $1::uuid OR case_id = $2",
+      [toPgUuid(id), id],
+    );
+  }
+
+  async listExpiredIncidentIds(nowIso: string): Promise<string[]> {
+    const pool = this.getPool();
+    const res = await pool.query(
+      `SELECT COALESCE(state->>'id', case_id, id::text) AS incident_id
+       FROM incidents
+       WHERE expires_at < $1::timestamptz
+       ORDER BY expires_at ASC`,
+      [nowIso],
+    );
+    return res.rows.map((r: Record<string, unknown>) => String(r.incident_id));
+  }
+
+  async searchLaporan(
+    input: Parameters<BelaRepository["searchLaporan"]>[0],
+  ): Promise<LaporanSearchMatch[]> {
+    const accounts = (input.accounts ?? [])
+      .map((a) => a.accountNumber.replace(/\D+/g, ""))
+      .filter(Boolean);
+    const phoneVariants = new Set<string>();
+    for (const p of input.phones ?? []) {
+      const d = p.replace(/\D+/g, "");
+      if (!d) continue;
+      phoneVariants.add(p);
+      const norm = d.startsWith("62") ? `0${d.slice(2)}` : d;
+      phoneVariants.add(norm);
+      if (norm.startsWith("0")) {
+        phoneVariants.add(`62${norm.slice(1)}`);
+        phoneVariants.add(`+62${norm.slice(1)}`);
+      }
+    }
+    if (accounts.length === 0 && phoneVariants.size === 0) return [];
+
+    const pool = this.getPool();
+    const res = await pool.query(
+      `SELECT id::text AS id, kind, bank, account_number, phone, report_count,
+              first_reported_at, last_reported_at, categories, source, is_synthetic, note
+       FROM laporan
+       WHERE (kind = 'account' AND account_number = ANY($1::text[]))
+          OR (kind = 'phone' AND phone = ANY($2::text[]))`,
+      [accounts, [...phoneVariants]],
+    );
+    const rows: LaporanSeedRow[] = res.rows.map((r: Record<string, unknown>) => ({
+      id: String(r.id),
+      kind: r.kind === "phone" ? "phone" : "account",
+      bank: (r.bank as string | null) ?? null,
+      accountNumber: (r.account_number as string | null) ?? null,
+      phone: (r.phone as string | null) ?? null,
+      reportCount: Number(r.report_count ?? 0),
+      firstReportedAt: toIso(r.first_reported_at),
+      lastReportedAt: toIso(r.last_reported_at),
+      categories: Array.isArray(r.categories)
+        ? (r.categories as unknown[]).map(String)
+        : [],
+      source: String(r.source ?? "synthetic_demo_db"),
+      isSynthetic: true,
+      note: String(r.note ?? ""),
+    }));
+    return matchLaporanRows(rows, input);
+  }
+
+  async getToolCache(key: string, tool: string): Promise<unknown | null> {
+    const pool = this.getPool();
+    const res = await pool.query(
+      "SELECT payload FROM tool_cache WHERE key = $1 AND tool = $2 AND expires_at > now() LIMIT 1",
+      [key, tool],
+    );
+    const row = res.rows[0] as { payload?: unknown } | undefined;
+    return row ? (row.payload ?? null) : null;
+  }
+
+  async setToolCache(
+    key: string,
+    tool: string,
+    payload: unknown,
+    expiresAtIso: string,
+  ): Promise<void> {
+    const pool = this.getPool();
+    await pool.query(
+      `INSERT INTO tool_cache (key, tool, payload, expires_at)
+       VALUES ($1, $2, $3::jsonb, $4::timestamptz)
+       ON CONFLICT (key) DO UPDATE
+       SET tool = EXCLUDED.tool, payload = EXCLUDED.payload, expires_at = EXCLUDED.expires_at, created_at = now()`,
+      [key, tool, json(payload), expiresAtIso],
+    );
+  }
+
+  async appendOutbox(msg: OutboxMessage): Promise<void> {
+    const pool = this.getPool();
+    await pool.query(
+      `INSERT INTO outbox_messages (id, incident_id, approval_id, to_addresses, subject, body_text, attachments, message_id, created_at)
+       VALUES ($1, $2::uuid, $3, $4::text[], $5, $6, $7::jsonb, $8, $9::timestamptz)
+       ON CONFLICT (id) DO NOTHING`,
+      [
+        msg.id,
+        toPgUuid(msg.incidentId),
+        msg.approvalId,
+        msg.to,
+        msg.subject,
+        msg.bodyText,
+        json(msg.attachments),
+        msg.messageId,
+        msg.createdAt,
+      ],
+    );
+  }
+
+  async listOutbox(): Promise<OutboxMessage[]> {
+    const pool = this.getPool();
+    const res = await pool.query(
+      `SELECT id, incident_id::text AS incident_id, approval_id, to_addresses, subject, body_text, attachments, message_id, created_at
+       FROM outbox_messages ORDER BY created_at ASC, id ASC`,
+    );
+    return res.rows.map((r: Record<string, unknown>) => rowToOutbox(r));
+  }
+
+  async getOutbox(id: string): Promise<OutboxMessage | null> {
+    const pool = this.getPool();
+    const res = await pool.query(
+      `SELECT id, incident_id::text AS incident_id, approval_id, to_addresses, subject, body_text, attachments, message_id, created_at
+       FROM outbox_messages WHERE id = $1 LIMIT 1`,
+      [id],
+    );
+    const row = res.rows[0] as Record<string, unknown> | undefined;
+    return row ? rowToOutbox(row) : null;
+  }
+}
+
+export function createPostgresRepository(
+  options: PostgresRepositoryOptions,
+): PostgresRepository {
+  return new PostgresRepository(options);
+}

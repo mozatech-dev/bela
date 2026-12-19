@@ -20,3 +20,6 @@ npm-debug.log*
 coverage/
 tmp/
 uploads/
+
+# runtime demo DB/storage/outbox
+.data/

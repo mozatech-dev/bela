@@ -47,6 +47,8 @@ export interface VisionExtractInput {
   hints?: string[];
   /** Tanggal acuan ISO untuk menyelesaikan tanggal relatif (mis. "kemarin"). */
   referenceDate?: string;
+  /** Opsional: nama berkas asli untuk pemetaan fixture sintetis di tool adapter. */
+  fileName?: string | null;
 }
 
 export interface VisionExtractedField {
@@ -209,8 +211,9 @@ export interface ToolDefinition<I = unknown, O = unknown> {
   /**
    * "stub": implementasi nyata baru ada di Sprint 1. Jangan dipanggil
    * sebagai tool produksi sebelum diganti.
+   * "implemented": implementasi nyata tersedia di src/lib/tools.
    */
-  status: "stub";
+  status: "stub" | "implemented";
   execute: (input: I) => Promise<O>;
 }
 
