@@ -1,12 +1,17 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-
-// BELA Sprint 0 — layout minimal, tanpa font/gambar/CDN eksternal.
+import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "BELA — Sprint 0 · fondasi",
+  title: "BELA — Ruang insiden penipuan belanja online",
   description:
-    "Scaffold BELA Sprint 0: agen tanggap darurat penipuan belanja online. Draft untuk diperiksa korban.",
+    "Unggah bukti penipuan belanja online, periksa fakta, dan siapkan tiga dokumen laporan. Semua dokumen adalah draft untuk diperiksa sebelum lapor.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0B5563",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
