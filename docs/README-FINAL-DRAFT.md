@@ -54,6 +54,15 @@ Angka di atas mengacu pada README/memo keputusan tim; sumber utama angka kerugia
 | 5 | Rakit dokumen | Isi template, render PDF draf ber-watermark `DRAF — BELUM DISETUJUI`, hitung hash | `pdf.render` |
 | 6 | Berhenti untuk manusia | Buka Gerbang 1 & 2; agen tidak menekan Setujui/kirim; setelah Setujui + aksi eksplisit baru `smtp.send` & `calendar.schedule` | `smtp.send`, `calendar.schedule` |
 
+### Ekstraksi bukti & evaluasi
+
+- Kode: `src/lib/extraction/**` (TypeScript) — `extractEvidence` untuk tool `vision.extract`, `buildReportDraft` dan `recomputeReportDraft` untuk menyusun/menghitung ulang `ReportDraft` v1.0 (timeline, `missingFields`, `openQuestions`, `kelengkapan`).
+- Parser deterministik untuk nominal rupiah, nomor rekening/e-wallet, bank, tanggal/waktu (termasuk tanggal relatif + `referenceDate`), mutasi (debit vs kredit), dan metode pembayaran. Nilai kosong selalu `null`; field wajib `< 0,70` memicu ask-back; konflik antar-bukti tidak dipilih otomatis.
+- 10 kasus uji sintetis di `fixtures/cases/**`; laporan evaluasi lengkap: [`docs/EVALUATION-REPORT.md`](docs/EVALUATION-REPORT.md).
+- Ringkasan hasil: 10/10 kasus lulus ekspektasi, 123 pemeriksaan field: 107 benar / 0 salah / 16 kosong sesuai ekspektasi / 0 terlewat (9 field wajib: 75 benar, 0 salah, 15 kosong sesuai), 3/3 anti-jebakan lolos, 18 pertanyaan ask-back prioritas tinggi, 1 konflik dengan opsi, fallback OCR dibatasi ≤ 0,70, bukti tidak terbaca ditandai jujur, `validateReportDraft` 10/10 `ok`.
+- Jalankan sendiri: `npx tsx src/lib/extraction/evaluation-cli.ts`; tes: `npx tsx --test src/lib/extraction/*.test.ts`.
+- **Catatan jujur:** seluruh data sintetis; 10 fixture memakai transkrip `mock_vision`, bukan OCR/LLM asli. Adapter live opsional (`BELA_VISION_MODE=live|auto`) sudah diuji terhadap server HTTP lokal (sukses + gagal/retry/fallback) tetapi belum ke provider vision produksi. Hasil 10/10 adalah uji regresi, bukan estimasi akurasi lapangan.
+
 ## 5. Arsitektur & stack
 
 - **Next.js (App Router, TypeScript)** — UI ruang insiden + route API `/api/...` + orkestrator agen + tool layer dalam satu repo dan satu deploy.
@@ -113,7 +122,7 @@ node scripts/smoke.mjs --base-url http://localhost:3000 --report docs/qa-evidenc
 
 - `fixtures/screenshots/sintetis-01-chat.png`, `sintetis-02-bukti-kurang.png`, `sintetis-03-chat.png`, `sintetis-03-bukti-transfer.png` — ilustrasi screenshot chat/transfer sintetis.
 - `fixtures/case-01-lengkap.json` — chat lengkap; `fixtures/case-02-bukti-kurang.json` — bukti kurang/ask-back; `fixtures/case-03-fallback-ambigu.json` — fallback deterministik dan jebakan nominal/rekening.
-- 10 kasus uji ekstraksi dan laporannya: `[ISI path fixture/ laporan final dari BELA AI]`.
+- 10 kasus uji ekstraksi dan laporannya: `fixtures/cases/**`, `docs/EVALUATION-REPORT.md`.
 
 Jangan mengunggah data pribadi asli. Semua nama, nomor, rekening, domain, dan transaksi contoh adalah fiktif.
 
@@ -145,7 +154,7 @@ Langkah deploy dan variabel lingkungan (nama variabel saja, tanpa nilai rahasia)
 | 0 dokumen keluar tanpa Setujui | `[ISI status setelah diuji]` | audit + smoke guard |
 | Waktu unggah → 3 dokumen siap | `[ISI hasil ukur nyata]` | timer + laporan smoke |
 | Audit klaim, secret, data asli | `[ISI status]` | `docs/RUBRIC-AUDIT.md`, `tests/qa-static.test.mjs` |
-| 10 kasus uji ekstraksi | `[ISI ringkasan hasil dari BELA AI]` | `[ISI path laporan]` |
+| 10 kasus uji ekstraksi | **10/10 kasus lulus ekspektasi; 107 field benar / 0 salah / 16 kosong sesuai / 0 terlewat; 3/3 anti-jebakan; 18 ask-back; 1 konflik; `validateReportDraft` 10/10 ok** — data sintetis, `mock_vision` (bukan OCR/LLM asli); provider live belum diuji ke layanan produksi; uji regresi, bukan akurasi lapangan | `docs/EVALUATION-REPORT.md`, `fixtures/cases/**` |
 
 **Cara menguji ulang:** `node scripts/smoke.mjs --base-url <URL> --report docs/qa-evidence/smoke.json` (skenario `standard` dan `askback`), lalu ikuti `docs/TEST-PLAN.md` dan matriks G2 `docs/G2-ACCEPTANCE.md`.
 

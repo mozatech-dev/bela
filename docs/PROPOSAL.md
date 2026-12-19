@@ -64,6 +64,8 @@ Penipuan belanja online menimbulkan kerugian dalam skala nasional dan sangat cep
 | 5 | **Rakit dokumen** | Mengisi template, menulis kronologi, merender PDF draf ber-watermark `DRAF — BELUM DISETUJUI`, menghitung hash | `pdf.render` |
 | 6 | **Berhenti untuk manusia** | Membuka Gerbang 1 dan Gerbang 2; agen tidak menekan **Setujui** dan tidak mengirim | — |
 
+**Ekstraksi bukti.** BELA mengubah bukti penipuan belanja online yang berserak menjadi field laporan yang dapat diperiksa manusia. Pipeline ekstraksi memakai parser deterministik untuk nominal rupiah, nomor rekening/e-wallet, bank, tanggal/waktu, dan metode pembayaran; bacaan vision dibatasi pada teks yang terlihat, dan setiap nilai membawa sumber, kutipan bukti, serta skor confidence. Nilai yang tidak ditemukan selalu `null` — tidak pernah placeholder — dan field wajib yang kosong, berkonflik, atau berconfidence di bawah 0,70 memicu pertanyaan spesifik alih-alih tebakan. Konflik antar-bukti disajikan sebagai opsi untuk dipilih manusia. Bila bacaan vision gagal, jalur fallback deterministik dipakai dengan confidence dibatasi 0,70, atau bukti ditandai tidak terbaca. Pada 10 kasus uji sintetis, seluruh ekspektasi terpenuhi: 107 field benar, 0 salah, 0 field wajib terlewat; 3 dari 3 anti-jebakan lolos; 18 pertanyaan ask-back dan 1 konflik tidak dipilih otomatis. Evaluasi ini memakai transkrip **mock vision**; adapter live sudah diuji terhadap server HTTP lokal untuk sukses/gagal/retry/fallback, tetapi belum ke provider vision produksi, sehingga klaim dibatasi pada kontrak, parser, dan perilaku fallback yang teruji — bukan estimasi akurasi lapangan.
+
 ### Empat status resmi dan dua gerbang manusia
 
 Status yang terlihat pengguna hanya empat: **`menunggu` → `memeriksa` → `disetujui` → `terkirim`**. Sub-status (mis. menunggu jawaban, menunggu persetujuan, terhenti) adalah label bantuan, bukan status kelima. Error tidak pernah menjadi sukses palsu.
@@ -165,9 +167,10 @@ audit append-only, approval)   (bukti, PDF draf/final)
 | 3 skenario fixture sintetis (F1–F3) | Kasus standar, bukti kurang, multi-bukti/duplikat & dua rekening | Tidak ada fakta karangan; dokumen konsisten; duplikat tidak menggandakan |
 | Kasus tepi (E01–E12) | Bukti kurang, tool error, file tidak didukung, duplikat, percobaan kirim sebelum Setujui, klik ganda, SMTP gagal, refresh, audit klaim, layar ponsel | Error state jujur; guard menolak dengan benar; 0 kebocoran dokumen |
 | 10 kasus uji ekstraksi | Kontrak `ReportDraft` v1.0, parser deterministik, konflik, confidence | Akurasi field wajib, tidak ada nilai karangan, confidence sesuai aturan |
+| **Hasil evaluasi ekstraksi (teruji, mock vision)** | **10/10 kasus lulus ekspektasi; `validateReportDraft` 10/10 `ok`; 123 pemeriksaan field: 107 benar, 0 salah, 16 kosong sesuai ekspektasi, 0 terlewat; 9 field wajib: 75 benar, 0 salah, 15 kosong sesuai; 3/3 anti-jebakan lolos; 18 pertanyaan ask-back prioritas tinggi; 1 konflik tidak dipilih otomatis; fallback OCR ≤0,70; 1 bukti tidak terbaca ditandai jujur** | Semua ekspektasi kasus terpenuhi tanpa field salah/terlewat. **Catatan jujur:** seluruh data sintetis dan 10 fixture memakai transkrip `mock_vision` (bukan OCR/LLM asli); provider live belum diuji ke layanan produksi. Ini uji regresi kontrak/parser/fallback, **bukan klaim akurasi lapangan** |
 | Audit internal | Klaim terlarang, data sintetis, secret, KTP blur, mapping status UI | Lulus checklist rubrik & klaim |
 
-**Catatan status bukti:** pada penulisan versi pertama (Sprint 2), implementasi alur inti dan pengujian end-to-end sedang berjalan menuju G2/G3. Hasil nyata setiap evaluasi dicatat di `docs/QA-STATUS.md` dan tabel status di `docs/TEST-PLAN.md`; proposal ini tidak mengklaim angka hasil sebelum diukur. Bukti final (log smoke, tangkapan layar, URL publik, hasil 10 putaran) dilampirkan di repositori dan video demo.
+**Catatan status bukti:** evaluasi ekstraksi 10 kasus sintetis sudah dijalankan dan dilaporkan di `docs/EVALUATION-REPORT.md` (semua data sintetis; provider vision di-mock, adapter live hanya diuji ke server lokal; bukan estimasi akurasi populasi/lapangan). Pengujian end-to-end 10 latihan alur inti, 3 skenario fixture, kasus tepi, smoke API, dan deployment publik sedang berjalan menuju G2/G3; hasil nyata dicatat di `docs/QA-STATUS.md` dan `docs/TEST-PLAN.md`. Proposal ini tidak mengklaim angka hasil end-to-end sebelum diukur; bukti final dilampirkan di repositori dan video demo.
 
 ---
 
@@ -220,6 +223,7 @@ Semua anggota menulis kode dan wajib mampu menjelaskan alur agen dari unggah sam
 - `docs/ARCHITECTURE.md` — arsitektur, skema data, tool layer, API, keamanan, deployment.
 - `docs/UX-FLOW.md` & `docs/WIREFRAME.md` — alur ruang insiden dan kontrak data UI.
 - `docs/EXTRACTION-CONTRACT.md` v1.0 — kontrak `ReportDraft` dan confidence.
+- `docs/EVALUATION-REPORT.md` — evaluasi 10 kasus sintetis (107 benar / 0 salah / 16 kosong sesuai; mock vision, batas klaim di §6).
 - `docs/TEST-PLAN.md`, `docs/G2-ACCEPTANCE.md`, `docs/QA-STATUS.md` — rencana & bukti QA.
 - `docs/RUBRIC-AUDIT.md`, `docs/DELIVERABLES.md` — matriks rubrik dan checklist deliverable.
 - `fixtures/` — data sintetis berlabel untuk demo dan pengujian.
