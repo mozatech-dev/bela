@@ -1,0 +1,163 @@
+# BELA — Instruksi Deploy Railway (G2 & operasi sampai 19 Jan 2027)
+
+> Pemilik: BELA Backend · Target: **Railway** (keputusan owner, Sprint 1) · Tanpa secret di repo.
+> Arsitektur & variabel: [ARCHITECTURE.md](ARCHITECTURE.md) §10 · Smoke QA: `scripts/smoke.mjs`.
+> **Target utama deploy:** Postgres via plugin Railway (`BELA_STORE=postgres` + `DATABASE_URL`) + volume Railway untuk berkas (`/data/uploads`). **Fallback teruji:** mode demo tanpa Postgres (`BELA_STORE=demo` + volume `/data`).
+
+---
+
+## 0. Ringkas
+
+| Item | Nilai |
+|---|---|
+| Build | `npm run build` (Nixpacks, lihat `railway.json`) |
+| Start | `npm run start:railway` → `npm run db:migrate && npm run start` |
+| Listen | `next start -H 0.0.0.0 -p ${PORT:-3000}` (menghormati `PORT` Railway) |
+| Healthcheck | `GET /api/health` → 200 `{"status":"ok","service":"bela","version":"0.1.0","time":"…"}` |
+| Migrasi + seed | `db/migrate.mjs` idempoten (`schema_migrations`; seed `laporan_demo.sql` `ON CONFLICT DO NOTHING`); no-op bila mode demo/tanpa `DATABASE_URL` |
+| Volume | Mount `/data` di service aplikasi (`BELA_STORAGE_DIR=/data/uploads`, `BELA_DATA_DIR=/data/bela`) |
+| Database | Plugin **Postgres** Railway; app service memakai referensi variabel `${{Postgres.DATABASE_URL}}` |
+| Tool/vision/kirim | Default `fixture` / `fixture` / `sandbox` (deterministik, tanpa jaringan, email hanya ke outbox demo) |
+
+---
+
+## 1. Langkah deploy (owner/Vibe coder setelah login Railway)
+
+1. **Repo GitHub** — pastikan `main` berisi merge Sprint 1 (`214a343` atau lebih baru). Railway otomatis memakai `railway.json` (Nixpacks, `buildCommand: npm run build`, `startCommand: npm run start:railway`, `healthcheckPath: /api/health`).
+2. **Buat project Railway** → *Deploy from GitHub repo* → pilih repo BELA → branch `main`. Service aplikasi akan dibuat.
+3. **Tambah database**: di project → *New* → *Database* → **PostgreSQL**. Tunggu siap; plugin menyediakan variabel `DATABASE_URL` / `PGHOST` dll.
+4. **Variabel service aplikasi** (Settings → Variables): tambahkan variabel di §2. Untuk `DATABASE_URL`, gunakan *Add Reference* ke variabel plugin Postgres (`${{Postgres.DATABASE_URL}}`, koneksi internal `*.railway.internal` — tidak perlu SSL publik). Jangan menyalin connection string ke repo/log.
+5. **Volume**: service aplikasi → *Settings* → *Volumes* → *Add Volume* → mount path **`/data`**. Pastikan env `BELA_DATA_DIR=/data/bela` dan `BELA_STORAGE_DIR=/data/uploads`.
+6. **Generate domain**: Settings → Networking → *Generate Domain* (HTTPS otomatis). Salin URL ke `APP_BASE_URL` (opsional untuk tampilan; tidak dipakai untuk auth).
+7. **Deploy** (otomatis saat push/variabel berubah, atau *Deploy* manual). Pantau *Deploy Logs*: harus terlihat
+   ```
+   migrasi 0001_init.sql: diterapkan
+   migrasi 0002_sprint1.sql: diterapkan
+   seed laporan_demo.sql: selesai (idempoten)
+   migrasi selesai
+   ▲ Next.js 16.5.3
+   ✓ Ready in …
+   ```
+   Deploy berikutnya akan mencetak `sudah diterapkan (skip)` untuk migrasi (idempoten).
+8. **Verifikasi pasca-deploy** (§3), lalu beri tahu QA/Vibe coder URL publik.
+
+---
+
+## 2. Environment final (service aplikasi Railway)
+
+Salin sebagai *Raw Editor* di Railway; semua nilai contoh/placeholder, **tanpa secret asli**. `.env.example` di repo memuat daftar yang sama.
+
+### Wajib (target Postgres + fixture + sandbox)
+
+```env
+BELA_STORE=postgres
+BELA_REPO_DRIVER=postgres
+DATABASE_URL=${{Postgres.DATABASE_URL}}
+BELA_DATA_DIR=/data/bela
+BELA_STORAGE_DRIVER=local
+BELA_STORAGE_DIR=/data/uploads
+BELA_TOOL_MODE=fixture
+BELA_VISION_MODE=fixture
+BELA_DELIVERY_MODE=sandbox
+BELA_DEMO_BANK_EMAIL=bank-demo@bela.example.invalid
+MAIL_FROM=bela-demo@bela.example.invalid
+BELA_FOLLOWUP_CHANNEL=email_reminder
+BELA_RATE_LIMIT=on
+NEXT_TELEMETRY_DISABLED=1
+APP_BASE_URL=https://<domain-anda>.up.railway.app
+# Opsional: tanggal acuan tetap untuk demo sintetis yang deterministik
+# BELA_REFERENCE_DATE=2026-12-19
+```
+
+Catatan:
+- `PORT` diisi otomatis oleh Railway — **jangan** set manual; script start memakai `${PORT:-3000}` dan listen `0.0.0.0`.
+- `BELA_STORE` adalah alias `BELA_REPO_DRIVER` (`postgres|demo`). Bila `BELA_STORE=postgres` tetapi `DATABASE_URL` kosong, migrasi gagal dengan pesan jelas (exit non-zero).
+- `BELA_FIXTURE_CASES_DIR` biarkan kosong (default `<cwd>/fixtures/cases` yang ikut ter-deploy).
+- `BELA_VISION_ENDPOINT`, `BELA_VISION_API_KEY`, `BELA_VISION_MODEL`, `BELA_VISION_TIMEOUT_MS`, `WEBRISK_API_KEY`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` **biarkan kosong** untuk G2 (mode fixture/sandbox). Isi hanya bila ingin mode live; kredensial disimpan di Railway Variables, bukan repo.
+
+### Fallback mode demo (tanpa Postgres; sudah teruji penuh)
+
+```env
+BELA_STORE=demo
+BELA_REPO_DRIVER=demo
+# DATABASE_URL boleh tidak diset (atau tetap ada tetapi diabaikan oleh driver demo)
+BELA_DATA_DIR=/data/bela
+BELA_STORAGE_DIR=/data/uploads
+BELA_TOOL_MODE=fixture
+BELA_VISION_MODE=fixture
+BELA_DELIVERY_MODE=sandbox
+BELA_DEMO_BANK_EMAIL=bank-demo@bela.example.invalid
+MAIL_FROM=bela-demo@bela.example.invalid
+BELA_FOLLOWUP_CHANNEL=email_reminder
+BELA_RATE_LIMIT=on
+NEXT_TELEMETRY_DISABLED=1
+```
+
+Pada mode demo, `npm run db:migrate` mencetak `lewati migrasi: mode demo` lalu lanjut start; data insiden/bukti/dokumen/outbox disimpan di volume `/data`. Volume wajib terpasang agar data tidak hilang saat redeploy/restart.
+
+### Variabel opsional (live/operasional)
+
+| Variabel | Keterangan |
+|---|---|
+| `BELA_TOOL_MODE` | `fixture` (default) · `live` · `auto` (live lalu fallback fixture) |
+| `BELA_VISION_MODE` | `fixture` (default) · `live` · `auto`; endpoint & key via `BELA_VISION_ENDPOINT`/`BELA_VISION_API_KEY`/`BELA_VISION_MODEL` |
+| `WEBRISK_API_KEY` | Hanya untuk `webrisk.lookup` live |
+| `BELA_DELIVERY_MODE` | `sandbox` (default) · `live` (SMTP sungguhan; jangan aktifkan ke alamat bank asli saat demo) |
+| `SMTP_HOST/PORT/USER/PASSWORD` | Kredensial SMTP mode live |
+| `BELA_DEMO_BANK_EMAIL` | Penerima demo default di dialog Kirim & allowlist sandbox |
+| `BELA_RATE_LIMIT` | `on` (default) · `off` untuk uji lokal |
+| `BELA_SMTP_FORCE_FAIL` | `1` hanya untuk menguji kegagalan SMTP (E08); jangan diset di produksi |
+
+---
+
+## 3. Verifikasi pasca-deploy (jalankan dari mesin tim)
+
+```bash
+# 1) Healthcheck publik
+curl -s https://<domain>/api/health
+# → {"status":"ok","service":"bela","version":"0.1.0","time":"..."}
+
+# 2) UI ruang insiden
+curl -s -o /dev/null -w "%{http_code}\n" https://<domain>/      # → 200
+
+# 3) Smoke end-to-end QA (standard + askback)
+node scripts/smoke.mjs --base-url https://<domain>
+node scripts/smoke.mjs --base-url https://<domain> --scenario askback \
+  --fixture fixtures/screenshots/sintetis-02-bukti-kurang.png
+# → lulus=15 gagal=0 untuk keduanya
+```
+
+Checklist manual (bila perlu, dari UI):
+- Buat insiden (consent) → unggah fixture sintetis → **POST /run** → ask-back dijawab / review 3 dokumen DRAF.
+- Sebelum **Setujui**: `POST /deliver` ditolak, unduh `?version=final` → 403.
+- **Setujui** → 3 dokumen FINAL, tidak ada email terkirim otomatis; **Koreksi** fakta → approval dicabut → wajib Setujui ulang.
+- **Kirim ke bank** (sandbox) → status `terkirim`, pesan tercatat di outbox, audit memuat `smtp.send` + `calendar.schedule`.
+- Refresh halaman → data tetap ada (Postgres/volume persisten).
+
+Untuk cek database (opsional, di Railway Postgres *Connect* / Query):
+```sql
+select count(*) from incidents;
+select name from schema_migrations order by 1;   -- 0001_init.sql, 0002_sprint1.sql
+select count(*) from laporan;                    -- 6 baris SINTETIS/DEMO
+```
+
+---
+
+## 4. Operasi sampai 19 Jan 2027
+
+- **Ketersediaan**: `railway.json` memakai `restartPolicyType: ON_FAILURE` (max 3) dan healthcheck `/api/health`; pantau dengan uptime monitor eksternal tiap 5 menit (alert ke tim).
+- **Retensi 24 jam**: setiap `GET /api/incidents/:id` memeriksa `expires_at` dan menghapus insiden kedaluwarsa (record DB + berkas storage). Opsional: tambah service Railway kedua dengan start command `npm run worker` dan env yang sama untuk sweep periodik tiap 15 menit (jika `tsx` tersedia di runtime; bila tidak, retensi lazily di GET sudah aktif).
+- **Hapus seketika**: tombol hapus di UI memanggil `DELETE /api/incidents/:id` (menghapus record + prefix storage `incidents/<id>/`).
+- **Reset data demo**: hapus insiden lewat UI/endpoint, atau di Postgres `TRUNCATE incidents CASCADE;` (jangan hapus `laporan`); untuk mode demo, hapus isi `/data/bela` dan `/data/uploads`.
+- **Rahasia**: hanya di Railway Variables; rotasi kredensial via dashboard. Jangan pernah commit `.env` atau log berisi `DATABASE_URL`.
+- **Biaya & kuota**: pantau usage Railway; default fixture/sandbox tidak memanggil API eksternal. Mode live hanya bila perlu dan kredensial tersedia.
+- **Batas jujur**: pada G2 tool vision mode fixture membaca transkrip sintetis (bukan OCR piksel); email bank mode sandbox tidak mengirim ke alamat bank asli; tidak ada auto-submit ke IASC/CekRekening.
+
+---
+
+## 5. Bukti verifikasi yang sudah dilakukan (19–20 Des 2026)
+
+- **PostgreSQL hidup (uji lokal dengan PostgreSQL 17 embedded)**: `db/migrate.mjs` diterapkan pada database kosong → tabel `0001`+`0002` + 6 baris `laporan`; dijalankan ulang → semua migrasi `skip` (idempoten). Aplikasi dijalankan dengan `BELA_STORE=postgres` + `DATABASE_URL` (port 3494) → `GET /api/health` 200; `scripts/smoke.mjs` **15/15 PASS** standard dan **15/15 PASS** askback (termasuk Setujui, koreksi+revoke, kirim sandbox, unduh FINAL sha256 cocok, audit).
+- **Mode demo** (`BELA_STORE=demo`, storage lokal): smoke **15/15 PASS** standard & askback; `db:migrate` no-op exit 0.
+- **Build/start**: `npm run build` sukses; `start:railway` lokal jalan (`next start -H 0.0.0.0 -p ${PORT:-3000}`), `/` 200 (UI), `/api/health` 200.
+- **Belum**: deploy ke project Railway sungguhan (menunggu login owner) — jalankan checklist §3 begitu URL publik ada.
