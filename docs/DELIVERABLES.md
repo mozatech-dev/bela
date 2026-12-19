@@ -36,17 +36,17 @@ Tenggat submit: **6 Jan 2027, 23:59 WIB** (target unggah 5 Jan, submit sebelum 6
 
 ## 3. Repo publik + README (9 bagian wajib)
 
-Usulan 9 bagian (konfirmasi ke Vibe coder bila memo menyebut daftar berbeda):
+Daftar 9 bagian wajib (disetujui Vibe coder; memo tidak menyebut daftar lain):
 
 - [ ] 1. Ringkasan produk & tautan deployment/video.
 - [ ] 2. Masalah (angka bersumber).
 - [ ] 3. Solusi & tiga fitur utama.
 - [ ] 4. Alur agen 6 langkah, 4 status, dan 2 gerbang manusia.
 - [ ] 5. Arsitektur & stack (Next.js, orkestrator, Postgres, object storage, daftar tool).
-- [ ] 6. Cara menjalankan lokal + fixture demo sintetis.
+- [ ] 6. Struktur repo singkat + cara menjalankan lokal + fixture demo sintetis.
 - [ ] 7. Deployment publik tanpa login & status hidup sampai 19 Jan 2027.
 - [ ] 8. Metrik, rubrik, QA, dan hasil 10/10 latihan.
-- [ ] 9. Batasan, etika, larangan klaim, lisensi/data sintetis, tim.
+- [ ] 9. Batasan, etika, larangan klaim, atribusi AI, lisensi, data sintetis, tim.
 
 Cek repo:
 - [ ] Repo publik bisa dibuka tanpa login.
