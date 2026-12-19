@@ -12,7 +12,7 @@
       "storageKey": "fixture://case_sintetis_07/ev_01",
       "mimeType": "image/png",
       "sha256": "synthetic-sha256-case_sintetis_07-ev_01",
-      "file": null,
+      "file": "fixtures/screenshots/sintetis-07-tidak-terbaca.png",
       "uploadedAt": "2026-12-19T09:18:00+07:00",
       "mock_vision": {
         "status": "error",

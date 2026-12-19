@@ -12,7 +12,7 @@
       "storageKey": "fixture://case_sintetis_06/ev_01",
       "mimeType": "image/png",
       "sha256": "synthetic-sha256-case_sintetis_06-ev_01",
-      "file": null,
+      "file": "fixtures/screenshots/sintetis-06-chat.png",
       "uploadedAt": "2026-12-19T09:16:00+07:00",
       "mock_vision": {
         "status": "ok",
@@ -28,7 +28,7 @@
       "storageKey": "fixture://case_sintetis_06/ev_02",
       "mimeType": "image/png",
       "sha256": "synthetic-sha256-case_sintetis_06-ev_02",
-      "file": null,
+      "file": "fixtures/screenshots/sintetis-06-bukti-transfer.png",
       "uploadedAt": "2026-12-19T09:17:00+07:00",
       "mock_vision": {
         "status": "ok",

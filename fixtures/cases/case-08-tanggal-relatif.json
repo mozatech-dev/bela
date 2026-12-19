@@ -12,7 +12,7 @@
       "storageKey": "fixture://case_sintetis_08/ev_01",
       "mimeType": "image/png",
       "sha256": "synthetic-sha256-case_sintetis_08-ev_01",
-      "file": null,
+      "file": "fixtures/screenshots/sintetis-08-chat.png",
       "uploadedAt": "2026-12-19T09:19:00+07:00",
       "mock_vision": {
         "status": "ok",

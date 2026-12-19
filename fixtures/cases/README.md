@@ -25,6 +25,23 @@ Format flat (dipakai `src/lib/extraction/fixtures.ts`):
 | 9 | `case-09-ewallet.json` | Transfer DANA ke nomor e-wallet `0812-0000-0001` a.n Budi Santoso (bukan rekening bank). | `lengkap`, `siapGerbang1: true`; `paymentMethod: "ewallet"`; `bankTargets: [{bank:"DANA", accountNumber:"081200000001", accountHolder:"Budi Santoso"}]`. Aturan QRIS diuji di `parsers.test.ts`. |
 | 10 | `case-10-field-wajib-kosong.json` | Bukti transfer tanpa `a.n` (nama pemilik tidak ada). | `sebagian`, `siapGerbang1: false`; `accountHolder: null`; `missingFields: ["incident.bankTargets[0].accountHolder"]`; 1 pertanyaan `tinggi` field tersebut. |
 
+## Berkas bukti sintetis (untuk upload UI/API default)
+
+Semua 17 entri bukti di 10 kasus memiliki `file` unik di `fixtures/screenshots/` (basename unik, semuanya berawalan `sintetis-`). Backend `resolveFixtureHint` memetakan basename `fileName` unggahan ke fixture `fixture:<caseId>:<evidenceId>`, sehingga seluruh kasus dapat dipilih lewat upload default tanpa override env. PNG adalah ilustrasi sintetis; `mock_vision` tetap membaca transkrip fixture, bukan piksel PNG.
+
+| Kasus | Berkas bukti (path relatif repo) |
+|---|---|
+| `case-01-lengkap` | `fixtures/screenshots/sintetis-01-chat.png` (ev_01) |
+| `case-02-bukti-kurang` | `fixtures/screenshots/sintetis-02-bukti-kurang.png` (ev_01) |
+| `case-03-fallback-ambigu` | `fixtures/screenshots/sintetis-03-chat.png` (ev_01), `fixtures/screenshots/sintetis-03-bukti-transfer.png` (ev_02) |
+| `case-04-mutasi` | `fixtures/screenshots/sintetis-04-chat.png` (ev_01), `fixtures/screenshots/sintetis-04-mutasi.png` (ev_02) |
+| `case-05-multi-rekening` | `fixtures/screenshots/sintetis-05-chat-a.png` (ev_01), `fixtures/screenshots/sintetis-05-chat-b.png` (ev_02), `fixtures/screenshots/sintetis-05-bukti-transfer.png` (ev_03) |
+| `case-06-konflik-antar-bukti` | `fixtures/screenshots/sintetis-06-chat.png` (ev_01), `fixtures/screenshots/sintetis-06-bukti-transfer.png` (ev_02) |
+| `case-07-tidak-terbaca` | `fixtures/screenshots/sintetis-07-tidak-terbaca.png` (ev_01; ilustrasi buram) |
+| `case-08-tanggal-relatif` | `fixtures/screenshots/sintetis-08-chat.png` (ev_01) |
+| `case-09-ewallet` | `fixtures/screenshots/sintetis-09-chat.png` (ev_01), `fixtures/screenshots/sintetis-09-bukti-ewallet.png` (ev_02) |
+| `case-10-field-wajib-kosong` | `fixtures/screenshots/sintetis-10-chat.png` (ev_01), `fixtures/screenshots/sintetis-10-bukti-transfer.png` (ev_02) |
+
 ## Identitas sintetis yang dipakai
 
 - Nama: `Rina Kartika` (korban), `Toko Sinar Jaya` (penjual), `Budi Santoso`, `Siti Aminah` (pemilik rekening/e-wallet fiktif).

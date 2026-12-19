@@ -12,7 +12,7 @@
       "storageKey": "fixture://case_sintetis_05/ev_01",
       "mimeType": "image/png",
       "sha256": "synthetic-sha256-case_sintetis_05-ev_01",
-      "file": null,
+      "file": "fixtures/screenshots/sintetis-05-chat-a.png",
       "uploadedAt": "2026-12-19T09:13:00+07:00",
       "mock_vision": {
         "status": "ok",
@@ -28,7 +28,7 @@
       "storageKey": "fixture://case_sintetis_05/ev_02",
       "mimeType": "image/png",
       "sha256": "synthetic-sha256-case_sintetis_05-ev_02",
-      "file": null,
+      "file": "fixtures/screenshots/sintetis-05-chat-b.png",
       "uploadedAt": "2026-12-19T09:14:00+07:00",
       "mock_vision": {
         "status": "ok",
@@ -43,7 +43,7 @@
       "storageKey": "fixture://case_sintetis_05/ev_03",
       "mimeType": "image/png",
       "sha256": "synthetic-sha256-case_sintetis_05-ev_03",
-      "file": null,
+      "file": "fixtures/screenshots/sintetis-05-bukti-transfer.png",
       "uploadedAt": "2026-12-19T09:15:00+07:00",
       "mock_vision": {
         "status": "ok",

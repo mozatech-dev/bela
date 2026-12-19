@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { AddressInfo } from "node:net";
@@ -155,6 +155,34 @@ test("fixtures/cases: 10 kasus sintetis berlabel dan unik", () => {
   const ids = listFixtureCaseIds();
   assert.ok(ids.includes("case_sintetis_01"));
   assert.ok(ids.includes("case_sintetis_10"));
+});
+
+test("setiap bukti fixture punya file sintetis unik yang ada di repo (lookup basename upload)", () => {
+  const cases = loadFixtureCases();
+  const seen = new Map<string, string>();
+  for (const c of cases) {
+    for (const ev of c.evidence) {
+      assert.ok(
+        typeof ev.file === "string" && ev.file.trim().length > 0,
+        `${c.caseId}/${ev.evidence_id}: file wajib diisi`,
+      );
+      const file = ev.file as string;
+      const base = path.basename(file);
+      assert.match(base, /^sintetis-/, `${c.caseId}/${ev.evidence_id}: basename harus berlabel sintetis`);
+      assert.equal(
+        seen.has(base),
+        false,
+        `basename ganda ${base}: ${seen.get(base)} vs ${c.caseId}/${ev.evidence_id}`,
+      );
+      seen.set(base, `${c.caseId}/${ev.evidence_id}`);
+      assert.equal(
+        existsSync(path.resolve(process.cwd(), file)),
+        true,
+        `file fixture tidak ada di repo: ${file}`,
+      );
+    }
+  }
+  assert.equal(seen.size, 17);
 });
 
 test("10 fixture sintetis: extractEvidence -> buildReportDraft sesuai harapan & valid schema", async () => {
