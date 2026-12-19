@@ -116,14 +116,31 @@ export const EVIDENCE_KINDS: readonly EvidenceKind[] = [
 
 export const REQUIRED_EXTRACTED_FIELDS = [
   "victim.name",
-  "victim.phone",
-  "victim.email",
   "incident.occurredAt",
   "incident.channel",
   "incident.modus",
   "incident.lossAmount",
   "incident.bankTargets",
 ] as const;
+
+/**
+ * Kontak korban minimal salah satu: phone ATAU email (lihat docs/SPEC.md).
+ * Gunakan `hasMinimalContact` untuk memeriksa syarat ini.
+ */
+export const REQUIRED_CONTACT_FIELDS = [
+  "victim.phone",
+  "victim.email",
+] as const;
+
+/**
+ * Helper "minimal salah satu": true bila phone atau email korban terisi
+ * (bukan null dan bukan string kosong/spasi).
+ */
+export function hasMinimalContact(victim: ReportDraft["victim"]): boolean {
+  const filled = (field: ExtractedField<string>): boolean =>
+    typeof field.value === "string" && field.value.trim().length > 0;
+  return filled(victim.phone) || filled(victim.email);
+}
 
 export type ValidationResult =
   | { ok: true }

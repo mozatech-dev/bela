@@ -2,6 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  REQUIRED_CONTACT_FIELDS,
+  REQUIRED_EXTRACTED_FIELDS,
+  hasMinimalContact,
   validateReportDraft,
   type ExtractedField,
   type ReportDraft,
@@ -124,4 +127,35 @@ test("allows null extracted values for missing fields", () => {
   draft.victim.email = field<string>(null);
   draft.missingFields = ["victim.email"];
   assert.deepEqual(validateReportDraft(draft), { ok: true });
+});
+
+test("required field lists split contact fields (minimal salah satu)", () => {
+  assert.deepEqual([...REQUIRED_EXTRACTED_FIELDS], [
+    "victim.name",
+    "incident.occurredAt",
+    "incident.channel",
+    "incident.modus",
+    "incident.lossAmount",
+    "incident.bankTargets",
+  ]);
+  assert.deepEqual([...REQUIRED_CONTACT_FIELDS], [
+    "victim.phone",
+    "victim.email",
+  ]);
+
+  const draft = validDraft();
+  assert.equal(hasMinimalContact(draft.victim), true);
+
+  const phoneOnly = validDraft();
+  phoneOnly.victim.email = field<string>(null);
+  assert.equal(hasMinimalContact(phoneOnly.victim), true);
+
+  const emailOnly = validDraft();
+  emailOnly.victim.phone = field<string>(null);
+  assert.equal(hasMinimalContact(emailOnly.victim), true);
+
+  const neither = validDraft();
+  neither.victim.phone = field<string>("  ");
+  neither.victim.email = field<string>(null);
+  assert.equal(hasMinimalContact(neither.victim), false);
 });

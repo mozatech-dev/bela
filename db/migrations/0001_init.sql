@@ -1,7 +1,7 @@
--- BELA — skema awal Postgres 15+ (Sprint 0).
+-- BELA — skema awal Postgres 15+ (Sprint 0, selaras docs/ARCHITECTURE.md §5).
 -- Jalankan: psql "$DATABASE_URL" -f db/migrations/0001_init.sql
 -- Tidak memerlukan ekstensi (gen_random_uuid() bawaan Postgres 13+).
--- Semua data di repo ini sintetis; jangan menaruh data pribadi asli.
+-- Semua data di repo ini sintetis; jangan menaruh PII/data pribadi asli.
 
 BEGIN;
 
@@ -18,25 +18,29 @@ $$;
 -- Insiden: satu kasus korban, status mengikuti state machine 4 status.
 CREATE TABLE incidents (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  case_id text NOT NULL UNIQUE,
+  case_id text NOT NULL UNIQUE CHECK (length(trim(case_id)) > 0),
   status text NOT NULL DEFAULT 'menunggu'
     CHECK (status IN ('menunggu', 'memeriksa', 'disetujui', 'terkirim')),
+  session_hash text NOT NULL CHECK (length(trim(session_hash)) > 0),
+  consent_at timestamptz NOT NULL DEFAULT now(),
   title text,
   channel text,
   modus text,
   occurred_at timestamptz,
   loss_amount numeric(15, 2)
     CHECK (loss_amount IS NULL OR loss_amount >= 0),
+  route_plan jsonb NOT NULL DEFAULT '{}'::jsonb,
+  last_error jsonb,
+  expires_at timestamptz NOT NULL DEFAULT (now() + interval '24 hours'),
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  CHECK (length(trim(case_id)) > 0)
+  updated_at timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE TRIGGER incidents_set_updated_at
   BEFORE UPDATE ON incidents
   FOR EACH ROW EXECUTE FUNCTION bela_set_updated_at();
 
-CREATE INDEX incidents_status_idx ON incidents (status);
+CREATE INDEX incidents_status_expires_at_idx ON incidents (status, expires_at);
 CREATE INDEX incidents_created_at_idx ON incidents (created_at DESC);
 
 -- Bukti unggahan korban (screenshot chat, bukti transfer, mutasi, tautan).
@@ -46,22 +50,25 @@ CREATE TABLE evidence (
   kind text NOT NULL
     CHECK (kind IN ('screenshot_chat', 'bukti_transfer', 'mutasi', 'tautan')),
   file_name text NOT NULL CHECK (length(trim(file_name)) > 0),
-  storage_key text,
   mime_type text,
   size_bytes bigint CHECK (size_bytes IS NULL OR size_bytes >= 0),
+  sha256 text NOT NULL CHECK (length(trim(sha256)) > 0),
+  storage_key text NOT NULL CHECK (length(trim(storage_key)) > 0),
   uploaded_at timestamptz NOT NULL DEFAULT now(),
-  metadata jsonb NOT NULL DEFAULT '{}'::jsonb
+  metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
+  CONSTRAINT evidence_incident_sha256_key UNIQUE (incident_id, sha256)
 );
 
 CREATE INDEX evidence_incident_id_idx ON evidence (incident_id);
-CREATE INDEX evidence_incident_kind_idx ON evidence (incident_id, kind);
 
--- Field hasil ekstraksi: nilai, sumber, confidence, status verifikasi, koreksi.
+-- Field hasil ekstraksi: path, nilai, sumber, confidence, verifikasi, koreksi.
 CREATE TABLE facts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   incident_id uuid NOT NULL REFERENCES incidents (id) ON DELETE CASCADE,
-  field_name text NOT NULL CHECK (length(trim(field_name)) > 0),
+  path text NOT NULL CHECK (length(trim(path)) > 0),
   value jsonb,
+  confidence numeric(4, 3) NOT NULL
+    CHECK (confidence >= 0 AND confidence <= 1),
   source text NOT NULL
     CHECK (source IN (
       'screenshot_chat',
@@ -70,8 +77,6 @@ CREATE TABLE facts (
       'user_input',
       'agent_inference'
     )),
-  confidence numeric(4, 3) NOT NULL
-    CHECK (confidence >= 0 AND confidence <= 1),
   evidence_id uuid REFERENCES evidence (id) ON DELETE SET NULL,
   verification text NOT NULL DEFAULT 'belum_diverifikasi'
     CHECK (verification IN (
@@ -93,41 +98,58 @@ CREATE TRIGGER facts_set_updated_at
   FOR EACH ROW EXECUTE FUNCTION bela_set_updated_at();
 
 CREATE INDEX facts_incident_id_idx ON facts (incident_id);
-CREATE INDEX facts_incident_field_idx ON facts (incident_id, field_name);
-CREATE INDEX facts_evidence_id_idx ON facts (evidence_id);
-CREATE INDEX facts_verification_idx ON facts (incident_id, verification);
+CREATE INDEX facts_incident_path_idx ON facts (incident_id, path);
 
--- Jejak eksekusi agen (audit).
+-- Pertanyaan terbuka agen ke korban (ask-back).
+CREATE TABLE open_questions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  incident_id uuid NOT NULL REFERENCES incidents (id) ON DELETE CASCADE,
+  field text NOT NULL CHECK (length(trim(field)) > 0),
+  question text NOT NULL CHECK (length(trim(question)) > 0),
+  reason text,
+  status text NOT NULL DEFAULT 'open'
+    CHECK (status IN ('open', 'answered', 'skipped')),
+  answer_value jsonb,
+  asked_at timestamptz NOT NULL DEFAULT now(),
+  answered_at timestamptz
+);
+
+CREATE INDEX open_questions_incident_status_idx
+  ON open_questions (incident_id, status);
+
+-- Jejak eksekusi agen (audit). Satu run mengeksekusi langkah 1–6.
 CREATE TABLE agent_runs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   incident_id uuid NOT NULL REFERENCES incidents (id) ON DELETE CASCADE,
-  status text NOT NULL DEFAULT 'running'
-    CHECK (status IN ('running', 'completed', 'failed', 'cancelled')),
-  started_at timestamptz NOT NULL DEFAULT now(),
+  status text NOT NULL DEFAULT 'queued'
+    CHECK (status IN ('queued', 'running', 'waiting_user', 'done', 'failed')),
+  current_step smallint CHECK (current_step BETWEEN 1 AND 6),
+  started_at timestamptz,
   finished_at timestamptz,
-  error text,
-  metadata jsonb NOT NULL DEFAULT '{}'::jsonb
+  error jsonb,
+  created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX agent_runs_incident_id_idx ON agent_runs (incident_id);
-CREATE INDEX agent_runs_incident_started_idx ON agent_runs (incident_id, started_at DESC);
+CREATE INDEX agent_runs_status_idx ON agent_runs (status);
+CREATE INDEX agent_runs_incident_created_idx
+  ON agent_runs (incident_id, created_at DESC);
 
 CREATE TABLE agent_steps (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   run_id uuid NOT NULL REFERENCES agent_runs (id) ON DELETE CASCADE,
   incident_id uuid NOT NULL REFERENCES incidents (id) ON DELETE CASCADE,
-  step_number integer NOT NULL CHECK (step_number > 0),
+  step_no smallint NOT NULL CHECK (step_no BETWEEN 1 AND 6),
   name text NOT NULL CHECK (length(trim(name)) > 0),
   status text NOT NULL DEFAULT 'pending'
     CHECK (status IN ('pending', 'running', 'completed', 'failed', 'skipped')),
+  summary text,
   input jsonb,
   output jsonb,
   started_at timestamptz,
   finished_at timestamptz,
-  UNIQUE (run_id, step_number)
+  CONSTRAINT agent_steps_run_step_key UNIQUE (run_id, step_no)
 );
 
-CREATE INDEX agent_steps_run_id_idx ON agent_steps (run_id);
 CREATE INDEX agent_steps_incident_id_idx ON agent_steps (incident_id);
 
 -- Panggilan tool deterministik (7 tool Sprint 0).
@@ -135,9 +157,9 @@ CREATE TABLE tool_calls (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   incident_id uuid NOT NULL REFERENCES incidents (id) ON DELETE CASCADE,
   run_id uuid REFERENCES agent_runs (id) ON DELETE SET NULL,
-  step_id uuid REFERENCES agent_steps (id) ON DELETE SET NULL,
-  tool_name text NOT NULL
-    CHECK (tool_name IN (
+  step_no smallint,
+  tool text NOT NULL
+    CHECK (tool IN (
       'vision.extract',
       'rdap.lookup',
       'webrisk.lookup',
@@ -146,39 +168,72 @@ CREATE TABLE tool_calls (
       'smtp.send',
       'calendar.schedule'
     )),
-  status text NOT NULL DEFAULT 'pending'
-    CHECK (status IN ('pending', 'running', 'succeeded', 'failed')),
-  input jsonb,
+  input_redacted jsonb,
   output jsonb,
-  error text,
-  started_at timestamptz,
-  finished_at timestamptz,
+  status text NOT NULL DEFAULT 'pending'
+    CHECK (status IN ('pending', 'running', 'ok', 'error', 'unavailable')),
+  error_code text,
+  duration_ms integer CHECK (duration_ms IS NULL OR duration_ms >= 0),
+  cached boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX tool_calls_incident_id_idx ON tool_calls (incident_id);
-CREATE INDEX tool_calls_tool_name_idx ON tool_calls (tool_name);
-CREATE INDEX tool_calls_status_idx ON tool_calls (status);
+CREATE INDEX tool_calls_incident_created_idx
+  ON tool_calls (incident_id, created_at DESC);
+CREATE INDEX tool_calls_tool_idx ON tool_calls (tool);
 
--- Dokumen hasil render (Form IASC, surat bank, aduan CekRekening, dll).
+-- Cache deterministik hasil tool (audit + penghematan panggilan).
+CREATE TABLE tool_cache (
+  key text PRIMARY KEY CHECK (length(trim(key)) > 0),
+  tool text NOT NULL,
+  payload jsonb NOT NULL,
+  expires_at timestamptz NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX tool_cache_expires_at_idx ON tool_cache (expires_at);
+
+-- Persetujuan manusia: Gerbang 1 (validasi fakta) dan Gerbang 2 (setujui kirim).
+CREATE TABLE approvals (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  incident_id uuid NOT NULL REFERENCES incidents (id) ON DELETE CASCADE,
+  gate smallint NOT NULL CHECK (gate IN (1, 2)),
+  actor_session text NOT NULL CHECK (length(trim(actor_session)) > 0),
+  document_hashes text[] NOT NULL DEFAULT '{}'::text[],
+  facts_snapshot_hash text,
+  note text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  revoked_at timestamptz,
+  revoke_reason text,
+  -- Gerbang 2 wajib menyebut minimal satu hash dokumen yang dirender/disetujui.
+  CONSTRAINT approvals_gate2_hashes_chk
+    CHECK (gate <> 2 OR cardinality(document_hashes) >= 1)
+);
+
+CREATE INDEX approvals_incident_gate_created_idx
+  ON approvals (incident_id, gate, created_at DESC);
+
+-- Dokumen hasil render (Form IASC, surat bank, aduan CekRekening).
 CREATE TABLE documents (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   incident_id uuid NOT NULL REFERENCES incidents (id) ON DELETE CASCADE,
-  document_type text NOT NULL
-    CHECK (document_type IN (
-      'form_iasc',
-      'surat_pengaduan_bank',
-      'aduan_cekrekening',
-      'lainnya'
-    )),
+  doc_type text NOT NULL
+    CHECK (doc_type IN ('form_iasc', 'surat_bank', 'aduan_cekrekening')),
   version integer NOT NULL DEFAULT 1 CHECK (version > 0),
+  watermark text NOT NULL DEFAULT 'DRAFT'
+    CHECK (watermark IN ('DRAFT', 'FINAL')),
   file_name text NOT NULL CHECK (length(trim(file_name)) > 0),
-  storage_key text,
   sha256 text NOT NULL CHECK (length(trim(sha256)) > 0),
+  storage_key text,
+  template_version text,
+  snapshot_hash text,
+  page_count integer CHECK (page_count IS NULL OR page_count > 0),
   rendered_at timestamptz NOT NULL DEFAULT now(),
+  approval_id uuid REFERENCES approvals (id) ON DELETE SET NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (incident_id, document_type, version)
+  CONSTRAINT documents_incident_type_version_watermark_key
+    UNIQUE (incident_id, doc_type, version, watermark)
 );
 
 CREATE TRIGGER documents_set_updated_at
@@ -188,85 +243,102 @@ CREATE TRIGGER documents_set_updated_at
 CREATE INDEX documents_incident_id_idx ON documents (incident_id);
 CREATE INDEX documents_sha256_idx ON documents (sha256);
 
--- Persetujuan manusia: Gerbang 1 (validasi fakta) dan Gerbang 2 (setujui kirim).
-CREATE TABLE approvals (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  incident_id uuid NOT NULL REFERENCES incidents (id) ON DELETE CASCADE,
-  document_id uuid REFERENCES documents (id) ON DELETE SET NULL,
-  gate smallint NOT NULL CHECK (gate IN (1, 2)),
-  decision text NOT NULL DEFAULT 'approved'
-    CHECK (decision IN ('approved', 'revoked', 'rejected')),
-  actor_id text NOT NULL CHECK (length(trim(actor_id)) > 0),
-  document_hashes text[] NOT NULL DEFAULT '{}'::text[],
-  note text,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  -- Gerbang 2 wajib menyebut minimal satu hash dokumen yang dirender/disetujui.
-  CONSTRAINT approvals_gate2_hashes_chk
-    CHECK (gate <> 2 OR cardinality(document_hashes) >= 1)
-);
-
-CREATE INDEX approvals_incident_id_idx ON approvals (incident_id, created_at DESC);
-CREATE INDEX approvals_incident_gate_idx ON approvals (incident_id, gate);
-CREATE INDEX approvals_document_id_idx ON approvals (document_id);
-
--- Pengiriman dokumen yang sudah disetujui Gerbang 2.
--- Catatan: constraint lintas tabel (approval harus gate=2 & decision=approved)
--- ditegakkan di application layer pada Sprint 1; di sini approval_id NOT NULL.
+-- Pengiriman dokumen yang sudah disetujui Gerbang 2 (hanya kanal smtp_bank).
+-- Catatan: penegakan bahwa approval adalah gate 2 yang belum dicabut dilakukan
+-- di application layer Sprint 1; di sini approval_id NOT NULL + RESTRICT.
 CREATE TABLE deliveries (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   incident_id uuid NOT NULL REFERENCES incidents (id) ON DELETE CASCADE,
   approval_id uuid NOT NULL REFERENCES approvals (id) ON DELETE RESTRICT,
   tool_call_id uuid REFERENCES tool_calls (id) ON DELETE SET NULL,
-  channel text NOT NULL CHECK (length(trim(channel)) > 0),
-  recipient text,
-  status text NOT NULL DEFAULT 'sent'
-    CHECK (status IN ('sent', 'failed')),
+  channel text NOT NULL CHECK (channel IN ('smtp_bank')),
+  to_addresses text[] NOT NULL DEFAULT '{}'::text[],
+  subject text,
+  document_ids uuid[] NOT NULL DEFAULT '{}'::uuid[],
+  idempotency_key text NOT NULL UNIQUE CHECK (length(trim(idempotency_key)) > 0),
+  status text NOT NULL CHECK (status IN ('sent', 'failed')),
+  message_id text,
+  error text,
+  attempt integer NOT NULL DEFAULT 1 CHECK (attempt >= 1),
   sent_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE INDEX deliveries_incident_id_idx ON deliveries (incident_id);
 CREATE INDEX deliveries_approval_id_idx ON deliveries (approval_id);
-CREATE INDEX deliveries_tool_call_id_idx ON deliveries (tool_call_id);
 
--- Tindak lanjut terjadwal (mis. follow up ke bank setelah kirim).
+-- Tindak lanjut terjadwal (pengingat email atau unduhan .ics).
 CREATE TABLE followups (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   incident_id uuid NOT NULL REFERENCES incidents (id) ON DELETE CASCADE,
+  approval_id uuid NOT NULL REFERENCES approvals (id) ON DELETE RESTRICT,
   title text NOT NULL CHECK (length(trim(title)) > 0),
+  scheduled_for timestamptz NOT NULL,
+  channel text NOT NULL
+    CHECK (channel IN ('email_reminder', 'ics_download')),
+  status text NOT NULL DEFAULT 'scheduled'
+    CHECK (status IN ('scheduled', 'sent', 'cancelled')),
   note text,
-  due_at timestamptz NOT NULL,
-  status text NOT NULL DEFAULT 'dijadwalkan'
-    CHECK (status IN ('dijadwalkan', 'selesai', 'dibatalkan')),
-  completed_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  completed_at timestamptz
+);
+
+CREATE INDEX followups_incident_scheduled_idx
+  ON followups (incident_id, scheduled_for);
+CREATE INDEX followups_status_idx ON followups (status);
+
+-- Jejak audit per insiden (manusia, agen, tool, sistem).
+CREATE TABLE audit_events (
+  id bigserial PRIMARY KEY,
+  incident_id uuid NOT NULL REFERENCES incidents (id) ON DELETE CASCADE,
+  actor_type text NOT NULL
+    CHECK (actor_type IN ('human', 'agent', 'tool', 'system')),
+  actor_ref text,
+  event_type text NOT NULL CHECK (length(trim(event_type)) > 0),
+  payload jsonb NOT NULL DEFAULT '{}'::jsonb,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX followups_incident_id_idx ON followups (incident_id, due_at);
-CREATE INDEX followups_status_idx ON followups (status);
+CREATE INDEX audit_events_incident_created_idx
+  ON audit_events (incident_id, created_at DESC);
 
--- Basis data riwayat laporan rekening — KHUSUS DATA SINTETIS/DEMO.
--- Bukan data asli lembaga mana pun dan tidak boleh diisi data pribadi asli.
+-- Basis data riwayat laporan rekening/telepon — KHUSUS DATA SINTETIS/DEMO.
+-- Bukan data asli lembaga mana pun dan tidak boleh diisi PII/data asli.
 CREATE TABLE laporan (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  bank_name text NOT NULL CHECK (length(trim(bank_name)) > 0),
-  account_number text NOT NULL CHECK (length(trim(account_number)) > 0),
+  kind text NOT NULL DEFAULT 'account'
+    CHECK (kind IN ('account', 'phone')),
+  bank text,
+  account_number text,
+  phone text,
   report_count integer NOT NULL CHECK (report_count >= 1),
   first_reported_at timestamptz,
   last_reported_at timestamptz,
+  categories text[] NOT NULL DEFAULT '{}'::text[],
+  source text NOT NULL DEFAULT 'synthetic_demo_db',
   is_synthetic boolean NOT NULL DEFAULT true CHECK (is_synthetic = true),
   note text NOT NULL DEFAULT 'SINTETIS/DEMO — data palsu untuk demo, bukan laporan asli',
   created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT laporan_kind_fields_chk
+    CHECK (
+      (kind = 'account' AND bank IS NOT NULL AND account_number IS NOT NULL)
+      OR (kind = 'phone' AND phone IS NOT NULL)
+    ),
   CONSTRAINT laporan_date_order_chk
     CHECK (
       first_reported_at IS NULL
       OR last_reported_at IS NULL
       OR last_reported_at >= first_reported_at
-    ),
-  UNIQUE (bank_name, account_number)
+    )
 );
 
+CREATE UNIQUE INDEX laporan_account_unique_idx
+  ON laporan (bank, account_number)
+  WHERE kind = 'account';
+CREATE UNIQUE INDEX laporan_phone_unique_idx
+  ON laporan (phone)
+  WHERE kind = 'phone';
 CREATE INDEX laporan_account_number_idx ON laporan (account_number);
-CREATE INDEX laporan_bank_account_idx ON laporan (bank_name, account_number);
+CREATE INDEX laporan_phone_idx ON laporan (phone);
 
 COMMIT;

@@ -1,10 +1,12 @@
 /**
- * BELA — registry stub 7 tool (Sprint 0).
+ * BELA — registry stub 7 tool (Sprint 0, selaras docs/ARCHITECTURE.md §4.2–4.8).
  *
  * Implementasi nyata (panggilan jaringan, penyimpanan, PDF, SMTP, kalender)
  * menyusul di Sprint 1. File ini hanya tipe + metadata deterministik; TIDAK
  * ada panggilan jaringan dan semua stub menolak eksekusi untuk sementara.
  */
+
+import type { FieldSource } from "./report";
 
 export const TOOL_NAMES = [
   "vision.extract",
@@ -18,19 +20,44 @@ export const TOOL_NAMES = [
 
 export type ToolName = (typeof TOOL_NAMES)[number];
 
+export type EvidenceKind =
+  | "screenshot_chat"
+  | "bukti_transfer"
+  | "mutasi"
+  | "tautan";
+
+export type DocumentType = "form_iasc" | "surat_bank" | "aduan_cekrekening";
+export type DocumentWatermark = "DRAFT" | "FINAL";
+export type FollowupChannel = "email_reminder" | "ics_download";
+
+// --- 4.2 vision.extract ----------------------------------------------------
+
 export interface VisionExtractInput {
   evidenceId: string;
-  kind: "screenshot_chat" | "bukti_transfer" | "mutasi" | "tautan";
-  fileName: string;
-  /** URL/objek storage internal (disetel pada Sprint 1). */
-  sourceRef: string;
+  kind: EvidenceKind;
+  storageKey: string;
+  mimeType: string;
+  sha256: string;
+  hints?: string[];
+}
+
+export interface VisionExtractedField {
+  path: string;
+  value: unknown;
+  confidence: number;
+  source: FieldSource;
+  evidenceId: string;
 }
 
 export interface VisionExtractOutput {
   evidenceId: string;
-  fields: Record<string, { value: unknown; confidence: number }>;
+  fields: VisionExtractedField[];
   rawText?: string;
+  engine: "vision" | "deterministic_parser";
+  unreadable: boolean;
 }
+
+// --- 4.3 rdap.lookup -------------------------------------------------------
 
 export interface RdapLookupInput {
   domain: string;
@@ -41,7 +68,12 @@ export interface RdapLookupOutput {
   registeredAt: string | null;
   registrar: string | null;
   statuses: string[];
+  fetchedAt: string;
+  ageDays: number | null;
+  error?: "unavailable" | "not_found";
 }
+
+// --- 4.4 webrisk.lookup ----------------------------------------------------
 
 export interface WebriskLookupInput {
   url: string;
@@ -49,64 +81,104 @@ export interface WebriskLookupInput {
 
 export interface WebriskLookupOutput {
   url: string;
+  verdict: "safe" | "suspicious" | "malicious" | "unknown";
+  source: "webrisk";
+  checkedAt: string;
   threatTypes: string[];
-  verdict: "aman" | "berbahaya" | "tidak_diketahui";
+  error?: string;
 }
 
-export interface LaporanSearchInput {
-  bank: string;
+// --- 4.5 laporan.search ----------------------------------------------------
+
+export interface LaporanSearchAccountInput {
+  bank?: string;
   accountNumber: string;
 }
 
-export interface LaporanSearchOutput {
-  found: boolean;
+export interface LaporanSearchInput {
+  accounts?: LaporanSearchAccountInput[];
+  phones?: string[];
+}
+
+export interface LaporanSearchMatch {
+  kind: "account" | "phone";
+  bank: string | null;
+  accountNumberMasked: string | null;
+  phoneMasked?: string | null;
   reportCount: number;
   lastReportedAt: string | null;
-  synthetic: true;
+  categories: string[];
+  source: string;
+  synthetic: boolean;
 }
+
+export interface LaporanSearchOutput {
+  checkedAt: string;
+  matches: LaporanSearchMatch[];
+  disclaimer: string;
+}
+
+// --- 4.6 pdf.render --------------------------------------------------------
 
 export interface PdfRenderInput {
   incidentId: string;
-  documentId: string;
-  documentType: "form_iasc" | "surat_pengaduan_bank" | "aduan_cekrekening";
-  templateData: Record<string, unknown>;
+  docType: DocumentType;
+  templateVersion: string;
+  dataSnapshot: Record<string, unknown>;
+  watermark: DocumentWatermark;
+  approvalId?: string;
 }
 
 export interface PdfRenderOutput {
   documentId: string;
-  fileName: string;
+  docType: DocumentType;
+  version: number;
   sha256: string;
-  byteLength: number;
+  pageCount: number;
+  storageKey: string;
+  watermark: DocumentWatermark;
+  renderedAt: string;
 }
+
+// --- 4.7 smtp.send ---------------------------------------------------------
 
 export interface SmtpSendInput {
   incidentId: string;
   approvalId: string;
-  documentIds: string[];
   to: string[];
   subject: string;
-  body: string;
+  bodyText: string;
+  attachments: Array<{ documentId: string; sha256: string }>;
+  idempotencyKey: string;
 }
 
 export interface SmtpSendOutput {
-  toolCallId: string;
-  channel: "email";
   messageId: string;
+  accepted: string[];
+  rejected: string[];
   sentAt: string;
 }
 
+// --- 4.8 calendar.schedule -------------------------------------------------
+
 export interface CalendarScheduleInput {
   incidentId: string;
-  dueAt: string;
+  approvalId: string;
   title: string;
+  scheduledFor: string;
+  channel: FollowupChannel;
   note?: string;
 }
 
 export interface CalendarScheduleOutput {
   followupId: string;
-  scheduledAt: string;
-  status: "dijadwalkan";
+  scheduledFor: string;
+  channel: FollowupChannel;
+  status: "scheduled";
+  icsToken?: string;
 }
+
+// --- Registry --------------------------------------------------------------
 
 export interface ToolContract<I, O> {
   id: ToolName;
@@ -142,7 +214,7 @@ function stubTool<I, O>(id: ToolName, description: string): ToolDefinition<I, O>
 export const TOOLS: Record<ToolName, ToolDefinition<never, unknown>> = {
   "vision.extract": stubTool<VisionExtractInput, VisionExtractOutput>(
     "vision.extract",
-    "Ekstrak field terstruktur dari screenshot chat, bukti transfer, atau mutasi.",
+    "Ekstrak field terstruktur dari screenshot chat, bukti transfer, mutasi, atau tautan.",
   ),
   "rdap.lookup": stubTool<RdapLookupInput, RdapLookupOutput>(
     "rdap.lookup",
@@ -154,11 +226,11 @@ export const TOOLS: Record<ToolName, ToolDefinition<never, unknown>> = {
   ),
   "laporan.search": stubTool<LaporanSearchInput, LaporanSearchOutput>(
     "laporan.search",
-    "Cari riwayat laporan sintetis untuk rekening tujuan di tabel laporan.",
+    "Cari riwayat laporan sintetis untuk rekening atau telepon tujuan.",
   ),
   "pdf.render": stubTool<PdfRenderInput, PdfRenderOutput>(
     "pdf.render",
-    "Render dokumen laporan siap unggah menjadi PDF dan hash SHA-256.",
+    "Render dokumen laporan (DRAFT/FINAL) menjadi PDF dan hash SHA-256.",
   ),
   "smtp.send": stubTool<SmtpSendInput, SmtpSendOutput>(
     "smtp.send",
