@@ -60,6 +60,7 @@ export function getFixtureCasesDir(): string {
 let cacheDir: string | null = null;
 let cacheMtime = 0;
 let cacheCases: FixtureCase[] = [];
+let cacheFileByCaseId: Record<string, string> = {};
 
 function dirMtime(dir: string): number {
   try {
@@ -93,15 +94,18 @@ export function loadFixtureCases(): FixtureCase[] {
     files = [];
   }
   const cases: FixtureCase[] = [];
+  const fileByCaseId: Record<string, string> = {};
   for (const file of files) {
     const raw = readFileSync(path.join(dir, file), "utf-8");
     const parsed = JSON.parse(raw) as FixtureCase;
     if (!parsed || !Array.isArray(parsed.evidence)) continue;
     cases.push(parsed);
+    if (typeof parsed.caseId === "string") fileByCaseId[parsed.caseId] = file;
   }
   cacheDir = dir;
   cacheMtime = mt;
   cacheCases = cases;
+  cacheFileByCaseId = fileByCaseId;
   return cases;
 }
 
@@ -109,10 +113,17 @@ export function clearFixtureCache(): void {
   cacheDir = null;
   cacheMtime = 0;
   cacheCases = [];
+  cacheFileByCaseId = {};
 }
 
 export function getFixtureCase(caseId: string): FixtureCase | null {
   return loadFixtureCases().find((c) => c.caseId === caseId) ?? null;
+}
+
+/** Nama file fixture (mis. "case-01-lengkap.json") untuk caseId. */
+export function getFixtureFileName(caseId: string): string | null {
+  loadFixtureCases();
+  return cacheFileByCaseId[caseId] ?? null;
 }
 
 export function listFixtureCaseIds(): string[] {

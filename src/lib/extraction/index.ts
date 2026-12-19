@@ -52,6 +52,7 @@ export {
   buildFixtureInputs,
   clearFixtureCache,
   getFixtureCase,
+  getFixtureFileName,
   getFixtureCasesDir,
   listFixtureCaseIds,
   loadFixtureCases,
