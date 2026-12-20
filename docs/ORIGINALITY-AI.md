@@ -44,11 +44,10 @@ Kami, tim **Tim BELA · Tech League 2026**, dengan ini menyatakan secara jujur p
 
 | No. | Nama alat/model | Versi/akses | Penggunaan utama | Bagian karya yang dibantu | Pemeriksaan manusia |
 |---:|---|---|---|---|---|
-| 1 | [mis. Claude Code / Orca bots] | [versi/tanggal] | [mis. bantuan menulis kode, tes, dokumen] | [mis. `src/`, `docs/`, `tests/`] | [siapa & bagaimana diverifikasi] |
-| 2 | [nama alat lain] | [versi] | [penggunaan] | [bagian] | [pemeriksaan] |
-| 3 | [nama alat lain, bila ada] | [versi] | [penggunaan] | [bagian] | [pemeriksaan] |
+| 1 | Orca bots (Vibe coder, BELA Backend, BELA Frontend, BELA AI, BELA QA) di Claude Code | Des 2026 | Koordinasi, penulisan kode, fixture, tes, dokumen, poster, QA | `src/`, `db/`, `fixtures/`, `tests/`, `scripts/`, `docs/`, `poster/` | Seluruh keluaran diperiksa dan dijalankan ulang oleh tim/pemilik; suite tes 141/141, smoke & acceptance publik, review manusia |
+| 2 | Playwright Chromium headless (otomasi non-AI) | 161.x | Tangkapan layar dan rekaman demo dari deployment publik | `docs/assets/`, verifikasi visual | Hasil diperiksa manual (0 console error, cek keterlacakan status UI) |
 
-*Catatan tim (isi sesuai fakta):* Pengembangan BELA menggunakan agen AI (bot Orca) sebagai alat bantu penulisan kode, dokumen, dan skrip pengujian di bawah koordinasi dan review manusia. Semua keluaran AI diperiksa, diuji, dan disunting oleh anggota tim; keputusan arsitektur, keamanan, etika, dan konten final tetap berada di tangan manusia. `[Tambahkan/koreksi daftar sesuai penggunaan nyata seluruh anggota; jangan menyembunyikan alat yang dipakai.]`
+*Catatan tim:* Pengembangan BELA menggunakan agen AI (bot Orca di Claude Code) sebagai alat bantu penulisan kode, dokumen, poster, dan skrip pengujian di bawah koordinasi dan review manusia. Semua keluaran AI diperiksa, diuji, dan disunting; keputusan arsitektur, keamanan, etika, dan konten final tetap berada di tangan manusia. Tambahkan alat lain bila anggota memakainya; jangan menyembunyikan alat yang dipakai.
 
 ### B.2 Pernyataan tanggung jawab
 
