@@ -1,107 +1,189 @@
 # BELA — agen tanggap darurat penipuan belanja online
 
-BELA membantu korban penipuan belanja online mengubah bukti yang berserak (screenshot chat, bukti transfer, mutasi) menjadi paket laporan siap kirim dalam hitungan menit. Agen bekerja sampai titik keputusan; manusia yang memeriksa dan menekan **Setujui**.
+> **Tim BELA · Tech League 2026** — Tech League 2026 · Software Development. Lisensi kode: MIT (`LICENSE`). Data demo sintetis berlabel.
+>
+> Proyek ini untuk **Tech League 2026 — Software Development**. Deadline submit: **6 Jan 2027, 23:59 WIB** (target unggah 5 Jan, submit sebelum 6 Jan 15.00 WIB).
 
-> Proyek ini untuk **Tech League 2026 — Software Development**. Deadline: **6 Jan 2027, 23:59 WIB**.
+## 1. Ringkasan produk & tautan deployment/video
 
-Referensi lengkap ada di [`docs/BELA_Memo_Keputusan_Tim.pdf`](docs/BELA_Memo_Keputusan_Tim.pdf) dan [`docs/Poster_4x5_Brief.pdf`](docs/Poster_4x5_Brief.pdf).
+BELA membantu korban penipuan belanja online mengubah bukti yang berserak (screenshot chat, bukti transfer, mutasi, tautan) menjadi paket laporan siap kirim dalam hitungan menit. Agen bekerja sampai titik keputusan; manusia yang memeriksa dan menekan **Setujui**.
 
-## Masalah
+**Satu ruang insiden. Enam langkah agen. Satu tombol manusia.**
 
-- Kerugian penipuan digital nasional: **Rp104,3 T** setahun (OJK, 2026), naik 112% dari 2025.
-- **80%** korban baru lapor ke IASC setelah 12 jam; hanya **3%** pelapor yang melapor ke otoritas.
+- **Deployment publik (tanpa login, live 20 Des 2026):** https://web-production-25e004d4.up.railway.app
+- **Video demo (110 detik, satu take, 720p, layar tanpa audio):** [`docs/assets/BELA-demo-720p.mp4`](docs/assets/BELA-demo-720p.mp4) · skrip: [`docs/VIDEO-SCRIPT.md`](docs/VIDEO-SCRIPT.md)
+- **Proposal teknis (6 halaman PDF):** [`docs/BELA-Proposal-Teknis.pdf`](docs/BELA-Proposal-Teknis.pdf) · sumber: [`docs/PROPOSAL.md`](docs/PROPOSAL.md)
+- **Poster 4:5 + QR:** [`poster/bela-poster-4x5.png`](poster/bela-poster-4x5.png) (1080×1350) & [`poster/bela-poster-4x5.pdf`](poster/bela-poster-4x5.pdf); QR mengarah ke URL publik
+- **Catatan status:** semua data demo **sintetis dan berlabel**; tidak ada data pribadi asli.
+
+## 2. Masalah
+
+- Kerugian penipuan digital nasional: **Rp104,3 T** setahun (OJK, 2026), naik **112%** dari 2025.
+- **80%** korban baru lapor ke IASC setelah **12 jam**; hanya **3%** pelapor yang melapor ke otoritas.
 - Hanya **12%** pelapor yang akhirnya menerima uang kembali.
 - Jendela emas: uang pindah dalam **30–60 menit**.
 - Korban tidak kekurangan informasi; yang kurang adalah **alat yang mengubah bukti berserakan menjadi laporan siap kirim**.
 
-## Solusi
+Angka di atas mengacu pada README/memo keputusan tim; sumber utama angka kerugian adalah OJK (2026).
 
-**Satu ruang insiden. Enam langkah agen. Satu tombol manusia.**
+## 3. Solusi & tiga fitur utama
 
-1. **Kumpulkan bukti** — unggah screenshot chat, bukti transfer, mutasi, tautan; semua dibaca dan dinormalkan.
-2. **Susun kronologi** — rekonstruksi urutan kejadian, tandai fakta yang belum ada, tanyakan spesifik ke korban.
-3. **Periksa lawan transaksi** — umur domain (RDAP), URL berbahaya (Web Risk), riwayat laporan rekening (basis data laporan).
-4. **Pilih jalur laporan** — IASC per rekening tujuan, surat bank, draft LP, aduan CekRekening.
-5. **Rakit dokumen** — isi formulir, tulis kronologi, lampirkan bukti, ekspor PDF siap unggah.
-6. **Berhenti untuk manusia** — layar review, tombol **Setujui**, kirim ke email bank, jadwalkan follow up.
+**Tiga fitur utama:**
+
+1. **Ruang insiden** — consent, unggah bukti, kartu bukti, timeline agen, pertanyaan balik, layar review, tombol Setujui, ringkasan hasil, timer.
+2. **Agen enam langkah** — ekstraksi bukti, susun kronologi, periksa lawan transaksi, pilih jalur laporan, rakit dokumen, berhenti untuk manusia.
+3. **Paket laporan** — Form IASC per rekening tujuan, surat pengaduan bank, aduan CekRekening; ringkasan 3 poin + salin ke WhatsApp; siap unggah atau kirim.
 
 **Dua gerbang manusia:**
 
-- **Gerbang 1** — validasi fakta; setiap field bisa dikoreksi; skor keyakinan terlihat.
-- **Gerbang 2** — persetujuan kirim; tidak ada dokumen keluar sebelum **Setujui** ditekan.
+- **Gerbang 1 — validasi fakta:** semua field dapat dikoreksi, confidence per field terlihat (Tinggi ≥ 0,85 · Sedang 0,70–0,84 · Rendah < 0,70), koreksi merender ulang dokumen dan tercatat di audit.
+- **Gerbang 2 — persetujuan kirim:** **Setujui** mengunci berkas (hash + snapshot fakta); **tidak mengirim otomatis**. Pengiriman adalah aksi eksplisit kedua: **Kirim ke bank**. Perubahan setelah Setujui mencabut persetujuan dan mewajibkan Setujui ulang.
 
-## Tiga fitur utama
+**0 dokumen keluar tanpa Setujui.** Semua keluaran adalah **draft untuk diperiksa sebelum lapor**.
 
-1. **Ruang insiden** — unggah bukti, timeline agen, kartu bukti, layar review, tombol Setujui.
-2. **Agen enam langkah** — ekstraksi bukti, susun kronologi, cek lawan transaksi, pilih jalur, rakit dokumen, berhenti untuk manusia.
-3. **Paket laporan** — Form IASC per rekening tujuan, surat pengaduan bank, aduan CekRekening; siap unggah atau kirim.
+## 4. Alur agen 6 langkah, 4 status, dan 2 gerbang manusia
 
-## Arsitektur & stack
+**Empat status resmi:** `menunggu` → `memeriksa` → `disetujui` → `terkirim`. Sub-status (menunggu bukti, menunggu jawaban, menunggu persetujuan, terhenti) adalah label bantuan, bukan status kelima.
 
-- **Next.js** + **orkestrator agen** + **Postgres** + **object storage**
-- Tool layer dipisah dan deterministik; jejak agent tersimpan untuk audit.
-- Enam tool: vision/extraction, RDAP, Web Risk, pencarian laporan rekening, render PDF, email (`smtp.send`) + kalender.
-- Status jelas: menunggu, memeriksa, disetujui, terkirim; error state jujur; fixture demo.
-- Deployment publik tanpa login, hidup sampai 19 Jan 2027.
+| # | Langkah | Ringkasan | Tool |
+|---|---|---|---|
+| 1 | Kumpulkan bukti | Validasi tipe/ukuran, hash, duplikat; ekstraksi field + confidence; parser deterministik untuk nominal/rekening/tanggal | `vision.extract` |
+| 2 | Susun kronologi | Gabungkan fakta ke `ReportDraft` v1.0; tandai field kosong/konflik; ajukan pertanyaan spesifik bila perlu | parser, kontrak |
+| 3 | Periksa lawan transaksi | Umur domain, verdict URL, riwayat laporan rekening/telepon (basis data demo sintetis); kegagalan jujur | `rdap.lookup`, `webrisk.lookup`, `laporan.search` |
+| 4 | Pilih jalur laporan | Form IASC per rekening tujuan unik, surat bank per bank tujuan, aduan CekRekening; tautan resmi tanpa autofill | aturan deterministik |
+| 5 | Rakit dokumen | Isi template, render PDF draf ber-watermark `DRAF — BELUM DISETUJUI`, hitung hash | `pdf.render` |
+| 6 | Berhenti untuk manusia | Buka Gerbang 1 & 2; agen tidak menekan Setujui/kirim; setelah Setujui + aksi eksplisit baru `smtp.send` & `calendar.schedule` | `smtp.send`, `calendar.schedule` |
 
-## Metrik & rubrik
+### Ekstraksi bukti & evaluasi
 
-- **Metrik utama:** waktu dari unggah ke tiga dokumen siap, target **< 5 menit** (dari rata-rata 12 jam).
-- **Rubrik:** Implementasi agen & kolaborasi manusia 25%, Fungsi & kualitas teknis 20%, Identifikasi masalah & nilai solusi 20%, Arsitektur & rekayasa 15%, UI/UX & poster 10%, Dampak & keberlanjutan 10%.
-- **Final:** live demo 30%, penguasaan teknis 25%, stabilitas 20%.
-- **Definisi selesai:** < 5 menit dari unggah ke tiga dokumen siap; 0 dokumen terkirim tanpa Setujui; 10/10 latihan alur inti lulus; deployment publik hidup sampai 19 Jan.
+- Kode: `src/lib/extraction/**` (TypeScript) — `extractEvidence` untuk tool `vision.extract`, `buildReportDraft` dan `recomputeReportDraft` untuk menyusun/menghitung ulang `ReportDraft` v1.0 (timeline, `missingFields`, `openQuestions`, `kelengkapan`).
+- Parser deterministik untuk nominal rupiah, nomor rekening/e-wallet, bank, tanggal/waktu (termasuk tanggal relatif + `referenceDate`), mutasi (debit vs kredit), dan metode pembayaran. Nilai kosong selalu `null`; field wajib `< 0,70` memicu ask-back; konflik antar-bukti tidak dipilih otomatis.
+- 10 kasus uji sintetis di `fixtures/cases/**`; laporan evaluasi lengkap: [`docs/EVALUATION-REPORT.md`](docs/EVALUATION-REPORT.md).
+- Ringkasan hasil: 10/10 kasus lulus ekspektasi, 123 pemeriksaan field: 107 benar / 0 salah / 16 kosong sesuai ekspektasi / 0 terlewat (9 field wajib: 75 benar, 0 salah, 15 kosong sesuai), 3/3 anti-jebakan lolos, 18 pertanyaan ask-back prioritas tinggi, 1 konflik dengan opsi, fallback OCR dibatasi ≤ 0,70, bukti tidak terbaca ditandai jujur, `validateReportDraft` 10/10 `ok`.
+- Jalankan sendiri: `npx tsx src/lib/extraction/evaluation-cli.ts`; tes: `npx tsx --test src/lib/extraction/*.test.ts`.
+- **Catatan jujur:** seluruh data sintetis; 10 fixture memakai transkrip `mock_vision`, bukan OCR/LLM asli. Adapter live opsional (`BELA_VISION_MODE=live|auto`) sudah diuji terhadap server HTTP lokal (sukses + gagal/retry/fallback) tetapi belum ke provider vision produksi. Hasil 10/10 adalah uji regresi, bukan estimasi akurasi lapangan.
 
-## Kalimat yang tidak boleh diucapkan
+## 5. Arsitektur & stack
+
+- **Next.js (App Router, TypeScript)** — UI ruang insiden + route API `/api/...` + orkestrator agen + tool layer dalam satu repo dan satu deploy.
+- **Postgres** — data insiden, bukti, fakta, pertanyaan, dokumen, approval, delivery, follow-up, audit append-only, cache tool (adapter demo lokal tersedia untuk pengembangan).
+- **Object storage privat** — bukti dan PDF (akses lewat route ber-sesi; adapter lokal/S3-compatible).
+- **Tool layer deterministik** — `vision.extract`, `rdap.lookup`, `webrisk.lookup`, `laporan.search`, `pdf.render`, `smtp.send`, `calendar.schedule`; mode `fixture` (default demo), `live`, `auto`; timeout, cache, error jujur, input teredaksi.
+- **Dua gerbang ditegakkan di server** — `smtp.send` dan unduhan final menolak tanpa approval Gerbang 2 valid + hash dokumen cocok; perubahan fakta mencabut approval (`approval.revoked`).
+- **Privasi & keamanan** — cookie sesi `HttpOnly`, ID insiden acak, tanpa login/akun, consent eksplisit, KTP diblur di layar review, auto-hapus 24 jam, hapus seketika, tanpa PII di URL/log, tanpa secret di repo.
+- **PDF tanpa browser headless** agar hemat RAM; jejak audit diekspor lewat `GET /api/incidents/:id/audit`.
+- **Deployment target:** Railway (healthcheck `/api/health`, migrasi + seed saat start/one-off, volume `/data`, env rahasia di platform).
+
+Detail: [`docs/SPEC.md`](docs/SPEC.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/UX-FLOW.md`](docs/UX-FLOW.md), [`docs/EXTRACTION-CONTRACT.md`](docs/EXTRACTION-CONTRACT.md).
+
+## 6. Struktur repo singkat + cara menjalankan lokal + fixture demo sintetis
+
+```text
+bela/
+├─ src/
+│  ├─ app/                    # UI ruang insiden (page/layout/ui) + route API /api/*
+│  │  ├─ api/health/          # health check publik
+│  │  └─ api/incidents/       # route insiden (Sprint 1)
+│  ├─ components/             # komponen UI
+│  └─ lib/                    # kontrak, state machine, orkestrator, tools, db, storage, UI
+├─ db/                        # migrasi + seed laporan demo SINTETIS
+├─ docs/                      # SPEC, ARCHITECTURE, UX-FLOW, kontrak, QA, deliverable
+├─ fixtures/                  # fixture sintetis berlabel (JSON + screenshot)
+├─ spikes/chat-to-json/       # spike ekstraksi screenshot → JSON
+├─ scripts/smoke.mjs          # smoke API end-to-end (Node stdlib)
+├─ tests/                     # tes QA statis/acceptance
+└─ .github/workflows/ci.yml   # lint · typecheck · test · build
+```
+
+**Menjalankan lokal (setelah dependensi tersedia):**
+
+```bash
+npm ci
+cp .env.example .env.local        # placeholder; jangan isi secret asli ke repo
+npm run dev                       # http://localhost:3000
+# atau build produksi:
+npm run build && npm run start
+```
+
+Mode default pengembangan/demo: driver repo demo lokal + storage lokal + tool mode `fixture` + delivery mode `sandbox` (lihat `.env.example` dan `docs/ARCHITECTURE.md`). Bila Backend menambah perintah migrasi/seed/deploy, perintah final dicantumkan di sini dan di `docs/ARCHITECTURE.md`.
+
+**Verifikasi & tes:**
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+node --test tests/qa-static.test.mjs
+node scripts/smoke.mjs --base-url http://localhost:3000 --report docs/qa-evidence/smoke-local.json
+```
+
+**Fixture demo sintetis:** semua file di `fixtures/` memiliki `"sintetis": true` dan label `SINTETIS — data buatan untuk uji, bukan data asli`.
+
+- `fixtures/screenshots/sintetis-01-chat.png`, `sintetis-02-bukti-kurang.png`, `sintetis-03-chat.png`, `sintetis-03-bukti-transfer.png` — ilustrasi screenshot chat/transfer sintetis.
+- `fixtures/case-01-lengkap.json` — chat lengkap; `fixtures/case-02-bukti-kurang.json` — bukti kurang/ask-back; `fixtures/case-03-fallback-ambigu.json` — fallback deterministik dan jebakan nominal/rekening.
+- 10 kasus uji ekstraksi dan laporannya: `fixtures/cases/**`, `docs/EVALUATION-REPORT.md`.
+
+Jangan mengunggah data pribadi asli. Semua nama, nomor, rekening, domain, dan transaksi contoh adalah fiktif.
+
+## 7. Deployment publik tanpa login & status hidup sampai 19 Jan 2027
+
+- **Platform:** Railway (Postgres + volume `/data`); healthcheck `/api/health`.
+- **URL publik:** https://web-production-25e004d4.up.railway.app — **live dan dapat dibuka tanpa login sejak 20 Des 2026** (`GET /api/health` 200, `version: 0.1.0`).
+- **Status hidup:** target **hidup sampai 19 Jan 2027**; dicek berkala oleh QA (log tanggal, status, bukti di `docs/QA-STATUS.md`). Uptime sampai 19 Jan masih dalam pemantauan (belum diklaim selesai).
+- **Catatan demo:** env `BELA_REFERENCE_DATE=2026-12-19` diset di Railway sehingga fixture `case-08` (tanggal relatif "kemarin") deterministik → `2026-12-18`; F-QA-06 ditutup setelah verifikasi ulang di URL publik.
+- **Mode demo:** tool `fixture`, delivery `sandbox` (hanya alamat demo terkendali; alamat bank asli ditolak jujur), banner data sintetis, auto-hapus 24 jam.
+- **Operasi:** pemantauan `/api/health`, log tanpa PII, kuota/rate limit, cadangan bila layanan eksternal gagal, reset data otomatis 24 jam.
+- **Tanpa login:** sesi anonim lewat cookie `HttpOnly`; tidak ada halaman akun; ID insiden acak tidak dapat ditebak; tidak ada endpoint daftar insiden.
+
+Langkah deploy dan variabel lingkungan (nama variabel saja, tanpa nilai rahasia): lihat `docs/ARCHITECTURE.md` §10 dan `.env.example`.
+
+## 8. Metrik, rubrik, QA, dan hasil 10/10 latihan
+
+- **Metrik utama:** waktu dari unggah bukti sampai tiga dokumen siap **< 5 menit** (dari rata-rata 12 jam). Timer berbasis timestamp server, berhenti saat tiga dokumen siap.
+- **Definisi selesai:** < 5 menit dari unggah ke tiga dokumen siap; **0 dokumen terkirim tanpa Setujui**; **10/10 latihan alur inti lulus**; deployment publik tanpa login hidup sampai 19 Jan 2027.
+
+**Rubrik penilaian utama (total 100%):** Implementasi agen & kolaborasi manusia 25% · Fungsi & kualitas teknis 20% · Identifikasi masalah & nilai solusi 20% · Arsitektur & rekayasa 15% · UI/UX & poster 10% · Dampak & keberlanjutan 10%.
+**Final:** live demo 30% · penguasaan teknis 25% · stabilitas 20%.
+
+**Status QA — putaran publik 20 Des 2026 (https://web-production-25e004d4.up.railway.app, tanpa login; suite repo 141/141 lulus):**
+
+| Evaluasi | Status | Bukti |
+|---|---|---|
+| 10 latihan alur inti T01–T10 | **LULUS 10/10 di URL publik** (smoke standard 15/15, askback 15/15, skenario API 6/6, visual browser; 10 putaran penuh dijadwalkan G4) | `docs/TEST-PLAN.md`, `docs/QA-STATUS.md`, `docs/G2-ACCEPTANCE.md` |
+| 3 skenario fixture F1–F3 | **LULUS** — F1 lengkap/fallback (conf 0,70), F2 bukti kurang/ask-back (tanpa karangan), F3 duplikat + multi-bukti + multi-rekening default (2 akun → 5 dokumen DRAF) | `tests/qa-api-scenarios.mjs`, `tests/qa-fixture-cases.mjs` |
+| 0 dokumen keluar tanpa Setujui | **LULUS** — sebelum Setujui `POST /deliver` 409, unduhan final 403, audit tanpa `smtp.send`; Setujui idempoten dan tidak auto-kirim; perubahan fakta mencabut persetujuan dan wajib Setujui ulang; PDF final SHA-256 cocok | Smoke G6/G7/G8/G9, audit |
+| Waktu unggah → 3 dokumen siap | **LULUS** — timer server **2.149 ms** (standard) & **4.355 ms** (askback); durasi klien 3,9–6,0 dtk; F1 722 ms — semua < 5 menit | Timer server + laporan `/tmp/bela-qa-evidence/public/` |
+| Audit klaim, secret, data asli | **LULUS** — static QA 4/4, UI tests 46/46, 0 secret tracked, 0 klaim terlarang, halaman publik HTTP 200; visual Playwright: KTP blur (`feGaussianBlur`), dialog Setujui/Kirim, desktop 1440 & mobile 390×844 tanpa overflow, 0 console error | `docs/RUBRIC-AUDIT.md`, `tests/qa-static.test.mjs`, `docs/QA-STATUS.md` §Putaran visual |
+| 10 kasus uji ekstraksi | **10/10 kasus lulus ekspektasi; 107 field benar / 0 salah / 16 kosong sesuai / 0 terlewat; 3/3 anti-jebakan; 18 ask-back; 1 konflik; `validateReportDraft` 10/10 ok** — data sintetis, `mock_vision` (bukan OCR/LLM asli); provider live belum diuji ke layanan produksi; uji regresi, bukan akurasi lapangan | `docs/EVALUATION-REPORT.md`, `fixtures/cases/**` |
+
+**Cara menguji ulang:** `node scripts/smoke.mjs --base-url https://web-production-25e004d4.up.railway.app --report /tmp/smoke.json` (skenario `standard` dan `askback`), `node tests/qa-api-scenarios.mjs --base-url https://web-production-25e004d4.up.railway.app`, `node tests/qa-fixture-cases.mjs --base-url https://web-production-25e004d4.up.railway.app`, lalu ikuti `docs/TEST-PLAN.md` dan matriks G2 `docs/G2-ACCEPTANCE.md`.
+
+## 9. Batasan, etika, larangan klaim, atribusi AI, lisensi, data sintetis, tim
+
+**Yang sengaja tidak dibangun sampai 6 Jan 2027:** auto-submit ke portal IASC/CekRekening/instansi; voice call ke call center bank; aplikasi mobile native; semua modus scam sekaligus; dompet digital/integrasi pembayaran; nasihat hukum, jaminan uang kembali, klaim resmi institusi, atau pengganti kuasa hukum; akun/tim; draft LP lengkap (hanya panduan/tautan); follow-up otomatis tanpa persetujuan.
+
+**Kalimat yang tidak boleh diucapkan/ditulis sebagai klaim produk:**
 
 - Jangan: "BELA mengembalikan uang korban." → Katakan: "BELA mempercepat dan melengkapi laporan."
 - Jangan: "Agen kami tersambung ke IASC." → Katakan: "Berkas siap kirim, user yang mengirim."
 - Jangan: "Ini menggantikan kuasa hukum." → Katakan: "Ini draft untuk diperiksa sebelum lapor."
 
-Semua dokumen adalah draft untuk diperiksa korban. Tidak ada janji hasil, tidak ada klaim resmi institusi.
+Semua dokumen adalah draft untuk diperiksa korban. Tidak ada janji hasil, tidak ada klaim resmi institusi. Temuan RDAP/Web Risk/laporan adalah indikasi, bukan putusan hukum; `unknown`/gagal bukan `safe`.
 
-## Yang sengaja tidak dibangun sampai 6 Jan
+**Etika data & privasi:** consent eksplisit sebelum unggah; minimisasi data; KTP diblur di layar review dan tidak dilampirkan otomatis; auto-hapus 24 jam + tombol hapus seketika; tidak ada data pribadi, rekening, atau nomor asli di repo/demo; data demo **sintetis dan berlabel**.
 
-- Auto-submit ke portal IASC
-- Voice call ke call center bank
-- Aplikasi mobile native
-- Semua modus scam sekaligus
-- Dompet digital atau integrasi pembayaran
+**Atribusi AI:** pengembangan kode, fixture, tes, dokumen, dan QA dibantu oleh agen AI melalui Orca — bot **Vibe coder** (koordinasi/review), **BELA Backend** (orkestrator/tool/API/deployment), **BELA Frontend** (UI/poster), **BELA AI** (ekstraksi/fixture/evaluasi), dan **BELA QA** (QA/audit/deliverable) — di bawah arahan, verifikasi, dan tanggung jawab manusia. Semua keluaran AI diperiksa, diuji, dan disunting manusia; keputusan arsitektur, keamanan, etika, dan konten final ada di tangan tim. Daftar alat/model dan bagian yang dibantu didokumentasikan jujur di [`docs/ORIGINALITY-AI.md`](docs/ORIGINALITY-AI.md); lengkapi nama model/alat sesuai pemakaian nyata sebelum unggah.
 
-## Peran tim
+**Lisensi & aset pihak ketiga:** **lisensi kode: MIT** (file [`LICENSE`](LICENSE)). Atribusi aset: ikon **Lucide** (ISC License, https://lucide.dev), font **Plus Jakarta Sans** (SIL Open Font License 1.1, `poster/fonts/OFL.txt`), serta pustaka yang tercantum di `package.json`/`package-lock.json` (Next.js, React, dsb.). Data sintetis berlabel `SINTETIS`.
 
-| Peran | Tanggung jawab |
-|---|---|
-| **A** | Komando + Backend: orkestrator agen, tool layer, basis data, deployment, integrasi |
-| **B** | Frontend + Desain: ruang insiden, alur approval, komponen UI, poster 4:5 |
-| **C** | AI + Evaluasi: ekstraksi vision, prompt, confidence, 10 kasus uji sintetis |
-| **D** | Bukti + Demo: proposal, README, video satu take, QA, surat orisinalitas |
+**Tim & peran:** Identitas sementara **Tim BELA · Tech League 2026**; nama lengkap dan NIM diisi sebelum unggah final.
 
-Semua menulis kode; semua wajib bisa menjelaskan alur agen.
-
-## Timeline & gerbang
-
-| Tahap | Tanggal | Gerbang |
+| Peran | Tanggung jawab | Anggota |
 |---|---|---|
-| Sprint 0 · Fondasi | 18–21 Des | G1 21 Des: demo internal 60 detik; spesifikasi & wireframe; repo + CI; spike screenshot → JSON laporan |
-| Sprint 1 · Alur inti | 22–28 Des | G2 28 Des: end-to-end lulus di deployment publik tanpa login |
-| Sprint 2 · Bukti | 29 Des–2 Jan | G3 2 Jan: semua deliverable versi pertama ada |
-| Sprint 3 · Kunci | 3–6 Jan | G4 4 Jan: latihan 10 kali, freeze fitur 4 Jan, unggah 5 Jan, submit 6 Jan sebelum 15.00 WIB |
+| A — Komando + Backend | Orkestrator agen, tool layer, basis data, deployment, integrasi | `[Nama / NIM]` |
+| B — Frontend + Desain | Ruang insiden, alur approval, komponen UI, poster 4:5 | `[Nama / NIM]` |
+| C — AI + Evaluasi | Ekstraksi vision, prompt, confidence, 10 kasus uji sintetis | `[Nama / NIM]` |
+| D — Bukti + Demo | Proposal, README, video satu take, QA, surat orisinalitas | `[Nama / NIM]` |
 
-## Enam deliverable resmi
-
-1. Proposal teknis (PDF, maks. 10 halaman)
-2. Poster 4:5 + QR (1080×1350)
-3. Repo publik + README (9 bagian wajib)
-4. Deployment publik tanpa login (hidup sampai 19 Jan 2027)
-5. Video demo 90–180 detik, satu take, 720p+
-6. Surat orisinalitas + deklarasi AI
-
-## Cara kerja dengan bot Orca
-
-- **Vibe coder** — koordinator, arsitek, review, gate UI/UX.
-- **BELA Backend** — backend, orkestrator, tool layer, DB, deployment.
-- **BELA Frontend** — ruang insiden, approval flow, poster.
-- **BELA AI** — ekstraksi vision, confidence, fixture, 10 kasus uji.
-- **BELA QA** — QA, audit rubrik, README, proposal, video, deklarasi.
-
-Bot adalah pemilik area; perubahan kode dikerjakan lewat worker di worktree terpisah dan diverifikasi sebelum digabung. Keputusan akhir tetap di tangan manusia.
+Semua anggota menulis kode dan wajib bisa menjelaskan alur agen. Nama/NIM placeholder `[Nama / NIM]` diisi sebelum publikasi. Referensi lengkap: [`docs/BELA_Memo_Keputusan_Tim.pdf`](docs/BELA_Memo_Keputusan_Tim.pdf), [`docs/Poster_4x5_Brief.pdf`](docs/Poster_4x5_Brief.pdf), [`docs/RUBRIC-AUDIT.md`](docs/RUBRIC-AUDIT.md), [`docs/DELIVERABLES.md`](docs/DELIVERABLES.md).

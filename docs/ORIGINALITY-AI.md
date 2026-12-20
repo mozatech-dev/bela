@@ -1,12 +1,12 @@
 # Template Surat Orisinalitas dan Deklarasi AI — BELA
 
-> **Status:** template draf Sprint 2 (19 Des 2026). Belum ditandatangani; belum deliverable final. Isi semua placeholder `[ ... ]`, cetak di kop/format resmi tim, tanda tangani seluruh anggota, lalu unggah sebelum **6 Jan 2027** (target 5 Jan). Jangan menaruh dokumen bertanda tangan berisi data pribadi asli di repo publik; simpan salinan fisik/PDF final di kanal pengumpulan resmi.
+> **Status:** final draf (20 Des 2026) untuk identitas sementara **Tim BELA · Tech League 2026**. Bagian yang wajib diisi manusia sebelum unggah: nama lengkap, NIM, peran, kota/tanggal, dan tanda tangan seluruh anggota. Jangan menaruh dokumen bertanda tangan berisi data pribadi asli di repo publik; simpan salinan fisik/PDF final di kanal pengumpulan resmi.
 
 ## Bagian A — Surat Orisinalitas Karya
 
 **SURAT PERNYATAAN ORISINALITAS KARYA**
 
-Yang bertanda tangan di bawah ini, anggota tim **[Nama Tim]** peserta **Tech League 2026 — Software Development**:
+Yang bertanda tangan di bawah ini, anggota tim **Tim BELA · Tech League 2026** peserta **Tech League 2026 — Software Development**:
 
 | No. | Nama Lengkap | NIM / Identitas | Peran dalam Tim | Tanda Tangan |
 |---:|---|---|---|---|
@@ -38,7 +38,7 @@ Ketua Tim: [Nama Ketua] — Tanda tangan: ____________________
 
 **DEKLARASI PENGGUNAAN AI**
 
-Kami, tim **[Nama Tim]**, dengan ini menyatakan secara jujur penggunaan alat kecerdasan artifisial (AI) dalam proses pengerjaan karya **BELA** untuk **Tech League 2026 — Software Development**:
+Kami, tim **Tim BELA · Tech League 2026**, dengan ini menyatakan secara jujur penggunaan alat kecerdasan artifisial (AI) dalam proses pengerjaan karya **BELA** untuk **Tech League 2026 — Software Development**:
 
 ### B.1 Daftar alat AI yang digunakan
 

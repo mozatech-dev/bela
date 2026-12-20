@@ -1,6 +1,6 @@
 # Checklist 6 Deliverable Resmi BELA
 
-Tenggat submit: **6 Jan 2027, 23:59 WIB** (target unggah 5 Jan, submit sebelum 6 Jan 15.00 WIB). Deployment publik wajib hidup sampai **19 Jan 2027**. Status per **20 Des 2026 (finalisasi Sprint 2/3)** — deployment publik **LIVE dan lulus QA G2 10/10**; poster final PNG+PDF ada; sumber proposal & README final diperbarui dengan hasil publik. Masih menunggu: nama/NIM anggota, tanda tangan surat + deklarasi AI, berkas video final, ekspor/penempatan PDF proposal, penerapan README ke root + publikasi repo + file `LICENSE` MIT, uji pindai QR di perangkat, serta pemantauan uptime sampai 19 Jan 2027.
+Tenggat submit: **6 Jan 2027, 23:59 WIB** (target unggah 5 Jan, submit sebelum 6 Jan 15.00 WIB). Deployment publik wajib hidup sampai **19 Jan 2027**. Status per **20 Des 2026 (finalisasi Sprint 2/3)** — deployment publik **LIVE dan lulus QA G2 10/10**; poster final PNG+PDF ada; sumber proposal & README final diperbarui dengan hasil publik. Yang masih berupa langkah manusia/akun: nama/NIM anggota, tanda tangan surat + deklarasi AI, publikasi repo ke GitHub (login GitHub), uji pindai QR di perangkat, serta pemantauan uptime sampai 19 Jan 2027. Sudah ada di repo: PDF proposal `docs/BELA-Proposal-Teknis.pdf` (6 halaman), `README.md` final, `LICENSE` MIT, video demo `docs/assets/BELA-demo-720p.mp4` (110 dtk, satu take, 1280×720, 30 fps, layar tanpa audio), poster final PNG+PDF dengan QR terdekode ke URL publik.
 
 Catatan Sprint 1 (19 Des 2026): repo lokal sudah punya scaffold Sprint 0 + CI workflow, tetapi repo publik/remote belum dikonfigurasi; API/UI Sprint 1 belum tersedia sehingga status deliverable di bawah belum berubah dari Sprint 0. Bukti QA: `docs/G2-ACCEPTANCE.md`, `scripts/smoke.mjs`, `tests/qa-static.test.mjs`, `docs/QA-STATUS.md`.
 
@@ -14,11 +14,11 @@ Catatan QA putaran publik (20 Des 2026, `https://web-production-25e004d4.up.rail
 
 | Deliverable | File nyata yang ada | Belum ada / blocker |
 |---|---|---|
-| 1. Proposal teknis | `docs/PROPOSAL.md` diperbarui 20 Des 2026: identitas sementara "Tim BELA · Tech League 2026", URL publik `https://web-production-25e004d4.up.railway.app`, hasil G2 publik 10/10 + smoke 15/15 + waktu, evaluasi ekstraksi; estimasi ≤10 halaman | Ekspor PDF final ≤10 halaman dari versi terbaru & tempatkan di repo; isi nama/NIM anggota; tanggal final |
-| 2. Poster 4:5 + QR | **Final PNG+PDF ada:** `poster/bela-poster-4x5.png` (1080×1350), `poster/bela-poster-4x5.pdf`; QR ke `https://web-production-25e004d4.up.railway.app`; screenshot asli layar review; lihat `poster/README.md` | Identitas tim (`team_identity: "[Nama Tim · ID]"`) menunggu pemilik; uji pindai QR di perangkat iOS/Android belum dilakukan |
-| 3. Repo publik + README | `docs/README-FINAL-DRAFT.md` diperbarui 20 Des 2026: URL publik, hasil QA publik, lisensi MIT, atribusi AI, data tim "Tim BELA · Tech League 2026"; `README.md` lama masih di root; CI workflow ada | Terapkan README final ke `README.md`, tambah file `LICENSE` (MIT), publikasi repo + remote, CI hijau terbukti, nama/NIM anggota |
-| 4. Deployment publik | **LIVE 20 Des 2026:** https://web-production-25e004d4.up.railway.app (Railway, Postgres + `/data`, tanpa login; health 200); lulus QA G2 **10/10** di URL publik, smoke 15/15 ×2, skenario 6/6, visual browser lulus (`docs/QA-STATUS.md`) | Cek uptime berkala sampai 19 Jan 2027; F-QA-06 sedang diperbaiki Backend (env `BELA_REFERENCE_DATE`); buka isi inbox demo manual |
-| 5. Video demo | `docs/VIDEO-SCRIPT.md` (skrip per detik 0–165 dtk, satu take 720p+, urutan unggah→6 langkah→2 gerbang→3 dokumen→Setujui→kirim) | **Berkas video belum ada** — rekaman satu take 90–180 dtk 720p+ belum dibuat; unggah & tautan final |
+| 1. Proposal teknis | `docs/PROPOSAL.md` + **PDF final `docs/BELA-Proposal-Teknis.pdf` (6 halaman, ≤10)**: identitas sementara "Tim BELA · Tech League 2026", URL publik, hasil G2 publik 10/10 + smoke 15/15, evaluasi ekstraksi | Nama/NIM anggota & tanggal/kota final (diisi manusia sebelum unggah) |
+| 2. Poster 4:5 + QR | **Final PNG+PDF ada:** `poster/bela-poster-4x5.png` (1080×1350), `poster/bela-poster-4x5.pdf`; identitas `Tim BELA · Tech League 2026` (dapat diganti pemilik); QR terdekode ke `https://web-production-25e004d4.up.railway.app`; screenshot asli layar review; lihat `poster/README.md` | Uji pindai QR di perangkat iOS/Android belum dilakukan |
+| 3. Repo publik + README | `README.md` final 9 bagian (URL publik, hasil QA publik, lisensi MIT, atribusi AI, data tim) + `LICENSE` MIT + `docs/README-FINAL-DRAFT.md`; CI workflow ada; suite 141/141 lulus | Publikasi repo ke GitHub (login GitHub belum tersambung); CI hijau terbukti di remote; nama/NIM anggota |
+| 4. Deployment publik | **LIVE 20 Des 2026:** https://web-production-25e004d4.up.railway.app (Railway, Postgres + `/data`, tanpa login; health 200); lulus QA G2 **10/10** di URL publik, smoke 15/15 ×2, skenario 6/6, visual browser lulus; F-QA-06 ditutup (env `BELA_REFERENCE_DATE=2026-12-19`, case-08 strict lulus) | Cek uptime berkala sampai 19 Jan 2027; buka isi inbox demo manual |
+| 5. Video demo | **Berkas ada:** `docs/assets/BELA-demo-720p.mp4` (110 dtk, satu take tanpa potongan, 1280×720, 30 fps, H.264, layar tanpa audio) direkam dari URL publik — consent → unggah → ask-back → review → koreksi nominal → Setujui → Kirim ke bank → terkirim; skrip `docs/VIDEO-SCRIPT.md` | Narasi suara manusia (opsional) & unggah ke kanal resmi |
 | 6. Surat orisinalitas + AI | `docs/ORIGINALITY-AI.md` (template surat orisinalitas + deklarasi AI) | Isi nama/NIM/ketua, daftar alat AI faktual, tanda tangan semua anggota, tanggal sebelum tenggat, unggah ke kanal resmi |
 | Laporan evaluasi ekstraksi (pendukung G3) | `docs/EVALUATION-REPORT.md`, `fixtures/cases/**` | Provider live belum diuji ke layanan produksi; hasil adalah uji regresi sintetis (mock vision), bukan akurasi lapangan |
 
@@ -26,11 +26,11 @@ Catatan QA putaran publik (20 Des 2026, `https://web-production-25e004d4.up.rail
 
 | # | Deliverable | Kriteria lulus | Pemilik | Tenggat internal | Status awal |
 |---|---|---|---|---|---|
-| 1 | Proposal teknis | PDF, **maks. 10 halaman**; masalah + angka bersumber, solusi 6 langkah/2 gerbang, arsitektur, metrik < 5 menit, batas & etika, tim | D (QA) dengan review Vibe coder & A/B/C | G3 · 2 Jan (versi 1) | Sumber final diperbarui (`docs/PROPOSAL.md`: G2 publik 10/10, URL, smoke 15/15, waktu, evaluasi mock/live, identitas sementara); PDF final & nama/NIM belum |
-| 2 | Poster 4:5 + QR | **1080×1350** (rasio 4:5), QR mengarah ke deployment publik dan sudah dipindai, pesan utama jelas, tanpa klaim terlarang | B (Frontend/Desain), review Vibe coder & QA | G3 · 2 Jan (versi 1) | **Final PNG+PDF ada** (`poster/bela-poster-4x5.png` 1080×1350, `.pdf`); QR ke URL publik; menunggu identitas tim & uji pindai perangkat |
-| 3 | Repo publik + README | Repo bisa diakses publik; README **9 bagian wajib**; CI lulus; fixture sintetis berlabel; tanpa secret/data pribadi asli | A (Backend) + D (README) + Vibe coder | G1 · 21 Des (repo + CI), G3 · 2 Jan (README lengkap) | README final draft diperbarui (`docs/README-FINAL-DRAFT.md`: URL publik, hasil QA publik, lisensi MIT, atribusi AI, tim); belum diterapkan ke `README.md`; repo belum publik/remote; `LICENSE` belum ada |
+| 1 | Proposal teknis | PDF, **maks. 10 halaman**; masalah + angka bersumber, solusi 6 langkah/2 gerbang, arsitektur, metrik < 5 menit, batas & etika, tim | D (QA) dengan review Vibe coder & A/B/C | G3 · 2 Jan (versi 1) | **PDF 6 halaman ada** (`docs/BELA-Proposal-Teknis.pdf`); nama/NIM & tanggal final menunggu |
+| 2 | Poster 4:5 + QR | **1080×1350** (rasio 4:5), QR mengarah ke deployment publik dan sudah dipindai, pesan utama jelas, tanpa klaim terlarang | B (Frontend/Desain), review Vibe coder & QA | G3 · 2 Jan (versi 1) | **Final PNG+PDF ada** (`poster/bela-poster-4x5.png` 1080×1350, `.pdf`); identitas `Tim BELA · Tech League 2026`; QR terdekode ke URL publik; tinggal uji pindai perangkat |
+| 3 | Repo publik + README | Repo bisa diakses publik; README **9 bagian wajib**; CI lulus; fixture sintetis berlabel; tanpa secret/data pribadi asli | A (Backend) + D (README) + Vibe coder | G1 · 21 Des (repo + CI), G3 · 2 Jan (README lengkap) | `README.md` final + `LICENSE` MIT ada; suite 141/141; tinggal publikasi repo ke GitHub & isi nama/NIM |
 | 4 | Deployment publik tanpa login | URL publik bisa dibuka tanpa akun; alur inti jalan; hidup sampai **19 Jan 2027**; dicek berkala | A (Backend), cek oleh QA | G2 · 28 Des (end-to-end) | **LIVE** https://web-production-25e004d4.up.railway.app (20 Des 2026); QA G2 10/10 di URL publik lulus; uptime sampai 19 Jan dipantau |
-| 5 | Video demo | **90–180 detik**, **satu take**, resolusi **720p+**, memperlihatkan unggah → 6 langkah → 2 gerbang → 3 dokumen; tanpa klaim terlarang | D (QA) + operator demo | G3 · 2 Jan (draft), G4 · 4 Jan (final) | Skrip siap (`docs/VIDEO-SCRIPT.md`, 160–175 dtk); **berkas video belum ada** |
+| 5 | Video demo | **90–180 detik**, **satu take**, resolusi **720p+**, memperlihatkan unggah → 6 langkah → 2 gerbang → 3 dokumen; tanpa klaim terlarang | D (QA) + operator demo | G3 · 2 Jan (draft), G4 · 4 Jan (final) | **Berkas video ada** `docs/assets/BELA-demo-720p.mp4` (110 dtk, 1280×720, 30 fps, satu take, tanpa audio); narasi/unggah resmi menunggu |
 | 6 | Surat orisinalitas + deklarasi AI | Dokumen resmi bertanda tangan seluruh anggota; deklarasi penggunaan AI jujur; karya asli; tanggal sebelum tenggat | D (QA) + semua anggota | G3 · 2 Jan (draft), unggah 5 Jan | Template siap (`docs/ORIGINALITY-AI.md`); menunggu nama/NIM, daftar alat AI faktual & tanda tangan |
 
 ## 1. Proposal teknis (PDF, ≤ 10 halaman)
@@ -108,7 +108,7 @@ Cek repo:
 Status per 20 Des 2026. Centang hanya bila artefak/bukti nyata sudah ada dan diverifikasi.
 
 ### Deliverable
-- [ ] **Proposal PDF ≤ 10 halaman** final diekspor dari `docs/PROPOSAL.md` versi terbaru (uji jumlah halaman), nama/NIM & tanggal terisi — *Pemilik: QA + Vibe coder/pemilik*
+- [x] **Proposal PDF ≤ 10 halaman** final diekspor dari `docs/PROPOSAL.md` versi terbaru (`docs/BELA-Proposal-Teknis.pdf`, 6 halaman) — *Pemilik: QA + Vibe coder/pemilik*; nama/NIM & tanggal final masih perlu diisi
   - [x] Sumber proposal diperbarui: identitas sementara "Tim BELA · Tech League 2026", URL publik `https://web-production-25e004d4.up.railway.app`, G2 publik 10/10, smoke 15/15, waktu, evaluasi ekstraksi mock vs live
   - [ ] Ekspor PDF final (≤10 hal) ditempatkan di repo/kanal resmi; cek tidak ada placeholder `https://web-production-25e004d4.up.railway.app`/kalimat terlarang
 - [ ] **Poster 4:5 + QR final** — *Pemilik: Frontend + pemilik*
@@ -117,14 +117,14 @@ Status per 20 Des 2026. Centang hanya bila artefak/bukti nyata sudah ada dan div
   - [ ] Uji pindai QR di perangkat iOS + Android; simpan bukti tanggal & tangkapan layar halaman yang terbuka
 - [ ] **Repo publik + README 9 bagian** — *Pemilik: Backend + QA + Vibe coder*
   - [x] Sumber README final 9 bagian diperbarui (`docs/README-FINAL-DRAFT.md`: URL publik, hasil QA publik, lisensi MIT, atribusi AI, data tim)
-  - [ ] Salin `docs/README-FINAL-DRAFT.md` → `README.md` (oleh Vibe coder setelah approval); tambah file `LICENSE` MIT
+  - [x] Salin `docs/README-FINAL-DRAFT.md` → `README.md` (oleh Vibe coder); tambah file `LICENSE` MIT
   - [ ] Repo publik/remote dapat diakses tanpa login; CI hijau terbukti; secret & data asli 0 di tracked/history; fixture berlabel SINTETIS
 - [x] **Deployment publik tanpa login** live di `https://web-production-25e004d4.up.railway.app` (20 Des 2026, Railway/Postgres/`/data`) — *Pemilik: Backend/owner; QA memantau*
   - [x] Healthcheck `/api/health` 200; halaman publik HTTP 200 tanpa login
   - [ ] Cek uptime berkala tercatat sampai 19 Jan 2027
-- [ ] **Video demo versi 1** 90–180 dtk, satu take, 720p+ — *Pemilik: QA + operator/pemilik*
+- [x] **Video demo versi 1** 110 dtk, satu take, 1280×720 30 fps — *Pemilik: QA + operator/pemilik*
   - [x] Skrip final per detik siap (`docs/VIDEO-SCRIPT.md`, 165 dtk; urutan unggah→6 langkah→Gerbang 1→3 dokumen→Setujui→Kirim→terkirim; tanpa klaim terlarang)
-  - [ ] Berkas video direkam dari URL publik & diunggah; tautan diisi di README
+  - [x] Berkas video direkam dari URL publik (`docs/assets/BELA-demo-720p.mp4`) & ditautkan di README; unggah ke kanal resmi menunggu
 - [ ] **Surat orisinalitas + deklarasi AI** bertanda tangan — *Pemilik: pemilik/ketua + semua anggota*
   - [x] Template lengkap siap (`docs/ORIGINALITY-AI.md`)
   - [ ] Nama/NIM/ketua diisi; daftar alat AI faktual; tanda tangan seluruh anggota; tanggal sebelum tenggat; siap unggah
