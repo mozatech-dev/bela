@@ -1,0 +1,25 @@
+/* Reveal ringan — hanya opacity + transform (docs/landing/CONCEPT.md §7). */
+
+.pre {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 240ms cubic-bezier(0.2, 0, 0, 1) var(--rv-delay, 0ms),
+    transform 240ms cubic-bezier(0.2, 0, 0, 1) var(--rv-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pre {
+    opacity: 1;
+    transform: none;
+  }
+
+  .in {
+    transition: none;
+  }
+}

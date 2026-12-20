@@ -1,0 +1,817 @@
+{
+  "sizes": {
+    "cssSizes": {
+      "GateDemo.module.css": {
+        "raw": 9587,
+        "gzip": 2405
+      },
+      "Reveal.module.css": {
+        "raw": 458,
+        "gzip": 263
+      },
+      "StepsProgress.module.css": {
+        "raw": 4141,
+        "gzip": 1310
+      }
+    },
+    "jsSizes": {
+      "GateDemo.tsx": {
+        "raw": 10664,
+        "gzip": 3121
+      },
+      "Reveal.tsx": {
+        "raw": 2397,
+        "gzip": 1108
+      },
+      "StepsProgress.tsx": {
+        "raw": 8314,
+        "gzip": 2798
+      },
+      "index.ts": {
+        "raw": 328,
+        "gzip": 135
+      }
+    },
+    "cssGzip": 3978,
+    "jsGzip": 7162
+  },
+  "files": [
+    "GateDemo.module.css",
+    "GateDemo.tsx",
+    "README.md",
+    "Reveal.module.css",
+    "Reveal.tsx",
+    "StepsProgress.module.css",
+    "StepsProgress.tsx",
+    "index.ts"
+  ],
+  "perf": {
+    "domContentLoaded": 108,
+    "loadEventEnd": 123,
+    "resources": [
+      {
+        "name": "bundle.css",
+        "transfer": 63600,
+        "duration": 12
+      },
+      {
+        "name": "bundle.js",
+        "transfer": 248987,
+        "duration": 11
+      },
+      {
+        "name": "PlusJakartaSans-Regular-SXPWK72P.ttf",
+        "transfer": 129272,
+        "duration": 32
+      },
+      {
+        "name": "PlusJakartaSans-Bold-H5WYK7LX.ttf",
+        "transfer": 129288,
+        "duration": 29
+      },
+      {
+        "name": "PlusJakartaSans-SemiBold-KLLDOBQO.ttf",
+        "transfer": 129588,
+        "duration": 29
+      },
+      {
+        "name": "PlusJakartaSans-Medium-YWA2MRYW.ttf",
+        "transfer": 129480,
+        "duration": 29
+      }
+    ],
+    "rafIdleCheck": {
+      "runningAnimations": 0,
+      "names": []
+    }
+  },
+  "checks": [
+    {
+      "name": "GateDemo awal: chip Menunggu persetujuan Anda",
+      "ok": true
+    },
+    {
+      "name": "GateDemo awal: hanya tombol Setujui",
+      "ok": true,
+      "detail": [
+        "Setujui"
+      ]
+    },
+    {
+      "name": "Stempel DRAF terlihat & terbaca di awal",
+      "ok": true,
+      "detail": {
+        "o": "1",
+        "aria": "false"
+      }
+    },
+    {
+      "name": "Stempel FINAL tersembunyi & aria-hidden di awal",
+      "ok": true,
+      "detail": {
+        "o": "0",
+        "aria": "true"
+      }
+    },
+    {
+      "name": "Stempel DRAF: hanya opacity/transform, 320ms",
+      "ok": true,
+      "detail": "opacity, transform | 0.32s, 0.32s"
+    },
+    {
+      "name": "Stempel FINAL (state off): hanya opacity/transform, 240ms",
+      "ok": true,
+      "detail": "opacity, transform | 0.24s, 0.24s | 0s"
+    },
+    {
+      "name": "aria-label lembar draf",
+      "ok": true,
+      "detail": "Contoh dokumen Form IASC berstatus draf"
+    },
+    {
+      "name": "Daftar dokumen belum berlabel final di awal",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "Baris hash aria-hidden saat draf",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "Timer role/aria sesuai COPY",
+      "ok": true,
+      "detail": "off | Contoh timer: 3 menit 12 detik. Berhenti saat tiga dokumen siap."
+    },
+    {
+      "name": "Fieldset aktif setelah hidrasi",
+      "ok": true
+    },
+    {
+      "name": "Teks tanpa-JS hilang setelah hidrasi",
+      "ok": true
+    },
+    {
+      "name": "GateDemo disetujui: chip Disetujui · berkas terkunci",
+      "ok": true
+    },
+    {
+      "name": "GateDemo disetujui: tombol Kirim ke bank + Batalkan persetujuan",
+      "ok": true,
+      "detail": [
+        "Kirim ke bank",
+        "Batalkan persetujuan"
+      ]
+    },
+    {
+      "name": "Fokus pindah ke Kirim ke bank setelah Setujui",
+      "ok": true,
+      "detail": {
+        "t": "Kirim ke bank",
+        "tag": "BUTTON"
+      }
+    },
+    {
+      "name": "aria-live disetujui sesuai COPY",
+      "ok": true,
+      "detail": "Status berubah menjadi Disetujui. Berkas terkunci. Belum ada yang dikirim. Tekan Kirim ke bank untuk mengirim."
+    },
+    {
+      "name": "aria-label lembar final",
+      "ok": true,
+      "detail": "Contoh dokumen Form IASC berstatus final terkunci"
+    },
+    {
+      "name": "Stempel FINAL masuk: hanya opacity/transform, 240ms, delay 80ms",
+      "ok": true,
+      "detail": "opacity, transform | 0.24s, 0.24s | 0.08s"
+    },
+    {
+      "name": "Tiga item dokumen berlabel final",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "Baris hash tampil setelah Setujui",
+      "ok": true,
+      "detail": {
+        "aria": "false",
+        "vis": "visible"
+      }
+    },
+    {
+      "name": "Helper disetujui sesuai COPY",
+      "ok": true,
+      "detail": "Ini aksi eksplisit kedua. Email ke bank baru terkirim setelah Anda menekan tombol ini."
+    },
+    {
+      "name": "Tinggi lembar tidak berubah (tanpa layout shift)",
+      "ok": true,
+      "detail": {
+        "before": 328,
+        "after": 328
+      }
+    },
+    {
+      "name": "Tinggi kartu tidak melompat setelah Setujui",
+      "ok": true,
+      "detail": {
+        "before": 796,
+        "after": 796
+      }
+    },
+    {
+      "name": "Stempel setelah transisi: DRAF 0 → FINAL 1",
+      "ok": true,
+      "detail": {
+        "d": "0",
+        "f": "1"
+      }
+    },
+    {
+      "name": "GateDemo terkirim: chip Terkirim",
+      "ok": true
+    },
+    {
+      "name": "GateDemo terkirim: hanya Ulangi simulasi",
+      "ok": true,
+      "detail": [
+        "Ulangi simulasi"
+      ]
+    },
+    {
+      "name": "Fokus pindah ke Ulangi simulasi setelah Kirim ke bank",
+      "ok": true,
+      "detail": "Ulangi simulasi"
+    },
+    {
+      "name": "aria-live terkirim sesuai COPY",
+      "ok": true,
+      "detail": "Simulasi selesai. Status Terkirim. Pengingat follow-up dijadwalkan."
+    },
+    {
+      "name": "Baris total contoh tampil di terkirim",
+      "ok": true
+    },
+    {
+      "name": "Status lembar terkirim sesuai COPY",
+      "ok": true,
+      "detail": "Email ke bank terkirim (simulasi). Pengingat follow-up dijadwalkan."
+    },
+    {
+      "name": "Ulangi simulasi → menunggu, fokus ke Setujui",
+      "ok": true,
+      "detail": {
+        "chip": true,
+        "focusText": "Setujui",
+        "live": "Simulasi diulang. Status Menunggu persetujuan Anda.",
+        "draftOpacity": "0.767332",
+        "stampOff": "0.13102"
+      }
+    },
+    {
+      "name": "aria-live ulangi sesuai COPY",
+      "ok": true,
+      "detail": "Simulasi diulang. Status Menunggu persetujuan Anda."
+    },
+    {
+      "name": "Batalkan persetujuan → menunggu, fokus ke Setujui",
+      "ok": true,
+      "detail": {
+        "chip": true,
+        "focusText": "Setujui",
+        "live": "Persetujuan dibatalkan. Dokumen kembali menjadi draf ber-watermark.",
+        "draftAria": "false",
+        "finalAria": "true",
+        "sheetLabel": "Contoh dokumen Form IASC berstatus draf"
+      }
+    },
+    {
+      "name": "aria-live batal sesuai COPY",
+      "ok": true,
+      "detail": "Persetujuan dibatalkan. Dokumen kembali menjadi draf ber-watermark."
+    },
+    {
+      "name": "Stempel kembali ke DRAF setelah batal",
+      "ok": true,
+      "detail": {
+        "chip": true,
+        "focusText": "Setujui",
+        "live": "Persetujuan dibatalkan. Dokumen kembali menjadi draf ber-watermark.",
+        "draftAria": "false",
+        "finalAria": "true",
+        "sheetLabel": "Contoh dokumen Form IASC berstatus draf"
+      }
+    },
+    {
+      "name": "Focus ring terlihat pada tombol Setujui",
+      "ok": true,
+      "detail": "solid 2px"
+    },
+    {
+      "name": "Keyboard Enter pada Setujui memindah fokus ke Kirim ke bank",
+      "ok": true,
+      "detail": "Kirim ke bank"
+    },
+    {
+      "name": "Tombol Setujui dapat dicapai dengan Tab",
+      "ok": true,
+      "detail": [
+        "Setujui"
+      ]
+    },
+    {
+      "name": "Tidak ada kontrol fokusable di dalam aria-hidden",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "Tidak ada overflow horizontal di 1440",
+      "ok": true,
+      "detail": {
+        "sw": 1440,
+        "cw": 1440
+      }
+    },
+    {
+      "name": "Lebar kartu GateDemo di kolom hero",
+      "ok": true,
+      "detail": {
+        "x": 830,
+        "y": 96,
+        "width": 490,
+        "height": 796
+      }
+    },
+    {
+      "name": "Mobile 390: tanpa overflow horizontal",
+      "ok": true,
+      "detail": {
+        "sw": 390,
+        "cw": 390,
+        "card": [
+          20,
+          370,
+          350
+        ],
+        "btnW": 316,
+        "innerW": 316,
+        "stampInside": true,
+        "btnH": 48
+      }
+    },
+    {
+      "name": "Mobile 390: kartu di dalam viewport",
+      "ok": true,
+      "detail": [
+        20,
+        370,
+        350
+      ]
+    },
+    {
+      "name": "Mobile 390: tombol demo full-width",
+      "ok": true,
+      "detail": {
+        "btnW": 316,
+        "innerW": 316
+      }
+    },
+    {
+      "name": "Mobile 390: tinggi tombol >= 44px",
+      "ok": true,
+      "detail": 48
+    },
+    {
+      "name": "Mobile 390: stempel tidak terpotong lembar",
+      "ok": true
+    },
+    {
+      "name": "Mobile 390: dua tombol full-width di disetujui",
+      "ok": true,
+      "detail": [
+        {
+          "t": "Kirim ke bank",
+          "w": 316
+        },
+        {
+          "t": "Batalkan persetujuan",
+          "w": 316
+        }
+      ]
+    },
+    {
+      "name": "Mobile 390: fokus ke Kirim ke bank",
+      "ok": true,
+      "detail": "Kirim ke bank"
+    },
+    {
+      "name": "320px: tanpa overflow horizontal",
+      "ok": true,
+      "detail": {
+        "sw": 320,
+        "cw": 320,
+        "stampInside": true,
+        "stampW": 179,
+        "sheetW": 246
+      }
+    },
+    {
+      "name": "320px: stempel muat di lembar",
+      "ok": true,
+      "detail": {
+        "sw": 320,
+        "cw": 320,
+        "stampInside": true,
+        "stampW": 179,
+        "sheetW": 246
+      }
+    },
+    {
+      "name": "Reduced motion: durasi transisi stempel ~0",
+      "ok": true,
+      "detail": {
+        "draftDur": "0s",
+        "finalDur": "0s",
+        "finalDelay": "0s",
+        "chipAnim": "none"
+      }
+    },
+    {
+      "name": "Reduced motion: delay stempel ~0",
+      "ok": true,
+      "detail": {
+        "draftDur": "0s",
+        "finalDur": "0s",
+        "finalDelay": "0s",
+        "chipAnim": "none"
+      }
+    },
+    {
+      "name": "Reduced motion: stempel berubah instan",
+      "ok": true,
+      "detail": {
+        "d": "0",
+        "f": "1"
+      }
+    },
+    {
+      "name": "Reduced motion: StepsProgress mode static",
+      "ok": true,
+      "detail": {
+        "mode": "static",
+        "railText": "Enam langkah agenStatus insiden: memeriksa",
+        "hasTrack": false
+      }
+    },
+    {
+      "name": "Reduced motion: rail statis 'Enam langkah agen'",
+      "ok": true,
+      "detail": "Enam langkah agenStatus insiden: memeriksa"
+    },
+    {
+      "name": "Reduced motion: tidak ada aria-current (observer tidak aktif)",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "Reduced motion: semua Reveal terlihat langsung",
+      "ok": true,
+      "detail": [
+        {
+          "op": "1",
+          "cls": "harness-reveal"
+        },
+        {
+          "op": "1",
+          "cls": "harness-reveal"
+        }
+      ]
+    },
+    {
+      "name": "Steps desktop: mode active",
+      "ok": true,
+      "detail": "active"
+    },
+    {
+      "name": "Steps: 6 artikel langkah ditemukan",
+      "ok": true,
+      "detail": 6
+    },
+    {
+      "name": "Steps desktop: rail dekoratif aria-hidden",
+      "ok": true
+    },
+    {
+      "name": "Steps desktop: aside sticky (CSS, bukan JS)",
+      "ok": true,
+      "detail": "sticky"
+    },
+    {
+      "name": "Steps desktop: rail dengan track node tampil",
+      "ok": true,
+      "detail": 216
+    },
+    {
+      "name": "Steps: aria-current=\"step\" di artikel 1 saja",
+      "ok": true,
+      "detail": [
+        "langkah-01"
+      ]
+    },
+    {
+      "name": "Steps: rail chip 'Langkah 1 dari 6 · Kumpulkan bukti'",
+      "ok": true,
+      "detail": "Langkah 1 dari 6 · Kumpulkan buktiStatus insiden: memeriksa"
+    },
+    {
+      "name": "Steps: judul aktif berwarna primary (langkah 1)",
+      "ok": true,
+      "detail": "rgb(11, 85, 99)"
+    },
+    {
+      "name": "Steps: ikon aktif memakai primary-tint (langkah 1)",
+      "ok": true,
+      "detail": "rgb(227, 242, 239)"
+    },
+    {
+      "name": "Steps: node aktif + jumlah node benar (langkah 1)",
+      "ok": true,
+      "detail": {
+        "active": true,
+        "nodes": 6,
+        "done": 0
+      }
+    },
+    {
+      "name": "Steps: aria-current=\"step\" di artikel 3 saja",
+      "ok": true,
+      "detail": [
+        "langkah-03"
+      ]
+    },
+    {
+      "name": "Steps: rail chip 'Langkah 3 dari 6 · Periksa lawan transaksi'",
+      "ok": true,
+      "detail": "Langkah 3 dari 6 · Periksa lawan transaksiStatus insiden: memeriksa"
+    },
+    {
+      "name": "Steps: judul aktif berwarna primary (langkah 3)",
+      "ok": true,
+      "detail": "rgb(11, 85, 99)"
+    },
+    {
+      "name": "Steps: ikon aktif memakai primary-tint (langkah 3)",
+      "ok": true,
+      "detail": "rgb(227, 242, 239)"
+    },
+    {
+      "name": "Steps: node aktif + jumlah node benar (langkah 3)",
+      "ok": true,
+      "detail": {
+        "active": true,
+        "nodes": 6,
+        "done": 2
+      }
+    },
+    {
+      "name": "Steps: rail tetap terlihat di viewport saat sticky (langkah 3)",
+      "ok": true,
+      "detail": {
+        "top": 507,
+        "bottom": 723
+      }
+    },
+    {
+      "name": "Steps: aria-current=\"step\" di artikel 6 saja",
+      "ok": true,
+      "detail": [
+        "langkah-06"
+      ]
+    },
+    {
+      "name": "Steps: rail chip 'Langkah 6 dari 6 · Berhenti untuk manusia'",
+      "ok": true,
+      "detail": "Langkah 6 dari 6 · Berhenti untuk manusiaStatus insiden: memeriksa"
+    },
+    {
+      "name": "Steps: judul aktif berwarna primary (langkah 6)",
+      "ok": true,
+      "detail": "rgb(11, 85, 99)"
+    },
+    {
+      "name": "Steps: ikon aktif memakai primary-tint (langkah 6)",
+      "ok": true,
+      "detail": "rgb(227, 242, 239)"
+    },
+    {
+      "name": "Steps: node aktif + jumlah node benar (langkah 6)",
+      "ok": true,
+      "detail": {
+        "active": true,
+        "nodes": 6,
+        "done": 5
+      }
+    },
+    {
+      "name": "Steps: rail tetap terlihat di viewport saat sticky (langkah 6)",
+      "ok": true,
+      "detail": {
+        "top": 338,
+        "bottom": 554
+      }
+    },
+    {
+      "name": "Steps: sebelum langkah pertama rail 'Memeriksa…' tanpa aria-current",
+      "ok": true,
+      "detail": {
+        "rail": "Memeriksa…Status insiden: memeriksa",
+        "current": 0
+      }
+    },
+    {
+      "name": "768px: rail statis 'Enam langkah agen' tanpa aria-current",
+      "ok": true,
+      "detail": {
+        "mode": "static",
+        "rail": "Enam langkah agenStatus insiden: memeriksa",
+        "current": 0,
+        "sw": 768,
+        "cw": 768
+      }
+    },
+    {
+      "name": "768px: tanpa overflow horizontal",
+      "ok": true,
+      "detail": {
+        "mode": "static",
+        "rail": "Enam langkah agenStatus insiden: memeriksa",
+        "current": 0,
+        "sw": 768,
+        "cw": 768
+      }
+    },
+    {
+      "name": "390px: rail statis 'Enam langkah agen' tanpa aria-current",
+      "ok": true,
+      "detail": {
+        "mode": "static",
+        "rail": "Enam langkah agenStatus insiden: memeriksa",
+        "current": 0,
+        "sw": 390,
+        "cw": 390
+      }
+    },
+    {
+      "name": "390px: tanpa overflow horizontal",
+      "ok": true,
+      "detail": {
+        "mode": "static",
+        "rail": "Enam langkah agenStatus insiden: memeriksa",
+        "current": 0,
+        "sw": 390,
+        "cw": 390
+      }
+    },
+    {
+      "name": "Reveal: elemen bawah fold tersembunyi (opacity 0) sebelum terlihat",
+      "ok": true,
+      "detail": [
+        {
+          "cls": "harness-reveal j",
+          "op": "0",
+          "tr": "matrix(1, 0, 0, 1, 0, 12)"
+        },
+        {
+          "cls": "harness-reveal j",
+          "op": "0",
+          "tr": "matrix(1, 0, 0, 1, 0, 12)"
+        }
+      ]
+    },
+    {
+      "name": "Reveal: muncul saat masuk viewport (opacity 1, transform netral)",
+      "ok": true,
+      "detail": {
+        "cls": "harness-reveal j q",
+        "op": "1",
+        "tr": "none"
+      }
+    },
+    {
+      "name": "SSR tanpa JS: state menunggu + watermark tampil",
+      "ok": true,
+      "detail": {
+        "hasWaiting": true,
+        "hasDraft": true,
+        "hasSetujui": true,
+        "fieldsetDisabled": true,
+        "buttonsDisabled": true,
+        "noJsText": true,
+        "hasLive": true,
+        "hasTimer": true,
+        "hasGroupDraft": true,
+        "hasFinalHidden": true,
+        "title": "Simulasi Gerbang 2 dengan data sintetis: contoh alur Setujui dan Kirim ke bank.",
+        "buttons": 1
+      }
+    },
+    {
+      "name": "SSR tanpa JS: fieldset + tombol disabled",
+      "ok": true,
+      "detail": {
+        "hasWaiting": true,
+        "hasDraft": true,
+        "hasSetujui": true,
+        "fieldsetDisabled": true,
+        "buttonsDisabled": true,
+        "noJsText": true,
+        "hasLive": true,
+        "hasTimer": true,
+        "hasGroupDraft": true,
+        "hasFinalHidden": true,
+        "title": "Simulasi Gerbang 2 dengan data sintetis: contoh alur Setujui dan Kirim ke bank.",
+        "buttons": 1
+      }
+    },
+    {
+      "name": "SSR tanpa JS: teks alasan + tautan demo live tampil",
+      "ok": true,
+      "detail": {
+        "hasWaiting": true,
+        "hasDraft": true,
+        "hasSetujui": true,
+        "fieldsetDisabled": true,
+        "buttonsDisabled": true,
+        "noJsText": true,
+        "hasLive": true,
+        "hasTimer": true,
+        "hasGroupDraft": true,
+        "hasFinalHidden": true,
+        "title": "Simulasi Gerbang 2 dengan data sintetis: contoh alur Setujui dan Kirim ke bank.",
+        "buttons": 1
+      }
+    },
+    {
+      "name": "SSR tanpa JS: ARIA awal lengkap",
+      "ok": true,
+      "detail": {
+        "hasWaiting": true,
+        "hasDraft": true,
+        "hasSetujui": true,
+        "fieldsetDisabled": true,
+        "buttonsDisabled": true,
+        "noJsText": true,
+        "hasLive": true,
+        "hasTimer": true,
+        "hasGroupDraft": true,
+        "hasFinalHidden": true,
+        "title": "Simulasi Gerbang 2 dengan data sintetis: contoh alur Setujui dan Kirim ke bank.",
+        "buttons": 1
+      }
+    },
+    {
+      "name": "SSR: aria-labelledby heading sesuai COPY",
+      "ok": true,
+      "detail": "Simulasi Gerbang 2 dengan data sintetis: contoh alur Setujui dan Kirim ke bank."
+    },
+    {
+      "name": "Audit CSS: tidak ada transition: all",
+      "ok": true
+    },
+    {
+      "name": "Audit CSS: tidak ada animation infinite",
+      "ok": true
+    },
+    {
+      "name": "Audit CSS: tidak menganimasikan properti layout/box-shadow",
+      "ok": true
+    },
+    {
+      "name": "Ukuran CSS motion (gzip) < 8 KB",
+      "ok": true,
+      "detail": 3978
+    },
+    {
+      "name": "Ukuran source TS/TSX motion (gzip) < 12 KB",
+      "ok": true,
+      "detail": 7162
+    },
+    {
+      "name": "Idle: tidak ada animasi/loop berjalan",
+      "ok": true,
+      "detail": {
+        "runningAnimations": 0,
+        "names": []
+      }
+    },
+    {
+      "name": "Tidak ada console error/page error",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "failures": [],
+  "passed": 98,
+  "total": 98
+}

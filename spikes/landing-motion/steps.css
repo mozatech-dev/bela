@@ -1,0 +1,289 @@
+/* StepsGates — micro-interaction alur 6 langkah + 2 gerbang manusia (accordion + simulasi). */
+
+.sgSection {
+  padding: clamp(56px, 8vw, 104px) 0;
+  border-top: 1px solid var(--line);
+}
+
+.sgGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(24px, 3.5vw, 48px);
+  align-items: start;
+}
+@media (max-width: 959px) {
+  .sgGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Accordion 6 langkah ---------- */
+.sgSteps {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+.sgItem {
+  border-bottom: 1px solid var(--line);
+}
+.sgItemH {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: inherit;
+}
+.sgStepBtn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 4px;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+.sgStepBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.sgNum {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  transition:
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    color 180ms var(--ease-out);
+}
+.sgItem.isOpen .sgNum {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+.sgStepTitle {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  transition: color 120ms var(--ease-out);
+}
+.sgStepBtn:hover .sgStepTitle {
+  color: var(--primary);
+}
+.sgTool {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 2px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 44%;
+}
+.sgChev {
+  color: var(--muted);
+  transition: transform 180ms var(--ease-out);
+}
+.sgItem.isOpen .sgChev {
+  transform: rotate(180deg);
+}
+.sgPanel[hidden] {
+  display: none;
+}
+.sgPanelIn {
+  padding: 0 4px 16px 44px;
+  animation: sgPanelIn 180ms var(--ease-out) both;
+}
+@keyframes sgPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.sgDesc {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--ink-2);
+  max-width: 58ch;
+}
+.sgIO {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+.sgIOKey {
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--primary-tint);
+  border-radius: 4px;
+  padding: 0 5px;
+}
+.sgArrow {
+  color: var(--muted);
+}
+@media (max-width: 599px) {
+  .sgTool {
+    display: none;
+  }
+  .sgPanelIn {
+    padding-left: 4px;
+  }
+}
+
+/* ---------- Dua gerbang ---------- */
+.sgGates {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sgGate {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: clamp(16px, 2vw, 24px);
+}
+.sgGateTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-bottom: 10px;
+}
+.sgGateTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--primary-tint);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+.sgSim {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+.sgGate h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.sgGate > p {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--ink-2);
+}
+.sgDemo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.sgField {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.sgFieldLabel {
+  flex: 0 0 100%;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.sgFieldVal {
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  transition: color 180ms var(--ease-out);
+}
+.sgFieldChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+.sgFieldChip .icon {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2;
+}
+.sgChipLow {
+  color: var(--danger);
+  background: var(--danger-tint);
+}
+.sgChipOk {
+  color: var(--success);
+  background: var(--success-tint);
+}
+.sgChipDraft {
+  color: var(--warning);
+  background: var(--warning-tint);
+}
+.sgNote {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink-2);
+}
+.sgToggle {
+  align-self: flex-start;
+}
+
+/* Saklar chip simulasi (pending/done) */
+[data-g1][data-state="pending"] .sgOnlyDone,
+[data-g2][data-state="pending"] .sgOnlyDone {
+  display: none !important;
+}
+[data-g1][data-state="done"] .sgOnlyPending,
+[data-g2][data-state="done"] .sgOnlyPending {
+  display: none !important;
+}

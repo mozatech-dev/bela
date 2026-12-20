@@ -11,6 +11,7 @@ BELA membantu korban penipuan belanja online mengubah bukti yang berserak (scree
 **Satu ruang insiden. Enam langkah agen. Satu tombol manusia.**
 
 - **Deployment publik (tanpa login, live 20 Des 2026):** https://web-production-25e004d4.up.railway.app
+- **Landing page (arah "Meja Periksa" + logo brand):** https://web-production-25e004d4.up.railway.app/landing · sumber: [`docs/landing/CONCEPT.md`](docs/landing/CONCEPT.md), [`docs/landing/COPY.md`](docs/landing/COPY.md), [`docs/landing/QA-REPORT.md`](docs/landing/QA-REPORT.md), [`brand/LOGO-CONCEPT.md`](brand/LOGO-CONCEPT.md) · ruang insiden tetap di `/`
 - **Video demo (110 detik, satu take, 720p, layar tanpa audio):** [`docs/assets/BELA-demo-720p.mp4`](docs/assets/BELA-demo-720p.mp4) · skrip: [`docs/VIDEO-SCRIPT.md`](docs/VIDEO-SCRIPT.md)
 - **Proposal teknis (6 halaman PDF):** [`docs/BELA-Proposal-Teknis.pdf`](docs/BELA-Proposal-Teknis.pdf) · sumber: [`docs/PROPOSAL.md`](docs/PROPOSAL.md)
 - **Poster 4:5 + QR:** [`poster/bela-poster-4x5.png`](poster/bela-poster-4x5.png) (1080×1350) & [`poster/bela-poster-4x5.pdf`](poster/bela-poster-4x5.pdf); QR mengarah ke URL publik

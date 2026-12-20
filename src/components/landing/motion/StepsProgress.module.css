@@ -1,0 +1,205 @@
+/* StepsProgress — rail sticky "Langkah N dari 6" + penanda aria-current.
+   Desktop >=1024 & non-reduced-motion: rail aktif + IntersectionObserver.
+   <1024 atau reduced-motion: rail statis "Enam langkah agen", tanpa observer.
+   Tanpa scroll-jacking; sticky murni CSS dari .lp-split-aside milik Landing Engineer. */
+
+.railSlot {
+  --sp-ease: cubic-bezier(0.2, 0, 0, 1);
+  min-width: 0;
+}
+
+.railSlot *,
+.railSlot *::before,
+.railSlot *::after {
+  box-sizing: border-box;
+}
+
+.railCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 28px;
+  padding: 14px 16px;
+  border: 1px solid var(--line, #e3e0da);
+  border-radius: 8px;
+  background: var(--surface, #ffffff);
+}
+
+.statusRow {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-weight: 600;
+}
+
+.statusRow svg {
+  flex: none;
+}
+
+.statusStatic {
+  color: var(--primary, #0b5563);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.statusStatic svg {
+  margin-top: 3px;
+}
+
+.statusDynamic {
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--info-tint, #e8f0fb);
+  color: var(--info, #1d4f91);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.statusDynamic svg {
+  margin-top: 2px;
+}
+
+.caption {
+  margin: 0;
+  color: var(--muted, #55606c);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.track {
+  position: relative;
+  width: 20px;
+  height: 122px;
+  margin-top: 2px;
+}
+
+.nodes {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nodes::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 5.5px;
+  width: 1px;
+  background: var(--line-strong, #8a867c);
+}
+
+.lineFill {
+  position: absolute;
+  top: 6px;
+  left: 5.5px;
+  width: 1px;
+  height: 110px;
+  background: var(--primary, #0b5563);
+  transform-origin: top center;
+  transform: scaleY(var(--sp-progress, 0));
+  transition: transform 180ms var(--sp-ease);
+}
+
+.node {
+  position: relative;
+  display: block;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--line-strong, #8a867c);
+  border-radius: 50%;
+  background: var(--bg, #f7f6f3);
+  transition:
+    background-color 180ms var(--sp-ease),
+    border-color 180ms var(--sp-ease);
+}
+
+.node::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 1px solid var(--primary, #0b5563);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 180ms var(--sp-ease),
+    transform 180ms var(--sp-ease);
+  pointer-events: none;
+}
+
+.nodeDone,
+.nodeActive {
+  background: var(--primary, #0b5563);
+  border-color: var(--primary, #0b5563);
+}
+
+.nodeActive::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ---------- Mode pembungkus opsional (bila children diisi) ---------- */
+.wrap {
+  --sp-ease: cubic-bezier(0.2, 0, 0, 1);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  min-width: 0;
+}
+
+.content {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .wrap {
+    grid-template-columns: 236px minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .wrap .railSlot {
+    position: sticky;
+    top: 96px;
+  }
+}
+
+/* ---------- Penanda langkah aktif pada markup StepsSection ---------- */
+:global(.lp-step) :global(.lp-step-title),
+:global(.lp-step) :global(.lp-step-icon),
+:global(.lp-step) :global(.lp-step-num) {
+  transition:
+    color 180ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 180ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+:global(.lp-step[aria-current="step"]) :global(.lp-step-title) {
+  color: var(--primary, #0b5563);
+}
+
+:global(.lp-step[aria-current="step"]) :global(.lp-step-icon) {
+  border-color: var(--primary, #0b5563);
+  background-color: var(--primary-tint, #e3f2ef);
+}
+
+:global(.lp-step[aria-current="step"]) :global(.lp-step-num) {
+  color: var(--primary, #0b5563);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .railSlot *,
+  .railSlot *::before,
+  .railSlot *::after,
+  :global(.lp-step) :global(.lp-step-title),
+  :global(.lp-step) :global(.lp-step-icon),
+  :global(.lp-step) :global(.lp-step-num) {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2.0 -2.0 61 52" width="61" height="52" role="img" aria-label="BELA">
+  <title>BELA</title>
+  <g id="monogram-B" fill="#FFFFFF">
+    <path fill-rule="evenodd" d="M0 0 H26 Q33 0 33 7 V17 Q33 24 26 24 L29 24 Q37 24 37 32 V40 Q37 48 29 48 H0 Z M10 9 H18 Q23 9 23 14 Q23 19 18 19 H10 Z M10 29 H22 Q27 29 27 34 Q27 39 22 39 H10 Z"/>
+  </g>
+  <circle id="titik-akhir" cx="51" cy="42" r="6" fill="#E3F2EF"/>
+</svg>
