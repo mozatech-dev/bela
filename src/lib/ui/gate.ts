@@ -55,12 +55,31 @@ export function pertanyaanUntukGate(
   return draftQuestions.map((q) => ({ ...q, status: "terbuka" }));
 }
 
+export interface Gerbang1ServerHint {
+  totalFieldWajib?: number;
+  fieldSelesai?: number;
+  wajibKosong?: string[];
+  wajibKonflik?: string[];
+  pertanyaanTinggiTerbuka?: number;
+  lulus?: boolean;
+}
+
 export interface EvaluasiGerbang1Input {
   draft: ReportDraft;
   pertanyaan?: PertanyaanUI[];
+  /**
+   * Ringkasan Gerbang 1 dari server (bila ada). Server membatasi daftar
+   * `pertanyaan` terbuka untuk tampilan (maks. 3), sehingga jumlah pertanyaan
+   * tinggi terbuka yang sebenarnya diambil dari ringkasan server.
+   */
+  gerbangServer?: Gerbang1ServerHint | null;
 }
 
-export function evaluasiGerbang1({ draft, pertanyaan }: EvaluasiGerbang1Input): Gate1Evaluation {
+export function evaluasiGerbang1({
+  draft,
+  pertanyaan,
+  gerbangServer,
+}: EvaluasiGerbang1Input): Gate1Evaluation {
   const rows = buildFieldRows(draft);
   const required = rows.filter((r) => r.wajib);
 
@@ -81,7 +100,14 @@ export function evaluasiGerbang1({ draft, pertanyaan }: EvaluasiGerbang1Input): 
   const wajibKonflik = [...konflikSet];
 
   const openQuestions = pertanyaanUntukGate(draft, pertanyaan).filter((q) => pertanyaanTerbuka(q));
-  const pertanyaanTinggiTerbuka = openQuestions.filter((q) => q.priority === "tinggi").length;
+  const pertanyaanTinggiLokal = openQuestions.filter((q) => q.priority === "tinggi").length;
+  const pertanyaanTinggiServer = gerbangServer?.pertanyaanTinggiTerbuka;
+  const pertanyaanTinggiTerbuka = Math.max(
+    pertanyaanTinggiLokal,
+    typeof pertanyaanTinggiServer === "number" && Number.isFinite(pertanyaanTinggiServer)
+      ? Math.max(0, Math.round(pertanyaanTinggiServer))
+      : 0,
+  );
 
   const rendahRows = required.filter(
     (r) =>
@@ -137,7 +163,8 @@ export function evaluasiGerbang1({ draft, pertanyaan }: EvaluasiGerbang1Input): 
   }
 
   const serverSiap = draft.kelengkapan?.siapGerbang1;
-  if (serverSiap === false && blockers.length === 0) {
+  const serverLulus = gerbangServer?.lulus;
+  if ((serverSiap === false || serverLulus === false) && blockers.length === 0) {
     blockers.push({
       label: "Kelengkapan laporan belum memenuhi Gerbang 1",
       alasan: "server",
@@ -145,7 +172,7 @@ export function evaluasiGerbang1({ draft, pertanyaan }: EvaluasiGerbang1Input): 
     });
   }
 
-  const lulus = serverSiap !== false && blockers.length === 0;
+  const lulus = serverSiap !== false && serverLulus !== false && blockers.length === 0;
   const totalFieldWajib = REQUIRED_PATHS.length;
 
   const teksProgres = `Gerbang 1 · Validasi fakta — ${fieldSelesai} dari ${totalFieldWajib} field wajib siap; ${pertanyaanTinggiTerbuka} pertanyaan tinggi terbuka`;

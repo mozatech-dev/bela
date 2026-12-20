@@ -9,6 +9,7 @@
  */
 
 import type { FieldOption } from "../contracts/report";
+import { labelField } from "./mapping";
 
 const DEFAULT_TIMEOUT_MS = 20_000;
 
@@ -62,6 +63,54 @@ export interface PesanErrorUI {
   judul: string;
   pesan: string;
   bolehCobaLagi: boolean;
+  blockers?: string[];
+}
+
+function labelBlockerGerbang1(raw: string): string {
+  const s = String(raw ?? "").trim();
+  if (!s) return "";
+  const idx = s.indexOf(":");
+  const jenis = idx >= 0 ? s.slice(0, idx) : s;
+  const nilai = idx >= 0 ? s.slice(idx + 1) : "";
+  if (jenis === "wajib_kosong" && nilai) return `${labelField(nilai)} belum ada`;
+  if (jenis === "wajib_konflik" && nilai) return `${labelField(nilai)} perlu Anda pilih`;
+  if (jenis === "pertanyaan_tinggi_terbuka" && nilai) {
+    return `${nilai} pertanyaan wajib masih menunggu jawaban`;
+  }
+  if (jenis === "low_confidence" && nilai) {
+    return `${labelField(nilai)} berkeyakinan rendah — perlu dikonfirmasi`;
+  }
+  if (jenis === "dokumen_belum_ada") {
+    return nilai ? `dokumen ${nilai} belum dibuat` : "dokumen belum dibuat";
+  }
+  if (jenis === "dokumen_usang") {
+    return nilai ? `dokumen ${nilai} perlu dirakit ulang` : "dokumen perlu dirakit ulang";
+  }
+  return s;
+}
+
+export function daftarBlockerGerbang1(details: unknown): string[] {
+  if (!details || typeof details !== "object" || Array.isArray(details)) return [];
+  const d = details as Record<string, unknown>;
+  const out: string[] = [];
+  const push = (raw: unknown) => {
+    if (typeof raw !== "string") return;
+    const label = labelBlockerGerbang1(raw);
+    if (label && !out.includes(label)) out.push(label);
+  };
+  if (Array.isArray(d.blockers)) {
+    for (const b of d.blockers) push(b);
+  }
+  if (Array.isArray(d.wajibKosong)) {
+    for (const p of d.wajibKosong) push(`wajib_kosong:${String(p)}`);
+  }
+  if (Array.isArray(d.wajibKonflik)) {
+    for (const p of d.wajibKonflik) push(`wajib_konflik:${String(p)}`);
+  }
+  if (typeof d.pertanyaanTinggiTerbuka === "number" && d.pertanyaanTinggiTerbuka > 0) {
+    push(`pertanyaan_tinggi_terbuka:${d.pertanyaanTinggiTerbuka}`);
+  }
+  return out;
 }
 
 const STATUS_KE_CODES: Record<number, string> = {
@@ -150,15 +199,21 @@ export function petakanErrorApi(err: unknown): PesanErrorUI {
         pesan: detailMsg || "Tindakan ini belum bisa dilakukan pada status insiden saat ini.",
         bolehCobaLagi: true,
       };
-    case "GATE1_NOT_PASSED":
+    case "GATE1_NOT_PASSED": {
+      const blockers = daftarBlockerGerbang1(apiErr.details);
+      const dasar =
+        detailMsg ||
+        "Masih ada field wajib atau pertanyaan yang harus diselesaikan sebelum menyetujui.";
+      const rincian =
+        blockers.length > 0 ? ` Yang perlu diselesaikan: ${blockers.join("; ")}.` : "";
       return {
         kode: code,
         judul: "Gerbang 1 belum lulus",
-        pesan:
-          detailMsg ||
-          "Masih ada field wajib atau pertanyaan yang harus diselesaikan sebelum menyetujui.",
+        pesan: `${dasar}${rincian}`,
         bolehCobaLagi: true,
+        ...(blockers.length > 0 ? { blockers } : {}),
       };
+    }
     case "APPROVAL_LOCKED":
       return {
         kode: code,
@@ -452,7 +507,8 @@ export async function submitAnswers(id: string, answers: AnswerInput[]): Promise
 }
 
 export interface PatchFactBody {
-  value: string | number | null | FieldOption | FieldOption[];
+  value?: string | number | null | FieldOption | FieldOption[];
+  optionIndex?: number;
   confirm?: boolean;
 }
 
@@ -463,7 +519,11 @@ export function patchFact(
 ): Promise<unknown> {
   // Kontrak terkunci: body { value, optionIndex? }. Konfirmasi nilai yang sama
   // dikirim sebagai { value } agar field ditandai terkonfirmasi/dikoreksi server.
-  const payload: Record<string, unknown> = { value: body.value };
+  const payload: Record<string, unknown> = {};
+  if (body.optionIndex !== undefined) payload.optionIndex = body.optionIndex;
+  if (body.value !== undefined || body.optionIndex === undefined) {
+    payload.value = body.value;
+  }
   return apiRequest(`${base(id)}/facts/${enc(factId)}`, {
     method: "PATCH",
     json: payload,

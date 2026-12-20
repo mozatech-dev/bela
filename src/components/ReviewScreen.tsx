@@ -265,11 +265,18 @@ function FieldRow({
     }
   };
 
-  const pilihOpsiKonflik = async (option: FieldOption) => {
+  const pilihOpsiKonflik = async (option: FieldOption, optionIndex: number) => {
     setError(null);
     setSaving(true);
     try {
-      await onPatchFact(row.path, { value: option });
+      // Kontrak PATCH /facts: { value, optionIndex? }. Sub-field rekening memakai
+      // nilai sub-field; field skalar konflik dapat memilih opsi berdasarkan indeks.
+      await onPatchFact(
+        row.path,
+        row.path.startsWith("incident.bankTargets")
+          ? { value: option }
+          : { value: option, optionIndex },
+      );
       tandaiTersimpan();
     } catch (err) {
       setError(errorSimpan(err));
@@ -395,7 +402,7 @@ function FieldRow({
                 type="button"
                 className="conflict-option"
                 disabled={saving || locked}
-                onClick={() => void pilihOpsiKonflik(opt)}
+                onClick={() => void pilihOpsiKonflik(opt, idx)}
               >
                 <span className="conflict-option-value">
                   {optionFieldLabel(row.path, row.tipe, opt)}
@@ -950,8 +957,13 @@ export default function ReviewScreen({
   const rows = useMemo(() => buildFieldRows(insiden.laporan), [insiden.laporan]);
   const grup = useMemo(() => barisPerGrup(rows), [rows]);
   const gate = useMemo(
-    () => evaluasiGerbang1({ draft: insiden.laporan, pertanyaan: insiden.pertanyaan }),
-    [insiden.laporan, insiden.pertanyaan],
+    () =>
+      evaluasiGerbang1({
+        draft: insiden.laporan,
+        pertanyaan: insiden.pertanyaan,
+        gerbangServer: insiden.gerbang.gerbang1,
+      }),
+    [insiden.laporan, insiden.pertanyaan, insiden.gerbang.gerbang1],
   );
   const docReady = useMemo(() => evaluasiDokumenSiap(insiden.dokumen), [insiden.dokumen]);
   const approval = useMemo(
@@ -965,6 +977,12 @@ export default function ReviewScreen({
   const [approving, setApproving] = useState(false);
   const pendingQuestions = insiden.pertanyaan.filter(
     (q: PertanyaanUI) => q.status === "terbuka",
+  );
+  // Backend membatasi daftar pertanyaan tampil (maks. 3); jumlah blocker
+  // pertanyaan tinggi yang sebenarnya diambil dari ringkasan Gerbang 1 server.
+  const jumlahPertanyaanTerbuka = Math.max(
+    pendingQuestions.length,
+    gate.pertanyaanTinggiTerbuka,
   );
 
   const akunTarget = (() => {
@@ -1045,7 +1063,7 @@ export default function ReviewScreen({
             </div>
             {pendingQuestions.length > 0 ? (
               <p className="field-help" style={{ marginTop: 8 }}>
-                Masih ada {pendingQuestions.length} pertanyaan terbuka.{" "}
+                Masih ada {jumlahPertanyaanTerbuka} pertanyaan terbuka.{" "}
                 <button type="button" className="link-button" onClick={onLihatPertanyaan}>
                   Lihat pertanyaan
                 </button>

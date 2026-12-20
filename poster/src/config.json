@@ -1,0 +1,10 @@
+{
+  "headline": "Bukti jadi berkas.",
+  "overline": "SATU RUANG INSIDEN · ENAM LANGKAH AGEN · SATU TOMBOL MANUSIA",
+  "feature_line": "Unggah bukti → agen rakit → Anda yang tekan Setujui.",
+  "team_identity": "[Nama Tim · ID]",
+  "url": "https://bela.example.invalid",
+  "qr_placeholder": true,
+  "output_png": "poster/bela-poster-4x5.png",
+  "output_pdf": "poster/bela-poster-4x5.pdf"
+}

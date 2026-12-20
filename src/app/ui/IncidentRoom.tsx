@@ -486,7 +486,9 @@ export default function IncidentRoom() {
     const latest = await refreshIncident();
     const cur = latest ?? insidenRef.current;
     if (!cur) return;
-    if (cur.status === "menunggu") {
+    // Unggah bukti baru membuat server menandai status "memeriksa" (run.started);
+    // karena run agen sinkron, UI wajib memanggil POST /run untuk melanjutkannya.
+    if (cur.status === "menunggu" || cur.status === "memeriksa") {
       await jalankanAgen();
     }
     setShowUpload(false);

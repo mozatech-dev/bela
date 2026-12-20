@@ -281,3 +281,38 @@ test("pertanyaan dari openQuestions draft bila pertanyaan tidak dikirim", () => 
   assert.equal(ins.gerbang.gerbang1.pertanyaanTinggiTerbuka, 1);
   assert.equal(ins.gerbang.gerbang1.lulus, false);
 });
+
+test("ringkasan gerbang1 server dipertahankan saat pertanyaan terbuka dibatasi", () => {
+  const laporan = loadFixtureOutput() as Record<string, unknown>;
+  const kel = (laporan.kelengkapan ?? {}) as Record<string, unknown>;
+  const raw = {
+    id: "inc_gate_server",
+    status: "menunggu",
+    laporan: { ...laporan, kelengkapan: { ...kel, siapGerbang1: false } },
+    pertanyaan: [
+      {
+        id: "q_01",
+        field: "victim.name",
+        question: "Siapa nama pelapor?",
+        reason: "tidak ditemukan",
+        priority: "tinggi",
+        status: "terbuka",
+      },
+    ],
+    gerbang: {
+      gerbang1: {
+        lulus: false,
+        fieldSelesai: 1,
+        totalFieldWajib: 9,
+        wajibKosong: [],
+        wajibKonflik: [],
+        pertanyaanTinggiTerbuka: 8,
+      },
+      gerbang2: { disetujui: false, documentHashes: [] },
+    },
+  };
+  const ins = normalisasiInsidenResponse(raw);
+  assert.equal(ins.gerbang.gerbang1.pertanyaanTinggiTerbuka, 8);
+  assert.equal(ins.gerbang.gerbang1.lulus, false);
+  assert.equal(ins.gerbang.gerbang1.sumber, "server");
+});

@@ -129,6 +129,14 @@ export default function ApprovedScreen({
     }
   };
 
+  const galatKirimState =
+    insiden.pengiriman.status === "gagal"
+      ? `Email ke bank belum terkirim: ${
+          insiden.pengiriman.error || "pengiriman gagal"
+        }. Berkas tetap tersimpan dan berstatus disetujui.`
+      : null;
+  const galatKirim = deliverError ?? galatKirimState;
+
   const docIasc = insiden.dokumen.find((d) => d.docType === "form_iasc");
   const deepLinkIasc = docIasc?.deepLinkIasc ?? IASC_URL;
 
@@ -257,10 +265,10 @@ export default function ApprovedScreen({
               di bawah dan mengonfirmasi.
             </p>
 
-            {deliverError ? (
+            {galatKirim ? (
               <Banner
                 variant="error"
-                title={deliverError}
+                title={galatKirim}
                 actions={
                   <button
                     type="button"
@@ -399,9 +407,9 @@ export default function ApprovedScreen({
               Email dikirim atas persetujuan Anda{jamSetuju !== "—" ? ` pukul ${jamSetuju}` : ""}.
               Tidak dikirim ke IASC atau pihak lain. Dokumen tetap draft untuk diperiksa.
             </p>
-            {deliverError ? (
+            {galatKirim ? (
               <Banner variant="error" title="Pengiriman sebelumnya gagal">
-                {deliverError}
+                {galatKirim}
               </Banner>
             ) : null}
             <div className="dialog-actions">

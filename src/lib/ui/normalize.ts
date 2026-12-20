@@ -1236,7 +1236,34 @@ export function normalisasiInsidenResponse(rawInput: unknown, fallbackId = ""): 
   const pengiriman = normalisasiPengiriman(inc, status);
   const timer = normalisasiTimer(inc, status, bukti, dokumen, pengiriman);
   const gerbang2 = normalisasiGerbang2(inc, status);
-  const evalGate = evaluasiGerbang1({ draft, pertanyaan });
+  const gerbang1Raw = isRec(inc.gerbang) && isRec(inc.gerbang.gerbang1)
+    ? inc.gerbang.gerbang1
+    : isRec(inc.gerbang1)
+      ? inc.gerbang1
+      : null;
+  const gerbangServerHint = gerbang1Raw
+    ? {
+        totalFieldWajib: pickNum(gerbang1Raw, ["totalFieldWajib", "total_field_wajib"]) ?? undefined,
+        fieldSelesai: pickNum(gerbang1Raw, ["fieldSelesai", "field_selesai"]) ?? undefined,
+        wajibKosong: Array.isArray(gerbang1Raw.wajibKosong)
+          ? asStrArray(gerbang1Raw.wajibKosong)
+          : undefined,
+        wajibKonflik: Array.isArray(gerbang1Raw.wajibKonflik)
+          ? asStrArray(gerbang1Raw.wajibKonflik)
+          : undefined,
+        pertanyaanTinggiTerbuka:
+          pickNum(gerbang1Raw, [
+            "pertanyaanTinggiTerbuka",
+            "pertanyaan_tinggi_terbuka",
+          ]) ?? undefined,
+        lulus: pickBool(gerbang1Raw, ["lulus"]) ?? undefined,
+      }
+    : null;
+  const evalGate = evaluasiGerbang1({
+    draft,
+    pertanyaan,
+    gerbangServer: gerbangServerHint,
+  });
   const gerbang: GerbangUI = {
     gerbang1: {
       totalFieldWajib: evalGate.totalFieldWajib,
@@ -1245,7 +1272,7 @@ export function normalisasiInsidenResponse(rawInput: unknown, fallbackId = ""): 
       wajibKonflik: evalGate.wajibKonflik,
       pertanyaanTinggiTerbuka: evalGate.pertanyaanTinggiTerbuka,
       lulus: evalGate.lulus,
-      sumber: "turunan",
+      sumber: gerbangServerHint ? "server" : "turunan",
     },
     gerbang2,
   };

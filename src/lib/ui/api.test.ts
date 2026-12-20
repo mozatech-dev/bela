@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   ApiError,
   apiRequest,
+  daftarBlockerGerbang1,
+  patchFact,
   petakanErrorApi,
   tebakJenisBukti,
   validasiFileBukti,
@@ -163,4 +165,43 @@ test("tebakJenisBukti memakai nama berkas", () => {
   assert.equal(tebakJenisBukti("mutasi-bca.pdf"), "mutasi");
   assert.equal(tebakJenisBukti("chat-1.png"), "screenshot_chat");
   assert.equal(tebakJenisBukti("foto.jpg"), undefined);
+});
+
+test("petakanErrorApi GATE1_NOT_PASSED menampilkan blockers yang dapat dibaca", () => {
+  const mapped = petakanErrorApi(
+    new ApiError({
+      status: 409,
+      code: "GATE1_NOT_PASSED",
+      message: "Gerbang 1 belum lulus; lengkapi/koreksi fakta wajib dan jawab pertanyaan tinggi.",
+      details: {
+        blockers: [
+          "wajib_kosong:victim.name",
+          "pertanyaan_tinggi_terbuka:8",
+          "low_confidence:incident.lossAmount",
+        ],
+      },
+    }),
+  );
+  assert.match(mapped.pesan, /Nama pelapor belum ada/);
+  assert.match(mapped.pesan, /8 pertanyaan wajib masih menunggu jawaban/);
+  assert.match(mapped.pesan, /Nominal kerugian berkeyakinan rendah/);
+  assert.equal(mapped.blockers?.length, 3);
+  assert.deepEqual(daftarBlockerGerbang1({ wajibKonflik: ["incident.lossAmount"] }), [
+    "Nominal kerugian perlu Anda pilih",
+  ]);
+});
+
+test("patchFact mengirim optionIndex sesuai kontrak PATCH /facts", async () => {
+  let captured: string | undefined;
+  mockFetch((_url, init) => {
+    captured = typeof init?.body === "string" ? init.body : undefined;
+    return new Response(JSON.stringify({ id: "inc_1", status: "menunggu" }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  });
+  await patchFact("inc_1", "incident.lossAmount", { value: 1500000, optionIndex: 1 });
+  assert.deepEqual(JSON.parse(captured ?? "{}"), { optionIndex: 1, value: 1500000 });
+  await patchFact("inc_1", "incident.lossAmount", { optionIndex: 0 });
+  assert.deepEqual(JSON.parse(captured ?? "{}"), { optionIndex: 0 });
 });

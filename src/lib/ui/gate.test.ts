@@ -171,3 +171,20 @@ test("dokumen siap/usang/belum ada dan gerbang 2", () => {
   assert.equal(dapatMenyetujui(gate, [doc(), doc({ id: "doc_2", status: "usang" })]).boleh, false);
   assert.equal(dapatMenyetujui(gate, [doc(), doc({ id: "doc_2" })]).boleh, true);
 });
+
+test("ringkasan Gerbang 1 server dipakai saat daftar pertanyaan terbuka dibatasi", () => {
+  const draft = fixtureDraft();
+  draft.kelengkapan = { ...draft.kelengkapan, siapGerbang1: false };
+  const ev = evaluasiGerbang1({
+    draft,
+    pertanyaan: [q({ priority: "tinggi", status: "terbuka" })],
+    gerbangServer: { lulus: false, pertanyaanTinggiTerbuka: 8, fieldSelesai: 6 },
+  });
+  assert.equal(ev.pertanyaanTinggiTerbuka, 8);
+  assert.equal(ev.lulus, false);
+  assert.ok(
+    ev.blockers.some(
+      (b) => b.alasan === "pertanyaan_tinggi" && b.label.includes("8"),
+    ),
+  );
+});
