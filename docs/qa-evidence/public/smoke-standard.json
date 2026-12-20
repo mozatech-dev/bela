@@ -1,0 +1,121 @@
+{
+  "baseUrl": "https://web-production-25e004d4.up.railway.app",
+  "scenario": "standard",
+  "startedAt": "2026-12-20T04:26:48.225Z",
+  "finishedAt": "2026-12-20T04:27:01.004Z",
+  "elapsedMs": 12778,
+  "ok": true,
+  "failed": null,
+  "incidentId": "2bc65836-98be-420d-9b1f-04c09ee22bdd",
+  "timing": {
+    "clientMs": 3877,
+    "serverMs": 2149
+  },
+  "checks": [
+    {
+      "id": "G0",
+      "name": "Health check publik",
+      "status": "PASS",
+      "ms": 441,
+      "detail": "version=0.1.0"
+    },
+    {
+      "id": "G1a",
+      "name": "POST /incidents tanpa consent ditolak",
+      "status": "PASS",
+      "ms": 236,
+      "detail": "HTTP 400"
+    },
+    {
+      "id": "G1b",
+      "name": "Buat insiden dengan consent → menunggu + cookie sesi",
+      "status": "PASS",
+      "ms": 509,
+      "detail": "id=2bc65836-98be-420d-9b1f-04c09ee22bdd, cookies=1, status=menunggu"
+    },
+    {
+      "id": "G1c",
+      "name": "Unggah bukti sintetis + mulai agen",
+      "status": "PASS",
+      "ms": 1766,
+      "detail": "unggah=4 file; run HTTP 200"
+    },
+    {
+      "id": "G1d",
+      "name": "Agen 6 langkah selesai di review (ask-back bila perlu)",
+      "status": "PASS",
+      "ms": 2111,
+      "detail": "status=menunggu, dokumen=form_iasc,surat_bank,aduan_cekrekening, askback=3, jawaban=1"
+    },
+    {
+      "id": "G4",
+      "name": "Review: 3 dokumen DRAF + ringkasan 3 poin + status menunggu",
+      "status": "PASS",
+      "ms": 0,
+      "detail": "3 dokumen: form_iasc, surat_bank, aduan_cekrekening"
+    },
+    {
+      "id": "G10a",
+      "name": "Waktu unggah → 3 dokumen siap < 5 menit",
+      "status": "PASS",
+      "ms": 0,
+      "detail": "server=2149 ms, client=3877 ms"
+    },
+    {
+      "id": "G3",
+      "name": "Audit memuat rdap.lookup, webrisk.lookup, laporan.search + 6 langkah",
+      "status": "PASS",
+      "ms": 244,
+      "detail": "ketiga tool ada di audit"
+    },
+    {
+      "id": "G6",
+      "name": "Sebelum Setujui: deliver ditolak, 0 dokumen keluar",
+      "status": "PASS",
+      "ms": 993,
+      "detail": "deliver HTTP 409; status tetap menunggu; final-download HTTP 403"
+    },
+    {
+      "id": "G5",
+      "name": "Gerbang 1: koreksi field mengubah dokumen + tercatat audit",
+      "status": "PASS",
+      "ms": 994,
+      "detail": "incident.lossAmount: 750000 → 751000, ver=dikoreksi, dokumen dirender ulang"
+    },
+    {
+      "id": "G7",
+      "name": "Setujui (Gerbang 2) → disetujui, hash approval tersimpan, tidak auto-kirim",
+      "status": "PASS",
+      "ms": 1478,
+      "detail": "status=disetujui, 3 FINAL, approve-2 HTTP 200"
+    },
+    {
+      "id": "G9",
+      "name": "Koreksi setelah Setujui → approval.revoked, kembali menunggu, wajib Setujui ulang",
+      "status": "PASS",
+      "ms": 2323,
+      "detail": "revoked → menunggu → approve ulang disetujui; hash baru 3d75bf5d,db1eccf1,b02b00ed"
+    },
+    {
+      "id": "G8",
+      "name": "Kirim eksplisit → terkirim, smtp + calendar + audit",
+      "status": "PASS",
+      "ms": 1681,
+      "detail": "status=terkirim; messageId=demo-3294b3ce-be22-43fb-bd47-e47340e5d33c@bela.invalid; pdf=5178B sha256=3d75bf5dc923… expected=3d75bf5dc923"
+    },
+    {
+      "id": "G2",
+      "name": "Ask-back spesifik (observasi selama alur)",
+      "status": "PASS",
+      "ms": 0,
+      "detail": "3 pertanyaan, 1 putaran jawaban"
+    },
+    {
+      "id": "G10b",
+      "name": "Status resmi saja + iterasi singkat",
+      "status": "PASS",
+      "ms": 0,
+      "detail": "status terlihat: menunggu → disetujui → terkirim"
+    }
+  ]
+}

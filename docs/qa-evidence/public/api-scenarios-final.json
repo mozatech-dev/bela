@@ -1,0 +1,51 @@
+{
+  "baseUrl": "https://web-production-25e004d4.up.railway.app",
+  "startedAt": "2026-12-20T07:59:13.025Z",
+  "finishedAt": "2026-12-20T07:59:28.073Z",
+  "ok": true,
+  "failed": null,
+  "results": [
+    {
+      "id": "F1",
+      "name": "F1 kasus standar lengkap (chat + bukti transfer, fallback deterministik)",
+      "status": "PASS",
+      "ms": 2401,
+      "detail": "docs=3 (form_iasc,surat_bank,aduan_cekrekening), timer=703ms, fallback conf=0.7, langkah=0,1,2,3,4,5,6,7"
+    },
+    {
+      "id": "F2",
+      "name": "F2 bukti kurang: pertanyaan spesifik, tidak mengarang, jawaban melanjutkan",
+      "status": "PASS",
+      "ms": 3195,
+      "detail": "pertanyaan awal=3 (incident.occurredAt|incident.lossAmount|incident.paymentMethod), putaran jawaban=2, docs=3"
+    },
+    {
+      "id": "F3a",
+      "name": "F3 duplikat tidak menggandakan bukti",
+      "status": "PASS",
+      "ms": 2271,
+      "detail": "upload-1=201, upload-duplikat=200, bukti=1, evidence=1"
+    },
+    {
+      "id": "F3b",
+      "name": "F3 multi-bukti unik → 3 dokumen, tanpa duplikasi",
+      "status": "PASS",
+      "ms": 3824,
+      "detail": "bukti unik=3, evidence=3, docs=3"
+    },
+    {
+      "id": "KTP",
+      "name": "KTP diblur (API derivative) + tidak masuk laporan.evidence",
+      "status": "PASS",
+      "ms": 1087,
+      "detail": "thumbnail=/api/incidents/72e1b9f8-ad4c-4427-b117-ec28657efb5c/evidence/ev_01/preview, CT=image/svg+xml; charset=utf-8, blur=feGaussianBlur"
+    },
+    {
+      "id": "E03",
+      "name": "File tidak didukung ditolak jujur (415) + terlalu besar (413)",
+      "status": "PASS",
+      "ms": 2267,
+      "detail": "gif=415 UNSUPPORTED_FILE_TYPE, besar=413 UPLOAD_TOO_LARGE, bukti=0"
+    }
+  ]
+}

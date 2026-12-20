@@ -1,0 +1,58 @@
+{
+  "baseUrl": "https://web-production-25e004d4.up.railway.app",
+  "startedAt": "2026-12-20T07:59:28.117Z",
+  "finishedAt": "2026-12-20T07:59:39.918Z",
+  "ok": true,
+  "failed": null,
+  "results": [
+    {
+      "case": "case-04",
+      "file": "case-04-mutasi.json",
+      "status": "PASS",
+      "detail": "extraction=lengkap, siapGerbang1=true, pendingQ=0, docs=3 (form_iasc,surat_bank,aduan_cekrekening), bukti=sintetis-04-chat.png(201), sintetis-04-mutasi.png(201)",
+      "incidentId": "62048855-2639-4490-8b9b-e46583fa8f7f"
+    },
+    {
+      "case": "case-05",
+      "file": "case-05-multi-rekening.json",
+      "status": "PASS",
+      "detail": "extraction=lengkap, siapGerbang1=true, pendingQ=0, docs=5 (form_iasc,form_iasc,surat_bank,surat_bank,aduan_cekrekening), bukti=sintetis-05-chat-a.png(201), sintetis-05-chat-b.png(201), sintetis-05-bukti-transfer.png(201)",
+      "incidentId": "582a5b5f-866c-4d80-ba54-68e1392ba01c"
+    },
+    {
+      "case": "case-06",
+      "file": "case-06-konflik-antar-bukti.json",
+      "status": "PASS",
+      "detail": "extraction=sebagian, siapGerbang1=false, pendingQ=1 (incident.lossAmount), docs=3 (form_iasc,surat_bank,aduan_cekrekening), bukti=sintetis-06-chat.png(201), sintetis-06-bukti-transfer.png(201)",
+      "incidentId": "0046bc8b-486f-4937-be68-1577f4cb9340"
+    },
+    {
+      "case": "case-07",
+      "file": "case-07-tidak-terbaca.json",
+      "status": "PASS",
+      "detail": "extraction=gagal, siapGerbang1=false, pendingQ=3 (counterparty.sellerName|incident.occurredAt|incident.lossAmount), docs=0, bukti=sintetis-07-tidak-terbaca.png(201)",
+      "incidentId": "f00c083c-a89b-42b3-89af-e0ae86c56d59"
+    },
+    {
+      "case": "case-08",
+      "file": "case-08-tanggal-relatif.json",
+      "status": "PASS",
+      "detail": "extraction=lengkap, siapGerbang1=false, pendingQ=1 (incident.occurredAt), docs=3 (form_iasc,surat_bank,aduan_cekrekening), bukti=sintetis-08-chat.png(201)",
+      "incidentId": "5ab717c4-02db-4366-92f0-fd9442374c65"
+    },
+    {
+      "case": "case-09",
+      "file": "case-09-ewallet.json",
+      "status": "PASS",
+      "detail": "extraction=lengkap, siapGerbang1=true, pendingQ=0, docs=3 (form_iasc,surat_bank,aduan_cekrekening), bukti=sintetis-09-chat.png(201), sintetis-09-bukti-ewallet.png(201)",
+      "incidentId": "9e3a6b2a-f333-4e44-8600-e9cd78e96786"
+    },
+    {
+      "case": "case-10",
+      "file": "case-10-field-wajib-kosong.json",
+      "status": "PASS",
+      "detail": "extraction=sebagian, siapGerbang1=false, pendingQ=1 (incident.bankTargets[0].accountHolder), docs=3 (form_iasc,surat_bank,aduan_cekrekening), bukti=sintetis-10-chat.png(201), sintetis-10-bukti-transfer.png(201)",
+      "incidentId": "78e64311-8798-4160-ba36-ebbfdbe29629"
+    }
+  ]
+}

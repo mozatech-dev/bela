@@ -1,0 +1,43 @@
+{
+  "baseUrl": "https://web-production-25e004d4.up.railway.app",
+  "startedAt": "2026-12-20T04:29:36.378Z",
+  "finishedAt": "2026-12-20T04:29:44.141Z",
+  "ok": false,
+  "failed": {
+    "message": "incident.occurredAt=2026-12-19, harap 2026-12-18 (case-08: pastikan server memakai BELA_REFERENCE_DATE=2026-12-19 bila jam sistem != 19 Des 2026)"
+  },
+  "results": [
+    {
+      "case": "case-04",
+      "file": "case-04-mutasi.json",
+      "status": "PASS",
+      "detail": "extraction=lengkap, siapGerbang1=true, pendingQ=0, docs=3 (form_iasc,surat_bank,aduan_cekrekening), bukti=sintetis-04-chat.png(201), sintetis-04-mutasi.png(201)",
+      "incidentId": "b39da5e6-fdbc-4503-b811-efad662b518c"
+    },
+    {
+      "case": "case-05",
+      "file": "case-05-multi-rekening.json",
+      "status": "PASS",
+      "detail": "extraction=lengkap, siapGerbang1=true, pendingQ=0, docs=5 (form_iasc,form_iasc,surat_bank,surat_bank,aduan_cekrekening), bukti=sintetis-05-chat-a.png(201), sintetis-05-chat-b.png(201), sintetis-05-bukti-transfer.png(201)",
+      "incidentId": "dfcf5aa4-a0a2-4970-8593-c8002533e51a"
+    },
+    {
+      "case": "case-06",
+      "file": "case-06-konflik-antar-bukti.json",
+      "status": "PASS",
+      "detail": "extraction=sebagian, siapGerbang1=false, pendingQ=1 (incident.lossAmount), docs=3 (form_iasc,surat_bank,aduan_cekrekening), bukti=sintetis-06-chat.png(201), sintetis-06-bukti-transfer.png(201)",
+      "incidentId": "451c1c26-05e3-4b4b-8662-db9df56127ee"
+    },
+    {
+      "case": "case-07",
+      "file": "case-07-tidak-terbaca.json",
+      "status": "PASS",
+      "detail": "extraction=gagal, siapGerbang1=false, pendingQ=3 (counterparty.sellerName|incident.occurredAt|incident.lossAmount), docs=0, bukti=sintetis-07-tidak-terbaca.png(201)",
+      "incidentId": "3b205919-a6ee-4254-8660-aab18b877285"
+    },
+    {
+      "status": "FAIL",
+      "error": "incident.occurredAt=2026-12-19, harap 2026-12-18 (case-08: pastikan server memakai BELA_REFERENCE_DATE=2026-12-19 bila jam sistem != 19 Des 2026)"
+    }
+  ]
+}

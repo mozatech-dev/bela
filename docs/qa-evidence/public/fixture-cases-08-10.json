@@ -1,0 +1,30 @@
+{
+  "baseUrl": "https://web-production-25e004d4.up.railway.app",
+  "startedAt": "2026-12-20T04:31:25.865Z",
+  "finishedAt": "2026-12-20T04:31:30.771Z",
+  "ok": true,
+  "failed": null,
+  "results": [
+    {
+      "case": "case-08",
+      "file": "case-08-tanggal-relatif.json",
+      "status": "PASS",
+      "detail": "extraction=lengkap, siapGerbang1=false, pendingQ=1 (incident.occurredAt), docs=3 (form_iasc,surat_bank,aduan_cekrekening), bukti=sintetis-08-chat.png(201)",
+      "incidentId": "5bedd0b7-b604-4463-8cdf-cbcf748c4cdd"
+    },
+    {
+      "case": "case-09",
+      "file": "case-09-ewallet.json",
+      "status": "PASS",
+      "detail": "extraction=lengkap, siapGerbang1=true, pendingQ=0, docs=3 (form_iasc,surat_bank,aduan_cekrekening), bukti=sintetis-09-chat.png(201), sintetis-09-bukti-ewallet.png(201)",
+      "incidentId": "6083abbc-aea6-4652-a153-335b66e613df"
+    },
+    {
+      "case": "case-10",
+      "file": "case-10-field-wajib-kosong.json",
+      "status": "PASS",
+      "detail": "extraction=sebagian, siapGerbang1=false, pendingQ=1 (incident.bankTargets[0].accountHolder), docs=3 (form_iasc,surat_bank,aduan_cekrekening), bukti=sintetis-10-chat.png(201), sintetis-10-bukti-transfer.png(201)",
+      "incidentId": "41f5347d-10c1-435f-ab58-4b8de3e4bc27"
+    }
+  ]
+}
