@@ -65,20 +65,6 @@ function rowToOutbox(row: Record<string, unknown>): OutboxMessage {
   };
 }
 
-async function bestEffort(
-  client: PoolClient,
-  savepoint: string,
-  fn: () => Promise<void>,
-): Promise<void> {
-  await client.query(`SAVEPOINT ${savepoint}`);
-  try {
-    await fn();
-    await client.query(`RELEASE SAVEPOINT ${savepoint}`);
-  } catch {
-    await client.query(`ROLLBACK TO SAVEPOINT ${savepoint}`);
-  }
-}
-
 function reportFieldEntries(rec: IncidentRecord): Array<[string, unknown]> {
   const r = rec.reportDraft;
   return [
@@ -292,84 +278,83 @@ export class PostgresRepository implements BelaRepository {
     rec: IncidentRecord,
   ): Promise<void> {
     const incidentUuid = toPgUuid(rec.id);
+    const nonKtp = rec.evidences.filter((e) => e.kind !== "ktp");
+    const evidenceIds = new Set(nonKtp.map((e) => e.id));
 
-    // Bersihkan mirror lama (urutan aman terhadap FK).
-    const deletes = [
-      "deliveries",
-      "followups",
-      "documents",
-      "approvals",
-      "facts",
-      "open_questions",
-      "agent_steps",
-      "tool_calls",
-      "agent_runs",
-      "evidence",
-      "audit_events",
-    ];
-    for (const table of deletes) {
-      await bestEffort(client, `del_${table}`, async () => {
-        await client.query(
-          `DELETE FROM ${table} WHERE incident_id = $1::uuid`,
-          [incidentUuid],
-        );
-      });
+    // Evidence: sinkronkan baris aktif (hapus yang sudah dihapus pengguna),
+    // lalu upsert; tidak ada error mirror yang ditelan diam-diam.
+    if (nonKtp.length === 0) {
+      await client.query("DELETE FROM evidence WHERE incident_id = $1::uuid", [
+        incidentUuid,
+      ]);
+    } else {
+      await client.query(
+        "DELETE FROM evidence WHERE incident_id = $1::uuid AND NOT (id = ANY($2::uuid[]))",
+        [incidentUuid, nonKtp.map((e) => toPgUuid(e.id))],
+      );
+    }
+    for (const ev of nonKtp) {
+      await client.query(
+        `INSERT INTO evidence (id, incident_id, kind, file_name, mime_type, size_bytes, sha256, storage_key, uploaded_at, metadata)
+         VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6::bigint, $7, $8, $9::timestamptz, $10::jsonb)
+         ON CONFLICT (id) DO UPDATE SET
+           kind = EXCLUDED.kind,
+           file_name = EXCLUDED.file_name,
+           mime_type = EXCLUDED.mime_type,
+           size_bytes = EXCLUDED.size_bytes,
+           sha256 = EXCLUDED.sha256,
+           storage_key = EXCLUDED.storage_key,
+           uploaded_at = EXCLUDED.uploaded_at,
+           metadata = EXCLUDED.metadata`,
+        [
+          toPgUuid(ev.id),
+          incidentUuid,
+          ev.kind,
+          ev.fileName || `${ev.id}.bin`,
+          ev.mimeType || null,
+          ev.sizeBytes,
+          ev.sha256,
+          ev.storageKey,
+          ev.uploadedAt,
+          json({
+            recordId: ev.id,
+            extractionMode: ev.extractionMode ?? null,
+            ok: ev.ok ?? null,
+            lineCount: ev.lineCount ?? null,
+            diblur: ev.diblur,
+            statusUnggah: ev.statusUnggah,
+            error: ev.error ?? null,
+          }),
+        ],
+      );
     }
 
-    const evidenceIds = new Set(rec.evidences.map((e) => e.id));
-
-    for (const ev of rec.evidences) {
-      if (ev.kind === "ktp") continue;
-      await bestEffort(client, "ins_evidence", async () => {
-        await client.query(
-          `INSERT INTO evidence (id, incident_id, kind, file_name, mime_type, size_bytes, sha256, storage_key, uploaded_at, metadata)
-           VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6::bigint, $7, $8, $9::timestamptz, $10::jsonb)
-           ON CONFLICT DO NOTHING`,
-          [
-            toPgUuid(ev.id),
-            incidentUuid,
-            ev.kind,
-            ev.fileName || `${ev.id}.bin`,
-            ev.mimeType || null,
-            ev.sizeBytes,
-            ev.sha256,
-            ev.storageKey,
-            ev.uploadedAt,
-            json({
-              recordId: ev.id,
-              extractionMode: ev.extractionMode ?? null,
-              ok: ev.ok ?? null,
-              lineCount: ev.lineCount ?? null,
-              diblur: ev.diblur,
-              statusUnggah: ev.statusUnggah,
-              error: ev.error ?? null,
-            }),
-          ],
-        );
-      });
-    }
-
+    // Approvals: append-only; satu-satunya mutasi adalah pencabutan.
     for (const appr of rec.approvals) {
-      await bestEffort(client, "ins_approvals", async () => {
-        await client.query(
-          `INSERT INTO approvals (id, incident_id, gate, actor_session, document_hashes, facts_snapshot_hash, created_at, revoked_at, revoke_reason)
-           VALUES ($1::uuid, $2::uuid, $3, $4, $5::text[], $6, $7::timestamptz, $8::timestamptz, $9)
-           ON CONFLICT DO NOTHING`,
-          [
-            toPgUuid(appr.id),
-            incidentUuid,
-            appr.gate,
-            appr.actorSession,
-            appr.documentHashes.map((h) => JSON.stringify(h)),
-            appr.factsSnapshotHash,
-            appr.createdAt,
-            appr.revokedAt ?? null,
-            appr.revokeReason ?? null,
-          ],
-        );
-      });
+      await client.query(
+        `INSERT INTO approvals (id, incident_id, gate, actor_session, document_hashes, facts_snapshot_hash, created_at, revoked_at, revoke_reason)
+         VALUES ($1::uuid, $2::uuid, $3, $4, $5::text[], $6, $7::timestamptz, $8::timestamptz, $9)
+         ON CONFLICT (id) DO UPDATE SET
+           revoked_at = COALESCE(EXCLUDED.revoked_at, approvals.revoked_at),
+           revoke_reason = COALESCE(EXCLUDED.revoke_reason, approvals.revoke_reason)`,
+        [
+          toPgUuid(appr.id),
+          incidentUuid,
+          appr.gate,
+          appr.actorSession,
+          appr.documentHashes.map((h) => JSON.stringify(h)),
+          appr.factsSnapshotHash,
+          appr.createdAt,
+          appr.revokedAt ?? null,
+          appr.revokeReason ?? null,
+        ],
+      );
     }
 
+    // Facts & pertanyaan adalah mirror state saat ini (bukan log append-only).
+    await client.query("DELETE FROM facts WHERE incident_id = $1::uuid", [
+      incidentUuid,
+    ]);
     for (const [path, fieldRaw] of reportFieldEntries(rec)) {
       const field = fieldRaw as {
         value?: unknown;
@@ -383,30 +368,34 @@ export class PostgresRepository implements BelaRepository {
         note?: string | null;
         options?: unknown;
       };
-      await bestEffort(client, "ins_facts", async () => {
-        await client.query(
-          `INSERT INTO facts (incident_id, path, value, raw, confidence, source, evidence_id, evidence_ids, verification, warning, note, options)
-           VALUES ($1::uuid, $2, $3::jsonb, $4, $5::numeric, $6, $7::uuid, $8::text[], $9, $10, $11, $12::jsonb)`,
-          [
-            incidentUuid,
-            path,
-            field.value === undefined ? null : json(field.value),
-            field.raw ?? null,
-            typeof field.confidence === "number" ? field.confidence : 0,
-            field.source ?? null,
-            field.evidenceId && evidenceIds.has(field.evidenceId)
-              ? toPgUuid(field.evidenceId)
-              : null,
-            field.evidenceIds ?? [],
-            field.verification ?? "belum_ada",
-            field.warning ?? null,
-            field.note ?? null,
-            field.options === undefined ? null : json(field.options),
-          ],
-        );
-      });
+      await client.query(
+        `INSERT INTO facts (incident_id, path, value, raw, confidence, source, evidence_id, evidence_ids, verification, warning, note, options)
+         VALUES ($1::uuid, $2, $3::jsonb, $4, $5::numeric, $6, $7::uuid, $8::text[], $9, $10, $11, $12::jsonb)`,
+        [
+          incidentUuid,
+          path,
+          field.value === undefined || field.value === null
+            ? null
+            : json(field.value),
+          field.raw ?? null,
+          typeof field.confidence === "number" ? field.confidence : 0,
+          field.source ?? null,
+          field.evidenceId && evidenceIds.has(field.evidenceId)
+            ? toPgUuid(field.evidenceId)
+            : null,
+          field.evidenceIds ?? [],
+          field.verification ?? "belum_ada",
+          field.warning ?? null,
+          field.note ?? null,
+          field.options === undefined ? null : json(field.options),
+        ],
+      );
     }
 
+    await client.query(
+      "DELETE FROM open_questions WHERE incident_id = $1::uuid",
+      [incidentUuid],
+    );
     for (const q of rec.questions) {
       const status =
         q.status === "dijawab"
@@ -414,181 +403,216 @@ export class PostgresRepository implements BelaRepository {
           : q.status === "dilewati"
             ? "skipped"
             : "open";
-      await bestEffort(client, "ins_questions", async () => {
-        await client.query(
-          `INSERT INTO open_questions (id, incident_id, field, question, reason, status, answer_value, asked_at, answered_at)
-           VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7::jsonb, $8::timestamptz, $9::timestamptz)
-           ON CONFLICT DO NOTHING`,
-          [
-            toPgUuid(q.id),
-            incidentUuid,
-            q.field,
-            q.question,
-            q.reason,
-            status,
-            q.jawaban === null ? null : json(q.jawaban),
-            rec.createdAt,
-            q.dijawabPada,
-          ],
-        );
-      });
+      await client.query(
+        `INSERT INTO open_questions (id, incident_id, field, question, reason, status, answer_value, asked_at, answered_at)
+         VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7::jsonb, $8::timestamptz, $9::timestamptz)
+         ON CONFLICT (id) DO UPDATE SET
+           status = EXCLUDED.status,
+           answer_value = EXCLUDED.answer_value,
+           answered_at = EXCLUDED.answered_at`,
+        [
+          toPgUuid(q.id),
+          incidentUuid,
+          q.field,
+          q.question,
+          q.reason,
+          status,
+          q.jawaban === null ? null : json(q.jawaban),
+          rec.createdAt,
+          q.dijawabPada,
+        ],
+      );
     }
 
     for (const run of rec.runs) {
-      await bestEffort(client, "ins_runs", async () => {
-        await client.query(
-          `INSERT INTO agent_runs (id, incident_id, status, current_step, started_at, finished_at, error, created_at)
-           VALUES ($1::uuid, $2::uuid, $3, $4, $5::timestamptz, $6::timestamptz, $7::jsonb, $8::timestamptz)
-           ON CONFLICT DO NOTHING`,
-          [
-            toPgUuid(run.id),
-            incidentUuid,
-            run.status,
-            run.currentStep ?? null,
-            run.startedAt ?? null,
-            run.finishedAt ?? null,
-            run.error ? json(run.error) : null,
-            run.createdAt,
-          ],
-        );
-      });
+      await client.query(
+        `INSERT INTO agent_runs (id, incident_id, status, current_step, started_at, finished_at, error, created_at)
+         VALUES ($1::uuid, $2::uuid, $3, $4, $5::timestamptz, $6::timestamptz, $7::jsonb, $8::timestamptz)
+         ON CONFLICT (id) DO UPDATE SET
+           status = EXCLUDED.status,
+           current_step = EXCLUDED.current_step,
+           started_at = EXCLUDED.started_at,
+           finished_at = EXCLUDED.finished_at,
+           error = EXCLUDED.error`,
+        [
+          toPgUuid(run.id),
+          incidentUuid,
+          run.status,
+          run.currentStep ?? null,
+          run.startedAt ?? null,
+          run.finishedAt ?? null,
+          run.error ? json(run.error) : null,
+          run.createdAt,
+        ],
+      );
     }
 
     for (const step of rec.steps) {
-      await bestEffort(client, "ins_steps", async () => {
-        await client.query(
-          `INSERT INTO agent_steps (id, run_id, incident_id, step_no, name, status, summary, input, output, started_at, finished_at)
-           VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, $8::jsonb, $9::jsonb, $10::timestamptz, $11::timestamptz)
-           ON CONFLICT DO NOTHING`,
-          [
-            toPgUuid(step.id),
-            toPgUuid(step.runId),
-            incidentUuid,
-            step.stepNo,
-            step.name,
-            step.status,
-            step.summary ?? null,
-            step.input === undefined ? null : json(step.input),
-            step.output === undefined ? null : json(step.output),
-            step.startedAt ?? null,
-            step.finishedAt ?? null,
-          ],
-        );
-      });
+      await client.query(
+        `INSERT INTO agent_steps (id, run_id, incident_id, step_no, name, status, summary, input, output, started_at, finished_at)
+         VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, $8::jsonb, $9::jsonb, $10::timestamptz, $11::timestamptz)
+         ON CONFLICT (id) DO UPDATE SET
+           status = EXCLUDED.status,
+           summary = EXCLUDED.summary,
+           input = EXCLUDED.input,
+           output = EXCLUDED.output,
+           started_at = EXCLUDED.started_at,
+           finished_at = EXCLUDED.finished_at`,
+        [
+          toPgUuid(step.id),
+          toPgUuid(step.runId),
+          incidentUuid,
+          step.stepNo,
+          step.name,
+          step.status,
+          step.summary ?? null,
+          step.input === undefined ? null : json(step.input),
+          step.output === undefined ? null : json(step.output),
+          step.startedAt ?? null,
+          step.finishedAt ?? null,
+        ],
+      );
     }
 
     for (const tc of rec.toolCalls) {
-      await bestEffort(client, "ins_tool_calls", async () => {
-        await client.query(
-          `INSERT INTO tool_calls (id, incident_id, run_id, step_no, tool, input_redacted, output, status, error_code, duration_ms, cached, created_at)
-           VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6::jsonb, $7::jsonb, $8, $9, $10, $11, $12::timestamptz)
-           ON CONFLICT DO NOTHING`,
-          [
-            toPgUuid(tc.id),
-            incidentUuid,
-            tc.runId ? toPgUuid(tc.runId) : null,
-            tc.stepNo ?? null,
-            tc.tool,
-            json(tc.inputRedacted),
-            tc.output === undefined ? null : json(tc.output),
-            tc.status,
-            tc.errorCode ?? null,
-            tc.durationMs ?? null,
-            tc.cached,
-            tc.createdAt,
-          ],
-        );
-      });
+      await client.query(
+        `INSERT INTO tool_calls (id, incident_id, run_id, step_no, tool, input_redacted, output, status, error_code, duration_ms, cached, created_at)
+         VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6::jsonb, $7::jsonb, $8, $9, $10, $11, $12::timestamptz)
+         ON CONFLICT (id) DO UPDATE SET
+           input_redacted = EXCLUDED.input_redacted,
+           output = EXCLUDED.output,
+           status = EXCLUDED.status,
+           error_code = EXCLUDED.error_code,
+           duration_ms = EXCLUDED.duration_ms,
+           cached = EXCLUDED.cached`,
+        [
+          toPgUuid(tc.id),
+          incidentUuid,
+          tc.runId ? toPgUuid(tc.runId) : null,
+          tc.stepNo ?? null,
+          tc.tool,
+          json(tc.inputRedacted),
+          tc.output === undefined ? null : json(tc.output),
+          tc.status,
+          tc.errorCode ?? null,
+          tc.durationMs ?? null,
+          tc.cached,
+          tc.createdAt,
+        ],
+      );
     }
 
+    // Documents: append/upsert per id; status usang disimpan, baris lama tidak
+    // dihapus, dan UNIQUE lama sudah dilepas di migrasi 0004.
     for (const doc of rec.documents) {
-      await bestEffort(client, "ins_documents", async () => {
-        await client.query(
-          `INSERT INTO documents (id, incident_id, doc_type, version, watermark, file_name, sha256, storage_key, template_version, snapshot_hash, page_count, rendered_at, approval_id, created_at, updated_at)
-           VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::timestamptz, $13::uuid, $12::timestamptz, $12::timestamptz)
-           ON CONFLICT DO NOTHING`,
-          [
-            toPgUuid(doc.id),
-            incidentUuid,
-            doc.docType,
-            doc.version,
-            doc.watermark,
-            `${doc.id}.pdf`,
-            doc.sha256,
-            doc.storageKey,
-            doc.templateVersion,
-            doc.snapshotHash,
-            doc.pageCount,
-            doc.renderedAt,
-            doc.approvalId ? toPgUuid(doc.approvalId) : null,
-          ],
-        );
-      });
+      await client.query(
+        `INSERT INTO documents (id, incident_id, doc_type, version, watermark, file_name, sha256, storage_key, template_version, snapshot_hash, page_count, rendered_at, approval_id, status, created_at, updated_at)
+         VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::timestamptz, $13::uuid, $14, $12::timestamptz, $12::timestamptz)
+         ON CONFLICT (id) DO UPDATE SET
+           sha256 = EXCLUDED.sha256,
+           storage_key = EXCLUDED.storage_key,
+           template_version = EXCLUDED.template_version,
+           snapshot_hash = EXCLUDED.snapshot_hash,
+           page_count = EXCLUDED.page_count,
+           rendered_at = EXCLUDED.rendered_at,
+           approval_id = EXCLUDED.approval_id,
+           status = EXCLUDED.status,
+           updated_at = EXCLUDED.updated_at`,
+        [
+          toPgUuid(doc.id),
+          incidentUuid,
+          doc.docType,
+          doc.version,
+          doc.watermark,
+          `${doc.id}.pdf`,
+          doc.sha256,
+          doc.storageKey,
+          doc.templateVersion,
+          doc.snapshotHash,
+          doc.pageCount,
+          doc.renderedAt,
+          doc.approvalId ? toPgUuid(doc.approvalId) : null,
+          doc.status,
+        ],
+      );
     }
 
+    // Deliveries: append-only per id (percobaan gagal & sukses boleh punya
+    // idempotency_key sama setelah unique global dilepas di migrasi 0004).
     for (const d of rec.deliveries) {
-      await bestEffort(client, "ins_deliveries", async () => {
-        await client.query(
-          `INSERT INTO deliveries (id, incident_id, approval_id, tool_call_id, channel, to_addresses, subject, document_ids, idempotency_key, status, message_id, error, attempt, sent_at)
-           VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6::text[], $7, $8::uuid[], $9, $10, $11, $12, $13, $14::timestamptz)
-           ON CONFLICT DO NOTHING`,
-          [
-            toPgUuid(d.id),
-            incidentUuid,
-            toPgUuid(d.approvalId),
-            d.toolCallId ? toPgUuid(d.toolCallId) : null,
-            d.channel,
-            d.toAddresses,
-            d.subject,
-            d.documentIds.map(toPgUuid),
-            d.idempotencyKey,
-            d.status,
-            d.messageId ?? null,
-            d.error ?? null,
-            d.attempt,
-            d.sentAt ?? null,
-          ],
-        );
-      });
+      await client.query(
+        `INSERT INTO deliveries (id, incident_id, approval_id, tool_call_id, channel, to_addresses, subject, document_ids, idempotency_key, status, message_id, error, attempt, sent_at, created_at)
+         VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6::text[], $7, $8::uuid[], $9, $10, $11, $12, $13, $14::timestamptz, $15::timestamptz)
+         ON CONFLICT (id) DO UPDATE SET
+           tool_call_id = COALESCE(EXCLUDED.tool_call_id, deliveries.tool_call_id),
+           status = EXCLUDED.status,
+           message_id = EXCLUDED.message_id,
+           error = EXCLUDED.error,
+           attempt = EXCLUDED.attempt,
+           sent_at = EXCLUDED.sent_at`,
+        [
+          toPgUuid(d.id),
+          incidentUuid,
+          toPgUuid(d.approvalId),
+          d.toolCallId ? toPgUuid(d.toolCallId) : null,
+          d.channel,
+          d.toAddresses,
+          d.subject,
+          d.documentIds.map(toPgUuid),
+          d.idempotencyKey,
+          d.status,
+          d.messageId ?? null,
+          d.error ?? null,
+          d.attempt,
+          d.sentAt ?? null,
+          rec.createdAt,
+        ],
+      );
     }
 
     for (const f of rec.followups) {
-      await bestEffort(client, "ins_followups", async () => {
-        await client.query(
-          `INSERT INTO followups (id, incident_id, approval_id, title, scheduled_for, channel, status, note, created_at, ics_storage_key)
-           VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::timestamptz, $6, $7, $8, $9::timestamptz, $10)
-           ON CONFLICT DO NOTHING`,
-          [
-            toPgUuid(f.id),
-            incidentUuid,
-            toPgUuid(f.approvalId),
-            f.title,
-            f.scheduledFor,
-            f.channel,
-            f.status,
-            f.note ?? null,
-            f.createdAt,
-            f.icsStorageKey ?? null,
-          ],
-        );
-      });
+      await client.query(
+        `INSERT INTO followups (id, incident_id, approval_id, title, scheduled_for, channel, status, note, created_at, ics_storage_key)
+         VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::timestamptz, $6, $7, $8, $9::timestamptz, $10)
+         ON CONFLICT (id) DO UPDATE SET
+           title = EXCLUDED.title,
+           scheduled_for = EXCLUDED.scheduled_for,
+           channel = EXCLUDED.channel,
+           status = EXCLUDED.status,
+           note = EXCLUDED.note,
+           ics_storage_key = EXCLUDED.ics_storage_key`,
+        [
+          toPgUuid(f.id),
+          incidentUuid,
+          toPgUuid(f.approvalId),
+          f.title,
+          f.scheduledFor,
+          f.channel,
+          f.status,
+          f.note ?? null,
+          f.createdAt,
+          f.icsStorageKey ?? null,
+        ],
+      );
     }
 
+    // Audit append-only: event_id unik per insiden; event yang sudah ada tidak
+    // ditulis ulang/diduplikasi.
     for (const ev of rec.auditEvents) {
-      await bestEffort(client, "ins_audit", async () => {
-        await client.query(
-          `INSERT INTO audit_events (incident_id, actor_type, actor_ref, event_type, payload, created_at)
-           VALUES ($1::uuid, $2, $3, $4, $5::jsonb, $6::timestamptz)`,
-          [
-            incidentUuid,
-            ev.actorType,
-            ev.actorRef ?? null,
-            ev.eventType,
-            json(ev.payload),
-            ev.createdAt,
-          ],
-        );
-      });
+      await client.query(
+        `INSERT INTO audit_events (incident_id, event_id, actor_type, actor_ref, event_type, payload, created_at)
+         VALUES ($1::uuid, $2, $3, $4, $5, $6::jsonb, $7::timestamptz)
+         ON CONFLICT DO NOTHING`,
+        [
+          incidentUuid,
+          ev.id,
+          ev.actorType,
+          ev.actorRef ?? null,
+          ev.eventType,
+          json(ev.payload),
+          ev.createdAt,
+        ],
+      );
     }
   }
 

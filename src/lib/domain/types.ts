@@ -14,6 +14,7 @@ import type {
   LaporanSearchMatch,
   ToolName,
 } from "../contracts/tools";
+import { redactAuditPayload } from "../security/redact";
 import type {
   FieldOption,
   IncidentStatus,
@@ -319,7 +320,8 @@ export interface AuditHost {
 
 function clonePayload(payload: Record<string, unknown> | undefined): Record<string, unknown> {
   if (!payload) return {};
-  return JSON.parse(JSON.stringify(payload)) as Record<string, unknown>;
+  // L04-04/J-07: payload audit tidak boleh menyimpan PII/teks mentah.
+  return redactAuditPayload(payload);
 }
 
 function nextAuditNumber(existing: AuditEvent[]): number {

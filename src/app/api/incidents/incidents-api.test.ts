@@ -107,6 +107,9 @@ test("API routes end-to-end: create, upload, run, edit, approve, deliver, audit,
       params(),
     );
     assert.equal(getRes.status, 200);
+    assert.equal(getRes.headers.get("cache-control"), "no-store, private");
+    assert.equal(getRes.headers.get("pragma"), "no-cache");
+    assert.match(getRes.headers.get("vary") ?? "", /Cookie/i);
     assert.equal((await getRes.json()).id, id);
 
     // Upload bukti (multipart)
@@ -134,6 +137,8 @@ test("API routes end-to-end: create, upload, run, edit, approve, deliver, audit,
     );
     assert.equal(previewRes.status, 200);
     assert.equal(previewRes.headers.get("content-type"), "image/png");
+    assert.equal(previewRes.headers.get("x-content-type-options"), "nosniff");
+    assert.match(previewRes.headers.get("content-security-policy") ?? "", /sandbox/);
     assert.equal(Buffer.from(await previewRes.arrayBuffer()).length, shotBytes.length);
 
     // Run agen
@@ -214,6 +219,49 @@ test("API routes end-to-end: create, upload, run, edit, approve, deliver, audit,
     if (draftDoc.docType === "form_iasc") {
       assert.equal(sumBody.deepLinkIasc, "https://iasc.ojk.go.id/");
     }
+
+    // SEC-09: PATCH JSON dengan Content-Type text/plain ditolak 415.
+    const badCt = await editFactPATCH(
+      new Request(`${base}/facts/${encodeURIComponent("incident.lossAmount")}`, {
+        method: "PATCH",
+        headers: { cookie, "content-type": "text/plain" },
+        body: JSON.stringify({ value: 123456 }),
+      }),
+      params({ factId: "incident.lossAmount" }),
+    );
+    assert.equal(badCt.status, 415);
+    assert.equal((await badCt.json()).error.code, "UNSUPPORTED_MEDIA_TYPE");
+
+    // SEC-09: Origin asing ditolak 403 bila APP_BASE_URL diatur.
+    const prevBase = process.env.APP_BASE_URL;
+    try {
+      process.env.APP_BASE_URL = "https://bela.example.test";
+      const evilOrigin = await editFactPATCH(
+        new Request(`${base}/facts/${encodeURIComponent("incident.lossAmount")}`, {
+          method: "PATCH",
+          headers: {
+            cookie,
+            "content-type": "application/json",
+            origin: "https://evil.example",
+          },
+          body: JSON.stringify({ value: 123456 }),
+        }),
+        params({ factId: "incident.lossAmount" }),
+      );
+      assert.equal(evilOrigin.status, 403);
+      assert.equal((await evilOrigin.json()).error.code, "FORBIDDEN");
+    } finally {
+      if (prevBase === undefined) delete process.env.APP_BASE_URL;
+      else process.env.APP_BASE_URL = prevBase;
+    }
+    const afterBlocked = await getIncidentGET(
+      new Request(base, { headers: { cookie } }),
+      params(),
+    );
+    assert.equal(
+      (await afterBlocked.json()).laporan.incident.lossAmount.value,
+      750000,
+    );
 
     // PATCH fakta (koreksi Gerbang 1) sincron -> dokumen baru
     const patchRes = await editFactPATCH(
@@ -327,12 +375,29 @@ test("API routes end-to-end: create, upload, run, edit, approve, deliver, audit,
       params(),
     );
     assert.equal(auditRes.status, 200);
+    assert.equal(auditRes.headers.get("cache-control"), "no-store, private");
+    assert.equal(auditRes.headers.get("pragma"), "no-cache");
     const audit = await auditRes.json();
     assert.equal(audit.incidentId, id);
     assert.ok(Array.isArray(audit.events));
     assert.ok(Array.isArray(audit.toolCalls));
     assert.ok(Array.isArray(audit.agentSteps));
     const auditText = JSON.stringify(audit);
+    for (const rawPii of [
+      "Rina Kartika",
+      "0812-0000-0001",
+      "5271048392",
+      "Budi Santoso",
+      "rina.sintetis@contoh.test",
+      "storageKey",
+      "dataSnapshot",
+    ]) {
+      assert.equal(
+        auditText.includes(rawPii),
+        false,
+        `audit export tidak boleh memuat ${rawPii}`,
+      );
+    }
     for (const tool of [
       "rdap.lookup",
       "webrisk.lookup",

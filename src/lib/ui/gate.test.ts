@@ -40,7 +40,6 @@ function doc(overrides: Partial<DokumenUI> = {}): DokumenUI {
     status: "siap",
     watermark: "DRAFT",
     version: 1,
-    storageKey: "k",
     pratinjauUrl: null,
     pdfFinalUrl: null,
     pageCount: 2,

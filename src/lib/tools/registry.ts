@@ -29,6 +29,7 @@ import {
   type WebriskLookupOutput,
 } from "../contracts/tools";
 import { appendAudit } from "../domain/types";
+import { redactForAudit } from "../security/redact";
 import { calendarScheduleTool } from "./calendar.schedule";
 import { canonicalJson } from "./canonical";
 import type { ToolContext, ToolExecutionMode, ToolRunContext } from "./context";
@@ -107,36 +108,15 @@ export function toolCacheKey(
     .digest("hex");
 }
 
-function redactValue(value: unknown, depth = 0): unknown {
-  if (depth > 6) return "[truncated]";
-  if (Buffer.isBuffer(value) || value instanceof Uint8Array) {
-    return "[binary omitted]";
-  }
-  if (typeof value === "string") {
-    return value.length > 500 ? `${value.slice(0, 497)}...` : value;
-  }
-  if (Array.isArray(value)) {
-    return value.slice(0, 50).map((v) => redactValue(v, depth + 1));
-  }
-  if (value && typeof value === "object") {
-    const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      if (/password|passwd|secret|token|authorization/i.test(k)) {
-        out[k] = "[redacted]";
-      } else {
-        out[k] = redactValue(v, depth + 1);
-      }
-    }
-    return out;
-  }
-  return value;
-}
-
 export function redactToolInput(input: unknown): Record<string, unknown> {
   if (input && typeof input === "object" && !Array.isArray(input)) {
-    return redactValue(input) as Record<string, unknown>;
+    return redactForAudit(input) as Record<string, unknown>;
   }
-  return { value: redactValue(input) };
+  return { value: redactForAudit(input) };
+}
+
+export function redactToolOutput(output: unknown): unknown {
+  return redactForAudit(output);
 }
 
 interface AttemptSuccess {
@@ -271,31 +251,51 @@ function recordToolCall(
       stepNo: ctx.stepNo,
       tool: name,
       inputRedacted: redactToolInput(input),
-      ...(result.ok ? { output: result.output } : {}),
+      ...(result.ok ? { output: redactToolOutput(result.output) } : {}),
       status,
       errorCode: result.error?.code,
       durationMs: result.durationMs,
       cached: result.cached,
       createdAt: nowIso,
     });
+    const calledPayload = {
+      toolCallId,
+      tool: name,
+      status,
+      modeUsed: result.modeUsed ?? null,
+      cached: result.cached,
+      durationMs: result.durationMs,
+      errorCode: result.error?.code ?? null,
+    };
     appendAudit(
       ctx.incident,
       {
         actorType: "tool",
         actorRef: name,
         eventType: "tool.called",
-        payload: {
-          toolCallId,
-          tool: name,
-          status,
-          modeUsed: result.modeUsed ?? null,
-          cached: result.cached,
-          durationMs: result.durationMs,
-          errorCode: result.error?.code ?? null,
-        },
+        payload: calledPayload,
       },
       ctx.now,
     );
+    if (!result.ok) {
+      // L04-05: kegagalan/penolakan tool selalu punya event audit eksplisit.
+      appendAudit(
+        ctx.incident,
+        {
+          actorType: "tool",
+          actorRef: name,
+          eventType: "tool.failed",
+          payload: {
+            toolCallId,
+            tool: name,
+            errorCode: result.error?.code ?? "unknown",
+            modeUsed: result.modeUsed ?? null,
+            durationMs: result.durationMs,
+          },
+        },
+        ctx.now,
+      );
+    }
   } catch {
     // Pencatatan audit/tool call tidak boleh melempar keluar executeTool.
   }

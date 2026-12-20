@@ -867,7 +867,6 @@ function normalisasiDokumenItem(r: Rec, i: number): DokumenUI {
     status: normalisasiStatusDokumen(r.status, watermark),
     watermark,
     version: pickNum(r, ["version", "versi"]) ?? 1,
-    storageKey: pickStr(r, ["storageKey", "storage_key"]),
     pratinjauUrl: pickStr(r, ["pratinjauUrl", "previewUrl", "preview_url"]),
     pdfFinalUrl: pickStr(r, ["pdfFinalUrl", "finalUrl", "final_url"]),
     pageCount: pickNum(r, ["pageCount", "page_count", "pages"]),
