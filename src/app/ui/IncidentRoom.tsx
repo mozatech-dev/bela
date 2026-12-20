@@ -32,6 +32,13 @@ import { buildFieldRows } from "@/lib/ui/mapping";
 import { formatTimer } from "@/lib/ui/format";
 import { hitungTimerMs, timerSedangBerjalan } from "@/lib/ui/timer";
 import { factIdUntukPath, normalisasiInsidenResponse } from "@/lib/ui/normalize";
+import {
+  INTERVAL_POLLING_PENGIRIMAN_MS,
+  lanjutkanPollingSetelahRespons,
+  perluPollingPengiriman,
+  sedangMengirimServer,
+} from "@/lib/ui/pengiriman";
+import type { PelaporInput } from "@/lib/ui/pelapor";
 
 import AuditDialog from "@/components/AuditDialog";
 import ApprovedScreen from "@/components/ApprovedScreen";
@@ -183,6 +190,7 @@ export default function IncidentRoom() {
   const insidenRef = useRef<InsidenUI | null>(null);
   const idRef = useRef<string | null>(null);
   const busyRef = useRef(false);
+  const deliverInFlightRef = useRef(false);
   const announceRef = useRef<HTMLDivElement>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
@@ -363,6 +371,43 @@ export default function IncidentRoom() {
     };
   }, [insidenId, statusInsiden, tanganiErrorSesi, terapkanInsiden]);
 
+  // L16-04: polling saat pengiriman sedang berjalan di server (mis. setelah
+  // refresh di tengah kirim) sampai status terkirim atau gagal/perubahan status.
+  const perluPollingKirim = insiden ? perluPollingPengiriman(insiden) : false;
+  useEffect(() => {
+    if (!insidenId || !perluPollingKirim) return;
+    const id = insidenId;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const tick = async () => {
+      let lanjut = true;
+      try {
+        const data = await getIncident(id);
+        if (cancelled) return;
+        const next = normalisasiInsidenResponse(data, id);
+        terapkanInsiden(next);
+        setPollingError(null);
+        lanjut = lanjutkanPollingSetelahRespons(next);
+      } catch (err) {
+        if (cancelled) return;
+        if (err instanceof ApiError && [401, 404, 410].includes(err.status)) {
+          tanganiErrorSesi(err);
+          return;
+        }
+        const mapped = petakanErrorApi(err);
+        setPollingError(`${mapped.pesan} Data terakhir tetap ditampilkan.`);
+      }
+      if (!cancelled && lanjut) {
+        timer = setTimeout(tick, INTERVAL_POLLING_PENGIRIMAN_MS);
+      }
+    };
+    timer = setTimeout(tick, INTERVAL_POLLING_PENGIRIMAN_MS);
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [insidenId, perluPollingKirim, tanganiErrorSesi, terapkanInsiden]);
+
   // Timer berdetak tiap detik hanya saat berjalan.
   const timerKey = insiden
     ? `${insiden.timer.mulaiPada ?? ""}|${insiden.timer.berhentiPada ?? ""}|${insiden.timer.durasiMs ?? ""}|${insiden.status}`
@@ -443,12 +488,12 @@ export default function IncidentRoom() {
     }
   }, [refreshIncident, tanganiErrorSesi, terapkanInsiden]);
 
-  const handleStart = useCallback(async () => {
+  const handleStart = useCallback(async (pelapor?: PelaporInput) => {
     if (!consent || creating) return;
     setCreating(true);
     setCreateError(null);
     try {
-      const data = await createIncident(true);
+      const data = await createIncident(true, pelapor);
       const id = ambilIdCreate(data);
       if (!id) {
         throw new ApiError({
@@ -568,9 +613,9 @@ export default function IncidentRoom() {
         if (hasFullIncidentState(data)) {
           terapkanInsiden(normalisasiInsidenResponse(data, id));
         }
-        const latest = hasFullIncidentState(data)
-          ? insidenRef.current
-          : await refreshIncident();
+        // L02-02: selalu muat ulang state & dokumen terbaru dari server agar
+        // judul/isi dokumen mengikuti fakta yang baru dikoreksi.
+        const latest = await refreshIncident();
         const after = latest ?? insidenRef.current;
         const teksRespons =
           data && typeof data === "object" ? JSON.stringify(data) : "";
@@ -657,6 +702,9 @@ export default function IncidentRoom() {
   const handleDeliver = useCallback(async () => {
     const id = idRef.current;
     if (!id) return;
+    if (deliverInFlightRef.current) return;
+    if (insidenRef.current && sedangMengirimServer(insidenRef.current)) return;
+    deliverInFlightRef.current = true;
     setBusyAction("deliver");
     try {
       const data = await deliverIncident(id, {});
@@ -684,6 +732,7 @@ export default function IncidentRoom() {
       }
       throw err;
     } finally {
+      deliverInFlightRef.current = false;
       setBusyAction((prev) => (prev === "deliver" ? null : prev));
     }
   }, [refreshIncident, tanganiErrorSesi, terapkanInsiden]);
@@ -692,6 +741,7 @@ export default function IncidentRoom() {
     async (reason?: string) => {
       const id = idRef.current;
       if (!id) return;
+      if (insidenRef.current && sedangMengirimServer(insidenRef.current)) return;
       setBusyAction("revoke");
       try {
         const data = await revokeApproval(id, reason);
@@ -819,6 +869,7 @@ export default function IncidentRoom() {
   }, [insiden]);
 
   const timerMs = insiden ? hitungTimerMs(insiden.timer, nowMs) : 0;
+  const serverSedangMengirim = insiden ? sedangMengirimServer(insiden) : false;
 
   const tampilReview = Boolean(
     insiden &&
@@ -871,7 +922,7 @@ export default function IncidentRoom() {
       <RoomHeader
         insiden={insiden}
         timerMs={timerMs}
-        sedangMengirim={busyAction === "deliver"}
+        sedangMengirim={busyAction === "deliver" || serverSedangMengirim}
         onDelete={
           insiden
             ? () => {
@@ -903,7 +954,7 @@ export default function IncidentRoom() {
           <StartPanel
             consent={consent}
             onConsentChange={setConsent}
-            onStart={() => void handleStart()}
+            onStart={(pelapor) => void handleStart(pelapor)}
             creating={creating}
             error={createError}
           />
@@ -1035,6 +1086,7 @@ export default function IncidentRoom() {
                       existingCount={insiden.bukti.length}
                       onUploaded={handleUploaded}
                       onBatchDone={handleBatchDone}
+                      incidentStatus={insiden.status}
                     />
                   </div>
                 ) : null}
@@ -1129,6 +1181,7 @@ export default function IncidentRoom() {
                         existingCount={insiden.bukti.length}
                         onUploaded={handleUploaded}
                         onBatchDone={handleBatchDone}
+                        incidentStatus={insiden.status}
                       />
                     </div>
                   ) : null}
@@ -1173,7 +1226,7 @@ export default function IncidentRoom() {
         )}
       </main>
 
-      <footer className="site-footer">
+      <footer className={`site-footer${tampilReview ? " has-actionbar" : ""}`}>
         BELA — draft untuk diperiksa sebelum lapor. Berkas siap kirim, Anda yang mengirim.
       </footer>
 

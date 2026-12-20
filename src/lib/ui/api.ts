@@ -10,6 +10,7 @@
 
 import type { FieldOption } from "../contracts/report";
 import { labelField } from "./mapping";
+import { bersihkanPelapor, type PelaporInput } from "./pelapor";
 
 const DEFAULT_TIMEOUT_MS = 20_000;
 
@@ -426,8 +427,16 @@ const base = (id: string) => `/api/incidents/${enc(id)}`;
 // Endpoint
 // ---------------------------------------------------------------------------
 
-export function createIncident(consent: boolean): Promise<unknown> {
-  return apiRequest("/api/incidents", { method: "POST", json: { consent } });
+export function createIncident(
+  consent: boolean,
+  victim?: PelaporInput | null,
+): Promise<unknown> {
+  const payload: Record<string, unknown> = { consent };
+  if (victim) {
+    const bersih = bersihkanPelapor(victim);
+    if (Object.keys(bersih).length > 0) payload.victim = bersih;
+  }
+  return apiRequest("/api/incidents", { method: "POST", json: payload });
 }
 
 export function getIncident(id: string): Promise<unknown> {
@@ -607,11 +616,16 @@ export interface UploadOpts {
   timeoutMs?: number;
 }
 
+export interface UploadEvidenceResult {
+  data: unknown;
+  status: number;
+}
+
 export function uploadEvidence(
   id: string,
   file: File,
   opts: UploadOpts = {},
-): Promise<unknown> {
+): Promise<UploadEvidenceResult> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     const form = new FormData();
@@ -679,7 +693,7 @@ export function uploadEvidence(
       }
       if (xhr.status >= 200 && xhr.status < 300) {
         opts.onProgress?.(100);
-        resolve(data);
+        resolve({ data, status: xhr.status });
         return;
       }
       const { code, message, details } = ekstrakErrorBody(data, xhr.status);

@@ -7,11 +7,27 @@
   "qr_placeholder": false,
   "output_png": "poster/bela-poster-4x5.png",
   "output_pdf": "poster/bela-poster-4x5.pdf",
-  "screenshot": "docs/assets/review-desktop.png",
-  "screenshot_crop": [
-    0,
-    120,
-    1440,
-    889
+  "screenshot": "docs/assets/review-mobile.png",
+  "screenshot_column_gap": 24,
+  "screenshot_columns": [
+    {
+      "width": 268,
+      "gap": 10,
+      "items": [
+        { "crop": [32, 10162, 748, 10572] },
+        { "crop": [32, 14210, 748, 14828] },
+        { "crop": [0, 1412, 780, 1648] }
+      ]
+    },
+    {
+      "width": 420,
+      "gap": 8,
+      "items": [
+        { "crop": [32, 10634, 748, 10734] },
+        { "crop": [24, 10734, 756, 10990] },
+        { "crop": [24, 11886, 756, 12095] },
+        { "crop": [24, 12902, 756, 13112] }
+      ]
+    }
   ]
 }

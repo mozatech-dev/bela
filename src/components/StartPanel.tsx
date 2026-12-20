@@ -12,11 +12,16 @@ import {
   Timer,
   Upload,
 } from "./icons";
+import {
+  bersihkanPelapor,
+  validasiPelapor,
+  type PelaporInput,
+} from "@/lib/ui/pelapor";
 
 export interface StartPanelProps {
   consent: boolean;
   onConsentChange: (v: boolean) => void;
-  onStart: () => void;
+  onStart: (pelapor?: PelaporInput) => void;
   creating: boolean;
   error: string | null;
 }
@@ -38,6 +43,16 @@ export default function StartPanel({
   error,
 }: StartPanelProps) {
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [namaPelapor, setNamaPelapor] = useState("");
+  const [teleponPelapor, setTeleponPelapor] = useState("");
+  const [emailPelapor, setEmailPelapor] = useState("");
+  const pelapor: PelaporInput = {
+    name: namaPelapor,
+    phone: teleponPelapor,
+    email: emailPelapor,
+  };
+  const galatPelapor = validasiPelapor(pelapor);
+  const adaGalatPelapor = Object.keys(galatPelapor).length > 0;
 
   return (
     <div>
@@ -134,6 +149,85 @@ export default function StartPanel({
             </li>
           </ul>
 
+          <div className="pelapor-fields">
+            <h3 className="small" style={{ marginTop: 16, marginBottom: 4 }}>
+              Data pelapor (opsional)
+            </h3>
+            <p id="pelapor-help" className="field-help" style={{ marginTop: 0 }}>
+              Semua opsional. Bila diisi, agen memakainya untuk melengkapi laporan dan
+              tidak perlu bertanya ulang. Tidak wajib untuk persetujuan.
+            </p>
+            <div className="field-label-row">
+              <label className="field-label" htmlFor="pelapor-name">
+                Nama pelapor
+              </label>
+            </div>
+            <input
+              id="pelapor-name"
+              className="input"
+              type="text"
+              autoComplete="name"
+              value={namaPelapor}
+              onChange={(ev) => setNamaPelapor(ev.target.value)}
+              aria-describedby={galatPelapor.name ? "pelapor-name-error" : "pelapor-help"}
+              aria-invalid={galatPelapor.name ? true : undefined}
+              disabled={creating}
+              placeholder="Opsional"
+            />
+            {galatPelapor.name ? (
+              <p id="pelapor-name-error" className="field-help field-error" role="alert">
+                {galatPelapor.name}
+              </p>
+            ) : null}
+
+            <div className="field-label-row">
+              <label className="field-label" htmlFor="pelapor-phone">
+                Nomor telepon
+              </label>
+            </div>
+            <input
+              id="pelapor-phone"
+              className="input"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              value={teleponPelapor}
+              onChange={(ev) => setTeleponPelapor(ev.target.value)}
+              aria-describedby={galatPelapor.phone ? "pelapor-phone-error" : "pelapor-help"}
+              aria-invalid={galatPelapor.phone ? true : undefined}
+              disabled={creating}
+              placeholder="Opsional, mis. 0812-0000-0001"
+            />
+            {galatPelapor.phone ? (
+              <p id="pelapor-phone-error" className="field-help field-error" role="alert">
+                {galatPelapor.phone}
+              </p>
+            ) : null}
+
+            <div className="field-label-row">
+              <label className="field-label" htmlFor="pelapor-email">
+                Email
+              </label>
+            </div>
+            <input
+              id="pelapor-email"
+              className="input"
+              type="email"
+              autoComplete="email"
+              value={emailPelapor}
+              onChange={(ev) => setEmailPelapor(ev.target.value)}
+              aria-describedby={galatPelapor.email ? "pelapor-email-error" : "pelapor-help"}
+              aria-invalid={galatPelapor.email ? true : undefined}
+              disabled={creating}
+              placeholder="Opsional, mis. nama@contoh.id"
+            />
+            {galatPelapor.email ? (
+              <p id="pelapor-email-error" className="field-help field-error" role="alert">
+                {galatPelapor.email}
+              </p>
+            ) : null}
+          </div>
+
           <div className="checkbox-row">
             <input
               id="consent-checkbox"
@@ -188,19 +282,24 @@ export default function StartPanel({
             type="button"
             className="btn btn-primary btn-block"
             style={{ marginTop: 12 }}
-            disabled={!consent || creating}
-            aria-disabled={!consent || creating}
+            disabled={!consent || creating || adaGalatPelapor}
+            aria-disabled={!consent || creating || adaGalatPelapor}
             aria-describedby="consent-help"
-            onClick={onStart}
+            onClick={() => {
+              if (adaGalatPelapor) return;
+              onStart(bersihkanPelapor(pelapor));
+            }}
           >
             {creating ? "Menyiapkan ruang insiden…" : "Mulai unggah"}
           </button>
           <p id="consent-help" className="field-help" aria-live="polite">
             {!consent
               ? "Centang persetujuan dulu sebelum mengunggah. Tombol aktif setelah kotak persetujuan dicentang."
-              : creating
-                ? "Menyiapkan ruang insiden Anda…"
-                : "Ruang insiden akan dibuat, lalu panel unggah aktif."}
+              : adaGalatPelapor
+                ? "Perbaiki isian data pelapor yang ditandai, atau kosongkan field opsional tersebut."
+                : creating
+                  ? "Menyiapkan ruang insiden Anda…"
+                  : "Ruang insiden akan dibuat, lalu panel unggah aktif."}
           </p>
         </aside>
       </div>

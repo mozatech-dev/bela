@@ -2,6 +2,11 @@
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "./icons";
+import {
+  harusTutupBackdrop,
+  perluFokusUlang,
+  pulihkanFokusDialog,
+} from "@/lib/ui/dialog";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -24,6 +29,7 @@ export default function Dialog({
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
+  const backdropDownRef = useRef(false);
   const onCloseRef = useRef(onClose);
   const disableCloseRef = useRef(disableClose);
 
@@ -81,8 +87,21 @@ export default function Dialog({
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
       const restore = restoreRef.current;
-      if (restore && restore.isConnected) {
-        restore.focus();
+      pulihkanFokusDialog(restore);
+      // Fallback: sebagian browser memindahkan fokus ke <body> setelah
+      // unmount (mis. klik backdrop); pulihkan lagi di frame berikutnya.
+      if (typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(() => {
+          if (
+            perluFokusUlang(
+              document.activeElement,
+              document.body,
+              restore,
+            )
+          ) {
+            pulihkanFokusDialog(restore);
+          }
+        });
       }
     };
   }, []);
@@ -91,7 +110,25 @@ export default function Dialog({
     <div
       className="dialog-backdrop"
       onMouseDown={(ev) => {
-        if (ev.target === ev.currentTarget && !disableClose) onClose();
+        const targetSama = ev.target === ev.currentTarget;
+        if (targetSama) {
+          // Cegah browser memindahkan fokus ke <body> sebelum/ketika dialog
+          // ditutup oleh klik backdrop.
+          ev.preventDefault();
+        }
+        backdropDownRef.current = targetSama;
+      }}
+      onClick={(ev) => {
+        const tutup = harusTutupBackdrop({
+          targetSama: ev.target === ev.currentTarget,
+          mulaiDiBackdrop: backdropDownRef.current,
+          disableClose,
+        });
+        backdropDownRef.current = false;
+        if (tutup) {
+          ev.preventDefault();
+          onClose();
+        }
       }}
     >
       <div

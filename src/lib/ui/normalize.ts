@@ -50,6 +50,7 @@ import {
   REQUIRED_PATHS,
 } from "./mapping";
 import { evaluasiGerbang1, pertanyaanTerbuka } from "./gate";
+import { ambilUrlIcs } from "./sent";
 
 type Rec = Record<string, unknown>;
 
@@ -1012,6 +1013,7 @@ function normalisasiPengiriman(inc: Rec, status: StatusInsiden): PengirimanUI {
     typeof fuScheduledRaw === "boolean"
       ? fuScheduledRaw
       : fuRaw.status === "scheduled" || !!fuRaw.pada || !!fuRaw.scheduledFor;
+  const icsUrl = ambilUrlIcs(fuRaw) ?? ambilUrlIcs(raw);
   return {
     status: statusKirim,
     emailBank,
@@ -1027,9 +1029,7 @@ function normalisasiPengiriman(inc: Rec, status: StatusInsiden): PengirimanUI {
       ...(pickStr(fuRaw, ["channel", "kanal"])
         ? { channel: pickStr(fuRaw, ["channel", "kanal"]) as "email_reminder" | "ics_download" }
         : {}),
-      ...("icsUrl" in fuRaw || "ics_url" in fuRaw
-        ? { icsUrl: pickStr(fuRaw, ["icsUrl", "ics_url", "url"]) }
-        : {}),
+      ...(icsUrl ? { icsUrl } : {}),
       ...(typeof fuRaw.reminderEmailSent === "boolean"
         ? { reminderEmailSent: fuRaw.reminderEmailSent }
         : {}),

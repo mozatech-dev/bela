@@ -567,6 +567,89 @@ VISUAL_H_SCREENSHOT = 500
 VISUAL_H_ILLUSTRATION = 430
 
 
+def _punya_kolase(cfg: dict) -> bool:
+    cols = cfg.get("screenshot_columns")
+    if not isinstance(cols, list) or not cols:
+        return False
+    shot = cfg.get("screenshot")
+    if not shot or not (ROOT / shot).exists():
+        return False
+    for col in cols:
+        if not isinstance(col, dict):
+            return False
+        for item in col.get("items", []):
+            src = item.get("source", shot) if isinstance(item, dict) else None
+            if not src or not (ROOT / src).exists():
+                return False
+    return True
+
+
+def _tempel_gambar_bulat(
+    p: Poster, img: Image.Image, x: float, y: float, w: float, h: float, radius: float = 6
+) -> None:
+    img = img.resize((max(1, round(w * S)), max(1, round(h * S))), Image.Resampling.LANCZOS)
+    mask = Image.new("L", img.size, 0)
+    md = ImageDraw.Draw(mask)
+    md.rounded_rectangle([0, 0, img.size[0] - 1, img.size[1] - 1], radius=radius * S, fill=255)
+    p.img.paste(img, (round(x * S), round(y * S)), mask)
+    p.draw = ImageDraw.Draw(p.img)
+    p.rrect(x, y, w, h, radius, outline=LINE, width=1)
+
+
+def draw_screenshot_collage(p: Poster, x0: float, y0: float, w: float, h: float, cfg: dict) -> bool:
+    """Komposit panel dari potongan tangkapan layar asli (tanpa mengubah isi)."""
+    if not _punya_kolase(cfg):
+        return False
+    shot_default = cfg["screenshot"]
+    cols_cfg = cfg["screenshot_columns"]
+    col_gap = float(cfg.get("screenshot_column_gap", 24))
+    pad = 6
+
+    # Hitung tinggi tiap kolom pada skala lebar kolom; kecilkan seragam bila perlu.
+    prepared = []
+    for col in cols_cfg:
+        width = float(col["width"])
+        gap = float(col.get("gap", 8))
+        items = []
+        for item in col["items"]:
+            x1, y1, x2, y2 = (int(v) for v in item["crop"])
+            cw, ch = x2 - x1, y2 - y1
+            items.append((item, cw, ch, width * ch / cw))
+        total_h = sum(it[3] for it in items) + gap * max(0, len(items) - 1)
+        prepared.append({"items": items, "gap": gap, "total_h": total_h, "width": width})
+
+    max_h = h - pad * 2
+    max_total_h = max(c["total_h"] for c in prepared)
+    shrink = min(1.0, max_h / max_total_h) if max_total_h > 0 else 1.0
+    for c in prepared:
+        c["width"] *= shrink
+        c["gap"] *= shrink
+        c["items"] = [
+            (item, cw, ch, hh * shrink) for (item, cw, ch, hh) in c["items"]
+        ]
+        c["total_h"] *= shrink
+
+    total_w = sum(c["width"] for c in prepared) + col_gap * max(0, len(prepared) - 1)
+    start_x = x0 + (w - total_w) / 2
+
+    # Latar panel terang + bayangan.
+    p.shadow(x0, y0, w, h, 8)
+    p.rrect(x0, y0, w, h, 8, fill=BG, outline=LINE, width=1)
+
+    cur_x = start_x
+    for c in prepared:
+        cur_y = y0 + (h - c["total_h"]) / 2
+        for item, cw, ch, th in c["items"]:
+            src_path = ROOT / item.get("source", shot_default)
+            im = Image.open(src_path).convert("RGB")
+            x1, y1, x2, y2 = (int(v) for v in item["crop"])
+            crop = im.crop((x1, y1, x2, y2))
+            _tempel_gambar_bulat(p, crop, cur_x, cur_y, c["width"], th, radius=6)
+            cur_y += th + c["gap"]
+        cur_x += c["width"] + col_gap
+    return True
+
+
 def visual_height(cfg: dict) -> int:
     shot = cfg.get("screenshot")
     if shot and (ROOT / shot).exists():
@@ -576,6 +659,8 @@ def visual_height(cfg: dict) -> int:
 
 def draw_screenshot_panel(p: Poster, x0: float, y0: float, w: float, h: float, cfg: dict) -> bool:
     """Tempel tangkapan layar asli layar review dari deployment (bila tersedia)."""
+    if _punya_kolase(cfg):
+        return draw_screenshot_collage(p, x0, y0, w, h, cfg)
     shot = cfg.get("screenshot")
     if not shot:
         return False
@@ -897,8 +982,8 @@ def build_pdf(img_2x: Image.Image, out_pdf: Path) -> None:
     page_w, page_h = 360, 450
     c = pdfcanvas.Canvas(str(out_pdf), pagesize=(page_w, page_h))
     c.setTitle("BELA — Poster 4:5")
-    c.setAuthor("BELA Frontend (Tim)")
-    c.setSubject("Poster BELA 4:5 1080×1350 — draft Sprint 2")
+    c.setAuthor("Tim BELA · Tech League 2026")
+    c.setSubject("Poster BELA 4:5 1080×1350 — final")
     tmp_png = out_pdf.with_suffix(".2x.png")
     img_2x.save(tmp_png, format="PNG")
     try:

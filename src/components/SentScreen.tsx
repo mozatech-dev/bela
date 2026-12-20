@@ -9,8 +9,14 @@ import {
 } from "@/lib/ui/format";
 import { DocCard } from "./ReviewScreen";
 import {
+  CAPTION_WAKTU_LAPOR,
+  FOLLOWUP_INFO_DENGAN_ICS,
+  FOLLOWUP_INFO_TANPA_ICS,
+} from "@/lib/ui/sent";
+import {
   CircleAlert,
   CircleCheck,
+  Download,
   ExternalLink,
   FileText,
   Minus,
@@ -73,11 +79,11 @@ export default function SentScreen({
             <strong>{totalKirim !== null ? formatTimer(totalKirim) : "—"}</strong>
           </div>
           <div className="time-stat">
-            <span>Rata-rata korban lapor</span>
+            <span>Pembanding: lapor ke IASC</span>
             <strong>12 jam</strong>
           </div>
           <p className="caption muted" style={{ margin: "8px 0 0" }}>
-            (IASC/OJK, 2026). Angka timer dari timestamp server; tidak diedit.
+            {CAPTION_WAKTU_LAPOR}
           </p>
         </section>
 
@@ -109,7 +115,20 @@ export default function SentScreen({
                     ? `dijadwalkan ${formatTanggal(followUp.pada)}`
                     : "sudah dijadwalkan"}
                   <br />
-                  <span className="caption muted">Di kalender Anda (follow-up lokal).</span>
+                  <span className="caption muted">
+                    {followUp.icsUrl ? FOLLOWUP_INFO_DENGAN_ICS : FOLLOWUP_INFO_TANPA_ICS}
+                  </span>
+                  {followUp.icsUrl ? (
+                    <span style={{ display: "block", marginTop: 8 }}>
+                      <a
+                        className="btn btn-secondary btn-sm"
+                        href={followUp.icsUrl}
+                        download
+                      >
+                        <Download size={16} aria-hidden="true" /> Unduh kalender (.ics)
+                      </a>
+                    </span>
+                  ) : null}
                 </span>
               </li>
             ) : (
@@ -122,8 +141,8 @@ export default function SentScreen({
                   {followUp.error ? ` ${followUp.error}` : ""}
                   <br />
                   <span className="caption muted">
-                    Email ke bank tetap terkirim. Anda dapat menjadwalkan pengingat sendiri
-                    di kalender.
+                    Email ke bank tetap terkirim. Anda dapat mencatat pengingat sendiri
+                    di kalender Anda.
                   </span>
                 </span>
               </li>
