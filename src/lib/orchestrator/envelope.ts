@@ -141,7 +141,15 @@ export interface PengirimanUI {
   pesanId: string | null;
   dikirimPada: string | null;
   error: string | null;
-  followUp: { dijadwalkan: boolean; pada: string | null; error?: string };
+  followUp: {
+    dijadwalkan: boolean;
+    pada: string | null;
+    error?: string;
+    channel?: "email_reminder" | "ics_download";
+    icsUrl?: string | null;
+    reminderEmailSent?: boolean;
+    catatan?: string;
+  };
 }
 
 export interface TimerUI {
@@ -322,7 +330,12 @@ export function computeSubStatus(record: IncidentRecord): SubStatus | null {
       ) {
         return "terhenti";
       }
-      if (openHighQuestionCount(record, laporan) > 0) return "menunggu_jawaban";
+      if (
+        openHighQuestionCount(record, laporan) > 0 ||
+        laporan.kelengkapan.siapGerbang1 !== true
+      ) {
+        return "menunggu_jawaban";
+      }
       return "menunggu_persetujuan";
     }
   }
@@ -377,7 +390,7 @@ function questionLangkah(field: string): 1 | 2 | 3 | 4 {
 function buildPertanyaan(record: IncidentRecord): PertanyaanUI[] {
   const nonKtp = record.evidences.filter((e) => e.kind !== "ktp");
   if (nonKtp.length === 0 && record.runs.length === 0) return [];
-  const questions = record.questions;
+  const questions = record.questions.filter((q) => q.status !== "antrean");
   // Batas tampilan: maksimal 3 pertanyaan prioritas tinggi berstatus terbuka.
   const openHighIds = new Set(
     questions
@@ -828,10 +841,22 @@ function buildPengiriman(
         : "Pengiriman gagal");
   }
 
+  const icsUrl = lastFollowup?.icsStorageKey
+    ? `/api/incidents/${record.id}/follow-up.ics`
+    : null;
+  const followUpNote = lastFollowup
+    ? lastFollowup.channel === "email_reminder"
+      ? "Pengingat email belum dikirim otomatis; unduh berkas .ics untuk menambahkan ke kalender Anda."
+      : "Berkas .ics tersedia untuk diunduh dan ditambahkan ke kalender Anda."
+    : undefined;
   const followUp: PengirimanUI["followUp"] = lastFollowup
     ? {
         dijadwalkan: lastFollowup.status !== "cancelled",
         pada: lastFollowup.scheduledFor,
+        channel: lastFollowup.channel,
+        icsUrl,
+        reminderEmailSent: false,
+        ...(followUpNote ? { catatan: followUpNote } : {}),
         ...(followUpError ? { error: followUpError } : {}),
       }
     : {

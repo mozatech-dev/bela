@@ -924,6 +924,20 @@ export function syncQuestions(
       }
     }
   }
+  // L02-03: tegakkan maksimal 3 pertanyaan prioritas tinggi berstatus terbuka
+  // sekaligus. Sisanya tetap tersimpan sebagai antrean dan dipromosikan saat
+  // batch aktif dijawab/dilewati.
+  let activeHigh = 0;
+  for (const q of next) {
+    if (q.priority !== "tinggi") continue;
+    if (q.status !== "terbuka" && q.status !== "antrean") continue;
+    if (activeHigh < 3) {
+      q.status = "terbuka";
+      activeHigh += 1;
+    } else {
+      q.status = "antrean";
+    }
+  }
   record.questions = next;
   return next;
 }

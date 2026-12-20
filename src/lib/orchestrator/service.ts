@@ -558,10 +558,22 @@ async function addEvidenceLocked(
   record: IncidentRecord,
   input: AddEvidenceInput,
 ): Promise<IncidentRecord> {
+  if (record.status === "terkirim") {
+    throw new DomainError(
+      "ILLEGAL_TRANSITION",
+      "Insiden sudah terkirim; bukti tidak dapat ditambah. Buat insiden baru untuk laporan lain.",
+    );
+  }
+  if (record.status === "disetujui") {
+    throw new DomainError(
+      "ILLEGAL_TRANSITION",
+      "Batalkan persetujuan dulu sebelum menambah bukti (status: disetujui).",
+    );
+  }
   if (record.status !== "menunggu" && record.status !== "memeriksa") {
     throw new DomainError(
       "ILLEGAL_TRANSITION",
-      `Batalkan persetujuan dulu sebelum menambah bukti (status: ${record.status}).`,
+      `Bukti tidak dapat ditambah pada status "${record.status}".`,
     );
   }
   const buf = Buffer.isBuffer(input.buffer)
@@ -612,7 +624,24 @@ async function addEvidenceLocked(
   const sha256 = sha256Hex(buf);
   const duplicate = record.evidences.find((e) => e.sha256 === sha256);
   if (duplicate) {
+    // L16-05: duplikat tidak memakan kuota, dicatat eksplisit + audit.
     record.meta.lastUploadDuplicate = duplicate.id;
+    audit(
+      record,
+      {
+        actorType: "human",
+        actorRef: null,
+        eventType: "evidence.duplicate",
+        payload: {
+          existingEvidenceId: duplicate.id,
+          kind,
+          sizeBytes: buf.byteLength,
+          sha256,
+        },
+      },
+      deps,
+    );
+    await deps.repo.saveIncident(record);
     return record;
   }
   delete record.meta.lastUploadDuplicate;
@@ -699,6 +728,29 @@ async function addEvidenceLocked(
 // runAgent
 // ---------------------------------------------------------------------------
 
+function toolModeMeta(
+  res: { modeUsed?: string; warning?: string },
+): { modeUsed?: string; fallback?: boolean; warning?: string } {
+  const modeUsed = res.modeUsed;
+  const fallback = modeUsed ? modeUsed !== "live" : undefined;
+  const warnings: string[] = [];
+  if (res.warning) warnings.push(res.warning);
+  if (modeUsed === "fixture") {
+    warnings.push(
+      "Mode fixture: hasil sintetis/demo, bukan panggilan layanan eksternal live.",
+    );
+  } else if (modeUsed === "fixture_fallback" && !res.warning) {
+    warnings.push(
+      "Mode live gagal; memakai hasil fixture/fallback (bukan data live).",
+    );
+  }
+  return {
+    ...(modeUsed ? { modeUsed } : {}),
+    ...(fallback !== undefined ? { fallback } : {}),
+    ...(warnings.length > 0 ? { warning: warnings.join(" ") } : {}),
+  };
+}
+
 async function gatherTemuan(
   deps: ServiceDeps,
   record: IncidentRecord,
@@ -736,6 +788,7 @@ async function gatherTemuan(
       sumber: "rdap.lookup",
       catatan:
         "Domain lawan transaksi tidak ditemukan di bukti; pemeriksaan RDAP dijalankan pada domain placeholder sintetis.",
+      ...toolModeMeta(rdapRes),
     };
   } else if (rdapRes.ok) {
     const out = rdapRes.output;
@@ -746,6 +799,7 @@ async function gatherTemuan(
         status: "tidak_tersedia",
         sumber: "rdap.lookup",
         catatan: "Domain tidak terdaftar (not_found).",
+        ...toolModeMeta(rdapRes),
       };
     } else if (out.error) {
       temuanDomain = {
@@ -754,6 +808,7 @@ async function gatherTemuan(
         status: "tidak_tersedia",
         sumber: "rdap.lookup",
         catatan: `RDAP ${out.error}.`,
+        ...toolModeMeta(rdapRes),
       };
     } else {
       temuanDomain = {
@@ -762,6 +817,7 @@ async function gatherTemuan(
         status: "ok",
         sumber: "rdap.lookup",
         ...(out.registrar ? { catatan: `Registrar: ${out.registrar}` } : {}),
+        ...toolModeMeta(rdapRes),
       };
     }
   } else {
@@ -771,6 +827,7 @@ async function gatherTemuan(
       status: "tidak_tersedia",
       sumber: "rdap.lookup",
       catatan: rdapRes.error.message,
+      ...toolModeMeta(rdapRes),
     };
   }
 
@@ -785,6 +842,7 @@ async function gatherTemuan(
       detail:
         "URL lawan transaksi tidak ditemukan di bukti; pemeriksaan Web Risk dijalankan pada URL placeholder sintetis.",
       sumber: "webrisk.lookup",
+      ...toolModeMeta(webRes),
     };
   } else if (webRes.ok) {
     const out = webRes.output;
@@ -793,18 +851,21 @@ async function gatherTemuan(
         tingkat: "tidak_ada_temuan",
         detail: `Tidak ada temuan Web Risk untuk ${urlInput}.`,
         sumber: "webrisk.lookup",
+        ...toolModeMeta(webRes),
       };
     } else if (out.verdict === "suspicious" || out.verdict === "malicious") {
       webRisk = {
         tingkat: "ada_temuan",
         detail: `${out.verdict}: ${out.threatTypes.join(", ") || "-"}`,
         sumber: "webrisk.lookup",
+        ...toolModeMeta(webRes),
       };
     } else {
       webRisk = {
         tingkat: "tidak_tersedia",
         detail: out.error ?? "Web Risk tidak dapat menentukan reputasi URL.",
         sumber: "webrisk.lookup",
+        ...toolModeMeta(webRes),
       };
     }
   } else {
@@ -812,6 +873,7 @@ async function gatherTemuan(
       tingkat: "tidak_tersedia",
       detail: webRes.error.message,
       sumber: "webrisk.lookup",
+      ...toolModeMeta(webRes),
     };
   }
 
@@ -831,12 +893,14 @@ async function gatherTemuan(
         count > 0
           ? `Basis data demo sintetis berlabel; ${count} laporan cocok (indikasi, bukan putusan hukum).`
           : "Tidak ada laporan cocok di basis data demo sintetis.",
+      ...toolModeMeta(lapRes),
     };
   } else {
     laporanRekening = {
       jumlahCocok: null,
       sumber: "laporan.search",
       catatan: `laporan.search tidak tersedia: ${lapRes.error.message}`,
+      ...toolModeMeta(lapRes),
     };
   }
 
@@ -1258,7 +1322,9 @@ async function runAgentLocked(
     const openHigh = record.questions.filter(
       (q) => q.priority === "tinggi" && q.status === "terbuka",
     ).length;
-    const reason = openHigh > 0 ? "questions" : "review";
+    const belumSiapGerbang1 =
+      record.reportDraft.kelengkapan.siapGerbang1 !== true;
+    const reason = openHigh > 0 || belumSiapGerbang1 ? "questions" : "review";
     applyStatus(
       record,
       "menunggu",
@@ -1272,7 +1338,9 @@ async function runAgentLocked(
     st6.finishedAt = deps.now().toISOString();
     st6.summary =
       reason === "questions"
-        ? `${openHigh} pertanyaan menunggu jawaban`
+        ? openHigh > 0
+          ? `${openHigh} pertanyaan menunggu jawaban`
+          : "Fakta wajib belum lengkap; menunggu jawaban/koreksi pengguna"
         : "Menunggu persetujuan pengguna";
     st6.output = { reason, openHigh };
     audit(
@@ -1387,6 +1455,8 @@ async function answerQuestionsLocked(
   let draft = clone(record.reportDraft);
   const questions = clone(record.questions);
   const audits: AppendAuditInput[] = [];
+  let appliedCount = 0;
+  let ignoredCount = 0;
 
   for (const ans of answers) {
     const rawId =
@@ -1405,7 +1475,18 @@ async function answerQuestionsLocked(
         `Pertanyaan tidak ditemukan: ${rawId || fieldHint || "(tanpa id)"}.`,
       );
     }
-    if (question.status !== "terbuka") continue;
+    if (question.status === "antrean") {
+      throw new DomainError(
+        "VALIDATION_ERROR",
+        `Pertanyaan ${question.id} masih dalam antrean (maksimal 3 pertanyaan tinggi aktif); jawab pertanyaan yang sedang tersedia.`,
+        { details: { questionId: question.id, field: question.field } },
+      );
+    }
+    if (question.status !== "terbuka") {
+      ignoredCount += 1;
+      continue;
+    }
+    appliedCount += 1;
 
     const value = ans.value;
     const normalizedText = typeof value === "string" ? value.trim() : "";
@@ -1453,6 +1534,16 @@ async function answerQuestionsLocked(
         valueSummary: auditValueSummary(question.field, value),
       },
     });
+  }
+
+  if (appliedCount === 0) {
+    // L02-04: jawaban untuk pertanyaan tertutup bukan no-op senyap dan tidak
+    // memicu run 6 langkah ulang.
+    throw new DomainError(
+      "VALIDATION_ERROR",
+      "Tidak ada jawaban baru: semua pertanyaan yang dikirim sudah dijawab/dilewati.",
+      { details: { ignoredCount } },
+    );
   }
 
   draft = recomputeReportDraft(draft);
@@ -2125,7 +2216,7 @@ async function deliverLocked(
         approvalId: approval.id,
         title,
         scheduledFor: followUpAt,
-        channel: "email_reminder",
+        channel: deps.config.followupChannel,
       },
       entryToolCtx(deps, record),
     );

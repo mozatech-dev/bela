@@ -1,8 +1,9 @@
 /**
  * BELA — tool `rdap.lookup`.
  *
- * - fixture: peta deterministik berbasis `ctx.now()` (domain uji sintetis
- *   `toko-style-id.shop` berumur 2 hari; domain lain 400 hari).
+ * - fixture: hanya domain uji sintetis `toko-style-id.shop` yang punya data
+ *   deterministik (umur 2 hari). Domain lain -> `not_configured` (umur tidak
+ *   diketahui; tidak mengarang umur/registrar).
  * - live: HTTP GET `https://rdap.org/domain/{domain}` (atau RDAP_URL) dengan
  *   timeout 5 dtk; 404 -> error "not_found"; gagal jaringan -> error
  *   "unavailable" (tidak pernah diklaim "tidak ada domain").
@@ -34,12 +35,6 @@ const KNOWN_FIXTURE_DOMAINS: Record<string, KnownFixtureEntry> = {
   },
 };
 
-const DEFAULT_FIXTURE: KnownFixtureEntry = {
-  ageDays: 400,
-  registrar: "Registrar Demo",
-  statuses: ["client transfer prohibited"],
-};
-
 const DOMAIN_RE =
   /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
 
@@ -61,7 +56,18 @@ export function fixtureRdapLookup(
   now: Date,
 ): RdapLookupOutput {
   const normalized = normalizeDomain(domain);
-  const entry = KNOWN_FIXTURE_DOMAINS[normalized] ?? DEFAULT_FIXTURE;
+  const entry = KNOWN_FIXTURE_DOMAINS[normalized];
+  if (!entry) {
+    return {
+      domain: normalized,
+      registeredAt: null,
+      registrar: null,
+      statuses: [],
+      fetchedAt: now.toISOString(),
+      ageDays: null,
+      error: "not_configured",
+    };
+  }
   const registered = new Date(now.getTime() - entry.ageDays * DAY_MS);
   return {
     domain: normalized,

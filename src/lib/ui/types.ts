@@ -150,18 +150,27 @@ export interface TemuanDomain {
   status: "ok" | "tidak_tersedia";
   sumber: string;
   catatan?: string;
+  modeUsed?: string;
+  fallback?: boolean;
+  warning?: string;
 }
 
 export interface TemuanWebRisk {
   tingkat: "tidak_ada_temuan" | "ada_temuan" | "tidak_tersedia";
   detail?: string;
   sumber: string;
+  modeUsed?: string;
+  fallback?: boolean;
+  warning?: string;
 }
 
 export interface TemuanLaporanRekening {
   jumlahCocok: number | null;
   sumber: string;
   catatan: string;
+  modeUsed?: string;
+  fallback?: boolean;
+  warning?: string;
 }
 
 export interface TemuanLawanTransaksi {
@@ -172,7 +181,7 @@ export interface TemuanLawanTransaksi {
 }
 
 export type JenisPertanyaan = "pilihan" | "teks" | "angka" | "tanggal" | "unggah";
-export type StatusPertanyaan = "terbuka" | "dijawab" | "dilewati";
+export type StatusPertanyaan = "terbuka" | "dijawab" | "dilewati" | "antrean";
 
 export interface PertanyaanUI extends Omit<OpenQuestion, "options"> {
   options?: FieldOption[];
@@ -235,7 +244,15 @@ export interface PengirimanUI {
   pesanId: string | null;
   dikirimPada: string | null;
   error: string | null;
-  followUp: { dijadwalkan: boolean; pada: string | null; error?: string };
+  followUp: {
+    dijadwalkan: boolean;
+    pada: string | null;
+    error?: string;
+    channel?: "email_reminder" | "ics_download";
+    icsUrl?: string | null;
+    reminderEmailSent?: boolean;
+    catatan?: string;
+  };
 }
 
 export interface TimerUI {

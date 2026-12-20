@@ -21,6 +21,7 @@ import { GET as summaryGET } from "./[id]/documents/[docId]/summary/route";
 import { POST as approvePOST } from "./[id]/approve/route";
 import { POST as deliverPOST } from "./[id]/deliver/route";
 import { GET as auditGET } from "./[id]/audit/route";
+import { GET as followupIcsGET } from "./[id]/follow-up.ics/route";
 
 const SHOT_01 = path.resolve(
   process.cwd(),
@@ -129,6 +130,30 @@ test("API routes end-to-end: create, upload, run, edit, approve, deliver, audit,
     assert.equal(envUp.status, "memeriksa");
     assert.equal(envUp.bukti.length, 1);
     assert.ok(envUp.bukti[0].thumbnailUrl.includes("/preview"));
+    assert.equal(envUp.duplikat, false);
+    assert.equal(envUp.duplicate, false);
+    assert.equal(envUp.evidenceId, "ev_01");
+
+    // L16-05: unggah byte sama -> 200 dengan penanda duplikat eksplisit.
+    const dupForm = new FormData();
+    dupForm.append("file", new Blob([shotBytes], { type: "image/png" }), "salinan-chat.png");
+    const dupRes = await evidencePOST(
+      new Request(`${base}/evidence`, {
+        method: "POST",
+        headers: { cookie },
+        body: dupForm,
+      }),
+      params(),
+    );
+    assert.equal(dupRes.status, 200);
+    const dupEnv = await dupRes.json();
+    assert.equal(dupEnv.duplikat, true);
+    assert.equal(dupEnv.duplicate, true);
+    assert.equal(dupEnv.evidenceId, "ev_01");
+    assert.equal(dupEnv.duplikatDari, "ev_01");
+    assert.equal(dupEnv.upload.hasil[0].duplikat, true);
+    assert.equal(dupEnv.upload.hasil[0].evidenceId, "ev_01");
+    assert.equal(dupEnv.bukti.length, 1);
 
     // Preview
     const previewRes = await previewGET(
@@ -368,6 +393,34 @@ test("API routes end-to-end: create, upload, run, edit, approve, deliver, audit,
     assert.ok(envSent.pengiriman.pesanId);
     assert.equal(envSent.pengiriman.followUp.dijadwalkan, true);
     assert.ok(envSent.pengiriman.followUp.pada);
+    assert.ok(
+      envSent.pengiriman.followUp.channel === "email_reminder" ||
+        envSent.pengiriman.followUp.channel === "ics_download",
+    );
+    assert.equal(
+      envSent.pengiriman.followUp.icsUrl,
+      `/api/incidents/${id}/follow-up.ics`,
+    );
+    assert.equal(envSent.pengiriman.followUp.reminderEmailSent, false);
+    assert.ok(envSent.pengiriman.followUp.catatan);
+
+    // L16-06: unduhan .ics dilindungi cookie sesi (tanpa token di URL).
+    const icsNoAuth = await followupIcsGET(
+      new Request(`${base}/follow-up.ics`),
+      params(),
+    );
+    assert.equal(icsNoAuth.status, 401);
+    const icsRes = await followupIcsGET(
+      new Request(`${base}/follow-up.ics`, { headers: { cookie } }),
+      params(),
+    );
+    assert.equal(icsRes.status, 200);
+    assert.match(icsRes.headers.get("content-type") ?? "", /text\/calendar/);
+    assert.equal(icsRes.headers.get("cache-control"), "no-store, private");
+    assert.match(icsRes.headers.get("x-content-type-options") ?? "", /nosniff/);
+    const icsText = await icsRes.text();
+    assert.match(icsText, /BEGIN:VCALENDAR/);
+    assert.match(icsText, /END:VCALENDAR/);
 
     // Audit berisi nama tool dan struktur yang diminta QA
     const auditRes = await auditGET(

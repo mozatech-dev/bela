@@ -82,7 +82,7 @@ export interface QuestionRecord {
   reason: string;
   priority: QuestionPriority;
   options?: FieldOption[];
-  status: "terbuka" | "dijawab" | "dilewati";
+  status: "terbuka" | "dijawab" | "dilewati" | "antrean";
   jawaban: QuestionAnswer;
   dijawabPada: string | null;
 }
@@ -183,6 +183,8 @@ export interface ToolCallRecord {
   output?: unknown;
   status: ToolCallStatus;
   errorCode?: string;
+  modeUsed?: string;
+  warning?: string;
   durationMs?: number;
   cached: boolean;
   createdAt: string;
@@ -233,18 +235,29 @@ export interface TemuanDomain {
   status: "ok" | "tidak_tersedia";
   sumber: "rdap.lookup";
   catatan?: string;
+  /** Mode eksekusi tool: live | fixture | fixture_fallback | ... */
+  modeUsed?: string;
+  /** true bila hasil berasal dari fixture/fallback (bukan layanan live). */
+  fallback?: boolean;
+  warning?: string;
 }
 
 export interface TemuanWebRisk {
   tingkat: "tidak_ada_temuan" | "ada_temuan" | "tidak_tersedia";
   detail?: string;
   sumber: "webrisk.lookup";
+  modeUsed?: string;
+  fallback?: boolean;
+  warning?: string;
 }
 
 export interface TemuanLaporanRekening {
   jumlahCocok: number | null;
   sumber: "laporan.search";
   catatan: string;
+  modeUsed?: string;
+  fallback?: boolean;
+  warning?: string;
 }
 
 /** Selaras docs/UX-FLOW.md §10.4. */

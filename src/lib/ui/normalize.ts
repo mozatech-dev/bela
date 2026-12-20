@@ -706,6 +706,13 @@ function normalisasiTemuan(input: unknown): TemuanLawanTransaksi | null {
       status: gagal ? "tidak_tersedia" : "ok",
       sumber: pickStr(domRaw, ["sumber", "source"]) ?? "rdap.lookup",
       catatan: pickStr(domRaw, ["catatan", "note", "error"]) ?? undefined,
+      ...(pickStr(domRaw, ["modeUsed", "mode_used", "mode"])
+        ? { modeUsed: pickStr(domRaw, ["modeUsed", "mode_used", "mode"])! }
+        : {}),
+      ...(typeof domRaw.fallback === "boolean" ? { fallback: domRaw.fallback } : {}),
+      ...(pickStr(domRaw, ["warning", "peringatan"])
+        ? { warning: pickStr(domRaw, ["warning", "peringatan"])! }
+        : {}),
     };
   }
   if (wrRaw) {
@@ -718,6 +725,13 @@ function normalisasiTemuan(input: unknown): TemuanLawanTransaksi | null {
       tingkat,
       detail: pickStr(wrRaw, ["detail", "catatan", "note", "error"]) ?? undefined,
       sumber: pickStr(wrRaw, ["sumber", "source"]) ?? "webrisk.lookup",
+      ...(pickStr(wrRaw, ["modeUsed", "mode_used", "mode"])
+        ? { modeUsed: pickStr(wrRaw, ["modeUsed", "mode_used", "mode"])! }
+        : {}),
+      ...(typeof wrRaw.fallback === "boolean" ? { fallback: wrRaw.fallback } : {}),
+      ...(pickStr(wrRaw, ["warning", "peringatan"])
+        ? { warning: pickStr(wrRaw, ["warning", "peringatan"])! }
+        : {}),
     };
   }
   if (lapRaw) {
@@ -732,6 +746,13 @@ function normalisasiTemuan(input: unknown): TemuanLawanTransaksi | null {
       catatan:
         pickStr(lapRaw, ["catatan", "note", "disclaimer"]) ??
         "Basis data laporan sintetis — temuan adalah indikasi, bukan putusan hukum.",
+      ...(pickStr(lapRaw, ["modeUsed", "mode_used", "mode"])
+        ? { modeUsed: pickStr(lapRaw, ["modeUsed", "mode_used", "mode"])! }
+        : {}),
+      ...(typeof lapRaw.fallback === "boolean" ? { fallback: lapRaw.fallback } : {}),
+      ...(pickStr(lapRaw, ["warning", "peringatan"])
+        ? { warning: pickStr(lapRaw, ["warning", "peringatan"])! }
+        : {}),
     };
   }
   return temuan;
@@ -1003,6 +1024,18 @@ function normalisasiPengiriman(inc: Rec, status: StatusInsiden): PengirimanUI {
       dijadwalkan,
       pada: pickStr(fuRaw, ["pada", "scheduledFor", "scheduled_for", "at", "tanggal"]),
       ...(pickStr(fuRaw, ["error", "pesanError"]) ? { error: pickStr(fuRaw, ["error", "pesanError"]) ?? undefined } : {}),
+      ...(pickStr(fuRaw, ["channel", "kanal"])
+        ? { channel: pickStr(fuRaw, ["channel", "kanal"]) as "email_reminder" | "ics_download" }
+        : {}),
+      ...("icsUrl" in fuRaw || "ics_url" in fuRaw
+        ? { icsUrl: pickStr(fuRaw, ["icsUrl", "ics_url", "url"]) }
+        : {}),
+      ...(typeof fuRaw.reminderEmailSent === "boolean"
+        ? { reminderEmailSent: fuRaw.reminderEmailSent }
+        : {}),
+      ...(pickStr(fuRaw, ["catatan", "note"])
+        ? { catatan: pickStr(fuRaw, ["catatan", "note"]) ?? undefined }
+        : {}),
     },
   };
 }

@@ -204,6 +204,10 @@ export class PostgresRepository implements BelaRepository {
     }
   }
 
+  async ping(): Promise<void> {
+    await this.getPool().query("SELECT 1");
+  }
+
   async createIncident(rec: IncidentRecord): Promise<void> {
     const pool = this.getPool();
     const values = this.incidentColumnValues(rec);
@@ -243,26 +247,30 @@ export class PostgresRepository implements BelaRepository {
     try {
       await client.query("BEGIN");
       const values = this.incidentColumnValues(rec);
-      const placeholders = values
-        .map((_, i) => {
-          const n = i + 1;
-          if (i === 0) return `$${n}::uuid`;
-          if (i === 4 || i === 8 || i === 12 || i === 13 || i === 14 || i === 17 || i === 18)
-            return `$${n}::timestamptz`;
-          if (i === 9) return `$${n}::numeric`;
-          if (i === 10 || i === 11 || i === 15) return `$${n}::jsonb`;
-          return `$${n}`;
-        })
+      const columns = PostgresRepository.INCIDENT_COLUMNS.split(", ");
+      const castFor = (i: number): string => {
+        if (i === 0) return "::uuid";
+        if (i === 4 || i === 8 || i === 12 || i === 13 || i === 14 || i === 17 || i === 18)
+          return "::timestamptz";
+        if (i === 9) return "::numeric";
+        if (i === 10 || i === 11 || i === 15) return "::jsonb";
+        return "";
+      };
+      // L04-03: UPDATE-only; baris yang sudah dihapus/dipurge tidak boleh
+      // dihidupkan kembali oleh state basi.
+      const updateSet = columns
+        .map((c, i) => (i === 0 ? null : `${c} = $${i + 1}${castFor(i)}`))
+        .filter((x): x is string => x !== null)
         .join(", ");
-      const updateSet = PostgresRepository.INCIDENT_COLUMNS.split(", ")
-        .filter((c) => c !== "id")
-        .map((c) => `${c} = EXCLUDED.${c}`)
-        .join(", ");
-      await client.query(
-        `INSERT INTO incidents (${PostgresRepository.INCIDENT_COLUMNS}) VALUES (${placeholders})
-         ON CONFLICT (id) DO UPDATE SET ${updateSet}`,
+      const updated = await client.query(
+        `UPDATE incidents SET ${updateSet} WHERE id = $1::uuid`,
         values,
       );
+      if ((updated.rowCount ?? 0) === 0) {
+        throw new Error(
+          `Insiden ${rec.id} tidak ditemukan; save ditolak (update-only).`,
+        );
+      }
       await this.writeNormalized(client, rec);
       await client.query("COMMIT");
     } catch (err) {

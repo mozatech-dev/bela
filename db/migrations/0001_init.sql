@@ -1,6 +1,8 @@
 -- BELA — skema awal Postgres 15+ (Sprint 0, selaras docs/ARCHITECTURE.md §5
 -- dan ReportDraft v1.0 docs/EXTRACTION-CONTRACT.md).
 -- Jalankan: psql "$DATABASE_URL" -f db/migrations/0001_init.sql
+-- Idempoten: aman dijalankan ulang (CREATE ... IF NOT EXISTS, trigger di-drop
+-- lalu dibuat ulang). Runner db/migrate.mjs juga membungkus tiap migrasi dalam transaksi.
 -- Tidak memerlukan ekstensi (gen_random_uuid() bawaan Postgres 13+).
 -- Semua data di repo ini sintetis; jangan menaruh PII/data pribadi asli.
 
@@ -17,7 +19,7 @@ END;
 $$;
 
 -- Insiden: satu kasus korban, status mengikuti state machine 4 status.
-CREATE TABLE incidents (
+CREATE TABLE IF NOT EXISTS incidents (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   case_id text NOT NULL UNIQUE CHECK (length(trim(case_id)) > 0),
   status text NOT NULL DEFAULT 'menunggu'
@@ -37,15 +39,16 @@ CREATE TABLE incidents (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
+DROP TRIGGER IF EXISTS incidents_set_updated_at ON incidents;
 CREATE TRIGGER incidents_set_updated_at
   BEFORE UPDATE ON incidents
   FOR EACH ROW EXECUTE FUNCTION bela_set_updated_at();
 
-CREATE INDEX incidents_status_expires_at_idx ON incidents (status, expires_at);
-CREATE INDEX incidents_created_at_idx ON incidents (created_at DESC);
+CREATE INDEX IF NOT EXISTS incidents_status_expires_at_idx ON incidents (status, expires_at);
+CREATE INDEX IF NOT EXISTS incidents_created_at_idx ON incidents (created_at DESC);
 
 -- Bukti unggahan korban (screenshot chat, bukti transfer, mutasi, tautan).
-CREATE TABLE evidence (
+CREATE TABLE IF NOT EXISTS evidence (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   incident_id uuid NOT NULL REFERENCES incidents (id) ON DELETE CASCADE,
   kind text NOT NULL
@@ -60,10 +63,10 @@ CREATE TABLE evidence (
   CONSTRAINT evidence_incident_sha256_key UNIQUE (incident_id, sha256)
 );
 
-CREATE INDEX evidence_incident_id_idx ON evidence (incident_id);
+CREATE INDEX IF NOT EXISTS evidence_incident_id_idx ON evidence (incident_id);
 
 -- Field hasil ekstraksi: path, nilai, sumber, confidence, verifikasi, koreksi.
-CREATE TABLE facts (
+CREATE TABLE IF NOT EXISTS facts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   incident_id uuid NOT NULL REFERENCES incidents (id) ON DELETE CASCADE,
   path text NOT NULL CHECK (length(trim(path)) > 0),
@@ -106,15 +109,16 @@ CREATE TABLE facts (
     CHECK ((corrected_by IS NULL) = (corrected_at IS NULL))
 );
 
+DROP TRIGGER IF EXISTS facts_set_updated_at ON facts;
 CREATE TRIGGER facts_set_updated_at
   BEFORE UPDATE ON facts
   FOR EACH ROW EXECUTE FUNCTION bela_set_updated_at();
 
-CREATE INDEX facts_incident_id_idx ON facts (incident_id);
-CREATE INDEX facts_incident_path_idx ON facts (incident_id, path);
+CREATE INDEX IF NOT EXISTS facts_incident_id_idx ON facts (incident_id);
+CREATE INDEX IF NOT EXISTS facts_incident_path_idx ON facts (incident_id, path);
 
 -- Pertanyaan terbuka agen ke korban (ask-back).
-CREATE TABLE open_questions (
+CREATE TABLE IF NOT EXISTS open_questions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   incident_id uuid NOT NULL REFERENCES incidents (id) ON DELETE CASCADE,
   field text NOT NULL CHECK (length(trim(field)) > 0),
@@ -127,11 +131,11 @@ CREATE TABLE open_questions (
   answered_at timestamptz
 );
 
-CREATE INDEX open_questions_incident_status_idx
+CREATE INDEX IF NOT EXISTS open_questions_incident_status_idx
   ON open_questions (incident_id, status);
 
 -- Jejak eksekusi agen (audit). Satu run mengeksekusi langkah 1–6.
-CREATE TABLE agent_runs (
+CREATE TABLE IF NOT EXISTS agent_runs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   incident_id uuid NOT NULL REFERENCES incidents (id) ON DELETE CASCADE,
   status text NOT NULL DEFAULT 'queued'
@@ -143,11 +147,11 @@ CREATE TABLE agent_runs (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX agent_runs_status_idx ON agent_runs (status);
-CREATE INDEX agent_runs_incident_created_idx
+CREATE INDEX IF NOT EXISTS agent_runs_status_idx ON agent_runs (status);
+CREATE INDEX IF NOT EXISTS agent_runs_incident_created_idx
   ON agent_runs (incident_id, created_at DESC);
 
-CREATE TABLE agent_steps (
+CREATE TABLE IF NOT EXISTS agent_steps (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   run_id uuid NOT NULL REFERENCES agent_runs (id) ON DELETE CASCADE,
   incident_id uuid NOT NULL REFERENCES incidents (id) ON DELETE CASCADE,
@@ -163,10 +167,10 @@ CREATE TABLE agent_steps (
   CONSTRAINT agent_steps_run_step_key UNIQUE (run_id, step_no)
 );
 
-CREATE INDEX agent_steps_incident_id_idx ON agent_steps (incident_id);
+CREATE INDEX IF NOT EXISTS agent_steps_incident_id_idx ON agent_steps (incident_id);
 
 -- Panggilan tool deterministik (7 tool Sprint 0).
-CREATE TABLE tool_calls (
+CREATE TABLE IF NOT EXISTS tool_calls (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   incident_id uuid NOT NULL REFERENCES incidents (id) ON DELETE CASCADE,
   run_id uuid REFERENCES agent_runs (id) ON DELETE SET NULL,
@@ -191,12 +195,12 @@ CREATE TABLE tool_calls (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX tool_calls_incident_created_idx
+CREATE INDEX IF NOT EXISTS tool_calls_incident_created_idx
   ON tool_calls (incident_id, created_at DESC);
-CREATE INDEX tool_calls_tool_idx ON tool_calls (tool);
+CREATE INDEX IF NOT EXISTS tool_calls_tool_idx ON tool_calls (tool);
 
 -- Cache deterministik hasil tool (audit + penghematan panggilan).
-CREATE TABLE tool_cache (
+CREATE TABLE IF NOT EXISTS tool_cache (
   key text PRIMARY KEY CHECK (length(trim(key)) > 0),
   tool text NOT NULL,
   payload jsonb NOT NULL,
@@ -204,10 +208,10 @@ CREATE TABLE tool_cache (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX tool_cache_expires_at_idx ON tool_cache (expires_at);
+CREATE INDEX IF NOT EXISTS tool_cache_expires_at_idx ON tool_cache (expires_at);
 
 -- Persetujuan manusia: Gerbang 1 (validasi fakta) dan Gerbang 2 (setujui kirim).
-CREATE TABLE approvals (
+CREATE TABLE IF NOT EXISTS approvals (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   incident_id uuid NOT NULL REFERENCES incidents (id) ON DELETE CASCADE,
   gate smallint NOT NULL CHECK (gate IN (1, 2)),
@@ -223,11 +227,11 @@ CREATE TABLE approvals (
     CHECK (gate <> 2 OR cardinality(document_hashes) >= 1)
 );
 
-CREATE INDEX approvals_incident_gate_created_idx
+CREATE INDEX IF NOT EXISTS approvals_incident_gate_created_idx
   ON approvals (incident_id, gate, created_at DESC);
 
 -- Dokumen hasil render (Form IASC, surat bank, aduan CekRekening).
-CREATE TABLE documents (
+CREATE TABLE IF NOT EXISTS documents (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   incident_id uuid NOT NULL REFERENCES incidents (id) ON DELETE CASCADE,
   doc_type text NOT NULL
@@ -249,17 +253,18 @@ CREATE TABLE documents (
     UNIQUE (incident_id, doc_type, version, watermark)
 );
 
+DROP TRIGGER IF EXISTS documents_set_updated_at ON documents;
 CREATE TRIGGER documents_set_updated_at
   BEFORE UPDATE ON documents
   FOR EACH ROW EXECUTE FUNCTION bela_set_updated_at();
 
-CREATE INDEX documents_incident_id_idx ON documents (incident_id);
-CREATE INDEX documents_sha256_idx ON documents (sha256);
+CREATE INDEX IF NOT EXISTS documents_incident_id_idx ON documents (incident_id);
+CREATE INDEX IF NOT EXISTS documents_sha256_idx ON documents (sha256);
 
 -- Pengiriman dokumen yang sudah disetujui Gerbang 2 (hanya kanal smtp_bank).
 -- Catatan: penegakan bahwa approval adalah gate 2 yang belum dicabut dilakukan
 -- di application layer Sprint 1; di sini approval_id NOT NULL + RESTRICT.
-CREATE TABLE deliveries (
+CREATE TABLE IF NOT EXISTS deliveries (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   incident_id uuid NOT NULL REFERENCES incidents (id) ON DELETE CASCADE,
   approval_id uuid NOT NULL REFERENCES approvals (id) ON DELETE RESTRICT,
@@ -277,11 +282,11 @@ CREATE TABLE deliveries (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX deliveries_incident_id_idx ON deliveries (incident_id);
-CREATE INDEX deliveries_approval_id_idx ON deliveries (approval_id);
+CREATE INDEX IF NOT EXISTS deliveries_incident_id_idx ON deliveries (incident_id);
+CREATE INDEX IF NOT EXISTS deliveries_approval_id_idx ON deliveries (approval_id);
 
 -- Tindak lanjut terjadwal (pengingat email atau unduhan .ics).
-CREATE TABLE followups (
+CREATE TABLE IF NOT EXISTS followups (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   incident_id uuid NOT NULL REFERENCES incidents (id) ON DELETE CASCADE,
   approval_id uuid NOT NULL REFERENCES approvals (id) ON DELETE RESTRICT,
@@ -296,12 +301,12 @@ CREATE TABLE followups (
   completed_at timestamptz
 );
 
-CREATE INDEX followups_incident_scheduled_idx
+CREATE INDEX IF NOT EXISTS followups_incident_scheduled_idx
   ON followups (incident_id, scheduled_for);
-CREATE INDEX followups_status_idx ON followups (status);
+CREATE INDEX IF NOT EXISTS followups_status_idx ON followups (status);
 
 -- Jejak audit per insiden (manusia, agen, tool, sistem).
-CREATE TABLE audit_events (
+CREATE TABLE IF NOT EXISTS audit_events (
   id bigserial PRIMARY KEY,
   incident_id uuid NOT NULL REFERENCES incidents (id) ON DELETE CASCADE,
   actor_type text NOT NULL
@@ -312,12 +317,12 @@ CREATE TABLE audit_events (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX audit_events_incident_created_idx
+CREATE INDEX IF NOT EXISTS audit_events_incident_created_idx
   ON audit_events (incident_id, created_at DESC);
 
 -- Basis data riwayat laporan rekening/telepon — KHUSUS DATA SINTETIS/DEMO.
 -- Bukan data asli lembaga mana pun dan tidak boleh diisi PII/data asli.
-CREATE TABLE laporan (
+CREATE TABLE IF NOT EXISTS laporan (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   kind text NOT NULL DEFAULT 'account'
     CHECK (kind IN ('account', 'phone')),
@@ -345,13 +350,13 @@ CREATE TABLE laporan (
     )
 );
 
-CREATE UNIQUE INDEX laporan_account_unique_idx
+CREATE UNIQUE INDEX IF NOT EXISTS laporan_account_unique_idx
   ON laporan (bank, account_number)
   WHERE kind = 'account';
-CREATE UNIQUE INDEX laporan_phone_unique_idx
+CREATE UNIQUE INDEX IF NOT EXISTS laporan_phone_unique_idx
   ON laporan (phone)
   WHERE kind = 'phone';
-CREATE INDEX laporan_account_number_idx ON laporan (account_number);
-CREATE INDEX laporan_phone_idx ON laporan (phone);
+CREATE INDEX IF NOT EXISTS laporan_account_number_idx ON laporan (account_number);
+CREATE INDEX IF NOT EXISTS laporan_phone_idx ON laporan (phone);
 
 COMMIT;

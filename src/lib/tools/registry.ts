@@ -29,6 +29,7 @@ import {
   type WebriskLookupOutput,
 } from "../contracts/tools";
 import { appendAudit } from "../domain/types";
+import { logError, logStructured } from "../logging/logger";
 import { redactForAudit } from "../security/redact";
 import { calendarScheduleTool } from "./calendar.schedule";
 import { canonicalJson } from "./canonical";
@@ -176,8 +177,12 @@ async function runAttempt(
       if (cached !== null && cached !== undefined) {
         return { ok: true, output: cached, cached: true };
       }
-    } catch {
-      // Cache read gagal tidak boleh menggagalkan tool; lanjut eksekusi.
+    } catch (err) {
+      // Cache read gagal tidak boleh menggagalkan tool; catat tanpa PII.
+      logStructured("warn", "tool.cache_read_failed", {
+        tool: name,
+        errorName: err instanceof Error ? err.name : "Error",
+      });
     }
   }
 
@@ -204,11 +209,26 @@ async function runAttempt(
         expiresAt,
         ctx.incident?.id ?? null,
       );
-    } catch {
-      // Cache write gagal tidak membatalkan hasil tool.
+    } catch (err) {
+      // Cache write gagal tidak membatalkan hasil tool; catat tanpa PII.
+      logStructured("warn", "tool.cache_write_failed", {
+        tool: name,
+        errorName: err instanceof Error ? err.name : "Error",
+      });
     }
   }
   return { ok: true, output, cached: false };
+}
+
+function modeWarning(modeUsed: string | undefined, warning?: string): string | undefined {
+  if (warning) return warning;
+  if (modeUsed === "fixture") {
+    return "Mode fixture: hasil sintetis/demo, bukan panggilan layanan eksternal live.";
+  }
+  if (modeUsed === "fixture_fallback") {
+    return "Mode live gagal; memakai hasil fixture/fallback (bukan data live).";
+  }
+  return undefined;
 }
 
 function resolveExecutionMode(
@@ -231,6 +251,7 @@ function recordToolCall(
     cached: boolean;
     durationMs: number;
     modeUsed?: ToolModeUsed;
+    warning?: string;
   },
 ): void {
   if (!ctx.incident) return;
@@ -254,6 +275,8 @@ function recordToolCall(
       ...(result.ok ? { output: redactToolOutput(result.output) } : {}),
       status,
       errorCode: result.error?.code,
+      ...(result.modeUsed ? { modeUsed: result.modeUsed } : {}),
+      ...(result.warning ? { warning: result.warning } : {}),
       durationMs: result.durationMs,
       cached: result.cached,
       createdAt: nowIso,
@@ -266,6 +289,7 @@ function recordToolCall(
       cached: result.cached,
       durationMs: result.durationMs,
       errorCode: result.error?.code ?? null,
+      ...(result.warning ? { warning: result.warning } : {}),
     };
     appendAudit(
       ctx.incident,
@@ -296,8 +320,10 @@ function recordToolCall(
         ctx.now,
       );
     }
-  } catch {
-    // Pencatatan audit/tool call tidak boleh melempar keluar executeTool.
+  } catch (err) {
+    // Pencatatan audit/tool call tidak boleh melempar keluar executeTool,
+    // tetapi kegagalannya tidak boleh hilang diam-diam.
+    logError("tool.audit_record_failed", err, { tool: name });
   }
 }
 
@@ -389,6 +415,7 @@ async function executeInternal(
           cached: false,
           durationMs,
           modeUsed: "fixture_fallback",
+          warning: `Mode live gagal (${liveAttempt.error.code}); fixture juga gagal.`,
         });
         return {
           ok: false,
@@ -408,12 +435,14 @@ async function executeInternal(
   const durationMs = elapsed();
   if (attempt.ok) {
     const finalModeUsed = tool.modeUsedFromOutput?.(attempt.output) ?? modeUsed;
+    const effectiveWarning = modeWarning(finalModeUsed, warning);
     recordToolCall(name, parsed.data, ctx, {
       ok: true,
       output: attempt.output,
       cached: attempt.cached,
       durationMs,
       modeUsed: finalModeUsed,
+      ...(effectiveWarning ? { warning: effectiveWarning } : {}),
     });
     return {
       ok: true,
@@ -421,24 +450,26 @@ async function executeInternal(
       modeUsed: finalModeUsed,
       cached: attempt.cached,
       durationMs,
-      ...(warning ? { warning } : {}),
+      ...(effectiveWarning ? { warning: effectiveWarning } : {}),
     };
   }
 
   const error = attempt.error.toShape();
+  const effectiveWarning = modeWarning(modeUsed, warning);
   recordToolCall(name, parsed.data, ctx, {
     ok: false,
     error,
     cached: false,
     durationMs,
     modeUsed,
+    ...(effectiveWarning ? { warning: effectiveWarning } : {}),
   });
   return {
     ok: false,
     error,
     modeUsed,
     durationMs,
-    ...(warning ? { warning } : {}),
+    ...(effectiveWarning ? { warning: effectiveWarning } : {}),
   };
 }
 
@@ -451,6 +482,7 @@ export async function executeTool<N extends ToolName>(
     const result = await executeInternal(name, input, ctx);
     return result as ToolExecutionResult<ToolOutputMap[N]>;
   } catch (err) {
+    logError("tool.unhandled_error", err, { tool: name });
     const durationMs = 0;
     return {
       ok: false,

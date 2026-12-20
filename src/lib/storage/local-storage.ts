@@ -153,16 +153,29 @@ export class LocalStorage implements ObjectStorage {
         if (entry.isDirectory()) {
           await walk(path.join(dirAbs, entry.name), rel);
         } else if (entry.isFile()) {
-          if (normalizedPrefix === "" || rel.startsWith(normalizedPrefix)) {
+          if (
+            normalizedPrefix === "" ||
+            rel === normalizedPrefix ||
+            rel.startsWith(`${normalizedPrefix}/`)
+          ) {
             keys.push(rel);
           }
         }
       }
     };
     await walk(this.rootDir, "");
-    // Filter prefix yang bukan batas segmen? Cukup startsWith sesuai kontrak.
     keys.sort();
     return keys;
+  }
+
+  async checkWritable(): Promise<void> {
+    await fs.mkdir(this.rootDir, { recursive: true });
+    const probe = path.join(
+      this.rootDir,
+      `.health-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.tmp`,
+    );
+    await fs.writeFile(probe, "ok", "utf8");
+    await fs.rm(probe, { force: true });
   }
 
   async deletePrefix(prefix: string): Promise<void> {

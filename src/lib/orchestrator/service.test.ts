@@ -318,7 +318,11 @@ test("ask-back flow: max 3 tinggi questions per batch, answers loop, then review
     const highOpen = current.questions.filter(
       (q) => q.priority === "tinggi" && q.status === "terbuka",
     );
-    assert.ok(highOpen.length > 3, `harus ada >3 pertanyaan tinggi (${highOpen.length})`);
+    assert.equal(highOpen.length, 3, "maksimal 3 pertanyaan tinggi aktif");
+    assert.ok(
+      current.questions.some((q) => q.status === "antrean"),
+      "sisanya harus di antrean",
+    );
     const env0 = buildEnvelope(current, deps);
     const displayedOpenHigh = env0.pertanyaan.filter(
       (q) => q.priority === "tinggi" && q.status === "terbuka",
@@ -702,7 +706,8 @@ test("answers toleran: id alias, field fallback, Tidak tahu skipped, bankTargets
     const openHigh = current.questions.filter(
       (q) => q.priority === "tinggi" && q.status === "terbuka",
     );
-    assert.ok(openHigh.length >= 4);
+    assert.equal(openHigh.length, 3);
+    assert.ok(current.questions.some((q) => q.priority === "tinggi" && q.status === "antrean"));
     const q0 = openHigh[0];
     const q1 = openHigh[1];
     current = await answerQuestions(
