@@ -1,9 +1,8 @@
-import { NextResponse } from "next/server";
-
 import {
   checkRateLimit,
   getAuthContext,
   jsonError,
+  jsonNoStore,
   safeDecodeParam,
 } from "@/lib/api/http";
 import { IASC_LINK } from "@/lib/orchestrator/documents";
@@ -28,20 +27,17 @@ export async function GET(
     const ringkasan = Array.isArray(doc.ringkasanTigaPoin)
       ? doc.ringkasanTigaPoin
       : ["Ringkasan belum tersedia.", "Ringkasan belum tersedia.", "Ringkasan belum tersedia."];
-    return NextResponse.json(
-      {
-        dokumenId: doc.id,
-        docId: doc.id,
-        docType: doc.docType,
-        judul: doc.judul,
-        ringkasanTigaPoin: ringkasan.slice(0, 3),
-        teksWhatsapp: doc.teksWhatsapp ?? "",
-        ...(doc.docType === "form_iasc"
-          ? { deepLinkIasc: doc.deepLinkIasc ?? IASC_LINK }
-          : {}),
-      },
-      { status: 200 },
-    );
+    return jsonNoStore({
+      dokumenId: doc.id,
+      docId: doc.id,
+      docType: doc.docType,
+      judul: doc.judul,
+      ringkasanTigaPoin: ringkasan.slice(0, 3),
+      teksWhatsapp: doc.teksWhatsapp ?? "",
+      ...(doc.docType === "form_iasc"
+        ? { deepLinkIasc: doc.deepLinkIasc ?? IASC_LINK }
+        : {}),
+    });
   } catch (err) {
     return jsonError(err);
   }

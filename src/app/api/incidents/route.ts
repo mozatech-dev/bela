@@ -1,13 +1,14 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import {
   checkRateLimit,
   createSessionToken,
+  assertAllowedOrigin,
   getDeps,
   getSessionTokenFromRequest,
   hashSessionToken,
   jsonError,
+  jsonNoStore,
   readJson,
   setSessionCookie,
 } from "@/lib/api/http";
@@ -58,15 +59,14 @@ export async function POST(request: Request) {
     const token = existingToken ?? createSessionToken();
     const sessionHash = hashSessionToken(token);
     const deps = getDeps();
+    assertAllowedOrigin(request, deps.config);
     const record = await createIncident(deps, {
       consent: true,
       sessionHash,
       victim: parsed.data.victim,
       modus: parsed.data.modus,
     });
-    const response = NextResponse.json(buildEnvelope(record, deps), {
-      status: 201,
-    });
+    const response = jsonNoStore(buildEnvelope(record, deps), 201);
     setSessionCookie(response, token);
     return response;
   } catch (err) {

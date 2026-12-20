@@ -105,7 +105,6 @@ export interface DokumenUI {
   status: "belum_ada" | "draft" | "siap" | "usang" | "final";
   watermark: "DRAFT" | "FINAL";
   version: number;
-  storageKey: string | null;
   pratinjauUrl: string | null;
   pdfFinalUrl: string | null;
   pageCount: number | null;
@@ -496,7 +495,6 @@ export function buildDokumen(
         status,
         watermark: "FINAL",
         version: d.version,
-        storageKey: d.storageKey,
         pratinjauUrl: `/api/incidents/${record.id}/documents/${
           draft?.id ?? d.id
         }/download?version=draft`,
@@ -534,7 +532,6 @@ export function buildDokumen(
       status: current ? "siap" : "usang",
       watermark: "DRAFT",
       version: d.version,
-      storageKey: d.storageKey,
       pratinjauUrl: `/api/incidents/${record.id}/documents/${d.id}/download?version=draft`,
       pdfFinalUrl: null,
       pageCount: d.pageCount,

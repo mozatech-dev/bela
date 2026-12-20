@@ -39,6 +39,8 @@ export interface BelaConfig {
   webriskApiKey: string | null;
   /** Path/URL RDAP opsional; kosong = pakai rdap.org. */
   rdapBaseUrl: string | null;
+  /** Origin publik aplikasi (APP_BASE_URL) untuk validasi Origin/Referer. */
+  appBaseUrl: string | null;
   smtp: SmtpConfig;
   /** Jalur uji kegagalan sandbox: BELA_SMTP_FORCE_FAIL=1. */
   smtpForceFail: boolean;
@@ -97,6 +99,7 @@ export function getConfig(
     mailFrom: nonEmpty(env.MAIL_FROM) ?? "bela-demo@bela.example.invalid",
     webriskApiKey: nonEmpty(env.WEBRISK_API_KEY),
     rdapBaseUrl: nonEmpty(env.RDAP_URL),
+    appBaseUrl: nonEmpty(env.APP_BASE_URL),
     smtp: {
       host: smtpHost,
       port,

@@ -413,7 +413,9 @@ test("edit after approval revokes approval, rerenders DRAFT, re-approve & delive
     assert.ok(eventTypes.includes("fact.corrected"));
     assert.ok(eventTypes.includes("approval.revoked"));
     for (const d of env.dokumen) {
-      const bytes = await storage.get(d.storageKey!);
+      const stored = edited.documents.find((x) => x.id === d.id);
+      assert.ok(stored);
+      const bytes = await storage.get(stored.storageKey);
       assert.ok(bytes);
       assert.equal(createHash("sha256").update(bytes).digest("hex"), d.sha256);
     }

@@ -52,11 +52,15 @@ import { DomainError } from "./errors";
 import {
   applyAnswerToField,
   applyUserValueDetailed,
+  isRefusalAnswer,
+  normalizeUserScalarValue,
   parseFieldPath,
   readFieldForPath,
   syncQuestions,
 } from "./field-edit";
 import { purgeExpiredRecords } from "./retention";
+import { redactForAudit, safeFieldSummary } from "../security/redact";
+import { assertUploadMimeMatches } from "../security/upload";
 
 export interface ServiceDeps {
   repo: BelaRepository;
@@ -71,6 +75,7 @@ export interface SessionRef {
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 const MAX_NON_KTP_EVIDENCE = 20;
+const MAX_TOTAL_EVIDENCE = 20;
 const ALLOWED_MIME_TYPES = new Set([
   "image/png",
   "image/jpeg",
@@ -215,20 +220,7 @@ function sanitizeFileName(value: string): string {
 }
 
 function auditValueSummary(path: string, value: unknown): string {
-  if (value === null || value === undefined) return "null";
-  if (/accountNumber/i.test(path) && (typeof value === "string" || typeof value === "number")) {
-    const digits = String(value).replace(/\D+/g, "");
-    if (digits.length > 6) {
-      return `${digits.slice(0, 4)}••••${digits.slice(-3)}`;
-    }
-  }
-  const text =
-    typeof value === "string"
-      ? value
-      : typeof value === "number" || typeof value === "boolean"
-        ? String(value)
-        : JSON.stringify(value);
-  return text.length > 120 ? `${text.slice(0, 117)}...` : text;
+  return safeFieldSummary(path, value);
 }
 
 function buildVisionInput(ev: EvidenceRecord, now: Date): VisionExtractInput {
@@ -336,6 +328,8 @@ function replaceRecordInPlace(
 async function withIncidentMutation<T>(
   deps: ServiceDeps,
   record: IncidentRecord,
+  action: string,
+  actorRef: string | null,
   fn: (fresh: IncidentRecord) => Promise<T>,
 ): Promise<T> {
   return deps.repo.withIncidentLock(record.id, async () => {
@@ -354,6 +348,34 @@ async function withIncidentMutation<T>(
     }
     try {
       return await fn(fresh);
+    } catch (err) {
+      // L04-05: transisi/aksi yang ditolak dicatat di audit (tanpa PII)
+      // sebelum error diteruskan ke pemanggil.
+      if (err instanceof DomainError && err.code !== "SMTP_FAILED") {
+        try {
+          audit(
+            fresh,
+            {
+              actorType: actorRef ? "human" : "system",
+              actorRef: actorRef ?? null,
+              eventType: `${action}.denied`,
+              payload: {
+                action,
+                errorCode: err.code,
+                httpStatus: err.httpStatus,
+                ...(err.details
+                  ? { details: redactForAudit(err.details) }
+                  : {}),
+              },
+            },
+            deps,
+          );
+          await deps.repo.saveIncident(fresh);
+        } catch {
+          // Kegagalan mencatat penolakan tidak boleh menutupi error asli.
+        }
+      }
+      throw err;
     } finally {
       replaceRecordInPlace(record, fresh);
     }
@@ -432,17 +454,29 @@ export async function createIncident(
   const now = deps.now();
   const createdAt = now.toISOString();
   const expiresAt = new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString();
+  const rawVictimName = sanitizeString(input.victim?.name);
+  const rawVictimPhone = sanitizeString(input.victim?.phone);
+  const rawVictimEmail = sanitizeString(input.victim?.email);
   const victim = {
-    name: sanitizeString(input.victim?.name),
-    phone: sanitizeString(input.victim?.phone),
-    email: sanitizeString(input.victim?.email),
+    name: rawVictimName
+      ? (normalizeUserScalarValue("victim.name", rawVictimName) as string)
+      : null,
+    phone: rawVictimPhone
+      ? (normalizeUserScalarValue("victim.phone", rawVictimPhone) as string)
+      : null,
+    email: rawVictimEmail
+      ? (normalizeUserScalarValue("victim.email", rawVictimEmail) as string)
+      : null,
   };
   const victimInput = {
     ...(victim.name ? { name: victim.name } : {}),
     ...(victim.phone ? { phone: victim.phone } : {}),
     ...(victim.email ? { email: victim.email } : {}),
   };
-  const modus = sanitizeString(input.modus);
+  const rawModus = sanitizeString(input.modus, 300);
+  const modus = rawModus
+    ? (normalizeUserScalarValue("incident.modus", rawModus) as string)
+    : null;
 
   const built = await buildReportDraft({
     caseId: id,
@@ -555,6 +589,8 @@ async function addEvidenceLocked(
       `Tipe berkas tidak didukung: "${input.mimeType || "-"}".`,
     );
   }
+  // L04-07: jangan percaya MIME klien; cocokkan magic bytes/isi berkas.
+  assertUploadMimeMatches(mime, buf);
   const ALLOWED_KINDS: EvidenceKindDomain[] = [
     "screenshot_chat",
     "bukti_transfer",
@@ -579,14 +615,6 @@ async function addEvidenceLocked(
   } else {
     kind = "tautan";
   }
-  const nonKtpCount = record.evidences.filter((e) => e.kind !== "ktp").length;
-  if (kind !== "ktp" && nonKtpCount >= MAX_NON_KTP_EVIDENCE) {
-    throw new DomainError(
-      "UPLOAD_LIMIT_REACHED",
-      `Batas maksimal ${MAX_NON_KTP_EVIDENCE} bukti (non-KTP) tercapai.`,
-    );
-  }
-
   const sha256 = sha256Hex(buf);
   const duplicate = record.evidences.find((e) => e.sha256 === sha256);
   if (duplicate) {
@@ -594,6 +622,21 @@ async function addEvidenceLocked(
     return record;
   }
   delete record.meta.lastUploadDuplicate;
+
+  // Batas total mencakup KTP juga (mencegah bypass disk/memori lewat kind=ktp).
+  if (record.evidences.length >= MAX_TOTAL_EVIDENCE) {
+    throw new DomainError(
+      "UPLOAD_LIMIT_REACHED",
+      `Batas maksimal ${MAX_TOTAL_EVIDENCE} bukti per insiden tercapai.`,
+    );
+  }
+  const nonKtpCount = record.evidences.filter((e) => e.kind !== "ktp").length;
+  if (kind !== "ktp" && nonKtpCount >= MAX_NON_KTP_EVIDENCE) {
+    throw new DomainError(
+      "UPLOAD_LIMIT_REACHED",
+      `Batas maksimal ${MAX_NON_KTP_EVIDENCE} bukti (non-KTP) tercapai.`,
+    );
+  }
 
   let nextNum = 1;
   for (const ev of record.evidences) {
@@ -607,7 +650,10 @@ async function addEvidenceLocked(
   }
   const fileName = sanitizeFileName(input.fileName || "bukti");
   const storageKey = `incidents/${record.id}/evidence/${evidenceId}`;
-  await deps.storage.put(storageKey, buf, mime);
+  // SEC-06: byte mentah KTP tidak disimpan; hanya metadata/hash + preview blur.
+  if (kind !== "ktp") {
+    await deps.storage.put(storageKey, buf, mime);
+  }
   const nowIso = deps.now().toISOString();
   const ev: EvidenceRecord = {
     id: evidenceId,
@@ -1374,8 +1420,7 @@ async function answerQuestionsLocked(
       value === null ||
       value === undefined ||
       (typeof value === "string" &&
-        (normalizedText === "" ||
-          /^(tidak tahu|tidak yakin)$/i.test(normalizedText)));
+        (normalizedText === "" || isRefusalAnswer(normalizedText)));
 
     if (isSkip) {
       question.status = "dilewati";
@@ -1541,7 +1586,6 @@ async function editFactLocked(
         path,
         oldValueSummary: oldSummary,
         newValueSummary: auditValueSummary(path, newValue),
-        newValue,
         verification: applied.verification,
       },
     },
@@ -2337,7 +2381,7 @@ export async function addEvidence(
   record: IncidentRecord,
   input: AddEvidenceInput,
 ): Promise<IncidentRecord> {
-  return withIncidentMutation(deps, record, (fresh) =>
+  return withIncidentMutation(deps, record, "evidence.upload", null, (fresh) =>
     addEvidenceLocked(deps, fresh, input),
   );
 }
@@ -2346,7 +2390,7 @@ export async function runAgent(
   deps: ServiceDeps,
   record: IncidentRecord,
 ): Promise<IncidentRecord> {
-  return withIncidentMutation(deps, record, (fresh) =>
+  return withIncidentMutation(deps, record, "run", null, (fresh) =>
     runAgentLocked(deps, fresh),
   );
 }
@@ -2357,8 +2401,12 @@ export async function answerQuestions(
   answers: IncomingAnswer[],
   opts: SessionRef = {},
 ): Promise<IncidentRecord> {
-  return withIncidentMutation(deps, record, (fresh) =>
-    answerQuestionsLocked(deps, fresh, answers, opts),
+  return withIncidentMutation(
+    deps,
+    record,
+    "answers.submit",
+    opts.sessionRef ?? null,
+    (fresh) => answerQuestionsLocked(deps, fresh, answers, opts),
   );
 }
 
@@ -2369,8 +2417,12 @@ export async function editFact(
   input: EditFactInput,
   opts: SessionRef = {},
 ): Promise<IncidentRecord> {
-  return withIncidentMutation(deps, record, (fresh) =>
-    editFactLocked(deps, fresh, pathOrFactId, input, opts),
+  return withIncidentMutation(
+    deps,
+    record,
+    "fact.edit",
+    opts.sessionRef ?? null,
+    (fresh) => editFactLocked(deps, fresh, pathOrFactId, input, opts),
   );
 }
 
@@ -2379,7 +2431,7 @@ export async function renderDrafts(
   record: IncidentRecord,
   opts: { docTypes?: string[] } = {},
 ): Promise<IncidentRecord> {
-  return withIncidentMutation(deps, record, (fresh) =>
+  return withIncidentMutation(deps, record, "documents.render", null, (fresh) =>
     renderDraftsLocked(deps, fresh, opts),
   );
 }
@@ -2392,8 +2444,12 @@ export async function approve(
   } = {},
   opts: SessionRef = {},
 ): Promise<IncidentRecord> {
-  return withIncidentMutation(deps, record, (fresh) =>
-    approveLocked(deps, fresh, input, opts),
+  return withIncidentMutation(
+    deps,
+    record,
+    "approve",
+    opts.sessionRef ?? null,
+    (fresh) => approveLocked(deps, fresh, input, opts),
   );
 }
 
@@ -2403,8 +2459,12 @@ export async function revoke(
   input: { reason?: string } = {},
   opts: SessionRef = {},
 ): Promise<IncidentRecord> {
-  return withIncidentMutation(deps, record, (fresh) =>
-    revokeLocked(deps, fresh, input, opts),
+  return withIncidentMutation(
+    deps,
+    record,
+    "revoke",
+    opts.sessionRef ?? null,
+    (fresh) => revokeLocked(deps, fresh, input, opts),
   );
 }
 
@@ -2414,8 +2474,12 @@ export async function deliver(
   input: DeliverInput = {},
   opts: SessionRef = {},
 ): Promise<IncidentRecord> {
-  return withIncidentMutation(deps, record, (fresh) =>
-    deliverLocked(deps, fresh, input, opts),
+  return withIncidentMutation(
+    deps,
+    record,
+    "deliver",
+    opts.sessionRef ?? null,
+    (fresh) => deliverLocked(deps, fresh, input, opts),
   );
 }
 
@@ -2424,8 +2488,12 @@ export async function deleteEvidence(
   record: IncidentRecord,
   evidenceId: string,
 ): Promise<IncidentRecord> {
-  return withIncidentMutation(deps, record, (fresh) =>
-    deleteEvidenceLocked(deps, fresh, evidenceId),
+  return withIncidentMutation(
+    deps,
+    record,
+    "evidence.delete",
+    null,
+    (fresh) => deleteEvidenceLocked(deps, fresh, evidenceId),
   );
 }
 

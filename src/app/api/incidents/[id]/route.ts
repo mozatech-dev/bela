@@ -1,9 +1,9 @@
-import { NextResponse } from "next/server";
 
 import {
   checkRateLimit,
   getAuthContext,
   jsonError,
+  jsonNoStore,
 } from "@/lib/api/http";
 import { buildEnvelope, deleteIncident } from "@/lib/orchestrator/service";
 
@@ -18,7 +18,7 @@ export async function GET(
     checkRateLimit(request);
     const { id } = await params;
     const { deps, record } = await getAuthContext(request, id);
-    return NextResponse.json(buildEnvelope(record, deps), { status: 200 });
+    return jsonNoStore(buildEnvelope(record, deps), 200);
   } catch (err) {
     return jsonError(err);
   }
@@ -33,7 +33,7 @@ export async function DELETE(
     const { id } = await params;
     const { deps, record } = await getAuthContext(request, id);
     await deleteIncident(deps, record);
-    return NextResponse.json({ ok: true }, { status: 200 });
+    return jsonNoStore({ ok: true }, 200);
   } catch (err) {
     return jsonError(err);
   }

@@ -38,7 +38,12 @@ export async function GET(
         status: 200,
         headers: {
           "content-type": "image/svg+xml; charset=utf-8",
-          "cache-control": "no-store",
+          "cache-control": "no-store, private",
+          "pragma": "no-cache",
+          "vary": "Cookie",
+          "x-content-type-options": "nosniff",
+          "content-disposition": 'inline; filename="ktp-disamarkan.svg"',
+          "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
         },
       });
     }
@@ -50,7 +55,12 @@ export async function GET(
       status: 200,
       headers: {
         "content-type": evidence.mimeType || "application/octet-stream",
-        "cache-control": "no-store",
+        "cache-control": "no-store, private",
+        "pragma": "no-cache",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "content-disposition": `inline; filename="bukti-${evidence.id}"`,
+        "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
       },
     });
   } catch (err) {

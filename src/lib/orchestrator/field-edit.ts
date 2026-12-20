@@ -111,16 +111,269 @@ export function deepEqual(a: unknown, b: unknown): boolean {
   return false;
 }
 
-function normalizeBankTargetString(value: unknown, path: string): string | null {
-  if (value === null || value === undefined) return null;
+const MAX_LOSS_AMOUNT = 1_000_000_000_000_000; // 1 kuadriliun rupiah
+const MAX_TEXT_LENGTH = 100;
+const MAX_ACCOUNT_TARGETS = 10;
+const MARKUP_RE = /[<>]|javascript\s*:|data\s*:\s*text\/html|on\w+\s*=/i;
+const REFUSAL_PHRASES = new Set([
+  "tidak tahu",
+  "tidak tau",
+  "gak tahu",
+  "ga tahu",
+  "nggak tahu",
+  "enggak tahu",
+  "tidak yakin",
+  "gak yakin",
+  "ga yakin",
+  "tidak ada",
+  "gak ada",
+  "tidak punya",
+  "gak punya",
+  "lupa",
+  "tidak ingat",
+  "gak ingat",
+  "tidak bisa",
+  "tidak mau",
+  "skip",
+  "lewati",
+]);
+
+/** Normalisasi penolakan/panik ("tidak tahu.", "gak tahu", dll.) -> skip. */
+export function isRefusalAnswer(value: unknown): boolean {
+  if (typeof value !== "string") return false;
+  const normalized = value
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!normalized) return value.trim().length > 0;
+  if (REFUSAL_PHRASES.has(normalized)) return true;
+  // Varian dengan awalan sopan: "saya tidak tahu", "maaf gak tahu", dll.
+  for (const phrase of REFUSAL_PHRASES) {
+    if (normalized === phrase) return true;
+    if (
+      normalized.endsWith(` ${phrase}`) &&
+      /^(saya|aku|maaf|mohon|kurang|belum)\b/.test(normalized)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function assertNotRefusal(path: string, value: unknown): void {
+  if (isRefusalAnswer(value)) {
+    throw new DomainError(
+      "VALIDATION_ERROR",
+      `Jawaban penolakan ("tidak tahu"/sejenisnya) tidak dapat dijadikan fakta untuk ${path}; gunakan lewati atau isi nilai valid.`,
+    );
+  }
+}
+
+function assertSafeText(
+  path: string,
+  value: unknown,
+  opts: { max?: number; requireLetter?: boolean } = {},
+): string {
   if (typeof value !== "string") {
     throw new DomainError(
       "VALIDATION_ERROR",
-      `Nilai ${path} harus berupa string atau null.`,
+      `Nilai ${path} harus berupa teks.`,
     );
   }
+  const max = opts.max ?? MAX_TEXT_LENGTH;
   const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : null;
+  if (!trimmed) {
+    throw new DomainError(
+      "VALIDATION_ERROR",
+      `Nilai ${path} tidak boleh kosong.`,
+    );
+  }
+  if (trimmed.length > max) {
+    throw new DomainError(
+      "VALIDATION_ERROR",
+      `Nilai ${path} terlalu panjang (maksimal ${max} karakter).`,
+    );
+  }
+  if (/[\u0000-\u001f\u007f]/.test(trimmed)) {
+    throw new DomainError(
+      "VALIDATION_ERROR",
+      `Nilai ${path} mengandung karakter kontrol yang tidak valid.`,
+    );
+  }
+  if (MARKUP_RE.test(trimmed)) {
+    throw new DomainError(
+      "VALIDATION_ERROR",
+      `Nilai ${path} mengandung markup/HTML yang tidak diizinkan.`,
+    );
+  }
+  assertNotRefusal(path, trimmed);
+  if (opts.requireLetter && !/\p{L}/u.test(trimmed)) {
+    throw new DomainError(
+      "VALIDATION_ERROR",
+      `Nilai ${path} harus memuat huruf.`,
+    );
+  }
+  return trimmed;
+}
+
+function normalizePhoneValue(path: string, raw: unknown): string {
+  const text = assertNotRefusal(path, raw) ?? "";
+  void text;
+  if (typeof raw !== "string" && typeof raw !== "number") {
+    throw new DomainError("VALIDATION_ERROR", `Nilai ${path} harus berupa nomor telepon.`);
+  }
+  const trimmed = String(raw).trim();
+  if (!trimmed || trimmed.length > 30) {
+    throw new DomainError(
+      "VALIDATION_ERROR",
+      `Nomor telepon ${path} tidak valid (panjang wajar 8–15 digit).`,
+    );
+  }
+  if (!/^\+?[0-9()\s.-]+$/.test(trimmed)) {
+    throw new DomainError(
+      "VALIDATION_ERROR",
+      `Nomor telepon ${path} hanya boleh berisi angka, spasi, +, -, tanda kurung.`,
+    );
+  }
+  const digits = trimmed.replace(/\D+/g, "");
+  if (digits.length < 8 || digits.length > 15) {
+    throw new DomainError(
+      "VALIDATION_ERROR",
+      `Nomor telepon ${path} harus 8–15 digit.`,
+    );
+  }
+  if (!/^(?:0|62|8)/.test(digits)) {
+    throw new DomainError(
+      "VALIDATION_ERROR",
+      `Format nomor telepon ${path} tidak dikenali (awali 0, 62, atau 8).`,
+    );
+  }
+  return trimmed;
+}
+
+function normalizeEmailValue(path: string, raw: unknown): string {
+  if (typeof raw !== "string") {
+    throw new DomainError("VALIDATION_ERROR", `Nilai ${path} harus berupa email.`);
+  }
+  const trimmed = raw.trim();
+  if (trimmed.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed)) {
+    throw new DomainError(
+      "VALIDATION_ERROR",
+      `Format email ${path} tidak valid.`,
+    );
+  }
+  assertNotRefusal(path, trimmed);
+  return trimmed;
+}
+
+function normalizeDateValue(path: string, raw: unknown): string {
+  if (typeof raw !== "string") {
+    throw new DomainError("VALIDATION_ERROR", "Waktu kejadian harus string ISO-8601.");
+  }
+  const v = raw.trim();
+  const match = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?)?$/.exec(v);
+  if (!match || !ISO_DATE_OR_DATETIME_RE.test(v)) {
+    throw new DomainError(
+      "VALIDATION_ERROR",
+      `Waktu kejadian harus tanggal ISO-8601 (YYYY-MM-DD atau YYYY-MM-DDTHH:MM:SS+07:00); didapat "${raw}".`,
+    );
+  }
+  const year = Number.parseInt(match[1], 10);
+  const month = Number.parseInt(match[2], 10);
+  const day = Number.parseInt(match[3], 10);
+  const hour = match[4] ? Number.parseInt(match[4], 10) : 0;
+  const minute = match[5] ? Number.parseInt(match[5], 10) : 0;
+  const second = match[6] ? Number.parseInt(match[6], 10) : 0;
+  if (
+    year < 2000 ||
+    year > 2100 ||
+    month < 1 ||
+    month > 12 ||
+    day < 1 ||
+    day > 31 ||
+    hour > 23 ||
+    minute > 59 ||
+    second > 59
+  ) {
+    throw new DomainError(
+      "VALIDATION_ERROR",
+      `Waktu kejadian tidak valid: "${raw}".`,
+    );
+  }
+  const probe = new Date(Date.UTC(year, month - 1, day));
+  if (
+    probe.getUTCFullYear() !== year ||
+    probe.getUTCMonth() !== month - 1 ||
+    probe.getUTCDate() !== day
+  ) {
+    throw new DomainError(
+      "VALIDATION_ERROR",
+      `Tanggal kejadian tidak ada di kalender: "${raw}".`,
+    );
+  }
+  const parsed = Date.parse(v);
+  if (Number.isNaN(parsed)) {
+    throw new DomainError(
+      "VALIDATION_ERROR",
+      `Waktu kejadian tidak dapat diparse: "${raw}".`,
+    );
+  }
+  // Tanggal mustahil di masa depan (beri toleransi 1 hari untuk zona waktu).
+  if (parsed > Date.now() + 24 * 60 * 60 * 1000) {
+    throw new DomainError(
+      "VALIDATION_ERROR",
+      `Waktu kejadian tidak boleh di masa depan: "${raw}".`,
+    );
+  }
+  assertNotRefusal(path, v);
+  return v;
+}
+
+function normalizeBankField(
+  key: "bank" | "accountNumber" | "accountHolder",
+  value: unknown,
+  path: string,
+): string | null {
+  if (value === null || value === undefined) return null;
+  if (typeof value === "string" && value.trim() === "") return null;
+  if (key === "accountNumber") {
+    if (typeof value !== "string" && typeof value !== "number") {
+      throw new DomainError(
+        "VALIDATION_ERROR",
+        `Nilai ${path} harus berupa nomor rekening atau null.`,
+      );
+    }
+    const raw = String(value).trim();
+    if (!raw) return null;
+    assertNotRefusal(path, raw);
+    if (!/^[0-9\s-]+$/.test(raw)) {
+      throw new DomainError(
+        "VALIDATION_ERROR",
+        `Nomor rekening ${path} hanya boleh berisi angka.`,
+      );
+    }
+    const digits = raw.replace(/\D+/g, "");
+    if (digits.length < 6 || digits.length > 20) {
+      throw new DomainError(
+        "VALIDATION_ERROR",
+        `Nomor rekening ${path} harus 6–20 digit.`,
+      );
+    }
+    return digits;
+  }
+  if (key === "bank") {
+    return assertSafeText(path, String(value), { max: 80, requireLetter: true });
+  }
+  return assertSafeText(path, String(value), { max: MAX_TEXT_LENGTH, requireLetter: true });
+}
+
+/** Validasi/normalisasi nilai input pengguna untuk field skalar (dipakai juga createIncident). */
+export function normalizeUserScalarValue(
+  fieldPath: string,
+  rawValue: unknown,
+): unknown {
+  return normalizeScalarValue(fieldPath, rawValue);
 }
 
 export function normalizeBankTarget(
@@ -134,12 +387,14 @@ export function normalizeBankTarget(
     );
   }
   return {
-    bank: normalizeBankTargetString(raw.bank, `${path}.bank`),
-    accountNumber: normalizeBankTargetString(
+    bank: normalizeBankField("bank", raw.bank, `${path}.bank`),
+    accountNumber: normalizeBankField(
+      "accountNumber",
       raw.accountNumber,
       `${path}.accountNumber`,
     ),
-    accountHolder: normalizeBankTargetString(
+    accountHolder: normalizeBankField(
+      "accountHolder",
       raw.accountHolder,
       `${path}.accountHolder`,
     ),
@@ -147,20 +402,27 @@ export function normalizeBankTarget(
 }
 
 function parseLossAmount(value: unknown): number {
-  if (typeof value === "number") {
-    if (!Number.isFinite(value) || value < 0 || !Number.isInteger(value)) {
+  const validate = (n: number): number => {
+    if (
+      !Number.isFinite(n) ||
+      !Number.isInteger(n) ||
+      n <= 0 ||
+      n > MAX_LOSS_AMOUNT
+    ) {
       throw new DomainError(
         "VALIDATION_ERROR",
-        "Nominal kerugian harus integer rupiah >= 0.",
+        "Nominal kerugian harus integer rupiah > 0 dan dalam batas wajar.",
       );
     }
-    return value;
-  }
+    return n;
+  };
+  if (typeof value === "number") return validate(value);
   if (typeof value === "string") {
     const trimmed = value.trim();
     if (!trimmed) {
       throw new DomainError("VALIDATION_ERROR", "Nominal kerugian kosong.");
     }
+    assertNotRefusal("incident.lossAmount", trimmed);
     const plain = /^\d+$/.test(trimmed);
     const rupiah = /^(?:rp\.?\s*)?\d{1,3}(?:\.\d{3})+$/i.test(trimmed);
     if (!plain && !rupiah) {
@@ -170,11 +432,11 @@ function parseLossAmount(value: unknown): number {
       );
     }
     const digits = trimmed.replace(/[^0-9]/g, "");
-    const n = Number.parseInt(digits, 10);
-    if (!Number.isFinite(n) || n < 0) {
-      throw new DomainError("VALIDATION_ERROR", "Nominal kerugian tidak valid.");
+    if (digits.length > 16) {
+      throw new DomainError("VALIDATION_ERROR", "Nominal kerugian terlalu besar.");
     }
-    return n;
+    const n = Number.parseInt(digits, 10);
+    return validate(n);
   }
   throw new DomainError(
     "VALIDATION_ERROR",
@@ -222,36 +484,38 @@ function normalizeScalarValue(
     return v;
   }
   if (fieldPath === "incident.occurredAt") {
-    if (typeof rawValue !== "string") {
-      throw new DomainError("VALIDATION_ERROR", "Waktu kejadian harus string ISO-8601.");
-    }
-    const v = rawValue.trim();
-    if (!ISO_DATE_OR_DATETIME_RE.test(v) || Number.isNaN(Date.parse(v))) {
+    return normalizeDateValue(fieldPath, rawValue);
+  }
+  if (fieldPath === "victim.phone") {
+    return normalizePhoneValue(fieldPath, rawValue);
+  }
+  if (fieldPath === "victim.email") {
+    return normalizeEmailValue(fieldPath, rawValue);
+  }
+  if (fieldPath === "victim.name" || fieldPath === "counterparty.sellerName") {
+    if (typeof rawValue === "number") {
       throw new DomainError(
         "VALIDATION_ERROR",
-        `Waktu kejadian harus tanggal ISO-8601 (YYYY-MM-DD atau YYYY-MM-DDTHH:MM:SS+07:00); didapat "${rawValue}".`,
+        `Nilai ${fieldPath} harus berupa nama (teks), bukan angka.`,
       );
     }
-    return v;
+    return assertSafeText(fieldPath, rawValue, {
+      max: MAX_TEXT_LENGTH,
+      requireLetter: true,
+    });
   }
-  // String fields
-  if (typeof rawValue === "boolean" || typeof rawValue === "number") {
-    return String(rawValue);
+  if (fieldPath === "counterparty.platform") {
+    return assertSafeText(fieldPath, rawValue, { max: 80 });
   }
-  if (typeof rawValue !== "string") {
-    throw new DomainError(
-      "VALIDATION_ERROR",
-      `Nilai ${fieldPath} harus berupa teks.`,
-    );
+  if (fieldPath === "incident.referenceNumber") {
+    if (typeof rawValue === "number") return String(rawValue);
+    return assertSafeText(fieldPath, rawValue, { max: MAX_TEXT_LENGTH });
   }
-  const v = rawValue.trim();
-  if (!v) {
-    throw new DomainError(
-      "VALIDATION_ERROR",
-      `Nilai ${fieldPath} tidak boleh kosong.`,
-    );
+  if (fieldPath === "incident.modus") {
+    return assertSafeText(fieldPath, rawValue, { max: 120 });
   }
-  return v;
+  // String fields fallback
+  return assertSafeText(fieldPath, rawValue, { max: MAX_TEXT_LENGTH });
 }
 
 function normalizeBankTargetsValue(rawValue: unknown): BankTarget[] {
@@ -273,6 +537,12 @@ function normalizeBankTargetsValue(rawValue: unknown): BankTarget[] {
       "incident.bankTargets tidak boleh kosong; gunakan null untuk mengosongkan.",
     );
   }
+  if (arr.length > MAX_ACCOUNT_TARGETS) {
+    throw new DomainError(
+      "VALIDATION_ERROR",
+      `incident.bankTargets maksimal ${MAX_ACCOUNT_TARGETS} rekening.`,
+    );
+  }
   return arr.map((item, i) =>
     normalizeBankTarget(item, `incident.bankTargets[${i}]`),
   );
@@ -285,16 +555,8 @@ function normalizeForPath(path: ParsedPath, rawValue: unknown): unknown {
   if (path.kind === "bankTargets") {
     return normalizeBankTargetsValue(rawValue);
   }
-  const v = rawValue;
-  if (v === null || v === undefined) return null;
-  if (typeof v !== "string") {
-    throw new DomainError(
-      "VALIDATION_ERROR",
-      `Nilai ${path.path} harus berupa teks atau null.`,
-    );
-  }
-  const trimmed = v.trim();
-  return trimmed.length > 0 ? trimmed : null;
+  if (rawValue === null || rawValue === undefined) return null;
+  return normalizeBankField(path.key, rawValue, path.path);
 }
 
 function matchOption(

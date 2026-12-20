@@ -1,10 +1,10 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import {
   checkRateLimit,
   getAuthContext,
   jsonError,
+  jsonNoStore,
   readJson,
   safeDecodeParam,
 } from "@/lib/api/http";
@@ -62,7 +62,7 @@ export async function PATCH(
       },
       { sessionRef },
     );
-    return NextResponse.json(buildEnvelope(updated, deps), { status: 200 });
+    return jsonNoStore(buildEnvelope(updated, deps), 200);
   } catch (err) {
     return jsonError(err);
   }

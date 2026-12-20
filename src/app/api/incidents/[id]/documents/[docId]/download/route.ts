@@ -33,7 +33,10 @@ function servePdf(doc: DocumentRecord, bytes: Buffer, versionLabel: string): Res
     headers: {
       "content-type": "application/pdf",
       "content-disposition": `attachment; filename="bela-${doc.docType}-${versionLabel}.pdf"`,
-      "cache-control": "no-store",
+      "cache-control": "no-store, private",
+      "pragma": "no-cache",
+      "vary": "Cookie",
+      "x-content-type-options": "nosniff",
     },
   });
 }

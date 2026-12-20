@@ -1,9 +1,9 @@
-import { NextResponse } from "next/server";
 
 import {
   checkRateLimit,
   getAuthContext,
   jsonError,
+  jsonNoStore,
   readJson,
 } from "@/lib/api/http";
 import { buildEnvelope, runAgent } from "@/lib/orchestrator/service";
@@ -19,9 +19,9 @@ export async function POST(
     checkRateLimit(request);
     const { id } = await params;
     const { deps, record } = await getAuthContext(request, id);
-    await readJson(request).catch(() => ({}));
+    await readJson(request);
     const updated = await runAgent(deps, record);
-    return NextResponse.json(buildEnvelope(updated, deps), { status: 200 });
+    return jsonNoStore(buildEnvelope(updated, deps), 200);
   } catch (err) {
     return jsonError(err);
   }

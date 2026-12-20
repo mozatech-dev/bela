@@ -194,7 +194,6 @@ export interface DokumenUI {
   status: StatusDokumen;
   watermark: "DRAFT" | "FINAL";
   version: number;
-  storageKey: string | null;
   pratinjauUrl: string | null;
   pdfFinalUrl: string | null;
   pageCount: number | null;
