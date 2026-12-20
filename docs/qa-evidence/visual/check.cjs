@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports, @typescript-eslint/no-unused-vars */
 const { chromium } = require('/opt/data/.local/pw/node_modules/playwright');
 const fs = require('fs');
 const path = require('path');
