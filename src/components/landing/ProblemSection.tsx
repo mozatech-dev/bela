@@ -58,8 +58,10 @@ export default function ProblemSection() {
             </p>
 
             <p className="lp-fineprint">
-              Sumber: OJK (2026) untuk kerugian nasional; kenaikan 112% serta angka 80%, 3%,
-              12%, dan jendela emas mengacu pada memo keputusan tim BELA dan README.
+              Sumber: GASA State of Scams in Indonesia 2026 (rilis 17 Nov 2026; Bisnis.com,
+              Katadata, Liputan6) untuk Rp104,3 T, 112%, 3%, dan 12%; IASC/OJK via Kontan
+              (17 Nov 2026) untuk 80%; Satgas PASTI OJK via Kontan (17 Nov 2026) untuk 30–60
+              menit.
             </p>
           </div>
         </div>

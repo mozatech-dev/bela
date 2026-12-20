@@ -235,7 +235,7 @@ Total **11 blok** + header/footer. Anchor: `#masalah`, `#cara-kerja`, `#dua-gerb
 │ 6 langkah agen     │ 2 gerbang manusia │ 3 dokumen siap   │ target < 5 menit          │
 │ berurutan          │ yang mengikat     │ kirim            │ unggah → 3 dokumen siap   │
 ├─ 01 · MASALAH (5/7) ─────────────────────────────────────────────────────────────────┤
-│ MASALAH (eyebrow)      │  Rp104,3 T  kerugian nasional setahun, naik 112% (OJK, 2026)  │
+│ MASALAH (eyebrow)      │  Rp104,3 T  kerugian nasional setahun, naik 112% (GASA 2026)  │
 │ Uang berpindah dalam   │  ─────────────────────────────────────────────────────────── │
 │ 30–60 menit. Laporan   │  80% lapor >12 jam · 3% lapor ke otoritas · 12% uang kembali │
 │ baru datang setelah    │  ─────────────────────────────────────────────────────────── │
@@ -524,17 +524,28 @@ Saran metadata: `/landing` boleh diindeks (`robots: index`) setelah disetujui ow
 
 ---
 
-## 14. Asumsi & hal yang perlu dikonfirmasi
+## 14. Keputusan yang sudah diambil & string final untuk Landing Engineer
 
-1. **Atribusi angka masalah — DIPUTUSKAN.** README §2 & PROPOSAL §2: `Rp104,3 T` → `(OJK, 2026)`; kenaikan `112%` serta `80%`, `3%`, `12%`, `12 jam`, dan `30–60 menit` bukan angka yang bersumber langsung dari IASC/OJK di dokumen repo, jadi ditulis `(memo keputusan tim, 2026)` dengan footnote yang menyebut sumber utama kerugian OJK (2026). Jangan memakai `(IASC/OJK, 2026)` di landing sampai ada dokumen sumber resmi. Nama bank hanya sebagai data sintetis termask (mis. `BCA 8830••••429`) tanpa logo/klaim afiliasi.
-2. **Timer `03:12` di demo hero** adalah contoh tampilan (sama dengan yang dipakai di UX-FLOW/poster/hasil QA) dan diberi label "contoh"; bukan klaim waktu nyata. Total `04:05` juga contoh. Bila owner tidak ingin angka contoh, ganti dengan `03:12` saja tanpa baris total.
-3. **`< 5 menit` adalah target produk**, bukan rata-rata terukur; phraskan selalu "target < 5 menit dari unggah ke tiga dokumen siap".
-4. **Nama file aset & route `/landing`** bergantung pada setup Landing Engineer (Next.js App Router); CONCEPT mengusulkan nama, bukan mengunci.
-5. **Static serving PDF/video:** repo GitHub belum publik per 20 Des 2026; landing harus menyajikan video & PDF dari `public/landing/`.
-6. **Capture final** sudah diambil dan tersedia di `public/landing/assets/` (01-mulai, 02-langkah, 03-review*, 04-review-ponsel-atas, 05-terkirim) plus `og-cover.png`; `docs/assets/*` tetap sebagai sumber mentah. Protokol & pemetaan ada di §12.2.
-7. **Yang tidak diubah:** kode aplikasi ruang insiden, `docs/DESIGN.md` (usulan ikon dicatat untuk PR Frontend), poster, QR/URL deployment. Halaman ini hanya file dokumen di `docs/landing/` sampai Vibe coder menyetujui.
-8. **Dokumen yang tidak ada:** `docs/landing/` belum ada (dibuat oleh dokumen ini). Tidak ada dokumen sumber tentang landing sebelumnya; arah ini orisinal.
-9. **Logo BELA:** Arah B (monogram `B.` Berkas + wordmark `BELA.` + titik akhir teal) disetujui sebagai pengembangan "Meja Periksa"; konstruksi & verifikasi di `brand/LOGO-CONCEPT.md`, aset final di `public/landing/brand/`. Pemilik aset: BELA Brand Designer; Landing Engineer sudah mengintegrasikan tanpa mengubah bentuk, dan favicon dipasang lewat `metadata.icons` (`icon.svg` sementara sudah dihapus).
+> Status per 21 Des 2026 (tindak lanjut audit juri/red-team: J-05, J-12/LEAD-02, L3-13). Semua butir di bawah sudah **DIPUTUSKAN**; asumsi lama yang bertentangan dihapus.
+
+1. **Sumber angka masalah — DIPUTUSKAN (J-05).** Atribusi mengikuti memo keputusan tim hlm. 1, 3, 8 dan sumber primer di bawah; bukan "OJK untuk kerugian nasional" dan bukan "memo keputusan tim" sebagai label sumber angka.
+   - `Rp104,3 T` per tahun + kenaikan `112%` dari 2025 → **GASA, *State of Scams in Indonesia 2026*** (rilis 17 Nov 2026; diberitakan Bisnis.com 22 Nov 2026, Katadata Des 2026, Liputan6 17 Nov 2026). Label inline: `(GASA 2026)`.
+   - `80%` korban baru melapor ke IASC setelah 12 jam → **IASC/OJK via Kontan, 17 Nov 2026**. Label inline: `(IASC/OJK via Kontan, 17 Nov 2026)`.
+   - `3%` korban yang melapor ke otoritas → **GASA 2026** (memo hlm. 3: "3% korban lapor ke otoritas"; redaksi lama "pelapor yang akhirnya melapor" diperbaiki). Label inline: `(GASA 2026)`.
+   - `12%` pelapor yang akhirnya menerima uang kembali → **GASA 2026** (memo hlm. 3: "hanya 12% dari pelapor dapat uang kembali"). Label inline: `(GASA 2026)`.
+   - `30–60 menit` jendela emas → **Kepala Sekretariat Satgas PASTI OJK, kutipan dalam Kontan, 17 Nov 2026** ("Penipuan itu setengah jam, satu jam sudah ke mana-mana."). Label inline: `(Satgas PASTI OJK via Kontan, 17 Nov 2026)`.
+   - `135 ribu laporan / Rp1,39 T` (rata-rata Rp10,27 juta) → **IASC per 31 Okt 2026 via Radar Banyumas, 14 Des 2026**; hanya bila angka ini ditampilkan (saat ini tidak dipakai di landing).
+   - **Footnote final halaman (ganti teks lama di `ProblemSection.tsx`):** `Sumber: GASA State of Scams in Indonesia 2026 (rilis 17 Nov 2026; Bisnis.com, Katadata, Liputan6) untuk Rp104,3 T, 112%, 3%, dan 12%; IASC/OJK via Kontan (17 Nov 2026) untuk 80%; Satgas PASTI OJK via Kontan (17 Nov 2026) untuk 30–60 menit.`
+   - Daftar sumber primer lengkap ada di COPY §3; jangan memakai atribusi OJK untuk `Rp104,3 T`/`112%` atau label "memo keputusan tim" sebagai sumber angka. Nama bank tetap hanya data sintetis termask (`BCA 8830••••429`) tanpa logo/klaim afiliasi.
+2. **Klaim QA 10/10 — DIPUTUSKAN (J-12/LEAD-02).** Landing tidak boleh menyiratkan 10 putaran penuh T01–T10 sudah dijalankan. Ganti catatan QA di `ProductTour.tsx` menjadi: `Catatan QA, 20 Des 2026: 10/10 kriteria cakupan T01–T10 terverifikasi lewat smoke/API/UI di URL publik; 10 putaran penuh dijadwalkan sebelum 4 Jan 2027. 0 dokumen keluar tanpa Setujui.` `0 dokumen keluar tanpa Setujui` tetap dipakai (lulus QA 20 Des 2026).
+3. **FAQ AI — DIPUTUSKAN (L3-13).** Jawaban final FAQ 6 (ganti `FAQS[5].answer` di `src/lib/landing/content.ts`; JSON-LD FAQ ikut otomatis): `Ya. Tapi jujur soal batasnya: di demo publik, screenshot dan dokumen dibaca dari transkrip sintetis (mode mock_vision), bukan model vision live. Adapter model vision sudah ada, tetapi belum diuji ke layanan produksi. Nominal, nomor rekening, dan tanggal diurai ulang oleh parser deterministik, dan setiap field tetap menampilkan sumber serta tingkat keyakinan untuk Anda periksa. Jangan unggah bukti asli ke demo.`
+4. **Timer & keyakinan adalah contoh tampilan.** `03:12` dan total `04:05` di GateDemo serta `Keyakinan 92% (Sedang)` di crop Gerbang 1 adalah contoh berlabel/sintetis, bukan statistik produk atau klaim waktu nyata.
+5. **`< 5 menit` adalah target produk**, bukan rata-rata terukur; selalu tulis "target < 5 menit dari unggah ke tiga dokumen siap".
+6. **Route & aset — FINAL.** Landing di `/landing` (tidak dipromosikan ke `/`), CTA utama ke `/`, aset final di `public/landing/` (lihat §9 & §12); komponen final dipetakan di §9.
+7. **Static serving PDF/video.** Repo GitHub belum publik per 20 Des 2026; video & PDF disajikan dari `public/landing/`.
+8. **Capture final.** Aset final di `public/landing/assets/` (01-mulai, 02-langkah, 03-review*, 04-review-ponsel-atas, 05-terkirim) dan `public/landing/og-cover.png`; `docs/assets/*` tetap sebagai sumber mentah. Protokol & pemetaan di §12.2.
+9. **Logo BELA.** Arah B (monogram `B.` Berkas + wordmark `BELA.` + titik akhir teal) disetujui; konstruksi & verifikasi di `brand/LOGO-CONCEPT.md`; aset final di `public/landing/brand/`; favicon dipasang lewat `metadata.icons` (`icon.svg` sementara sudah dihapus).
+10. **Daftar perubahan untuk Landing Engineer (J-05, J-12/LEAD-02, L3-13).** Art Director hanya mengubah `docs/landing/COPY.md` dan `docs/landing/CONCEPT.md`; Landing Engineer menerapkan string final di kode: (a) `src/lib/landing/content.ts` `STATS[0..4]` — text/source sesuai butir 1 (termasuk `korban yang melapor ke otoritas.` untuk 3%); (b) `src/lib/landing/content.ts` `FAQS[5].answer` — string butir 3; (c) `src/components/landing/ProblemSection.tsx` footnote — string butir 1; (d) `src/components/landing/ProductTour.tsx` catatan QA — string butir 2. Tabel lengkap lama → baru ada di COPY §19. Setelah itu jalankan build/QA dan grep atribusi OJK pada statistik, klaim 10/10 tanpa kaveat, serta `model vision` tanpa kaveat demo untuk memastikan tidak ada sisa klaim lama.
 
 ---
 
