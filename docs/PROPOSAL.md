@@ -1,8 +1,8 @@
 # BELA — Proposal Teknis
 
 **Tech League 2026 · Software Development**
-**Tim:** [Nama Tim] · **Anggota:** [Nama 1 / NIM 1], [Nama 2 / NIM 2], [Nama 3 / NIM 3], [Nama 4 / NIM 4]
-**Tanggal:** [tanggal final] · **Tenggat:** 6 Januari 2027, 23:59 WIB
+**Tim:** Tim BELA · Tech League 2026 · **Anggota:** [Nama 1 / NIM 1], [Nama 2 / NIM 2], [Nama 3 / NIM 3], [Nama 4 / NIM 4]
+**Deployment publik:** https://web-production-25e004d4.up.railway.app (tanpa login) · **Tanggal:** 20 Desember 2026 · **Tenggat:** 6 Januari 2027, 23:59 WIB
 **Semua data, nama, nomor rekening, dan transaksi dalam dokumen ini adalah sintetis untuk demo.**
 
 > **Target panjang:** 9–10 halaman A4 (batas resmi maks. 10 halaman termasuk lampiran).
@@ -16,7 +16,7 @@
 
 Tagline produk: **Satu ruang insiden. Enam langkah agen. Satu tombol manusia.**
 
-BELA tidak menjanjikan hasil dan tidak menggantikan proses resmi. BELA **mempercepat dan melengkapi laporan**: berkas disiapkan siap kirim, user yang mengirim, dan semua keluaran adalah **draft untuk diperiksa sebelum lapor**. Target utama: waktu dari unggah bukti sampai tiga dokumen siap **di bawah 5 menit**, dari rata-rata korban yang baru melapor setelah **12 jam**.
+BELA tidak menjanjikan hasil dan tidak menggantikan proses resmi. BELA **mempercepat dan melengkapi laporan**: berkas disiapkan siap kirim, user yang mengirim, dan semua keluaran adalah **draft untuk diperiksa sebelum lapor**. Target utama: waktu dari unggah bukti sampai tiga dokumen siap **di bawah 5 menit**, dari rata-rata korban yang baru melapor setelah **12 jam**. Deployment publik tanpa login sudah berjalan di `https://web-production-25e004d4.up.railway.app` dan telah lulus **10/10 kriteria penerimaan G2** pada 20 Des 2026 (smoke standard 15/15, askback 15/15, timer server 2,1–4,4 detik).
 
 ---
 
@@ -132,7 +132,7 @@ audit append-only, approval)   (bukti, PDF draf/final)
 - **Privasi sejak awal**: consent eksplisit, minimisasi data, KTP diblur di layar review dan tidak dilampirkan otomatis, auto-hapus 24 jam, tombol hapus seketika, tanpa PII di URL/log.
 - **CI & kualitas**: lint, typecheck, test, build di GitHub Actions; unit test state machine dan kontrak; smoke API end-to-end untuk G2.
 
-**Stack ringkas:** Next.js (App Router) + TypeScript · Postgres (skema migrasi SQL) · object storage privat (adapter lokal/S3-compatible) · render PDF tanpa browser headless · deployment publik tanpa login di **Railway** dengan healthcheck `/api/health` (target hidup sampai 19 Jan 2027).
+**Stack ringkas:** Next.js (App Router) + TypeScript · Postgres (skema migrasi SQL) · object storage privat (adapter lokal/S3-compatible) · render PDF tanpa browser headless · deployment publik tanpa login di **Railway** dengan healthcheck `/api/health` — **live di https://web-production-25e004d4.up.railway.app** (sejak 20 Des 2026; target hidup sampai 19 Jan 2027).
 
 ---
 
@@ -159,18 +159,20 @@ audit append-only, approval)   (bukti, PDF draf/final)
 - **10/10 latihan alur inti lulus** di deployment publik tanpa login.
 - Deployment publik tanpa login hidup sampai **19 Jan 2027**.
 
-**Rencana evaluasi yang dijalankan tim:**
+**Hasil evaluasi dan pengujian (terukur di URL publik, 20 Des 2026):**
 
-| Evaluasi | Cakupan | Kriteria lulus |
+| Evaluasi | Hasil nyata | Bukti / catatan |
 |---|---|---|
-| 10 latihan alur inti (T01–T10) | Consent, unggah, ekstraksi, kronologi, 3 tool pemeriksaan, jalur, 3 dokumen, Gerbang 1, Gerbang 2, kirim + waktu | Semua langkah lulus dengan bukti log/tangkapan layar; 10 putaran penuh pada G4 |
-| 3 skenario fixture sintetis (F1–F3) | Kasus standar, bukti kurang, multi-bukti/duplikat & dua rekening | Tidak ada fakta karangan; dokumen konsisten; duplikat tidak menggandakan |
-| Kasus tepi (E01–E12) | Bukti kurang, tool error, file tidak didukung, duplikat, percobaan kirim sebelum Setujui, klik ganda, SMTP gagal, refresh, audit klaim, layar ponsel | Error state jujur; guard menolak dengan benar; 0 kebocoran dokumen |
-| 10 kasus uji ekstraksi | Kontrak `ReportDraft` v1.0, parser deterministik, konflik, confidence | Akurasi field wajib, tidak ada nilai karangan, confidence sesuai aturan |
-| **Hasil evaluasi ekstraksi (teruji, mock vision)** | **10/10 kasus lulus ekspektasi; `validateReportDraft` 10/10 `ok`; 123 pemeriksaan field: 107 benar, 0 salah, 16 kosong sesuai ekspektasi, 0 terlewat; 9 field wajib: 75 benar, 0 salah, 15 kosong sesuai; 3/3 anti-jebakan lolos; 18 pertanyaan ask-back prioritas tinggi; 1 konflik tidak dipilih otomatis; fallback OCR ≤0,70; 1 bukti tidak terbaca ditandai jujur** | Semua ekspektasi kasus terpenuhi tanpa field salah/terlewat. **Catatan jujur:** seluruh data sintetis dan 10 fixture memakai transkrip `mock_vision` (bukan OCR/LLM asli); provider live belum diuji ke layanan produksi. Ini uji regresi kontrak/parser/fallback, **bukan klaim akurasi lapangan** |
-| Audit internal | Klaim terlarang, data sintetis, secret, KTP blur, mapping status UI | Lulus checklist rubrik & klaim |
+| **G2 publik (SPEC §14)** | **10/10 kriteria LULUS** di `https://web-production-25e004d4.up.railway.app` tanpa login; smoke standard **15/15**, askback **15/15**; skenario F1/F2/F3 + KTP + E03 **6/6** | `docs/G2-ACCEPTANCE.md`, `docs/QA-STATUS.md` §Putaran publik |
+| **Waktu unggah → 3 dokumen siap** | Timer server **2.149 ms** (standard) dan **4.355 ms** (askback); durasi klien 3,9–6,0 detik; F1 722 ms — **< 5 menit** | Timer server; laporan `/tmp/bela-qa-evidence/public/` |
+| 10 latihan alur inti (T01–T10) | **LULUS 10/10** di URL publik via smoke/API + unit/tes UI + visual browser; 10 putaran penuh dijadwalkan G4 | `docs/TEST-PLAN.md` |
+| 3 skenario fixture sintetis (F1–F3) | F1 LULUS (fallback conf 0,70; anti-jebakan 5.000 & rekening 8801122334 ditolak); F2 LULUS (3 pertanyaan awal ≤3, tanpa karangan, jawaban melanjutkan); F3 LULUS (duplikat tidak menggandakan; multi-rekening default 2 akun → **5 dokumen DRAF**: 2 Form IASC, 2 surat bank, 1 aduan) | `tests/qa-api-scenarios.mjs`, `tests/qa-fixture-cases.mjs` |
+| Guard persetujuan & 0 dokumen keluar | Sebelum Setujui: `deliver` 409, unduhan final 403, audit tanpa `smtp.send`; Setujui idempoten, tidak auto-kirim; perubahan fakta mencabut persetujuan dan wajib Setujui ulang; PDF final SHA-256 cocok | Smoke G6/G7/G8/G9 |
+| Kasus tepi | E01 bukti kurang, E03 file tidak didukung/terlalu besar, E04 duplikat, E05 guard, E06 klik ganda, E10 klaim/data, E11 layar 390×844 lulus; E02/E08/E12 baru via unit test / belum end-to-end | `docs/TEST-PLAN.md` §4 |
+| 10 kasus uji ekstraksi (mock vision) | **10/10 kasus lulus ekspektasi; `validateReportDraft` 10/10 `ok`; 123 pemeriksaan field: 107 benar, 0 salah, 16 kosong sesuai, 0 terlewat; 3/3 anti-jebakan; 18 ask-back; 1 konflik tidak dipilih; fallback ≤0,70; 1 bukti tidak terbaca** | `docs/EVALUATION-REPORT.md` — **catatan jujur:** data sintetis, `mock_vision`, provider live belum diuji ke layanan produksi; bukan akurasi lapangan |
+| Audit internal & visual | Klaim terlarang 0; secret tracked 0; static test 4/4; UI tests 46/46; Playwright Chromium headless: review desktop 1440 & mobile 390×844 tanpa overflow, KTP diblur (`feGaussianBlur`, tanpa kontrol tajam), dialog Setujui/Kirim, 0 console error | `docs/QA-STATUS.md` §Putaran visual |
 
-**Catatan status bukti:** evaluasi ekstraksi 10 kasus sintetis sudah dijalankan dan dilaporkan di `docs/EVALUATION-REPORT.md` (semua data sintetis; provider vision di-mock, adapter live hanya diuji ke server lokal; bukan estimasi akurasi populasi/lapangan). Pengujian end-to-end 10 latihan alur inti, 3 skenario fixture, kasus tepi, smoke API, dan deployment publik sedang berjalan menuju G2/G3; hasil nyata dicatat di `docs/QA-STATUS.md` dan `docs/TEST-PLAN.md`. Proposal ini tidak mengklaim angka hasil end-to-end sebelum diukur; bukti final dilampirkan di repositori dan video demo.
+**Catatan status bukti:** semua angka di atas berasal dari eksekusi nyata di URL publik `https://web-production-25e004d4.up.railway.app` pada 20 Des 2026 (mode fixture/sandbox, data sintetis) dan dilaporkan di `docs/QA-STATUS.md` dan `docs/TEST-PLAN.md`. Evaluasi ekstraksi memakai transkrip `mock_vision`; adapter live hanya diuji terhadap server HTTP lokal — klaim dibatasi pada kontrak, parser, fallback, dan perilaku yang teruji, bukan akurasi lapangan. Sisa pekerjaan menuju G4: 10 putaran penuh T01–T10 di URL publik, uji end-to-end E02/E08/E12, verifikasi isi inbox demo, serta pemantauan uptime sampai 19 Jan 2027. Catatan non-blocking F-QA-06 (`BELA_REFERENCE_DATE` untuk determinisme fixture `case-08`) sedang diperbaiki oleh Backend.
 
 ---
 
@@ -212,7 +214,7 @@ audit append-only, approval)   (bukti, PDF draf/final)
 | **C — AI + Evaluasi** | Ekstraksi vision, parser deterministik, confidence, fixture, 10 kasus uji | [Nama / NIM] |
 | **D — Bukti + Demo** | Proposal, README, video satu take, QA, audit klaim, surat orisinalitas | [Nama / NIM] |
 
-Semua anggota menulis kode dan wajib mampu menjelaskan alur agen dari unggah sampai dokumen siap.
+Semua anggota menulis kode dan wajib mampu menjelaskan alur agen dari unggah sampai dokumen siap. Identitas sementara tim: **Tim BELA · Tech League 2026**; nama lengkap dan NIM masing-masing anggota diisi sebelum unggah final (placeholder `[Nama / NIM]`).
 
 ---
 

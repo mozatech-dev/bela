@@ -505,7 +505,8 @@ def draw_identity(p: Poster, cfg: dict) -> None:
     # Identitas tim (placeholder atau final dari config)
     team = cfg.get("team_identity") or "[Nama Tim · ID]"
     p.text(x1, 66, team, "semibold", 17, INK, anchor="rt")
-    p.text(x1, 92, "Tech League 2026", "medium", 13, MUTED, anchor="rt")
+    subteam = "Software Development" if "tech league 2026" in team.lower() else "Tech League 2026"
+    p.text(x1, 92, subteam, "medium", 13, MUTED, anchor="rt")
 
 
 def draw_headline(p: Poster, cfg: dict) -> float:

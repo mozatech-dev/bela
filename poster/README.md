@@ -12,10 +12,12 @@ Sudah final:
 - **Visual utama = tangkapan layar asli** layar review dari deployment publik: sumber `docs/assets/review-desktop.png` (1440×4140, versi terbaru state konsisten: Nominal `Rp18.500.000` Terverifikasi 100%, field lain `Perlu dicek`, Gerbang 1 9/9 siap; diambil Vibe coder via Chromium headless dari `https://web-production-25e004d4.up.railway.app`, data sintetis, 0 console error), dipotong `[0, 120, 1440, 889]` (1440×769 → panel 936×500), memuat judul "Periksa berkas laporan", field + keyakinan + status, KTP diblur, Gerbang 1, 3 dokumen `DRAF — BELUM DISETUJUI`, Gerbang 2 + tombol `Setujui`. Keterangan di poster: "Tangkapan layar asli — layar review BELA (deployment publik) · data demo sintetis".
 - **QR final URL publik**: `https://web-production-25e004d4.up.railway.app` (tanpa login; `qr_placeholder: false`), label "Coba sendiri di handphone Anda" + URL. Spesifikasi: error correction **Q**, matriks 41×41 termasuk quiet zone 4 modul, sel 7,5 px@1x (15 px@2x), sisi QR **307,5 px** di area 312 px (panel 352 px), modul `#1A1D21` di atas putih. Cetak lebar 150 mm ≈ **42,7 mm**; 180 mm ≈ **51,2 mm** (≥ 40 mm). Matriks QR di PNG dicek piksel-per-piksel terhadap matriks `qrcode` untuk URL tersebut (0 selisih).
 
-Tersisa sebelum unggah final:
-1. **Identitas tim**: `"team_identity": "[Nama Tim · ID]"` — menunggu nama tim & ID resmi dari pemilik. Setelah diisi, regenerate.
-2. **Uji pindai QR di perangkat** (iOS + Android) saat poster ditampilkan/dicetak; belum dilakukan di mesin ini (tidak ada perangkat). Simpan bukti tanggal + tangkapan layar halaman yang terbuka.
-3. Bila UI deployment berubah sebelum final (mis. teks/urutan layar review), ambil tangkapan layar baru dan regenerate agar poster sinkron dengan produk.
+Status identitas tim: `"team_identity": "Tim BELA · Tech League 2026"` (nilai sementara yang disetujui Vibe coder; pemilik dapat mengganti nama/ID resmi belakangan lalu regenerate).
+
+Tersisa sebelum/saat unggah final:
+1. **Uji pindai QR di perangkat** (iOS + Android) saat poster ditampilkan/dicetak; belum dilakukan di mesin ini (tidak ada perangkat). Simpan bukti tanggal + tangkapan layar halaman yang terbuka.
+2. Bila UI deployment berubah sebelum final (mis. teks/urutan layar review), ambil tangkapan layar baru dan regenerate agar poster sinkron dengan produk.
+3. Bila pemilik memberi nama/ID tim final, ganti `team_identity` di `poster/src/config.json` lalu regenerate.
 
 ## Cara regenerate
 
@@ -33,7 +35,7 @@ Konfigurasi saat ini (`poster/src/config.json`):
   "headline": "Bukti jadi berkas.",
   "overline": "SATU RUANG INSIDEN · ENAM LANGKAH AGEN · SATU TOMBOL MANUSIA",
   "feature_line": "Unggah bukti → agen rakit → Anda yang tekan Setujui.",
-  "team_identity": "[Nama Tim · ID]",
+  "team_identity": "Tim BELA · Tech League 2026",
   "url": "https://web-production-25e004d4.up.railway.app",
   "qr_placeholder": false,
   "output_png": "poster/bela-poster-4x5.png",

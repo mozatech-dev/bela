@@ -125,6 +125,35 @@ function formatDateLocal(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+const REFERENCE_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Tanggal acuan untuk tanggal relatif (mis. "kemarin").
+ *
+ * Env `BELA_REFERENCE_DATE` (YYYY-MM-DD valid) meng-override tanggal sistem
+ * agar demo/fixture deterministik dan konsisten di semua pemanggilan
+ * orkestrator (create, run, reset). Nilai env tidak valid diabaikan dan
+ * fallback ke tanggal lokal `now`.
+ */
+export function resolveReferenceDate(
+  now: Date,
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): string {
+  const raw = env.BELA_REFERENCE_DATE?.trim();
+  if (raw && REFERENCE_DATE_RE.test(raw)) {
+    const [y, m, d] = raw.split("-").map((part) => Number.parseInt(part, 10));
+    const probe = new Date(Date.UTC(y, m - 1, d));
+    if (
+      probe.getUTCFullYear() === y &&
+      probe.getUTCMonth() === m - 1 &&
+      probe.getUTCDate() === d
+    ) {
+      return raw;
+    }
+  }
+  return formatDateLocal(now);
+}
+
 function entryToolCtx(
   deps: ServiceDeps,
   record: IncidentRecord,
@@ -210,7 +239,7 @@ function buildVisionInput(ev: EvidenceRecord, now: Date): VisionExtractInput {
     mimeType: ev.mimeType,
     sha256: ev.sha256,
     fileName: ev.fileName,
-    referenceDate: formatDateLocal(now),
+    referenceDate: resolveReferenceDate(now),
   };
 }
 
@@ -319,7 +348,7 @@ export async function createIncident(
     caseId: id,
     createdAt,
     incidentStatus: "menunggu",
-    referenceDate: formatDateLocal(now),
+    referenceDate: resolveReferenceDate(now),
     victim: Object.keys(victimInput).length > 0 ? victimInput : undefined,
     modus,
     evidence: [],
@@ -1014,7 +1043,7 @@ export async function runAgent(
       caseId: record.id,
       createdAt: record.createdAt,
       incidentStatus: record.status,
-      referenceDate: formatDateLocal(deps.now()),
+      referenceDate: resolveReferenceDate(deps.now()),
       victim: Object.keys(victim).length > 0 ? victim : undefined,
       modus,
       evidence: evidenceInputs,
@@ -2142,7 +2171,7 @@ export async function deleteEvidence(
     caseId: record.id,
     createdAt: record.createdAt,
     incidentStatus: "menunggu",
-    referenceDate: formatDateLocal(nowReset),
+    referenceDate: resolveReferenceDate(nowReset),
     victim: Object.keys(victim).length > 0 ? victim : undefined,
     modus,
     evidence: [],

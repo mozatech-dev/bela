@@ -1,6 +1,6 @@
 # BELA — agen tanggap darurat penipuan belanja online
 
-> **Draf README final (9 bagian)** — disiapkan BELA QA untuk diterapkan ke `README.md` setelah disetujui Vibe coder. Isi yang ditandai `[ISI SETELAH ...]` wajib diganti dengan URL/bukti nyata sebelum publikasi; jangan mengklaim yang belum ada.
+> **README final (9 bagian)** — disiapkan BELA QA untuk diterapkan ke `README.md` setelah disetujui Vibe coder. **Tim BELA · Tech League 2026**. Sisa yang belum final hanya nama/NIM anggota, tanda tangan surat, berkas video final, dan file `LICENSE` (disetujui MIT).
 >
 > Proyek ini untuk **Tech League 2026 — Software Development**. Deadline submit: **6 Jan 2027, 23:59 WIB** (target unggah 5 Jan, submit sebelum 6 Jan 15.00 WIB).
 
@@ -10,10 +10,10 @@ BELA membantu korban penipuan belanja online mengubah bukti yang berserak (scree
 
 **Satu ruang insiden. Enam langkah agen. Satu tombol manusia.**
 
-- **Deployment publik (tanpa login):** `[ISI URL Railway — hanya setelah live]`
-- **Video demo (90–180 detik, satu take):** `[ISI tautan video setelah direkam]`
-- **Proposal teknis (PDF ≤ 10 halaman):** `[ISI tautan file final]`
-- **Poster 4:5 + QR:** `[ISI tautan file final]`
+- **Deployment publik (tanpa login, live 20 Des 2026):** https://web-production-25e004d4.up.railway.app
+- **Video demo (90–180 detik, satu take, 720p+):** skrip siap di [`docs/VIDEO-SCRIPT.md`](docs/VIDEO-SCRIPT.md); berkas video final diisi setelah direkam
+- **Proposal teknis (≤ 10 halaman):** sumber final [`docs/PROPOSAL.md`](docs/PROPOSAL.md); PDF final disiapkan saat unggah
+- **Poster 4:5 + QR:** [`poster/bela-poster-4x5.png`](poster/bela-poster-4x5.png) (1080×1350) & [`poster/bela-poster-4x5.pdf`](poster/bela-poster-4x5.pdf); QR mengarah ke URL publik
 - **Catatan status:** semua data demo **sintetis dan berlabel**; tidak ada data pribadi asli.
 
 ## 2. Masalah
@@ -128,9 +128,10 @@ Jangan mengunggah data pribadi asli. Semua nama, nomor, rekening, domain, dan tr
 
 ## 7. Deployment publik tanpa login & status hidup sampai 19 Jan 2027
 
-- **Platform:** Railway (ditetapkan tim, 19 Des 2026); healthcheck `/api/health`.
-- **URL publik:** `[ISI URL Railway — hanya setelah live dan diuji]`
-- **Status hidup:** target **hidup sampai 19 Jan 2027**; dicek berkala oleh QA (log tanggal, status, bukti di `docs/QA-STATUS.md`). **Jangan menulis "live" sebelum URL benar-benar dapat dibuka tanpa login.**
+- **Platform:** Railway (Postgres + volume `/data`); healthcheck `/api/health`.
+- **URL publik:** https://web-production-25e004d4.up.railway.app — **live dan dapat dibuka tanpa login sejak 20 Des 2026** (`GET /api/health` 200, `version: 0.1.0`).
+- **Status hidup:** target **hidup sampai 19 Jan 2027**; dicek berkala oleh QA (log tanggal, status, bukti di `docs/QA-STATUS.md`). Uptime sampai 19 Jan masih dalam pemantauan (belum diklaim selesai).
+- **Catatan demo:** untuk fixture `case-08` (tanggal relatif "kemarin") yang deterministik pada `2026-12-18`, set env `BELA_REFERENCE_DATE=2026-12-19` di Railway; tanpa itu tanggal mengikuti jam sistem (perilaku tanggal relatif tetap benar). F-QA-06 dicatat di `docs/QA-STATUS.md`.
 - **Mode demo:** tool `fixture`, delivery `sandbox` (hanya alamat demo terkendali; alamat bank asli ditolak jujur), banner data sintetis, auto-hapus 24 jam.
 - **Operasi:** pemantauan `/api/health`, log tanpa PII, kuota/rate limit, cadangan bila layanan eksternal gagal, reset data otomatis 24 jam.
 - **Tanpa login:** sesi anonim lewat cookie `HttpOnly`; tidak ada halaman akun; ID insiden acak tidak dapat ditebak; tidak ada endpoint daftar insiden.
@@ -145,18 +146,18 @@ Langkah deploy dan variabel lingkungan (nama variabel saja, tanpa nilai rahasia)
 **Rubrik penilaian utama (total 100%):** Implementasi agen & kolaborasi manusia 25% · Fungsi & kualitas teknis 20% · Identifikasi masalah & nilai solusi 20% · Arsitektur & rekayasa 15% · UI/UX & poster 10% · Dampak & keberlanjutan 10%.
 **Final:** live demo 30% · penguasaan teknis 25% · stabilitas 20%.
 
-**Status QA (diperbarui saat pengujian nyata; jangan mengklaim lulus sebelum dijalankan):**
+**Status QA — putaran publik 20 Des 2026 (https://web-production-25e004d4.up.railway.app, tanpa login):**
 
 | Evaluasi | Status | Bukti |
 |---|---|---|
-| 10 latihan alur inti T01–T10 | `[ISI: x/10 lulus — tanggal — URL/commit]` | `docs/TEST-PLAN.md`, `docs/QA-STATUS.md`, laporan smoke |
-| 3 skenario fixture F1–F3 | `[ISI status]` | `fixtures/`, `docs/TEST-PLAN.md` |
-| 0 dokumen keluar tanpa Setujui | `[ISI status setelah diuji]` | audit + smoke guard |
-| Waktu unggah → 3 dokumen siap | `[ISI hasil ukur nyata]` | timer + laporan smoke |
-| Audit klaim, secret, data asli | `[ISI status]` | `docs/RUBRIC-AUDIT.md`, `tests/qa-static.test.mjs` |
+| 10 latihan alur inti T01–T10 | **LULUS 10/10 di URL publik** (smoke standard 15/15, askback 15/15, skenario API 6/6, visual browser; 10 putaran penuh dijadwalkan G4) | `docs/TEST-PLAN.md`, `docs/QA-STATUS.md`, `docs/G2-ACCEPTANCE.md` |
+| 3 skenario fixture F1–F3 | **LULUS** — F1 lengkap/fallback (conf 0,70), F2 bukti kurang/ask-back (tanpa karangan), F3 duplikat + multi-bukti + multi-rekening default (2 akun → 5 dokumen DRAF) | `tests/qa-api-scenarios.mjs`, `tests/qa-fixture-cases.mjs` |
+| 0 dokumen keluar tanpa Setujui | **LULUS** — sebelum Setujui `POST /deliver` 409, unduhan final 403, audit tanpa `smtp.send`; Setujui idempoten dan tidak auto-kirim; perubahan fakta mencabut persetujuan dan wajib Setujui ulang; PDF final SHA-256 cocok | Smoke G6/G7/G8/G9, audit |
+| Waktu unggah → 3 dokumen siap | **LULUS** — timer server **2.149 ms** (standard) & **4.355 ms** (askback); durasi klien 3,9–6,0 dtk; F1 722 ms — semua < 5 menit | Timer server + laporan `/tmp/bela-qa-evidence/public/` |
+| Audit klaim, secret, data asli | **LULUS** — static QA 4/4, UI tests 46/46, 0 secret tracked, 0 klaim terlarang, halaman publik HTTP 200; visual Playwright: KTP blur (`feGaussianBlur`), dialog Setujui/Kirim, desktop 1440 & mobile 390×844 tanpa overflow, 0 console error | `docs/RUBRIC-AUDIT.md`, `tests/qa-static.test.mjs`, `docs/QA-STATUS.md` §Putaran visual |
 | 10 kasus uji ekstraksi | **10/10 kasus lulus ekspektasi; 107 field benar / 0 salah / 16 kosong sesuai / 0 terlewat; 3/3 anti-jebakan; 18 ask-back; 1 konflik; `validateReportDraft` 10/10 ok** — data sintetis, `mock_vision` (bukan OCR/LLM asli); provider live belum diuji ke layanan produksi; uji regresi, bukan akurasi lapangan | `docs/EVALUATION-REPORT.md`, `fixtures/cases/**` |
 
-**Cara menguji ulang:** `node scripts/smoke.mjs --base-url <URL> --report docs/qa-evidence/smoke.json` (skenario `standard` dan `askback`), lalu ikuti `docs/TEST-PLAN.md` dan matriks G2 `docs/G2-ACCEPTANCE.md`.
+**Cara menguji ulang:** `node scripts/smoke.mjs --base-url https://web-production-25e004d4.up.railway.app --report /tmp/smoke.json` (skenario `standard` dan `askback`), `node tests/qa-api-scenarios.mjs --base-url https://web-production-25e004d4.up.railway.app`, `node tests/qa-fixture-cases.mjs --base-url https://web-production-25e004d4.up.railway.app`, lalu ikuti `docs/TEST-PLAN.md` dan matriks G2 `docs/G2-ACCEPTANCE.md`.
 
 ## 9. Batasan, etika, larangan klaim, atribusi AI, lisensi, data sintetis, tim
 
@@ -172,11 +173,11 @@ Semua dokumen adalah draft untuk diperiksa korban. Tidak ada janji hasil, tidak 
 
 **Etika data & privasi:** consent eksplisit sebelum unggah; minimisasi data; KTP diblur di layar review dan tidak dilampirkan otomatis; auto-hapus 24 jam + tombol hapus seketika; tidak ada data pribadi, rekening, atau nomor asli di repo/demo; data demo **sintetis dan berlabel**.
 
-**Atribusi AI:** pengembangan kode, dokumen, dan pengujian dibantu oleh agen AI (bot Orca: koordinator Vibe coder, BELA Backend, BELA Frontend, BELA AI, BELA QA) di bawah arahan, verifikasi, dan tanggung jawab manusia. Semua keluaran AI diperiksa, diuji, dan disunting manusia; deklarasi rinci ada di dokumen deklarasi AI tim. `[ISI daftar alat AI & bagian yang dibantu sesuai deklarasi final]`
+**Atribusi AI:** pengembangan kode, fixture, tes, dokumen, dan QA dibantu oleh agen AI melalui Orca — bot **Vibe coder** (koordinasi/review), **BELA Backend** (orkestrator/tool/API/deployment), **BELA Frontend** (UI/poster), **BELA AI** (ekstraksi/fixture/evaluasi), dan **BELA QA** (QA/audit/deliverable) — di bawah arahan, verifikasi, dan tanggung jawab manusia. Semua keluaran AI diperiksa, diuji, dan disunting manusia; keputusan arsitektur, keamanan, etika, dan konten final ada di tangan tim. Daftar alat/model dan bagian yang dibantu didokumentasikan jujur di [`docs/ORIGINALITY-AI.md`](docs/ORIGINALITY-AI.md); lengkapi nama model/alat sesuai pemakaian nyata sebelum unggah.
 
-**Lisensi & aset pihak ketiga:** `[ISI status lisensi — usulan QA: MIT, tambahkan file LICENSE di root sebelum publikasi]`. Atribusi aset/ikon/pustaka pihak ketiga: `[ISI sesuai dependency & aset final; mis. Next.js/React dan ikon yang dipakai]`.
+**Lisensi & aset pihak ketiga:** **lisensi kode: MIT** (file `LICENSE` ditambahkan di root sebelum publikasi oleh pemilik/Vibe coder). Atribusi aset: ikon **Lucide** (ISC License, https://lucide.dev), font **Plus Jakarta Sans** (SIL Open Font License 1.1, `poster/fonts/OFL.txt`), serta pustaka yang tercantum di `package.json`/`package-lock.json` (Next.js, React, dsb.). Data sintetis berlabel `SINTETIS`.
 
-**Tim & peran:**
+**Tim & peran:** Identitas sementara **Tim BELA · Tech League 2026**; nama lengkap dan NIM diisi sebelum unggah final.
 
 | Peran | Tanggung jawab | Anggota |
 |---|---|---|
@@ -185,4 +186,4 @@ Semua dokumen adalah draft untuk diperiksa korban. Tidak ada janji hasil, tidak 
 | C — AI + Evaluasi | Ekstraksi vision, prompt, confidence, 10 kasus uji sintetis | `[Nama / NIM]` |
 | D — Bukti + Demo | Proposal, README, video satu take, QA, surat orisinalitas | `[Nama / NIM]` |
 
-Semua anggota menulis kode dan wajib bisa menjelaskan alur agen. Referensi lengkap: [`docs/BELA_Memo_Keputusan_Tim.pdf`](docs/BELA_Memo_Keputusan_Tim.pdf), [`docs/Poster_4x5_Brief.pdf`](docs/Poster_4x5_Brief.pdf), [`docs/RUBRIC-AUDIT.md`](docs/RUBRIC-AUDIT.md), [`docs/DELIVERABLES.md`](docs/DELIVERABLES.md).
+Semua anggota menulis kode dan wajib bisa menjelaskan alur agen. Nama/NIM placeholder `[Nama / NIM]` diisi sebelum publikasi. Referensi lengkap: [`docs/BELA_Memo_Keputusan_Tim.pdf`](docs/BELA_Memo_Keputusan_Tim.pdf), [`docs/Poster_4x5_Brief.pdf`](docs/Poster_4x5_Brief.pdf), [`docs/RUBRIC-AUDIT.md`](docs/RUBRIC-AUDIT.md), [`docs/DELIVERABLES.md`](docs/DELIVERABLES.md).
