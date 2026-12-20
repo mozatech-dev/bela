@@ -30,7 +30,7 @@ import type {
   Temuan,
 } from "../domain/types";
 import { appendAudit, type AppendAuditInput } from "../domain/types";
-import { buildReportDraft, recomputeReportDraft } from "../extraction";
+import { buildReportDraft, formatReferenceDate, recomputeReportDraft } from "../extraction";
 import { transition, type IncidentEvent } from "../incidents/status";
 import type { ObjectStorage } from "../storage/storage";
 import {
@@ -123,13 +123,6 @@ function metaNumber(record: IncidentRecord, key: string, fallback: number): numb
   return typeof v === "number" && Number.isFinite(v) ? v : fallback;
 }
 
-function formatDateLocal(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
 const REFERENCE_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
@@ -138,7 +131,8 @@ const REFERENCE_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
  * Env `BELA_REFERENCE_DATE` (YYYY-MM-DD valid) meng-override tanggal sistem
  * agar demo/fixture deterministik dan konsisten di semua pemanggilan
  * orkestrator (create, run, reset). Nilai env tidak valid diabaikan dan
- * fallback ke tanggal lokal `now`.
+ * fallback ke tanggal `now` pada timezone Asia/Jakarta (bukan timezone host;
+ * dapat di-override lewat `BELA_REFERENCE_TIMEZONE`).
  */
 export function resolveReferenceDate(
   now: Date,
@@ -156,7 +150,7 @@ export function resolveReferenceDate(
       return raw;
     }
   }
-  return formatDateLocal(now);
+  return formatReferenceDate(now, env.BELA_REFERENCE_TIMEZONE);
 }
 
 function entryToolCtx(

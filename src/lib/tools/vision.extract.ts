@@ -15,6 +15,7 @@ import type {
 } from "../contracts/tools";
 import {
   extractEvidence,
+  formatReferenceDate,
   loadFixtureCases,
   type FixtureCase,
 } from "../extraction";
@@ -80,13 +81,6 @@ export function resolveFixtureHint(
   return sameKind[0] ?? candidates[0];
 }
 
-function todayLocal(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
 export function buildEffectiveVisionInput(
   input: VisionExtractInput,
   now: Date,
@@ -98,7 +92,7 @@ export function buildEffectiveVisionInput(
   }
   const envRef = process.env.BELA_REFERENCE_DATE?.trim();
   const referenceDate =
-    input.referenceDate ?? (envRef ? envRef : todayLocal(now));
+    input.referenceDate ?? (envRef ? envRef : formatReferenceDate(now));
   return {
     ...input,
     hints: hints.length > 0 ? hints : undefined,

@@ -19,6 +19,7 @@ export {
   MOCK_PROVIDER_LABEL,
   FALLBACK_PROVIDER_LABEL,
   UNREADABLE_PROVIDER_LABEL,
+  TEXT_EVIDENCE_PROVIDER_LABEL,
 } from "./extractEvidence";
 export type { ExtractionOutput, ExtractionOutputExtras } from "./extractEvidence";
 
@@ -64,6 +65,12 @@ export type {
   FixtureMatch,
   FixtureMockVision,
 } from "./fixtures";
+
+export {
+  DEFAULT_REFERENCE_TIMEZONE,
+  formatReferenceDate,
+  resolveReferenceTimeZone,
+} from "./time";
 
 export { isLiveVisionConfigured, liveVisionProviderLabel } from "./liveProvider";
 export { VISION_SYSTEM_PROMPT, buildVisionPrompt } from "./prompt";

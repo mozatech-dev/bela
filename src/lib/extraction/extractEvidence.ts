@@ -42,6 +42,8 @@ export const FALLBACK_PROVIDER_LABEL =
   "deterministic_parser (fallback ocr_text; confidence <= 0.70)";
 export const UNREADABLE_PROVIDER_LABEL =
   "vision_extract (bukti tidak terbaca; tidak ada nilai dikarang)";
+export const TEXT_EVIDENCE_PROVIDER_LABEL =
+  "text_evidence (belum didukung; konten teks tidak diteruskan ke vision.extract)";
 
 function sourceForKind(kind: EvidenceKind): FieldSource {
   if (kind === "screenshot_chat") return "screenshot_chat";
@@ -293,6 +295,30 @@ function resolveVisionMode(): "fixture" | "live" | "auto" {
  * di `extraction.errors/warnings` dan `unreadable`.
  */
 export async function extractEvidence(input: VisionExtractInput): Promise<ExtractionOutput> {
+  // L3-02: bukti teks/tautan (text/plain, text/uri-list) belum memiliki konten
+  // teks di VisionExtractInput. Jangan mengklaim mock_vision ok/lineCount fixture;
+  // tandai tidak didukung/tidak terbaca secara jujur tanpa mengarang field.
+  if (input.kind === "tautan") {
+    return unreadableOutput({
+      input,
+      attempts: [
+        {
+          provider: "text_evidence",
+          evidenceId: input.evidenceId,
+          ok: false,
+          error: "konten teks/tautan tidak tersedia di VisionExtractInput",
+        },
+      ],
+      errors: [
+        `${input.evidenceId}: bukti teks/tautan belum didukung oleh vision.extract (konten teks tidak dibaca; tidak ada field dikarang)`,
+      ],
+      warnings: [
+        `${input.evidenceId}: unggah teks/tautan ditandai tidak terbaca; diperlukan pembacaan konten teks di service/route (lihat README integrasi)`,
+      ],
+      providerLabel: TEXT_EVIDENCE_PROVIDER_LABEL,
+    });
+  }
+
   const modeEnv = resolveVisionMode();
 
   if (modeEnv === "fixture") {

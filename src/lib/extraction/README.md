@@ -157,3 +157,13 @@ Catatan `package.json`: `npm test` saat ini hanya menjalankan tes backend (`src/
 | `liveProvider.ts`, `prompt.ts` | Adapter live opsional + prompt. |
 | `confidence.ts` | Ambang & pita confidence. |
 | `*.test.ts` | Tes unit + end-to-end fixture + live adapter lokal. |
+
+## Catatan kebijakan parser (Wave 2)
+
+- **DANA (L3-04)**: `dana` huruf kecil sebagai kata umum ("transfer dana") bukan e-wallet. Brand DANA hanya dikenali bila uppercase `DANA`, didahului konteks `akun/dompet/saldo/aplikasi/e-wallet/via dana`, atau diikuti nomor `08…`/`+628…`.
+- **Nominal rusak/negatif (L3-05, L3-08)**: token dengan spasi OCR aneh (`Rp 1. 500. 000`, `Rp 1 500 000`) atau sufiks tak dikenal (`Rp1T`) tidak dipotong menjadi angka pertama; masuk `ambiguous` sehingga memicu klarifikasi. Nominal bertanda minus (`-Rp…`, `Rp -…`, `-1,5jt`) tidak dianggap kerugian positif; juga masuk `ambiguous` dengan alasan negatif.
+- **Holder (L3-06)**: nama pemilik rekening berhenti di token mata uang (`Rp`, `IDR`) dan kata kunci (`bank`, `transfer`, `bayar`, `nominal`, nama bank/e-wallet, dll.).
+- **Scope baris (L3-07)**: rekening diproses per segmen (`atau`/`dan`/`serta`/`;`/`|`); bank, pemilik, dan peran dicocokkan ke segmen terdekat sehingga dua rekening beda bank di satu baris tidak saling mewarisi.
+- **Tanggal (L3-09, L3-11)**: tanggal setelah awal hari `referenceDate` ditandai masa depan (confidence turun + warning); default `referenceDate` dihitung di `Asia/Jakarta` (override `BELA_REFERENCE_TIMEZONE`), bukan timezone host.
+- **Multi header `Chat:` (L3-10)**: semua header dikumpulkan; penjual/platform berbeda menjadi field `konflik` dengan `options` + warning.
+- **Bukti teks/tautan (L3-02)**: `kind: "tautan"` (`text/plain`, `text/uri-list`) belum bisa dibaca karena `VisionExtractInput` tidak membawa konten teks. `extractEvidence` mengembalikan `unreadable` honest (bukan `mock_vision ok`). Perbaikan penuh butuh service/route membaca isi dari storage dan meneruskannya ke ekstraktor.

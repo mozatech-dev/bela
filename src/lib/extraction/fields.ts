@@ -370,8 +370,24 @@ export function extractFieldsFromLines(
   }
 
   // --- counterparty -------------------------------------------------------
-  const { seller, platform } = parseSellerAndPlatform(lines);
-  if (seller) {
+  const {
+    seller,
+    platform,
+    sellerOptions,
+    platformOptions,
+    warnings: sellerWarnings,
+  } = parseSellerAndPlatform(lines);
+  warnings.push(...sellerWarnings);
+
+  if (sellerOptions.length > 1) {
+    fields.push(
+      makeConflictField(
+        "counterparty.sellerName",
+        sellerOptions,
+        `beberapa header Chat menunjukkan penjual berbeda: ${sellerOptions.join(" vs ")}`,
+      ),
+    );
+  } else if (seller) {
     fields.push(
       makeField("counterparty.sellerName", {
         value: seller.value,
@@ -384,7 +400,24 @@ export function extractFieldsFromLines(
       }),
     );
   }
-  if (platform) {
+
+  if (platformOptions.length > 1) {
+    fields.push(
+      makeConflictField(
+        "counterparty.platform",
+        platformOptions,
+        `beberapa header Chat menunjukkan platform berbeda: ${platformOptions.join(" vs ")}`,
+      ),
+    );
+    const channelOptions = [...new Set(platformOptions.map((p) => mapChannel(p)))];
+    fields.push(
+      makeConflictField(
+        "incident.channel",
+        channelOptions,
+        `platform berbeda antar-header Chat: ${platformOptions.join(" vs ")}`,
+      ),
+    );
+  } else if (platform) {
     fields.push(
       makeField("counterparty.platform", {
         value: platform.value,

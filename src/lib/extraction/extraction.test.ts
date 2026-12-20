@@ -9,6 +9,8 @@ import type { AddressInfo } from "node:net";
 import {
   buildReportDraft,
   buildFixtureInputs,
+  formatReferenceDate,
+  resolveReferenceTimeZone,
   clearFixtureCache,
   extractEvidence,
   getFixtureCase,
@@ -837,5 +839,62 @@ test("L3-01: live/auto gagal tidak mengganti OCR fixture untuk upload arbitrer",
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
     restoreEnv(snap);
+  }
+});
+
+
+test("L3-11: formatReferenceDate default Asia/Jakarta dengan boundary pergantian hari UTC", () => {
+  // 16:59 UTC = 23:59 WIB (20 Des); 17:00 UTC = 00:00 WIB (21 Des).
+  assert.equal(formatReferenceDate(new Date("2026-12-20T16:59:59Z")), "2026-12-20");
+  assert.equal(formatReferenceDate(new Date("2026-12-20T17:00:00Z")), "2026-12-21");
+  assert.equal(formatReferenceDate(new Date("2026-12-20T17:57:00Z")), "2026-12-21");
+  // Override timezone eksplisit (mis. host UTC) mengikuti timezone itu.
+  assert.equal(formatReferenceDate(new Date("2026-12-20T17:57:00Z"), "UTC"), "2026-12-20");
+  assert.equal(resolveReferenceTimeZone("UTC"), "UTC");
+});
+
+test("L3-11: env BELA_REFERENCE_TIMEZONE valid dipakai; tidak valid fallback Asia/Jakarta", () => {
+  const prev = process.env.BELA_REFERENCE_TIMEZONE;
+  try {
+    process.env.BELA_REFERENCE_TIMEZONE = "UTC";
+    assert.equal(resolveReferenceTimeZone(), "UTC");
+    assert.equal(formatReferenceDate(new Date("2026-12-20T17:57:00Z")), "2026-12-20");
+    process.env.BELA_REFERENCE_TIMEZONE = "Bukan/Timezone";
+    assert.equal(resolveReferenceTimeZone(), "Asia/Jakarta");
+    assert.equal(formatReferenceDate(new Date("2026-12-20T17:57:00Z")), "2026-12-21");
+  } finally {
+    if (prev === undefined) delete process.env.BELA_REFERENCE_TIMEZONE;
+    else process.env.BELA_REFERENCE_TIMEZONE = prev;
+  }
+});
+
+test("L3-02: bukti text/plain atau text/uri-list (kind tautan) jujur unreadable, bukan mock_vision ok", async () => {
+  const snap = snapshotEnv();
+  const prevTz = process.env.BELA_REFERENCE_DATE;
+  try {
+    process.env.BELA_VISION_MODE = "fixture";
+    process.env.BELA_FIXTURE_CASES_DIR = path.resolve(process.cwd(), "fixtures", "cases");
+    clearFixtureCache();
+    const out = await extractEvidence({
+      evidenceId: "ev_01",
+      kind: "tautan",
+      fileName: "sintetis-01-chat.png",
+      mimeType: "text/uri-list",
+      storageKey: "fixture://case_sintetis_01/ev_01",
+      sha256: "0".repeat(64),
+      hints: ["fixture:case_sintetis_01:ev_01"],
+    });
+    assert.equal(out.unreadable, true);
+    assert.deepEqual(out.fields, []);
+    assert.equal(out.extraction.mode, "gagal");
+    assert.equal(out.extraction.status, "gagal");
+    assert.ok(out.extraction.attempts.every((a) => a.provider !== "mock_vision" || !a.ok));
+    assert.ok(out.extraction.errors.some((e) => /teks|tautan/i.test(e)));
+    const card = out.extraction.attempts.find((a) => a.provider === "text_evidence");
+    assert.ok(card && card.ok === false);
+  } finally {
+    restoreEnv(snap);
+    if (prevTz === undefined) delete process.env.BELA_REFERENCE_DATE;
+    else process.env.BELA_REFERENCE_DATE = prevTz;
   }
 });
