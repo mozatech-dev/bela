@@ -25,6 +25,12 @@ export interface OutboxMessage {
 }
 
 export interface BelaRepository {
+  /**
+   * Serialisasi mutasi per insiden (mutex in-process + advisory lock DB untuk
+   * Postgres). Wajib membungkus baca-ubah-tulis agar approve/deliver/revoke/
+   * editFact bersamaan tidak saling menimpa (L02-01).
+   */
+  withIncidentLock<T>(incidentId: string, fn: () => Promise<T>): Promise<T>;
   createIncident(rec: IncidentRecord): Promise<void>;
   getIncident(id: string): Promise<IncidentRecord | null>;
   saveIncident(rec: IncidentRecord): Promise<void>;
@@ -39,7 +45,10 @@ export interface BelaRepository {
     tool: string,
     payload: unknown,
     expiresAtIso: string,
+    incidentId?: string | null,
   ): Promise<void>;
+  /** Hapus cache tool kedaluwarsa secara global (tanpa akses insiden). */
+  purgeExpiredToolCache(nowIso: string): Promise<number>;
 
   appendOutbox(msg: OutboxMessage): Promise<void>;
   listOutbox(): Promise<OutboxMessage[]>;

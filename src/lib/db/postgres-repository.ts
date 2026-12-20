@@ -100,6 +100,9 @@ function reportFieldEntries(rec: IncidentRecord): Array<[string, unknown]> {
 export class PostgresRepository implements BelaRepository {
   private readonly connectionString: string;
   private pool: Pool | null;
+  private incidentLocks = new Map<string, Promise<void>>();
+  private activeLockSlots = 0;
+  private lockSlotWaiters: Array<() => void> = [];
 
   constructor(options: PostgresRepositoryOptions) {
     this.connectionString = options.connectionString;
@@ -143,6 +146,77 @@ export class PostgresRepository implements BelaRepository {
 
   private static readonly INCIDENT_COLUMNS =
     "id, case_id, status, session_hash, consent_at, title, channel, modus, occurred_at, loss_amount, route_plan, last_error, expires_at, created_at, updated_at, state, sub_status, timer_started_at, timer_stopped_at";
+
+  /**
+   * Batasi koneksi yang memegang advisory lock agar tidak menghabiskan pool
+   * utama (max 5) saat query di dalam fn membutuhkan koneksi lain. Slot
+   * dilepas setelah unlock; penunggu lain antre tanpa memegang koneksi.
+   */
+  private async acquireLockSlot(): Promise<void> {
+    if (this.activeLockSlots < 2) {
+      this.activeLockSlots += 1;
+      return;
+    }
+    await new Promise<void>((resolve) => {
+      this.lockSlotWaiters.push(resolve);
+    });
+  }
+
+  private releaseLockSlot(): void {
+    const next = this.lockSlotWaiters.shift();
+    if (next) {
+      next();
+    } else {
+      this.activeLockSlots = Math.max(0, this.activeLockSlots - 1);
+    }
+  }
+
+  async withIncidentLock<T>(
+    incidentId: string,
+    fn: () => Promise<T>,
+  ): Promise<T> {
+    // Serialisasi in-process dulu agar tidak menghabiskan koneksi pool untuk
+    // penunggu pada insiden yang sama; advisory lock menjaga antar-proses.
+    const prev = this.incidentLocks.get(incidentId) ?? Promise.resolve();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const tail = prev.then(
+      () => gate,
+      () => gate,
+    );
+    this.incidentLocks.set(incidentId, tail);
+    await prev.catch(() => undefined);
+    await this.acquireLockSlot();
+    let client: PoolClient | null = null;
+    let locked = false;
+    try {
+      const pool = this.getPool();
+      client = await pool.connect();
+      await client.query(
+        "SELECT pg_advisory_lock(hashtext($1), hashtext($2))",
+        ["bela-incident", incidentId],
+      );
+      locked = true;
+      return await fn();
+    } finally {
+      if (client && locked) {
+        await client
+          .query("SELECT pg_advisory_unlock(hashtext($1), hashtext($2))", [
+            "bela-incident",
+            incidentId,
+          ])
+          .catch(() => undefined);
+      }
+      client?.release();
+      this.releaseLockSlot();
+      release();
+      if (this.incidentLocks.get(incidentId) === tail) {
+        this.incidentLocks.delete(incidentId);
+      }
+    }
+  }
 
   async createIncident(rec: IncidentRecord): Promise<void> {
     const pool = this.getPool();
@@ -520,10 +594,32 @@ export class PostgresRepository implements BelaRepository {
 
   async deleteIncident(id: string): Promise<void> {
     const pool = this.getPool();
-    await pool.query(
-      "DELETE FROM incidents WHERE id = $1::uuid OR case_id = $2",
-      [toPgUuid(id), id],
-    );
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      // L04-02: hapus outbox + cache tool terkait sebelum insiden (FK cascade
+      // tetap menjadi pengaman tambahan setelah migrasi 0003).
+      const lookup =
+        "SELECT id FROM incidents WHERE id = $1::uuid OR case_id = $2";
+      await client.query(
+        `DELETE FROM outbox_messages WHERE incident_id IN (${lookup})`,
+        [toPgUuid(id), id],
+      );
+      await client.query(
+        `DELETE FROM tool_cache WHERE incident_id IN (${lookup})`,
+        [toPgUuid(id), id],
+      );
+      await client.query(
+        "DELETE FROM incidents WHERE id = $1::uuid OR case_id = $2",
+        [toPgUuid(id), id],
+      );
+      await client.query("COMMIT");
+    } catch (err) {
+      await client.query("ROLLBACK").catch(() => undefined);
+      throw err;
+    } finally {
+      client.release();
+    }
   }
 
   async listExpiredIncidentIds(nowIso: string): Promise<string[]> {
@@ -601,15 +697,33 @@ export class PostgresRepository implements BelaRepository {
     tool: string,
     payload: unknown,
     expiresAtIso: string,
+    incidentId?: string | null,
   ): Promise<void> {
     const pool = this.getPool();
     await pool.query(
-      `INSERT INTO tool_cache (key, tool, payload, expires_at)
-       VALUES ($1, $2, $3::jsonb, $4::timestamptz)
+      `INSERT INTO tool_cache (key, tool, payload, expires_at, incident_id)
+       VALUES ($1, $2, $3::jsonb, $4::timestamptz, $5::uuid)
        ON CONFLICT (key) DO UPDATE
-       SET tool = EXCLUDED.tool, payload = EXCLUDED.payload, expires_at = EXCLUDED.expires_at, created_at = now()`,
-      [key, tool, json(payload), expiresAtIso],
+       SET tool = EXCLUDED.tool, payload = EXCLUDED.payload, expires_at = EXCLUDED.expires_at,
+           incident_id = COALESCE(EXCLUDED.incident_id, tool_cache.incident_id),
+           created_at = now()`,
+      [
+        key,
+        tool,
+        json(payload),
+        expiresAtIso,
+        incidentId ? toPgUuid(incidentId) : null,
+      ],
     );
+  }
+
+  async purgeExpiredToolCache(nowIso: string): Promise<number> {
+    const pool = this.getPool();
+    const res = await pool.query(
+      "DELETE FROM tool_cache WHERE expires_at <= $1::timestamptz",
+      [nowIso],
+    );
+    return res.rowCount ?? 0;
   }
 
   async appendOutbox(msg: OutboxMessage): Promise<void> {
@@ -617,7 +731,7 @@ export class PostgresRepository implements BelaRepository {
     await pool.query(
       `INSERT INTO outbox_messages (id, incident_id, approval_id, to_addresses, subject, body_text, attachments, message_id, created_at)
        VALUES ($1, $2::uuid, $3, $4::text[], $5, $6, $7::jsonb, $8, $9::timestamptz)
-       ON CONFLICT (id) DO NOTHING`,
+       ON CONFLICT DO NOTHING`,
       [
         msg.id,
         toPgUuid(msg.incidentId),

@@ -268,6 +268,106 @@ function docsCoverRoutePlan(record: IncidentRecord): boolean {
   return selected.every((item) => latestDraftForItem(record, item) !== null);
 }
 
+function routeItemKey(
+  item: Pick<RoutePlanItem, "docType" | "judul" | "rekeningTujuan">,
+): string {
+  return [item.docType, item.judul, item.rekeningTujuan ?? ""].join("|");
+}
+
+function routePlanMatchesReport(record: IncidentRecord): boolean {
+  const expected = buildRoutePlan(record.reportDraft);
+  const actual = record.routePlan.filter((i) => i.selected !== false);
+  if (actual.length !== expected.length) return false;
+  const actualKeys = actual.map(routeItemKey).sort();
+  const expectedKeys = expected.map(routeItemKey).sort();
+  if (actualKeys.some((k, i) => k !== expectedKeys[i])) return false;
+  return new Set(actualKeys).size === actualKeys.length;
+}
+
+/**
+ * Bangun ulang routePlan dari reportDraft saat ini dan tandai DRAFT yang tidak
+ * lagi cocok dengan rencana aktif sebagai `usang` (L02-02).
+ */
+function syncRoutePlanForDraft(record: IncidentRecord): RoutePlanItem[] {
+  const previous = record.routePlan ?? [];
+  const prevSelected = new Map(
+    previous.map((i) => [routeItemKey(i), i.selected]),
+  );
+  const plan = buildRoutePlan(record.reportDraft).map((item) => {
+    const sel = prevSelected.get(routeItemKey(item));
+    return sel === false ? { ...item, selected: false } : item;
+  });
+  record.routePlan = plan;
+  const activeKeys = new Set(
+    plan.filter((i) => i.selected !== false).map(routeItemKey),
+  );
+  for (const d of record.documents) {
+    if (d.watermark !== "DRAFT" || d.status === "usang") continue;
+    const key = routeItemKey({
+      docType: d.docType,
+      judul: d.judul,
+      rekeningTujuan: d.rekeningTujuan,
+    });
+    if (!activeKeys.has(key)) d.status = "usang";
+  }
+  return plan;
+}
+
+function deepCloneRecord<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+function replaceRecordInPlace(
+  target: IncidentRecord,
+  source: IncidentRecord,
+): void {
+  const copy = deepCloneRecord(source);
+  for (const key of Object.keys(target)) {
+    delete (target as unknown as Record<string, unknown>)[key];
+  }
+  Object.assign(target, copy);
+}
+
+/**
+ * Serialisasi mutasi per insiden (L02-01): ambil lock, muat ulang record
+ * terbaru dari repository, jalankan mutasi, lalu sinkronkan objek record
+ * pemanggil agar referensi lama tetap mutakhir.
+ */
+async function withIncidentMutation<T>(
+  deps: ServiceDeps,
+  record: IncidentRecord,
+  fn: (fresh: IncidentRecord) => Promise<T>,
+): Promise<T> {
+  return deps.repo.withIncidentLock(record.id, async () => {
+    const fresh = await deps.repo.getIncident(record.id);
+    if (!fresh) {
+      throw new DomainError("NOT_FOUND", "Insiden tidak ditemukan.");
+    }
+    const expires = Date.parse(fresh.expiresAt);
+    if (!Number.isNaN(expires) && expires < deps.now().getTime()) {
+      await deps.storage.deletePrefix(`incidents/${fresh.id}/`);
+      await deps.repo.deleteIncident(fresh.id);
+      throw new DomainError(
+        "INCIDENT_EXPIRED",
+        "Insiden telah kedaluwarsa (retensi 24 jam) dan telah dihapus.",
+      );
+    }
+    try {
+      return await fn(fresh);
+    } finally {
+      replaceRecordInPlace(record, fresh);
+    }
+  });
+}
+
+async function deleteIncidentData(
+  deps: ServiceDeps,
+  incidentId: string,
+): Promise<void> {
+  await deps.storage.deletePrefix(`incidents/${incidentId}/`);
+  await deps.repo.deleteIncident(incidentId);
+}
+
 function preserveUserFields(
   previous: ReportDraft,
   built: ReportDraft,
@@ -425,7 +525,7 @@ export interface AddEvidenceInput {
   kind?: string | null;
 }
 
-export async function addEvidence(
+async function addEvidenceLocked(
   deps: ServiceDeps,
   record: IncidentRecord,
   input: AddEvidenceInput,
@@ -771,11 +871,13 @@ async function renderDraftDocuments(
     }
     const out = res.output;
     const summary = buildDocumentSummary(item.docType, snapshot);
+    const effectiveJudul = summary.judul || item.judul;
     for (const d of record.documents) {
       if (
         oldDocIds.has(d.id) &&
         d.watermark === "DRAFT" &&
         d.docType === item.docType &&
+        d.judul === effectiveJudul &&
         d.status !== "usang"
       ) {
         d.status = "usang";
@@ -784,7 +886,7 @@ async function renderDraftDocuments(
     const doc: DocumentRecord = {
       id: out.documentId,
       docType: item.docType,
-      judul: summary.judul || item.judul,
+      judul: effectiveJudul,
       ...(item.rekeningTujuan ? { rekeningTujuan: item.rekeningTujuan } : {}),
       version: out.version,
       watermark: "DRAFT",
@@ -850,7 +952,7 @@ function updateTimerStoppedIfReady(
   record.timer.stoppedAt = deps.now().toISOString();
 }
 
-export async function runAgent(
+async function runAgentLocked(
   deps: ServiceDeps,
   record: IncidentRecord,
 ): Promise<IncidentRecord> {
@@ -1076,8 +1178,7 @@ export async function runAgent(
 
     // --- Langkah 4: Pilih jalur laporan -----------------------------
     startStep(4);
-    const routePlan = buildRoutePlan(record.reportDraft);
-    record.routePlan = routePlan;
+    const routePlan = syncRoutePlanForDraft(record);
     finishStep(
       4,
       "completed",
@@ -1227,7 +1328,7 @@ export interface IncomingAnswer {
   skipped?: boolean | null;
 }
 
-export async function answerQuestions(
+async function answerQuestionsLocked(
   deps: ServiceDeps,
   record: IncidentRecord,
   answers: IncomingAnswer[],
@@ -1330,6 +1431,7 @@ export async function answerQuestions(
   record.meta.runRevision = metaNumber(record, "runRevision", 0) + 1;
   record.updatedAt = nowIso;
   for (const a of audits) audit(record, a, deps);
+  syncRoutePlanForDraft(record);
 
   const remainingOpenHigh = record.questions.filter(
     (q) => q.priority === "tinggi" && q.status === "terbuka",
@@ -1339,7 +1441,7 @@ export async function answerQuestions(
     await deps.repo.saveIncident(record);
     return record;
   }
-  return runAgent(deps, record);
+  return runAgentLocked(deps, record);
 }
 
 // ---------------------------------------------------------------------------
@@ -1351,7 +1453,7 @@ export interface EditFactInput {
   optionIndex?: number;
 }
 
-export async function editFact(
+async function editFactLocked(
   deps: ServiceDeps,
   record: IncidentRecord,
   pathOrFactId: string,
@@ -1446,10 +1548,7 @@ export async function editFact(
     deps,
   );
 
-  if (record.routePlan.length === 0) {
-    const plan = buildRoutePlan(record.reportDraft);
-    if (plan.length > 0) record.routePlan = plan;
-  }
+  syncRoutePlanForDraft(record);
   const items = record.routePlan.filter((i) => i.selected !== false);
   if (items.length > 0) {
     await renderDraftDocuments(deps, record, items, {});
@@ -1471,7 +1570,7 @@ export async function editFact(
 // renderDrafts
 // ---------------------------------------------------------------------------
 
-export async function renderDrafts(
+async function renderDraftsLocked(
   deps: ServiceDeps,
   record: IncidentRecord,
   opts: { docTypes?: string[] } = {},
@@ -1500,9 +1599,7 @@ export async function renderDrafts(
       filterTypes.add(t as DocumentType);
     }
   }
-  if (record.routePlan.length === 0) {
-    record.routePlan = buildRoutePlan(record.reportDraft);
-  }
+  syncRoutePlanForDraft(record);
   const items = record.routePlan
     .filter((i) => i.selected !== false)
     .filter((i) => !filterTypes || filterTypes.has(i.docType));
@@ -1524,7 +1621,7 @@ export async function renderDrafts(
 // approve / revoke
 // ---------------------------------------------------------------------------
 
-export async function approve(
+async function approveLocked(
   deps: ServiceDeps,
   record: IncidentRecord,
   input: {
@@ -1581,8 +1678,16 @@ export async function approve(
       },
     );
   }
-  if (record.routePlan.length === 0) {
-    record.routePlan = buildRoutePlan(record.reportDraft);
+  if (!routePlanMatchesReport(record)) {
+    throw new DomainError(
+      "GATE1_NOT_PASSED",
+      "Rencana jalur dokumen tidak sinkron dengan rekening tujuan saat ini; perbarui dokumen DRAFT sebelum menyetujui.",
+      {
+        details: {
+          blockers: [...blockers, "route_plan_tidak_sinkron"],
+        },
+      },
+    );
   }
   const selectedItems = record.routePlan.filter((i) => i.selected !== false);
   const currentDrafts: Array<{ item: RoutePlanItem; doc: DocumentRecord }> = [];
@@ -1755,7 +1860,7 @@ export async function approve(
   return record;
 }
 
-export async function revoke(
+async function revokeLocked(
   deps: ServiceDeps,
   record: IncidentRecord,
   input: { reason?: string } = {},
@@ -1817,7 +1922,7 @@ export interface DeliverInput {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export async function deliver(
+async function deliverLocked(
   deps: ServiceDeps,
   record: IncidentRecord,
   input: DeliverInput = {},
@@ -2069,7 +2174,7 @@ export async function deliver(
 // deleteEvidence (Addendum 2)
 // ---------------------------------------------------------------------------
 
-export async function deleteEvidence(
+async function deleteEvidenceLocked(
   deps: ServiceDeps,
   record: IncidentRecord,
   evidenceId: string,
@@ -2114,7 +2219,7 @@ export async function deleteEvidence(
 
   const remainingNonKtp = record.evidences.filter((e) => e.kind !== "ktp");
   if (remainingNonKtp.length > 0) {
-    const updated = await runAgent(deps, record);
+    const updated = await runAgentLocked(deps, record);
     if (updated.status === "memeriksa") {
       // Jangan pernah tertinggal stuck di memeriksa.
       const tr = transition(updated.status, "menunggu", {
@@ -2224,6 +2329,107 @@ export async function deleteEvidence(
 }
 
 // ---------------------------------------------------------------------------
+// Public mutation entrypoints (serialized per incident, L02-01)
+// ---------------------------------------------------------------------------
+
+export async function addEvidence(
+  deps: ServiceDeps,
+  record: IncidentRecord,
+  input: AddEvidenceInput,
+): Promise<IncidentRecord> {
+  return withIncidentMutation(deps, record, (fresh) =>
+    addEvidenceLocked(deps, fresh, input),
+  );
+}
+
+export async function runAgent(
+  deps: ServiceDeps,
+  record: IncidentRecord,
+): Promise<IncidentRecord> {
+  return withIncidentMutation(deps, record, (fresh) =>
+    runAgentLocked(deps, fresh),
+  );
+}
+
+export async function answerQuestions(
+  deps: ServiceDeps,
+  record: IncidentRecord,
+  answers: IncomingAnswer[],
+  opts: SessionRef = {},
+): Promise<IncidentRecord> {
+  return withIncidentMutation(deps, record, (fresh) =>
+    answerQuestionsLocked(deps, fresh, answers, opts),
+  );
+}
+
+export async function editFact(
+  deps: ServiceDeps,
+  record: IncidentRecord,
+  pathOrFactId: string,
+  input: EditFactInput,
+  opts: SessionRef = {},
+): Promise<IncidentRecord> {
+  return withIncidentMutation(deps, record, (fresh) =>
+    editFactLocked(deps, fresh, pathOrFactId, input, opts),
+  );
+}
+
+export async function renderDrafts(
+  deps: ServiceDeps,
+  record: IncidentRecord,
+  opts: { docTypes?: string[] } = {},
+): Promise<IncidentRecord> {
+  return withIncidentMutation(deps, record, (fresh) =>
+    renderDraftsLocked(deps, fresh, opts),
+  );
+}
+
+export async function approve(
+  deps: ServiceDeps,
+  record: IncidentRecord,
+  input: {
+    documentHashes?: Array<{ dokumenId: string; sha256: string }>;
+  } = {},
+  opts: SessionRef = {},
+): Promise<IncidentRecord> {
+  return withIncidentMutation(deps, record, (fresh) =>
+    approveLocked(deps, fresh, input, opts),
+  );
+}
+
+export async function revoke(
+  deps: ServiceDeps,
+  record: IncidentRecord,
+  input: { reason?: string } = {},
+  opts: SessionRef = {},
+): Promise<IncidentRecord> {
+  return withIncidentMutation(deps, record, (fresh) =>
+    revokeLocked(deps, fresh, input, opts),
+  );
+}
+
+export async function deliver(
+  deps: ServiceDeps,
+  record: IncidentRecord,
+  input: DeliverInput = {},
+  opts: SessionRef = {},
+): Promise<IncidentRecord> {
+  return withIncidentMutation(deps, record, (fresh) =>
+    deliverLocked(deps, fresh, input, opts),
+  );
+}
+
+export async function deleteEvidence(
+  deps: ServiceDeps,
+  record: IncidentRecord,
+  evidenceId: string,
+): Promise<IncidentRecord> {
+  return withIncidentMutation(deps, record, (fresh) =>
+    deleteEvidenceLocked(deps, fresh, evidenceId),
+  );
+}
+
+// ---------------------------------------------------------------------------
 // delete / expiry / envelope
 // ---------------------------------------------------------------------------
 
@@ -2231,8 +2437,9 @@ export async function deleteIncident(
   deps: ServiceDeps,
   record: IncidentRecord,
 ): Promise<void> {
-  await deps.storage.deletePrefix(`incidents/${record.id}/`);
-  await deps.repo.deleteIncident(record.id);
+  await deps.repo.withIncidentLock(record.id, async () => {
+    await deleteIncidentData(deps, record.id);
+  });
 }
 
 export async function purgeExpired(
@@ -2255,8 +2462,14 @@ export async function getIncident(
   }
   const expires = Date.parse(record.expiresAt);
   if (!Number.isNaN(expires) && expires < deps.now().getTime()) {
-    await deps.storage.deletePrefix(`incidents/${record.id}/`);
-    await deps.repo.deleteIncident(record.id);
+    await deps.repo.withIncidentLock(record.id, async () => {
+      const fresh = await deps.repo.getIncident(record.id);
+      if (!fresh) return;
+      const freshExp = Date.parse(fresh.expiresAt);
+      if (Number.isNaN(freshExp) || freshExp < deps.now().getTime()) {
+        await deleteIncidentData(deps, record.id);
+      }
+    });
     throw new DomainError(
       "INCIDENT_EXPIRED",
       "Insiden telah kedaluwarsa (retensi 24 jam) dan telah dihapus.",
