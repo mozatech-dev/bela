@@ -50,7 +50,7 @@ Untuk final: ganti `team_identity` dan `url`, set `qr_placeholder: false`, ganti
 - `poster/bela-poster-4x5.pdf` — PDF halaman 360×450 pt (127×158,75 mm) dengan gambar 2x
 - `poster/src/generate_poster.py` — generator layout
 - `poster/src/config.json` — konfigurasi teks, URL, identitas tim
-- `poster/src/icons.json` — path ikon Lucide (Upload, ListChecks, ShieldCheck, EyeOff, FileText, Clock, CircleCheck, CircleAlert, Send, Timer, Copy, Link) — **ISC License**, https://lucide.dev
+- `poster/src/icons.json` — path ikon Lucide (CloudUpload untuk kartu "Kumpulkan bukti", ListChecks, ShieldCheck, EyeOff, FileText, Clock, CircleCheck, CircleAlert, Send, Timer, Copy, Link) — **ISC License**, https://lucide.dev
 - `poster/fonts/` — Plus Jakarta Sans Regular/Medium/SemiBold/Bold + `OFL.txt` (SIL Open Font License 1.1)
 
 ## Catatan aset & lisensi

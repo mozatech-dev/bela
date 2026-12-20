@@ -537,7 +537,7 @@ def draw_features(p: Poster, y: float) -> float:
     card_w = (936 - gap * 2) / 3
     card_h = 92
     feats = [
-        ("upload", "Kumpulkan bukti", "Screenshot chat, bukti transfer, mutasi."),
+        ("cloud-upload", "Kumpulkan bukti", "Screenshot chat, bukti transfer, mutasi."),
         ("list-checks", "Enam langkah agen", "Kronologi, cek domain & rekening, rakit 3 dokumen."),
         ("shield-check", "Satu tombol manusia", "Tidak ada berkas keluar sebelum Setujui."),
     ]
