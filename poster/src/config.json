@@ -3,8 +3,15 @@
   "overline": "SATU RUANG INSIDEN · ENAM LANGKAH AGEN · SATU TOMBOL MANUSIA",
   "feature_line": "Unggah bukti → agen rakit → Anda yang tekan Setujui.",
   "team_identity": "[Nama Tim · ID]",
-  "url": "https://bela.example.invalid",
-  "qr_placeholder": true,
+  "url": "https://web-production-25e004d4.up.railway.app",
+  "qr_placeholder": false,
   "output_png": "poster/bela-poster-4x5.png",
-  "output_pdf": "poster/bela-poster-4x5.pdf"
+  "output_pdf": "poster/bela-poster-4x5.pdf",
+  "screenshot": "docs/assets/review-desktop.png",
+  "screenshot_crop": [
+    0,
+    120,
+    1440,
+    889
+  ]
 }

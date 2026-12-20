@@ -9,6 +9,10 @@
  *   node tests/qa-fixture-cases.mjs --base-url http://127.0.0.1:3512 --report /tmp/qa-cases.json
  *
  * Semua data sintetis. Node stdlib saja.
+ *
+ * Catatan tanggal: fixture case-08 memakai referenceDate 2026-12-19. Bila jam
+ * sistem bukan 2026-12-19, jalankan server dengan env BELA_REFERENCE_DATE=2026-12-19
+ * agar tanggal relatif ("kemarin" -> 2026-12-18) deterministik.
  */
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
@@ -23,7 +27,12 @@ const BASE = (arg("base-url", process.env.BELA_BASE_URL || "http://127.0.0.1:351
 const REPORT = arg("report", null);
 const POLL_MS = Number(arg("poll", "200"));
 const TIMEOUT_MS = Number(arg("timeout", "60000"));
-const CASES = ["04", "05", "06", "07", "08", "09", "10"];
+const ALL_CASES = ["04", "05", "06", "07", "08", "09", "10"];
+const casesArg = arg("cases", "");
+const CASES = casesArg ? casesArg.split(",").map((x) => x.trim()).filter(Boolean) : ALL_CASES;
+// Untuk deployment publik yang tidak mengunci BELA_REFERENCE_DATE: terima
+// occurredAt case-08 = kemarin relatif terhadap jam saat ini (perilaku benar).
+const ALLOW_CURRENT_DATE = process.env.QA_ALLOW_CURRENT_DATE === "1";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function expect(cond, msg) {
@@ -32,6 +41,14 @@ function expect(cond, msg) {
 function short(v, n = 300) {
   const s = typeof v === "string" ? v : JSON.stringify(v);
   return s.length > n ? `${s.slice(0, n)}…` : s;
+}
+// Bandingkan struktur tanpa bergantung urutan kunci objek (Postgres JSONB bisa mengubah urutan).
+function stable(v) {
+  if (Array.isArray(v)) return `[${v.map(stable).join(",")}]`;
+  if (v && typeof v === "object") {
+    return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${stable(v[k])}`).join(",")}}`;
+  }
+  return JSON.stringify(v);
 }
 
 class Client {
@@ -169,8 +186,12 @@ async function testCase(num) {
   }
   for (const [p, expected] of Object.entries(harapan.nilai || {})) {
     const got = getField(draft, p).value;
-    expect(JSON.stringify(got) === JSON.stringify(expected),
-      `${p}=${short(got)}, harap ${short(expected)}`);
+    if (stable(got) !== stable(expected)) {
+      const isRelativeDate = num === "08" && p === "incident.occurredAt" && ALLOW_CURRENT_DATE;
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      if (isRelativeDate && got === yesterday) continue;
+      throw new Error(`${p}=${short(got)}, harap ${short(expected)} (case-08: pastikan server memakai BELA_REFERENCE_DATE=2026-12-19 bila jam sistem != 19 Des 2026)`);
+    }
   }
   for (const [p, expected] of Object.entries(harapan.nilaiHarusKosong || {})) {
     const got = getField(draft, p).value;
@@ -250,14 +271,18 @@ async function testCase(num) {
   console.log(`PASS case-${num} · ${detail}`);
 }
 
-let failed = null;
-try {
-  for (const num of CASES) await testCase(num);
-} catch (e) {
-  failed = { message: e instanceof Error ? e.message : String(e) };
-  console.error(`FAIL — ${failed.message}`);
-  results.push({ status: "FAIL", error: failed.message });
+const failures = [];
+for (const num of CASES) {
+  try {
+    await testCase(num);
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    console.error(`FAIL case-${num} — ${message}`);
+    failures.push({ case: `case-${num}`, message });
+    results.push({ case: `case-${num}`, status: "FAIL", error: message });
+  }
 }
+const failed = failures.length ? { message: failures.map((f) => `${f.case}: ${f.message}`).join(" | "), failures } : null;
 
 const summary = {
   baseUrl: BASE,
@@ -268,7 +293,7 @@ const summary = {
   results,
 };
 console.log("\n=== RINGKASAN FIXTURE CASES 04–10 ===");
-console.log(`lulus=${results.filter((r) => r.status === "PASS").length}/${CASES.length} gagal=${failed ? 1 : 0}`);
+console.log(`lulus=${results.filter((r) => r.status === "PASS").length}/${CASES.length} gagal=${failures.length}`);
 if (REPORT) {
   const out = path.isAbsolute(REPORT) ? REPORT : path.resolve(REPO_ROOT, REPORT);
   await mkdir(path.dirname(out), { recursive: true });

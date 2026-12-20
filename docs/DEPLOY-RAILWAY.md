@@ -6,15 +6,27 @@
 
 ---
 
+## Status deploy aktual (20 Des 2026) — LIVE
+
+- **URL publik G2:** https://web-production-25e004d4.up.railway.app (health `GET /api/health` → 200, UI `/` → 200).
+- **Stack aktif:** service aplikasi (builder **Railpack**) + plugin **PostgreSQL** Railway (`BELA_STORE=postgres`, `DATABASE_URL` referensi variabel Postgres) + **volume `/data`** (`BELA_STORAGE_DIR=/data/uploads`, `BELA_DATA_DIR=/data/bela`).
+- **StartCommand service** di-set di **Settings service Railway (via Railway API/dashboard): `npm run start:railway`**; **Healthcheck Path: `/api/health`** juga di-set di settings. Deploy log menunjukkan `db/migrate.mjs` menerapkan `0001_init.sql` + `0002_sprint1.sql` + seed saat start, lalu Next.js start.
+- **Pelajaran penting:** builder default **Railpack tidak otomatis memakai `railway.json`** (`deploy.startCommand` / `healthcheckPath`); karena itu Start Command dan Healthcheck Path **wajib ada di Settings service** (atau pakai `railpack.json` + `npm start` yang sekarang sudah menjalankan migrasi). `railway.json` dipertahankan hanya untuk referensi/backward-compat dan **tidak lagi diandalkan (deprecated)**.
+- **Reproducible di repo:** ditambahkan `railpack.json` (`deploy.startCommand: "npm run start"`) dan `npm start` sekarang menjalankan `node db/migrate.mjs` lalu `next start -H 0.0.0.0 -p ${PORT:-3000}`; `start:railway` = `npm start`. Migrasi idempoten (mode demo = no-op walau `DATABASE_URL` terpasang). Healthcheck path tetap perlu di-set di Settings service Railway karena bukan bagian dari Railpack.
+- **Verifikasi live:** Vibe coder melaporkan `scripts/smoke.mjs` **standard 15/15 PASS** dan **askback 15/15 PASS** di URL publik; Backend memverifikasi ulang `GET /api/health` 200 + `GET /` 200 dari URL live.
+- **Tanpa secret/ID sensitif** di dokumen ini: tidak ada token, service ID, volume ID, atau connection string.
+
+---
+
 ## 0. Ringkas
 
 | Item | Nilai |
 |---|---|
-| Build | `npm run build` (Nixpacks, lihat `railway.json`) |
-| Start | `npm run start:railway` → `npm run db:migrate && npm run start` |
+| Build | `npm run build` (Railpack default; `railway.json` Nixpacks dipertahankan sebagai referensi) |
+| Start | **Settings service:** `npm run start:railway` (= `npm start` → `node db/migrate.mjs && next start -H 0.0.0.0 -p ${PORT:-3000}`); `railpack.json` menyediakan default `npm run start` |
 | Listen | `next start -H 0.0.0.0 -p ${PORT:-3000}` (menghormati `PORT` Railway) |
-| Healthcheck | `GET /api/health` → 200 `{"status":"ok","service":"bela","version":"0.1.0","time":"…"}` |
-| Migrasi + seed | `db/migrate.mjs` idempoten (`schema_migrations`; seed `laporan_demo.sql` `ON CONFLICT DO NOTHING`); no-op bila mode demo/tanpa `DATABASE_URL` |
+| Healthcheck | `GET /api/health` → 200 `{"status":"ok","service":"bela","version":"0.1.0","time":"…"}`; **Healthcheck Path `/api/health` diset di Settings service Railway** |
+| Migrasi + seed | `db/migrate.mjs` idempoten (`schema_migrations`; seed `laporan_demo.sql` `ON CONFLICT DO NOTHING`); otomatis jalan di `npm start`/`start:railway`; mode demo = no-op walau `DATABASE_URL` ada |
 | Volume | Mount `/data` di service aplikasi (`BELA_STORAGE_DIR=/data/uploads`, `BELA_DATA_DIR=/data/bela`) |
 | Database | Plugin **Postgres** Railway; app service memakai referensi variabel `${{Postgres.DATABASE_URL}}` |
 | Tool/vision/kirim | Default `fixture` / `fixture` / `sandbox` (deterministik, tanpa jaringan, email hanya ke outbox demo) |
@@ -23,8 +35,9 @@
 
 ## 1. Langkah deploy (owner/Vibe coder setelah login Railway)
 
-1. **Repo GitHub** — pastikan `main` berisi merge Sprint 1 (`214a343` atau lebih baru). Railway otomatis memakai `railway.json` (Nixpacks, `buildCommand: npm run build`, `startCommand: npm run start:railway`, `healthcheckPath: /api/health`).
+1. **Repo GitHub** — pastikan `main` berisi kode deploy terbaru. Railway membangun dengan **Railpack** (`npm run build`); `railpack.json` di repo menetapkan `deploy.startCommand: npm run start` (yang selalu menjalankan migrasi lalu start). `railway.json` tetap ada sebagai referensi, tetapi **tidak diandalkan** pada builder Railpack.
 2. **Buat project Railway** → *Deploy from GitHub repo* → pilih repo BELA → branch `main`. Service aplikasi akan dibuat.
+2b. **Settings service → Deploy**: set **Start Command** = `npm run start:railway` (atau biarkan default mengikuti `railpack.json`/`npm start`) dan **Healthcheck Path** = `/api/health`. Ini wajib dicek karena builder Railpack tidak membaca `healthcheckPath` dari `railway.json`.
 3. **Tambah database**: di project → *New* → *Database* → **PostgreSQL**. Tunggu siap; plugin menyediakan variabel `DATABASE_URL` / `PGHOST` dll.
 4. **Variabel service aplikasi** (Settings → Variables): tambahkan variabel di §2. Untuk `DATABASE_URL`, gunakan *Add Reference* ke variabel plugin Postgres (`${{Postgres.DATABASE_URL}}`, koneksi internal `*.railway.internal` — tidak perlu SSL publik). Jangan menyalin connection string ke repo/log.
 5. **Volume**: service aplikasi → *Settings* → *Volumes* → *Add Volume* → mount path **`/data`**. Pastikan env `BELA_DATA_DIR=/data/bela` dan `BELA_STORAGE_DIR=/data/uploads`.
@@ -159,5 +172,6 @@ select count(*) from laporan;                    -- 6 baris SINTETIS/DEMO
 
 - **PostgreSQL hidup (uji lokal dengan PostgreSQL 17 embedded)**: `db/migrate.mjs` diterapkan pada database kosong → tabel `0001`+`0002` + 6 baris `laporan`; dijalankan ulang → semua migrasi `skip` (idempoten). Aplikasi dijalankan dengan `BELA_STORE=postgres` + `DATABASE_URL` (port 3494) → `GET /api/health` 200; `scripts/smoke.mjs` **15/15 PASS** standard dan **15/15 PASS** askback (termasuk Setujui, koreksi+revoke, kirim sandbox, unduh FINAL sha256 cocok, audit).
 - **Mode demo** (`BELA_STORE=demo`, storage lokal): smoke **15/15 PASS** standard & askback; `db:migrate` no-op exit 0.
-- **Build/start**: `npm run build` sukses; `start:railway` lokal jalan (`next start -H 0.0.0.0 -p ${PORT:-3000}`), `/` 200 (UI), `/api/health` 200.
-- **Belum**: deploy ke project Railway sungguhan (menunggu login owner) — jalankan checklist §3 begitu URL publik ada.
+- **Build/start**: `npm run build` sukses; `npm start`/`start:railway` lokal jalan (`db/migrate.mjs` lalu `next start -H 0.0.0.0 -p ${PORT:-3000}`), `/` 200 (UI), `/api/health` 200.
+- **Deploy Railway LIVE (20 Des 2026)**: Postgres plugin + volume `/data` aktif; startCommand service `npm run start:railway` & healthcheckPath `/api/health` diset di Settings service; migrasi 0001/0002 + seed diterapkan saat start; smoke standard **15/15 PASS** dan askback **15/15 PASS** di URL publik; Backend cek ulang `GET /api/health` 200 & `GET /` 200.
+- **Sisa operasional**: pastikan setiap perubahan backend yang di-merge ke `main` di-redeploy lalu smoke ulang; bila membuat project Railway baru, ikuti poin 2b (set Start Command & Healthcheck Path di Settings).

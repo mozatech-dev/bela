@@ -2,10 +2,13 @@
 /**
  * BELA — runner migrasi Postgres idempoten + seed laporan sintetis.
  *
- * - Tanpa DATABASE_URL: mode demo -> cetak "lewati migrasi: mode demo" dan exit 0.
- * - Dengan DATABASE_URL: buat schema_migrations, terapkan 0001_init.sql dan
- *   0002_sprint1.sql yang belum tercatat, lalu jalankan seed laporan_demo.sql
- *   (ON CONFLICT DO NOTHING, aman diulang).
+ * - Mode demo (BELA_STORE/BELA_REPO_DRIVER=demo, default): cetak
+ *   "lewati migrasi: mode demo" dan exit 0 (tidak menyentuh Postgres walau
+ *   DATABASE_URL masih terpasang).
+ * - Mode postgres + DATABASE_URL: buat schema_migrations, terapkan
+ *   0001_init.sql dan 0002_sprint1.sql yang belum tercatat, lalu jalankan seed
+ *   laporan_demo.sql (ON CONFLICT DO NOTHING, aman diulang).
+ * - Mode postgres tanpa DATABASE_URL: gagal dengan pesan jelas (exit 1).
  * - Tidak pernah mencetak DATABASE_URL/password ke log.
  */
 
@@ -43,15 +46,16 @@ async function main() {
   const dbUrl = (process.env.DATABASE_URL || "").trim();
   const driver = driverFromEnv();
 
-  if (!dbUrl) {
-    if (driver === "postgres") {
-      console.error(
-        "Migrasi gagal: BELA_REPO_DRIVER/BELA_STORE=postgres tetapi DATABASE_URL kosong.",
-      );
-      process.exitCode = 1;
-      return;
-    }
+  if (driver === "demo") {
     console.log("lewati migrasi: mode demo");
+    return;
+  }
+
+  if (!dbUrl) {
+    console.error(
+      "Migrasi gagal: BELA_REPO_DRIVER/BELA_STORE=postgres tetapi DATABASE_URL kosong.",
+    );
+    process.exitCode = 1;
     return;
   }
 

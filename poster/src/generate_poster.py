@@ -8,10 +8,12 @@ ke 1080×1350 (LANCZOS) agar teks & garis halus. Ekspor PNG sRGB + PDF (embed
 2x untuk cetak).
 
 Catatan kejujuran versi 1:
-- Blok visual utama adalah ILUSTRASI layar review (bukan tangkapan layar asli
-  aplikasi berjalan) karena browser/Playwright tidak tersedia di mesin build.
-  Label "Ilustrasi layar review · data demo sintetis" tercetak di poster.
-  Ganti dengan tangkapan layar asli setelah deployment (lihat poster/README.md).
+- Bila `screenshot` di config menunjuk file yang ada (mis. tangkapan layar asli
+  `docs/assets/review-desktop.png` dari deployment publik), poster memotong crop
+  itu sebagai visual utama dengan keterangan "Tangkapan layar asli — layar review
+  BELA (deployment publik) · data demo sintetis". Bila tidak ada, generator
+  memakai ilustrasi vektor berlabel jujur "Ilustrasi layar review · data demo
+  sintetis".
 - QR default memakai URL placeholder dari poster/src/config.json
   (`qr_placeholder: true` → label placeholder ikut tampil). Isi `url` dengan
   URL publik final dan set `qr_placeholder: false`, lalu jalankan ulang.
@@ -497,45 +499,45 @@ def parse_svg_path(d: str):
 
 def draw_identity(p: Poster, cfg: dict) -> None:
     x0, x1 = 72, 1008
-    p.text(x0, 68, "BELA", "bold", 44, INK)
-    p.text(x0, 118, "Agen tanggap darurat penipuan belanja online", "medium", 15.5, INK2)
+    p.text(x0, 64, "BELA", "bold", 40, INK)
+    p.text(x0, 109, "Agen tanggap darurat penipuan belanja online", "medium", 14.5, INK2)
 
-    # Identitas tim (placeholdar atau final dari config)
+    # Identitas tim (placeholder atau final dari config)
     team = cfg.get("team_identity") or "[Nama Tim · ID]"
-    p.text(x1, 70, team, "semibold", 18, INK, anchor="rt")
-    p.text(x1, 98, "Tech League 2026", "medium", 13.5, MUTED, anchor="rt")
+    p.text(x1, 66, team, "semibold", 17, INK, anchor="rt")
+    p.text(x1, 92, "Tech League 2026", "medium", 13, MUTED, anchor="rt")
 
 
 def draw_headline(p: Poster, cfg: dict) -> float:
     x0 = 72
-    y = 148
+    y = 132
     overline = cfg.get(
         "overline", "SATU RUANG INSIDEN · ENAM LANGKAH AGEN · SATU TOMBOL MANUSIA"
     )
-    p.text(x0, y, overline, "semibold", 20.5, PRIMARY)
-    y += 30
+    p.text(x0, y, overline, "semibold", 19.5, PRIMARY)
+    y += 27
 
     headline = cfg.get("headline", "Bukti jadi berkas.")
     # auto-fit headline ke lebar 936
-    size = 84
+    size = 80
     while p.text_w(headline, "bold", size) > 936 and size > 48:
         size -= 2
     p.text(x0, y, headline, "bold", size, INK)
     y += size * 1.08
 
     sub = cfg.get("feature_line", "Unggah bukti → agen rakit → Anda yang tekan Setujui.")
-    sub_size = 27
+    sub_size = 26
     while p.text_w(sub, "medium", sub_size) > 936 and sub_size > 20:
         sub_size -= 1
-    p.text(x0, y + 4, sub, "medium", sub_size, INK2)
-    return y + 4 + sub_size * 1.35
+    p.text(x0, y + 2, sub, "medium", sub_size, INK2)
+    return y + 2 + sub_size * 1.35
 
 
 def draw_features(p: Poster, y: float) -> float:
     x0 = 72
     gap = 16
     card_w = (936 - gap * 2) / 3
-    card_h = 92
+    card_h = 90
     feats = [
         ("cloud-upload", "Kumpulkan bukti", "Screenshot chat, bukti transfer, mutasi."),
         ("list-checks", "Enam langkah agen", "Kronologi, cek domain & rekening, rakit 3 dokumen."),
@@ -544,19 +546,61 @@ def draw_features(p: Poster, y: float) -> float:
     for i, (icon, title, body) in enumerate(feats):
         x = x0 + i * (card_w + gap)
         p.rrect(x, y, card_w, card_h, 8, fill=SURFACE, outline=LINE, width=1)
-        p.icon(icon, x + 14, y + 13, 22, PRIMARY, stroke=1.75)
-        p.text(x + 44, y + 14, title, "semibold", 19.5, INK)
+        p.icon(icon, x + 14, y + 12, 21, PRIMARY, stroke=1.75)
+        p.text(x + 43, y + 13, title, "semibold", 19, INK)
         p.paragraph(
             x + 14,
-            y + 46,
+            y + 44,
             body,
             "regular",
-            15.5,
+            15,
             INK2,
             card_w - 28,
-            20.5,
+            20,
         )
     return y + card_h
+
+
+VISUAL_W = 936
+VISUAL_H_SCREENSHOT = 500
+VISUAL_H_ILLUSTRATION = 430
+
+
+def visual_height(cfg: dict) -> int:
+    shot = cfg.get("screenshot")
+    if shot and (ROOT / shot).exists():
+        return VISUAL_H_SCREENSHOT
+    return VISUAL_H_ILLUSTRATION
+
+
+def draw_screenshot_panel(p: Poster, x0: float, y0: float, w: float, h: float, cfg: dict) -> bool:
+    """Tempel tangkapan layar asli layar review dari deployment (bila tersedia)."""
+    shot = cfg.get("screenshot")
+    if not shot:
+        return False
+    path = ROOT / shot
+    if not path.exists():
+        return False
+    img = Image.open(path).convert("RGB")
+    crop = cfg.get("screenshot_crop")
+    if isinstance(crop, list) and len(crop) == 4:
+        img = img.crop(tuple(int(v) for v in crop))
+    else:
+        # default: crop atas rasio panel
+        ratio = w / h
+        ch = int(img.width / ratio)
+        img = img.crop((0, 0, img.width, min(img.height, ch)))
+    img = img.resize((round(w * S), round(h * S)), Image.Resampling.LANCZOS)
+
+    # Mask sudut membulat + bayangan halus
+    p.shadow(x0, y0, w, h, 8)
+    mask = Image.new("L", img.size, 0)
+    md = ImageDraw.Draw(mask)
+    md.rounded_rectangle([0, 0, img.size[0] - 1, img.size[1] - 1], radius=8 * S, fill=255)
+    p.img.paste(img, (round(x0 * S), round(y0 * S)), mask)
+    p.draw = ImageDraw.Draw(p.img)
+    p.rrect(x0, y0, w, h, 8, outline=LINE, width=1)
+    return True
 
 
 def make_ktp_mock(w: int, h: int) -> Image.Image:
@@ -745,12 +789,13 @@ def draw_review_preview(p: Poster, x0: float, y0: float, w: float, h: float) -> 
 
 def draw_visual_and_footer(p: Poster, y_visual: float, cfg: dict) -> None:
     x0, xv = 72, 1008
-    vw, vh = 936, 430
-    draw_review_preview(p, x0, y_visual, vw, vh)
+    vw, vh = 936, visual_height(cfg)
+    if not draw_screenshot_panel(p, x0, y_visual, vw, vh, cfg):
+        draw_review_preview(p, x0, y_visual, VISUAL_W, VISUAL_H_ILLUSTRATION)
 
-    # QR block
-    qr_panel = 340
-    qr_inner = 300
+    # QR block (352px panel, 312px area → modul ≥7.5px@1x, ≥40 mm pada cetak 150 mm)
+    qr_panel = 352
+    qr_inner = 312
     qr_x = xv - qr_panel
     qr_y = 1278 - qr_panel
 
@@ -791,10 +836,14 @@ def draw_visual_and_footer(p: Poster, y_visual: float, cfg: dict) -> None:
     p.text(lx, ly, "Coba sendiri di", "semibold", 20.5, INK, anchor="rt")
     p.text(lx, ly + 27, "handphone Anda", "semibold", 20.5, INK, anchor="rt")
     display_url = url.replace("https://", "").replace("http://", "").rstrip("/")
-    p.text(lx, ly + 60, display_url, "medium", 15.5, PRIMARY, anchor="rt")
+    url_lines = p.wrap(display_url, "medium", 14, 224)
+    uy = ly + 60
+    for ul in url_lines[:3]:
+        p.text(lx, uy, ul, "medium", 14, PRIMARY, anchor="rt")
+        uy += 18
     if placeholder:
-        p.text(lx, ly + 86, "QR placeholder —", "medium", 12.5, WARNING, anchor="rt")
-        p.text(lx, ly + 102, "URL publik menyusul", "medium", 12.5, WARNING, anchor="rt")
+        p.text(lx, uy + 6, "QR placeholder —", "medium", 12.5, WARNING, anchor="rt")
+        p.text(lx, uy + 22, "URL publik menyusul", "medium", 12.5, WARNING, anchor="rt")
 
     # Footer kiri
     fx = 72
@@ -817,15 +866,21 @@ def build_png(cfg: dict, out_png: Path) -> Image.Image:
     p = Poster()
     draw_identity(p, cfg)
     y = draw_headline(p, cfg)
-    y = draw_features(p, y + 18)
-    y_visual = max(y + 26, 452)
+    y = draw_features(p, y + 16)
+    y_visual = max(y + 22, 412)
     draw_visual_and_footer(p, y_visual, cfg)
+    vh = visual_height(cfg)
+    shot_used = bool(cfg.get("screenshot")) and (ROOT / cfg["screenshot"]).exists()
 
     final = p.img.resize((W, H), Image.Resampling.LANCZOS)
-    # Label kejujuran di bawah visual (di luar panel)
+    # Keterangan visual di luar panel (jujur: screenshot asli vs ilustrasi)
     fd = ImageDraw.Draw(final)
     fnt = ImageFont.truetype(str(FONT_DIR / FONT_FILES["medium"]), 13)
-    fd.text((72, y_visual + 430 + 6), "Ilustrasi layar review · data demo sintetis", font=fnt, fill=hex_to_rgb(MUTED))
+    if shot_used:
+        caption = "Tangkapan layar asli — layar review BELA (deployment publik) · data demo sintetis"
+    else:
+        caption = "Ilustrasi layar review · data demo sintetis"
+    fd.text((72, y_visual + vh + 6), caption, font=fnt, fill=hex_to_rgb(MUTED))
     # Profil warna sRGB
     try:
         from PIL import ImageCms
