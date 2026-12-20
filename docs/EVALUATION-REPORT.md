@@ -1,6 +1,6 @@
 # Laporan Evaluasi Ekstraksi Bukti — 10 Kasus Uji Sintetis
 
-> **Sprint 2 · G3 (2 Jan 2027)** · Pemilik: **BELA AI** · Disusun: 19 Des 2026
+> **Sprint 2 · G3 (2 Jan 2027)** · Pemilik: **BELA AI** · Disusun: 19 Des 2026 · Diperbarui: 20 Des 2026 (hitungan tes ekstraksi disinkronkan ke 31/31, L3-12)
 > Acuan: [SPRINT-2.md](SPRINT-2.md), [EXTRACTION-CONTRACT.md](EXTRACTION-CONTRACT.md) v1.0, [SPRINT-1.md](SPRINT-1.md), [README.md](../README.md)
 >
 > **SEMUA DATA SINTETIS** — seluruh nama, nomor rekening, nomor telepon, email, toko, dan transaksi di laporan ini fiktif dan berlabel sintetis. Tidak ada data pribadi asli.
@@ -400,7 +400,7 @@ Field opsional/array yang dievaluasi: `victim.email` benar (conf 0,95); `inciden
 
 ## 7. Reproduksi & cakupan pengujian
 
-Dari root repo `/opt/data/bela`:
+Dari root repo:
 
 ```bash
 # 1. Jalankan evaluasi 10 kasus (mencetak JSON lengkap: summary + per-field per-case)
@@ -412,11 +412,11 @@ npx tsx --test src/lib/extraction/*.test.ts
 
 Hasil saat laporan ini disusun:
 
-- `npx tsx --test src/lib/extraction/*.test.ts` → **30 tes lulus, 0 gagal**:
+- `npx tsx --test src/lib/extraction/*.test.ts` → **31 tes lulus, 0 gagal** (diukur ulang 20 Des 2026 pada base `d06f734`; sebelumnya tertulis 30):
   - `parsers.test.ts` — aturan parser deterministik (nominal, rekening/bank/pemilik, tanggal/waktu, mutasi debit vs kredit, e-wallet, QRIS, metode, telepon, referensi, pita confidence).
   - `extraction.test.ts` — 10 fixture end-to-end + `validateReportDraft`, merge/konflik, `recomputeReportDraft`, penolakan fixture non-sintetis, mode fixture tanpa jaringan, adapter live via server HTTP lokal (sukses, HTTP 500 + retry 1× + fallback OCR, endpoint tidak diset, mode auto).
   - `evaluate.test.ts` — mengunci metrik laporan ini (10/10 kasus, 0 field salah/terlewat, 3/3 anti-jebakan, cap fallback, konflik, ask-back).
-- `validateReportDraft` → `{ ok: true }` untuk 10/10 kasus; `npx eslint src/lib/extraction` bersih; typecheck modul ekstraksi (tsc scoped pada `src/lib/extraction/**`) exit 0. Catatan jujur: `npx tsc --noEmit` seluruh repo saat laporan disusun masih memuat error WIP Frontend `src/app/page.tsx` (`./ui/IncidentRoom` belum ada) — di luar area ekstraksi.
+- `validateReportDraft` → `{ ok: true }` untuk 10/10 kasus; `npx eslint src/lib/extraction` bersih; typecheck modul ekstraksi (tsc scoped pada `src/lib/extraction/**`) exit 0. Catatan historis: saat laporan awal disusun, `npx tsc --noEmit` seluruh repo masih memuat error WIP Frontend `src/app/page.tsx` (`./ui/IncidentRoom` belum ada); kondisi repo terkini dicatat di `docs/QA-STATUS.md`.
 - `package.json` milik BELA Backend; tes ekstraksi dijalankan dengan perintah di atas (permintaan menambahkan `src/lib/extraction/*.test.ts` ke script `npm test` sudah dikirim ke Backend).
 
 ---

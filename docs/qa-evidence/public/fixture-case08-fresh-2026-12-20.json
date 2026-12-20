@@ -1,0 +1,16 @@
+{
+  "baseUrl": "https://web-production-25e004d4.up.railway.app",
+  "startedAt": "2026-12-20T18:00:13.618Z",
+  "finishedAt": "2026-12-20T18:00:15.659Z",
+  "ok": true,
+  "failed": null,
+  "results": [
+    {
+      "case": "case-08",
+      "file": "case-08-tanggal-relatif.json",
+      "status": "PASS",
+      "detail": "extraction=lengkap, siapGerbang1=false, pendingQ=1 (incident.occurredAt), docs=3 (form_iasc,surat_bank,aduan_cekrekening), bukti=sintetis-08-chat.png(201)",
+      "incidentId": "eec1e278-cb2c-447f-ac2d-0d78a7ac9eb3"
+    }
+  ]
+}

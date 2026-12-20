@@ -133,9 +133,9 @@ Menjalankan tes dari root repo:
 npx tsx --test src/lib/extraction/*.test.ts
 ```
 
-Hasil saat ini: **29 tes lulus** (parser deterministik, 10 fixture end-to-end + `validateReportDraft`, merge/konflik/recompute, fallback, kegagalan total, live adapter via HTTP server lokal, mode auto, penolakan fixture non-sintetis).
+Hasil saat ini: **31 tes lulus** (parser deterministik, 10 fixture end-to-end + `validateReportDraft`, merge/konflik/recompute, fallback, kegagalan total, live adapter via HTTP server lokal, mode auto, penolakan fixture non-sintetis).
 
-Catatan `package.json`: `npm test` saat ini hanya menjalankan tes backend (`src/lib/incidents/status.test.ts src/lib/contracts/report.test.ts`). Backend perlu menambahkan `src/lib/extraction/*.test.ts` ke script tes (lihat handoff).
+Catatan `package.json`: `npm test` menjalankan seluruh `src/**/*.test.ts` (termasuk tes ekstraksi); per 20 Des 2026 suite repo 141/141 lulus.
 
 **Teruji nyata vs di-mock:**
 - Teruji: seluruh aturan parser deterministik; pipeline fixture → fields → `ReportDraft` → `validateReportDraft` untuk 10 kasus; fallback `ocr_text` dengan cap 0,70; kegagalan total → unreadable; adapter live memakai server HTTP lokal (sukses, HTTP 500 + retry 1×, endpoint tidak diset, mode auto); `recomputeReportDraft`.

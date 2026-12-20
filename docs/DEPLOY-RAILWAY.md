@@ -41,7 +41,7 @@
 3. **Tambah database**: di project → *New* → *Database* → **PostgreSQL**. Tunggu siap; plugin menyediakan variabel `DATABASE_URL` / `PGHOST` dll.
 4. **Variabel service aplikasi** (Settings → Variables): tambahkan variabel di §2. Untuk `DATABASE_URL`, gunakan *Add Reference* ke variabel plugin Postgres (`${{Postgres.DATABASE_URL}}`, koneksi internal `*.railway.internal` — tidak perlu SSL publik). Jangan menyalin connection string ke repo/log.
 5. **Volume**: service aplikasi → *Settings* → *Volumes* → *Add Volume* → mount path **`/data`**. Pastikan env `BELA_DATA_DIR=/data/bela` dan `BELA_STORAGE_DIR=/data/uploads`.
-6. **Generate domain**: Settings → Networking → *Generate Domain* (HTTPS otomatis). Salin URL ke `APP_BASE_URL` (opsional untuk tampilan; tidak dipakai untuk auth).
+6. **Generate domain**: Settings → Networking → *Generate Domain* (HTTPS otomatis). Opsional: set `NEXT_PUBLIC_SITE_URL` ke URL domain agar canonical/OG landing menunjuk host yang benar (tidak dipakai untuk auth).
 7. **Deploy** (otomatis saat push/variabel berubah, atau *Deploy* manual). Pantau *Deploy Logs*: harus terlihat
    ```
    migrasi 0001_init.sql: diterapkan
@@ -58,7 +58,7 @@
 
 ## 2. Environment final (service aplikasi Railway)
 
-Salin sebagai *Raw Editor* di Railway; semua nilai contoh/placeholder, **tanpa secret asli**. `.env.example` di repo memuat daftar yang sama.
+Salin sebagai *Raw Editor* di Railway; semua nilai contoh/placeholder, **tanpa secret asli**. `.env.example` di repo memuat daftar yang sama (catatan sinkronisasi 20 Des 2026: `BELA_STORAGE_DRIVER` diabaikan karena config meng-hardcode storage lokal; `APP_BASE_URL` tidak lagi dipakai — gunakan `NEXT_PUBLIC_SITE_URL` untuk canonical/OG landing; `RDAP_URL`, `BELA_CWD`, `BELA_SMTP_FORCE_FAIL` opsional).
 
 ### Wajib (target Postgres + fixture + sandbox)
 
@@ -77,7 +77,8 @@ MAIL_FROM=bela-demo@bela.example.invalid
 BELA_FOLLOWUP_CHANNEL=email_reminder
 BELA_RATE_LIMIT=on
 NEXT_TELEMETRY_DISABLED=1
-APP_BASE_URL=https://<domain-anda>.up.railway.app
+# Opsional: canonical/OG landing (tanpa nilai = default URL Railway produksi)
+# NEXT_PUBLIC_SITE_URL=https://<domain-anda>.up.railway.app
 # Opsional: tanggal acuan tetap untuk demo sintetis yang deterministik
 # BELA_REFERENCE_DATE=2026-12-19
 ```
@@ -158,11 +159,12 @@ select count(*) from laporan;                    -- 6 baris SINTETIS/DEMO
 
 ## 4. Operasi sampai 19 Jan 2027
 
-- **Ketersediaan**: `railway.json` memakai `restartPolicyType: ON_FAILURE` (max 3) dan healthcheck `/api/health`; pantau dengan uptime monitor eksternal tiap 5 menit (alert ke tim).
-- **Retensi 24 jam**: setiap `GET /api/incidents/:id` memeriksa `expires_at` dan menghapus insiden kedaluwarsa (record DB + berkas storage). Opsional: tambah service Railway kedua dengan start command `npm run worker` dan env yang sama untuk sweep periodik tiap 15 menit (jika `tsx` tersedia di runtime; bila tidak, retensi lazily di GET sudah aktif).
+- **Ketersediaan**: `railway.json` (referensi backward-compatible) memakai `restartPolicyType: ON_FAILURE` (max 3) dan healthcheck `/api/health`; builder aktif adalah Railpack dengan Healthcheck Path `/api/health` di Settings service. Pantau dengan uptime monitor eksternal tiap 5 menit (alert ke tim).
+- **Retensi 24 jam**: setiap `GET /api/incidents/:id` memeriksa `expires_at` dan menghapus insiden kedaluwarsa (record DB + berkas storage + baris terkait per insiden). `npm run worker` (loop retensi 15 menit) tersedia, tetapi **belum dijalankan oleh start command saat ini**; penjadwalan worker di produksi dan pembersihan `outbox_messages`/`tool_cache` sedang diperbaiki Backend (L04-02/J-06). Sampai perbaikan itu terverifikasi, jangan mengklaim penghapusan otomatis terjamin untuk insiden yang tidak pernah diakses kembali. Tombol Hapus seketika memanggil `DELETE /api/incidents/:id` yang menghapus record + prefix storage.
 - **Hapus seketika**: tombol hapus di UI memanggil `DELETE /api/incidents/:id` (menghapus record + prefix storage `incidents/<id>/`).
 - **Reset data demo**: hapus insiden lewat UI/endpoint, atau di Postgres `TRUNCATE incidents CASCADE;` (jangan hapus `laporan`); untuk mode demo, hapus isi `/data/bela` dan `/data/uploads`.
 - **Rahasia**: hanya di Railway Variables; rotasi kredensial via dashboard. Jangan pernah commit `.env` atau log berisi `DATABASE_URL`.
+- **Enkripsi & privasi (jujur, J-10)**: TLS melindungi in-transit; berkas berada di volume privat dan hanya diakses lewat route ber-sesi (bukan S3/signed URL). **Tidak ada enkripsi at-rest aplikasi**; bila Railway menyediakan enkripsi disk terkelola, itu fitur platform yang belum diverifikasi independen dan tidak boleh diklaim sebagai fitur aplikasi. Lihat `docs/MEMO-ADDENDUM.md` §5.
 - **Biaya & kuota**: pantau usage Railway; default fixture/sandbox tidak memanggil API eksternal. Mode live hanya bila perlu dan kredensial tersedia.
 - **Batas jujur**: pada G2 tool vision mode fixture membaca transkrip sintetis (bukan OCR piksel); email bank mode sandbox tidak mengirim ke alamat bank asli; tidak ada auto-submit ke IASC/CekRekening.
 

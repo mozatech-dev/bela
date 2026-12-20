@@ -1,0 +1,23 @@
+{
+  "base": "https://web-production-25e004d4.up.railway.app",
+  "incidentId": "3028d279-3800-4a94-a478-30a136ff9b7f",
+  "ok": true,
+  "ktpPreviewSrc": "/api/incidents/3028d279-3800-4a94-a478-30a136ff9b7f/evidence/ev_03/preview",
+  "mobileOverflow": {
+    "sw": 390,
+    "iw": 390
+  },
+  "desktopOverflow": {
+    "sw": 1440,
+    "iw": 1440
+  },
+  "mobileSetujuBox": {
+    "x": 16,
+    "y": 734,
+    "width": 358,
+    "height": 44
+  },
+  "status": "terkirim",
+  "messageId": "demo-6c7f8567-137e-458b-a185-89455014117f@bela.invalid",
+  "errors": []
+}
