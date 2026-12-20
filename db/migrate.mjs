@@ -6,7 +6,7 @@
  *   "lewati migrasi: mode demo" dan exit 0 (tidak menyentuh Postgres walau
  *   DATABASE_URL masih terpasang).
  * - Mode postgres + DATABASE_URL: buat schema_migrations, terapkan
- *   0001_init.sql dan 0002_sprint1.sql yang belum tercatat, lalu jalankan seed
+ *   0001_init.sql sampai 0003_audit_fixes.sql yang belum tercatat, lalu jalankan seed
  *   laporan_demo.sql (ON CONFLICT DO NOTHING, aman diulang).
  * - Mode postgres tanpa DATABASE_URL: gagal dengan pesan jelas (exit 1).
  * - Tidak pernah mencetak DATABASE_URL/password ke log.
@@ -21,7 +21,7 @@ import pg from "pg";
 const { Pool } = pg;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const MIGRATIONS = ["0001_init.sql", "0002_sprint1.sql"];
+const MIGRATIONS = ["0001_init.sql", "0002_sprint1.sql", "0003_audit_fixes.sql"];
 
 function redactSecrets(message, dbUrl) {
   let out = String(message ?? "");

@@ -27,6 +27,7 @@ interface ToolCacheEntry {
   tool: string;
   payload: unknown;
   expiresAt: string;
+  incidentId?: string | null;
 }
 
 interface DemoDbState {
@@ -69,6 +70,7 @@ export class DemoRepository implements BelaRepository {
   private state: DemoDbState | null = null;
   private loading: Promise<DemoDbState> | null = null;
   private writeChain: Promise<void> = Promise.resolve();
+  private incidentLocks = new Map<string, Promise<void>>();
 
   constructor(options: DemoRepositoryOptions = {}) {
     this.filePath = options.filePath === undefined ? null : options.filePath;
@@ -80,6 +82,31 @@ export class DemoRepository implements BelaRepository {
       this.outboxDir = null;
     }
     this.clock = options.now ?? (() => new Date());
+  }
+
+  async withIncidentLock<T>(
+    incidentId: string,
+    fn: () => Promise<T>,
+  ): Promise<T> {
+    const prev = this.incidentLocks.get(incidentId) ?? Promise.resolve();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const tail = prev.then(
+      () => gate,
+      () => gate,
+    );
+    this.incidentLocks.set(incidentId, tail);
+    await prev.catch(() => undefined);
+    try {
+      return await fn();
+    } finally {
+      release();
+      if (this.incidentLocks.get(incidentId) === tail) {
+        this.incidentLocks.delete(incidentId);
+      }
+    }
   }
 
   private async withWriteLock<T>(fn: () => Promise<T>): Promise<T> {
@@ -175,13 +202,70 @@ export class DemoRepository implements BelaRepository {
   }
 
   async deleteIncident(id: string): Promise<void> {
+    const outboxFilesToRemove: string[] = [];
     await this.withWriteLock(async () => {
       const state = await this.loadState();
+      let changed = false;
       if (id in state.incidents) {
         delete state.incidents[id];
+        changed = true;
+      }
+      // L04-02: outbox email (state + salinan file) milik insiden ikut dihapus.
+      const remainingOutbox: OutboxMessage[] = [];
+      for (const msg of state.outbox) {
+        if (msg.incidentId === id) {
+          changed = true;
+          if (this.outboxDir && msg.messageId) {
+            outboxFilesToRemove.push(
+              path.join(
+                this.outboxDir,
+                `${safeFileName(msg.messageId)}.json`,
+              ),
+            );
+          }
+        } else {
+          remainingOutbox.push(msg);
+        }
+      }
+      state.outbox = remainingOutbox;
+      // L04-02: cache tool yang ditandai milik insiden ikut dihapus.
+      for (const key of Object.keys(state.toolCache)) {
+        const entry = state.toolCache[key];
+        if (entry && entry.incidentId === id) {
+          delete state.toolCache[key];
+          changed = true;
+        }
+      }
+      if (changed) {
         await this.persist(state);
       }
     });
+    const toRemove = new Set(outboxFilesToRemove);
+    // Jaring kedua: hapus juga salinan outbox yatim (mis. crash antara tulis
+    // file dan persist state) yang mencatat incidentId ini.
+    if (this.outboxDir) {
+      try {
+        const entries = await fs.readdir(this.outboxDir);
+        for (const entry of entries) {
+          if (!entry.endsWith(".json")) continue;
+          const file = path.join(this.outboxDir, entry);
+          if (toRemove.has(file)) continue;
+          try {
+            const parsed = JSON.parse(await fs.readFile(file, "utf8")) as {
+              incidentId?: unknown;
+            };
+            if (parsed && parsed.incidentId === id) toRemove.add(file);
+          } catch {
+            // abaikan file rusak/bukan JSON
+          }
+        }
+      } catch {
+        // direktori outbox belum ada
+      }
+    }
+    for (const file of toRemove) {
+      await fs.rm(file, { force: true }).catch(() => undefined);
+    }
   }
 
   async listExpiredIncidentIds(nowIso: string): Promise<string[]> {
@@ -216,6 +300,7 @@ export class DemoRepository implements BelaRepository {
     tool: string,
     payload: unknown,
     expiresAtIso: string,
+    incidentId?: string | null,
   ): Promise<void> {
     await this.withWriteLock(async () => {
       const state = await this.loadState();
@@ -224,8 +309,28 @@ export class DemoRepository implements BelaRepository {
         tool,
         payload: deepClone(payload),
         expiresAt: expiresAtIso,
+        ...(incidentId ? { incidentId } : {}),
       };
       await this.persist(state);
+    });
+  }
+
+  async purgeExpiredToolCache(nowIso: string): Promise<number> {
+    const parsed = Date.parse(nowIso);
+    const cutoff = Number.isNaN(parsed) ? this.clock().getTime() : parsed;
+    return this.withWriteLock(async () => {
+      const state = await this.loadState();
+      let removed = 0;
+      for (const key of Object.keys(state.toolCache)) {
+        const entry = state.toolCache[key];
+        const exp = entry ? Date.parse(entry.expiresAt) : Number.NaN;
+        if (Number.isNaN(exp) || exp <= cutoff) {
+          delete state.toolCache[key];
+          removed += 1;
+        }
+      }
+      if (removed > 0) await this.persist(state);
+      return removed;
     });
   }
 
@@ -234,6 +339,16 @@ export class DemoRepository implements BelaRepository {
       const state = await this.loadState();
       const copy = deepClone(msg);
       if (!copy.createdAt) copy.createdAt = this.clock().toISOString();
+      // Idempoten: id, messageId, atau (insiden, approval) yang sama tidak
+      // boleh menambah entri outbox kedua (L02-01).
+      const duplicate = state.outbox.some(
+        (m) =>
+          m.id === copy.id ||
+          (copy.messageId && m.messageId === copy.messageId) ||
+          (m.incidentId === copy.incidentId &&
+            m.approvalId === copy.approvalId),
+      );
+      if (duplicate) return;
       state.outbox.push(copy);
       await this.writeOutboxCopy(copy);
       await this.persist(state);

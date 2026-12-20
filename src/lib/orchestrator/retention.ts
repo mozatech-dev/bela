@@ -1,5 +1,7 @@
 /**
- * BELA — retensi 24 jam: hapus insiden kedaluwarsa beserta object storage-nya.
+ * BELA — retensi 24 jam: hapus insiden kedaluwarsa beserta object storage,
+ * outbox email, dan cache tool terkait (L04-02). Juga membersihkan cache tool
+ * kedaluwarsa secara global tanpa membutuhkan akses insiden.
  */
 
 import type { BelaRepository } from "../db/repository";
@@ -11,10 +13,23 @@ export interface RetentionDeps {
   now?: () => Date;
 }
 
+export interface RetentionSweepResult {
+  incidents: number;
+  cacheEntries: number;
+}
+
 export async function purgeExpiredRecords(
   ctx: RetentionDeps,
   now?: Date | string,
 ): Promise<number> {
+  const result = await runRetentionSweep(ctx, now);
+  return result.incidents;
+}
+
+export async function runRetentionSweep(
+  ctx: RetentionDeps,
+  now?: Date | string,
+): Promise<RetentionSweepResult> {
   const cutoffIso =
     typeof now === "string"
       ? now
@@ -22,11 +37,14 @@ export async function purgeExpiredRecords(
         ? now.toISOString()
         : (ctx.now?.() ?? new Date()).toISOString();
   const ids = await ctx.repo.listExpiredIncidentIds(cutoffIso);
-  let removed = 0;
+  let incidents = 0;
   for (const id of ids) {
-    await ctx.storage.deletePrefix(`incidents/${id}/`);
-    await ctx.repo.deleteIncident(id);
-    removed += 1;
+    await ctx.repo.withIncidentLock(id, async () => {
+      await ctx.storage.deletePrefix(`incidents/${id}/`);
+      await ctx.repo.deleteIncident(id);
+    });
+    incidents += 1;
   }
-  return removed;
+  const cacheEntries = await ctx.repo.purgeExpiredToolCache(cutoffIso);
+  return { incidents, cacheEntries };
 }

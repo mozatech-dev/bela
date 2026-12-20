@@ -217,7 +217,13 @@ async function runAttempt(
       const expiresAt = new Date(
         ctx.now().getTime() + tool.cacheTtlMs,
       ).toISOString();
-      await ctx.repo.setToolCache(cacheKey, name, output, expiresAt);
+      await ctx.repo.setToolCache(
+        cacheKey,
+        name,
+        output,
+        expiresAt,
+        ctx.incident?.id ?? null,
+      );
     } catch {
       // Cache write gagal tidak membatalkan hasil tool.
     }
