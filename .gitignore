@@ -23,3 +23,6 @@ uploads/
 
 # runtime demo DB/storage/outbox
 .data/
+
+# internal audit reports (not for public repo)
+docs/audit/
