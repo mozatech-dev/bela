@@ -56,7 +56,7 @@ Setiap langkah adalah handler terpisah di orkestrator, memanggil tool lewat tool
   - Setiap bukti punya `evidenceId`, nama berkas, jenis (`screenshot_chat`, `bukti_transfer`, `mutasi`, `tautan`), hash SHA-256, waktu unggah.
 - **Proses:**
   - Validasi tipe (magic bytes), ukuran, duplikat (hash sama = satu bukti).
-  - Normalisasi: orientasi/eksif dibersihkan, gambar disimpan di object storage privat.
+  - Normalisasi: orientasi/eksif dibersihkan, gambar disimpan di penyimpanan berkas lokal privat (volume).
   - Ekstraksi: `vision.extract` untuk screenshot/transfer → kandidat field dengan confidence per field; parser deterministik untuk **nominal**, **nomor rekening**, **tanggal/waktu**, **bank**, **nomor telepon** (aturan parser: pemisah ribuan Indonesia, awalan Rp, format `••••` pada nomor tersamar, tanggal `DD/MM/YYYY` dan variasi umum).
   - `mutasi.parse` membaca mutasi (baris debit/kredit, tanggal, lawan, nominal).
   - `pdf.parse` membaca PDF teks; PDF hasil pindai diperlakukan sebagai gambar (jalan vision) bila memungkinkan.
@@ -268,7 +268,7 @@ Detail antarmuka lengkap ada di [ARCHITECTURE.md](ARCHITECTURE.md) §4. Ringkasn
 | `rdap.lookup` | 3 | Umur domain, registrar, status | Eksternal RDAP, read-only, timeout, cache, jujur bila gagal |
 | `webrisk.lookup` | 3 | Verdict keamanan URL | Eksternal/API, `unknown` bukan `safe`, cache |
 | `laporan.search` | 3 | Cari riwayat laporan rekening/telepon | Basis data lokal (demo: sintetis berlabel), read-only |
-| `pdf.render` | 5 | Render Form IASC / surat bank / aduan CekRekening ke PDF | Deterministik, watermark DRAF sebelum Setujui, hash tercatat, simpan di object storage |
+| `pdf.render` | 5 | Render Form IASC / surat bank / aduan CekRekening ke PDF | Deterministik untuk snapshot + timestamp tetap, watermark DRAF sebelum Setujui, hash tercatat, simpan di penyimpanan berkas lokal privat |
 | `smtp.send` | 6 | Kirim dokumen final ke email bank | **Wajib token Gerbang 2** + hash cocok; idempoten; tercatat di `deliveries` |
 | `calendar.schedule` | 6 | Jadwalkan follow-up | **Wajib persetujuan**; simpan `followups`; kirim pengingat/ICS |
 
@@ -280,8 +280,8 @@ Tidak ada tool yang boleh dipanggil langsung dari UI tanpa lewat orkestrator/oto
 
 - **Consent eksplisit** saat membuat insiden: tujuan (merakit laporan), bahwa data sensitif diproses, opsi hapus seketika, dan auto-hapus.
 - **Minimisasi data:** hanya field yang perlu masuk berkas; KTP diblur di layar review; berkas mentah tidak pernah menjadi publik.
-- **Enkripsi at-rest** (provider storage/DB) dan in-transit (TLS).
-- **Auto-hapus sesi 24 jam**: bukti dan data insiden dihapus otomatis; tersedia tombol **Hapus sekarang** (seketika). Jejak audit yang tersisa hanya metadata tanpa gambar/bukti mentah.
+- **TLS in-transit**; **tidak ada enkripsi at-rest aplikasi** — berkas disimpan di penyimpanan lokal privat (volume) dan hanya diakses lewat route ber-sesi. Enkripsi disk platform (bila ada) adalah fitur platform yang tidak diverifikasi independen dan tidak diklaim sebagai fitur aplikasi (lihat `docs/MEMO-ADDENDUM.md` §5).
+- **Auto-hapus sesi 24 jam**: bukti dan data insiden dihapus otomatis; tersedia tombol **Hapus sekarang** (seketika). **Kebijakan 20 Des 2026:** seluruh data insiden termasuk jejak audit dihapus bersama insiden (tidak ada metadata audit yang ditinggalkan). Mekanisme saat ini: cek kedaluwarsa saat `GET` (lazy) + worker retensi `npm run worker`; penjadwalan worker di produksi dan pembersihan outbox/tool_cache sedang diperbaiki Backend (L04-02).
 - **Data sintetis**: semua fixture/demo diberi label sintetis; tidak ada data pribadi, nomor rekening, atau nama asli di repo.
 - **Akses tanpa login**: hanya lewat ID insiden acak berentropi tinggi (tidak bisa ditebak) di sesi cookie HttpOnly; tidak ada PII di URL/query/log.
 
@@ -361,4 +361,4 @@ Untuk lulus G2 (end-to-end di deployment publik tanpa login), alur berikut harus
 3. **Email bank demo** — alamat email bank sintetis/demo inbox; tidak mengirim ke alamat bank asli selama demo.
 4. **Basis data laporan demo** — tabel `laporan` sintetis berlabel; sumber produksi (publik/kemitraan) di luar cakupan Sprint 0–1.
 5. **Penyimpanan & deployment** — pilihan final platform di G1/awal Sprint 1 (lihat ARCHITECTURE §8); syarat keras: URL publik tanpa login, hidup sampai 19 Jan 2027.
-6. **Perlakuan data setelah 24 jam** — payload/bukti dihapus; metadata audit ikut dihapus atau dianonimkan (usul backend: ikut dihapus bersama insiden, kecuali agregat demo sintetis).
+6. **Perlakuan data setelah 24 jam** — payload/bukti dan seluruh data insiden termasuk jejak audit dihapus bersama insiden (kebijakan 20 Des 2026; tidak ada metadata audit yang ditinggalkan).

@@ -1,5 +1,7 @@
 # BELA — agen tanggap darurat penipuan belanja online
 
+> **ARSIP — SUPERSEDED oleh [`README.md`](../README.md) (20 Des 2026).** Dokumen ini adalah draf finalisasi Sprint 2 yang sudah disalin ke README.md dan tidak lagi menjadi rujukan status. Isinya masih memuat data lama (mis. atribusi OJK untuk Rp104,3 T, klaim 10/10 latihan tanpa kaveat, video belum ada); gunakan `README.md`, `docs/QA-STATUS.md`, dan `docs/MEMO-ADDENDUM.md`.
+
 > **README final (9 bagian)** — disiapkan BELA QA untuk diterapkan ke `README.md` setelah disetujui Vibe coder. **Tim BELA · Tech League 2026**. Sisa yang belum final hanya nama/NIM anggota, tanda tangan surat, berkas video final, dan file `LICENSE` (disetujui MIT).
 >
 > Proyek ini untuk **Tech League 2026 — Software Development**. Deadline submit: **6 Jan 2027, 23:59 WIB** (target unggah 5 Jan, submit sebelum 6 Jan 15.00 WIB).

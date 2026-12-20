@@ -1,0 +1,100 @@
+{
+  "baseUrl": "http://127.0.0.1:3118",
+  "startedAt": "2026-12-20T20:51:06.477Z",
+  "finishedAt": "2026-12-20T20:51:07.264Z",
+  "ok": true,
+  "scriptedUploads": [
+    "fixtures/screenshots/sintetis-03-chat.png",
+    "fixtures/screenshots/sintetis-03-bukti-transfer.png"
+  ],
+  "expectedDocTypes": [
+    "form_iasc",
+    "surat_bank",
+    "aduan_cekrekening"
+  ],
+  "askback": [
+    {
+      "id": "q_01",
+      "field": "victim.name",
+      "question": "Siapa nama lengkap pelapor/korban?",
+      "answer": "Rina Kartika"
+    },
+    {
+      "id": "q_02",
+      "field": "victim.phone",
+      "question": "Nomor telepon aktif pelapor untuk dihubungi bank/IASC?",
+      "answer": "0812-0000-0001"
+    }
+  ],
+  "checks": [
+    {
+      "id": "D0",
+      "name": "Healthcheck",
+      "status": "PASS",
+      "detail": "version=0.1.0"
+    },
+    {
+      "id": "D1",
+      "name": "Buat insiden sintetis dengan consent",
+      "status": "PASS",
+      "detail": "id=8b8316e5-b2e6-4cda-8734-4c87f6cf0d99; bukti=2 file"
+    },
+    {
+      "id": "D2",
+      "name": "Unggah daftar bukti skrip + mulai agen",
+      "status": "PASS",
+      "detail": "sintetis-03-chat.png(31179B), sintetis-03-bukti-transfer.png(40465B)"
+    },
+    {
+      "id": "D3",
+      "name": "Agen berhenti di review (menunggu_persetujuan), tanpa konflik",
+      "status": "PASS",
+      "detail": "status=menunggu/menunggu_persetujuan; ask-back=2; gerbang1.lulus=true"
+    },
+    {
+      "id": "D4",
+      "name": "Tiga dokumen DRAF + Gerbang 1 lulus + timer berhenti",
+      "status": "PASS",
+      "detail": "docs=form_iasc,surat_bank,aduan_cekrekening; watermark=DRAFT; durasiMs=303; ekstraksi=sebagian"
+    }
+  ],
+  "finalState": {
+    "status": "menunggu",
+    "subStatus": "menunggu_persetujuan",
+    "gerbang1Lulus": true,
+    "gerbang2Disetujui": false,
+    "documents": [
+      {
+        "docType": "form_iasc",
+        "watermark": "DRAFT",
+        "status": "siap",
+        "judul": "Form IASC — Rekening BCA 5271••••392"
+      },
+      {
+        "docType": "surat_bank",
+        "watermark": "DRAFT",
+        "status": "siap",
+        "judul": "Surat Pengaduan Bank — BCA"
+      },
+      {
+        "docType": "aduan_cekrekening",
+        "watermark": "DRAFT",
+        "status": "siap",
+        "judul": "Aduan CekRekening"
+      }
+    ],
+    "extractionStatus": "sebagian",
+    "extractionModes": [
+      "mock_vision",
+      "fallback_deterministic"
+    ],
+    "timer": {
+      "mulaiPada": "2026-12-20T20:51:06.650Z",
+      "berhentiPada": "2026-12-20T20:51:06.953Z",
+      "durasiMs": 303,
+      "targetMs": 300000
+    },
+    "openQuestions": 0
+  },
+  "incidentId": "8b8316e5-b2e6-4cda-8734-4c87f6cf0d99"
+}

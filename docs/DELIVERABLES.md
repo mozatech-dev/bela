@@ -1,6 +1,6 @@
 # Checklist 6 Deliverable Resmi BELA
 
-Tenggat submit: **6 Jan 2027, 23:59 WIB** (target unggah 5 Jan, submit sebelum 6 Jan 15.00 WIB). Deployment publik wajib hidup sampai **19 Jan 2027**. Status per **20 Des 2026 (finalisasi Sprint 2/3)** — deployment publik **LIVE dan lulus QA G2 10/10**; poster final PNG+PDF ada; sumber proposal & README final diperbarui dengan hasil publik. Yang masih berupa langkah manusia/akun: nama/NIM anggota, tanda tangan surat + deklarasi AI, publikasi repo ke GitHub (login GitHub), uji pindai QR di perangkat, serta pemantauan uptime sampai 19 Jan 2027. Sudah ada di repo: PDF proposal `docs/BELA-Proposal-Teknis.pdf` (6 halaman), `README.md` final, `LICENSE` MIT, video demo `docs/assets/BELA-demo-720p.mp4` (110 dtk, satu take, 1280×720, 30 fps, layar tanpa audio), poster final PNG+PDF dengan QR terdekode ke URL publik.
+Tenggat submit: **6 Jan 2027, 23:59 WIB** (target unggah 5 Jan, submit sebelum 6 Jan 15.00 WIB). Deployment publik wajib hidup sampai **19 Jan 2027**. Status per **20 Des 2026 (finalisasi Sprint 2/3 + tindak lanjut audit Wave 1.5)** — deployment publik **LIVE dan lulus QA G2 10/10**; poster final PNG+PDF ada; sumber proposal & README final diperbarui dengan hasil publik. Yang masih berupa langkah manusia/akun: nama/NIM anggota, tanda tangan surat + deklarasi AI, publikasi repo ke GitHub (login GitHub), uji pindai QR di perangkat, serta pemantauan uptime sampai 19 Jan 2027. Sudah ada di repo: PDF proposal `docs/BELA-Proposal-Teknis.pdf` (6 halaman, diekspor ulang 20 Des 2026 tanpa catatan internal; salinan sinkron `public/landing/BELA-Proposal-Teknis.pdf`), `README.md` final, `LICENSE` MIT, video demo `docs/assets/BELA-demo-720p.mp4` (110 dtk, satu take, 1280×720, 30 fps, tanpa audio — **catatan F-QA-07: ±12 dtk akhir halaman error & klik Setujui/Kirim belum terekam; perlu rekam ulang**), poster final PNG+PDF dengan QR terdekode ke URL publik. Status 20 Des 2026: suite tes **141/141** lulus (dapat bertambah setelah fix kode); F-QA-06 ditutup dengan bukti fresh case-08 strict PASS.
 
 Catatan Sprint 1 (19 Des 2026): repo lokal sudah punya scaffold Sprint 0 + CI workflow, tetapi repo publik/remote belum dikonfigurasi; API/UI Sprint 1 belum tersedia sehingga status deliverable di bawah belum berubah dari Sprint 0. Bukti QA: `docs/G2-ACCEPTANCE.md`, `scripts/smoke.mjs`, `tests/qa-static.test.mjs`, `docs/QA-STATUS.md`.
 
@@ -8,17 +8,17 @@ Catatan Sprint 2 (19 Des 2026): draf konten versi pertama tersedia — `docs/PRO
 
 Catatan QA Sprint 1 lokal (19 Des 2026, app commit `214a343`, `http://127.0.0.1:3499`): **smoke standard 15/15 PASS, smoke askback 15/15 PASS, skenario API F1/F2/F3+KTP+E03 6/6 PASS, 10/10 kriteria G2 LULUS pada API lokal**, unit/tes UI 42/42, suite repo 133/133, klaim terlarang & secret statis lulus, 0 dokumen keluar tanpa Setujui. F-QA-01 **ditutup**: fixture `case-04..10` kini punya 13 PNG sintetis + `file` unik dan lulus 7/7 lewat upload default tanpa override (termasuk multi-rekening 2 akun → 5 dokumen DRAF).
 
-Catatan QA putaran publik (20 Des 2026, `https://web-production-25e004d4.up.railway.app`): **G2 resmi LULUS — 10/10 kriteria di deployment publik tanpa login**: smoke standard 15/15 (timer server 2.149 ms), askback 15/15 (4.355 ms), skenario API F1/F2/F3+KTP+E03 6/6, fixture `case-04..10` terverifikasi (case-04–07 + 08–10 dengan perilaku tanggal dinamis; **F-QA-06**: set `BELA_REFERENCE_DATE=2026-12-19` di Railway untuk determinisme fixture case-08), static 4/4, UI tests 46/46, 0 secret tracked, halaman publik HTTP 200 tanpa login. **Visual browser (Playwright Chromium headless) LULUS 20 Des 2026**: start mobile 390×844, review desktop 1440/mobile tanpa overflow, KTP blur terlihat tanpa kontrol tajam, dialog Setujui + layar disetujui (belum terkirim), dialog Kirim → layar terkirim, 0 console error; screenshot `/tmp/bela-qa-visual/`. Uptime sampai 19 Jan 2027 masih perlu dipantau berkala. Bukti: `docs/QA-STATUS.md`, `docs/G2-ACCEPTANCE.md`, `docs/TEST-PLAN.md`.
+Catatan QA putaran publik (20 Des 2026, `https://web-production-25e004d4.up.railway.app`): **G2 resmi LULUS — 10/10 kriteria di deployment publik tanpa login**: smoke standard 15/15 (timer server 2.149 ms), askback 15/15 (4.355 ms), skenario API F1/F2/F3+KTP+E03 6/6 (`api-scenarios-final.json`), fixture `case-04..10` **7/7 PASS** (`fixture-cases-final.json`, termasuk **case-08 strict PASS**; **F-QA-06 ditutup 20 Des 2026** dengan `fixture-case08-fresh-2026-12-20.json`), static 4/4, UI tests 46/46, 0 secret tracked, halaman publik HTTP 200 tanpa login. **Visual browser (Playwright Chromium headless) LULUS 20 Des 2026**: start mobile 390×844, review desktop 1440/mobile tanpa overflow, KTP blur terlihat tanpa kontrol tajam, dialog Setujui + layar disetujui (belum terkirim), dialog Kirim → layar terkirim, 0 console error; bukti `docs/qa-evidence/visual/`. **Cakupan 10/10 kriteria T01–T10 terverifikasi via smoke/API/UI/visual; 10 putaran penuh T01–T10 belum dijalankan (dijadwalkan sebelum 4 Jan 2027; log di `docs/FINAL-DEMO-RUNBOOK.md`).** Uptime sampai 19 Jan 2027 masih perlu dipantau berkala. Bukti: `docs/QA-STATUS.md`, `docs/G2-ACCEPTANCE.md`, `docs/TEST-PLAN.md`.
 
 ## Status bukti Sprint 2
 
 | Deliverable | File nyata yang ada | Belum ada / blocker |
 |---|---|---|
-| 1. Proposal teknis | `docs/PROPOSAL.md` + **PDF final `docs/BELA-Proposal-Teknis.pdf` (6 halaman, ≤10)**: identitas sementara "Tim BELA · Tech League 2026", URL publik, hasil G2 publik 10/10 + smoke 15/15, evaluasi ekstraksi | Nama/NIM anggota & tanggal/kota final (diisi manusia sebelum unggah) |
+| 1. Proposal teknis | `docs/PROPOSAL.md` + **PDF `docs/BELA-Proposal-Teknis.pdf` (6 halaman, ≤10) diekspor ulang 20 Des 2026**: bersih dari catatan drafting/internal; sumber angka GASA/IASC/OJK via Kontan/Radar Banyumas; daftar sumber primer §10; salinan `public/landing/BELA-Proposal-Teknis.pdf` sinkron; identitas "Tim BELA · Tech League 2026" | Nama/NIM anggota & tanggal/kota final (owner-bound, J-03) |
 | 2. Poster 4:5 + QR | **Final PNG+PDF ada:** `poster/bela-poster-4x5.png` (1080×1350), `poster/bela-poster-4x5.pdf`; identitas `Tim BELA · Tech League 2026` (dapat diganti pemilik); QR terdekode ke `https://web-production-25e004d4.up.railway.app`; screenshot asli layar review; lihat `poster/README.md` | Uji pindai QR di perangkat iOS/Android belum dilakukan |
-| 3. Repo publik + README | `README.md` final 9 bagian (URL publik, hasil QA publik, lisensi MIT, atribusi AI, data tim) + `LICENSE` MIT + `docs/README-FINAL-DRAFT.md`; CI workflow ada; suite 141/141 lulus | Publikasi repo ke GitHub (login GitHub belum tersambung); CI hijau terbukti di remote; nama/NIM anggota |
+| 3. Repo publik + README | `README.md` final 9 bagian (URL publik, atribusi GASA/IASC, hasil QA publik, lisensi MIT, atribusi AI, data tim) + `LICENSE` MIT + `docs/README-FINAL-DRAFT.md` (arsip superseded); CI workflow ada; suite **141/141 lulus** (20 Des 2026; dapat bertambah setelah fix kode) | Publikasi repo ke GitHub (login GitHub belum tersambung); CI hijau terbukti di remote; nama/NIM anggota |
 | 4. Deployment publik | **LIVE 20 Des 2026:** https://web-production-25e004d4.up.railway.app (Railway, Postgres + `/data`, tanpa login; health 200); lulus QA G2 **10/10** di URL publik, smoke 15/15 ×2, skenario 6/6, visual browser lulus; F-QA-06 ditutup (env `BELA_REFERENCE_DATE=2026-12-19`, case-08 strict lulus) | Cek uptime berkala sampai 19 Jan 2027; buka isi inbox demo manual |
-| 5. Video demo | **Berkas ada:** `docs/assets/BELA-demo-720p.mp4` (110 dtk, satu take tanpa potongan, 1280×720, 30 fps, H.264, layar tanpa audio) direkam dari URL publik — consent → unggah → ask-back → review → koreksi nominal → Setujui → Kirim ke bank → terkirim; skrip `docs/VIDEO-SCRIPT.md` | Narasi suara manusia (opsional) & unggah ke kanal resmi |
+| 5. Video demo | **Berkas ada tetapi belum lengkap (F-QA-07):** `docs/assets/BELA-demo-720p.mp4` (110 dtk, satu take, 1280×720, 30 fps, H.264, tanpa audio) direkam dari URL publik dengan 4 file lama; ±12 dtk terakhir menampilkan halaman "Laporan tidak ditemukan atau tautan sudah kedaluwarsa" dan klik Setujui/Kirim belum terlihat. Skrip revisi 150 dtk (2 file case-03) + dry-run lulus (`scripts/verify-demo-script.mjs`) | **Rekam ulang satu take** dengan skrip revisi sebelum submit; unggah ke kanal resmi; putuskan narasi/subtitle (opsional) |
 | 6. Surat orisinalitas + AI | `docs/ORIGINALITY-AI.md` (template surat orisinalitas + deklarasi AI) | Isi nama/NIM/ketua, daftar alat AI faktual, tanda tangan semua anggota, tanggal sebelum tenggat, unggah ke kanal resmi |
 | Laporan evaluasi ekstraksi (pendukung G3) | `docs/EVALUATION-REPORT.md`, `fixtures/cases/**` | Provider live belum diuji ke layanan produksi; hasil adalah uji regresi sintetis (mock vision), bukan akurasi lapangan |
 
@@ -30,17 +30,17 @@ Catatan QA putaran publik (20 Des 2026, `https://web-production-25e004d4.up.rail
 | 2 | Poster 4:5 + QR | **1080×1350** (rasio 4:5), QR mengarah ke deployment publik dan sudah dipindai, pesan utama jelas, tanpa klaim terlarang | B (Frontend/Desain), review Vibe coder & QA | G3 · 2 Jan (versi 1) | **Final PNG+PDF ada** (`poster/bela-poster-4x5.png` 1080×1350, `.pdf`); identitas `Tim BELA · Tech League 2026`; QR terdekode ke URL publik; tinggal uji pindai perangkat |
 | 3 | Repo publik + README | Repo bisa diakses publik; README **9 bagian wajib**; CI lulus; fixture sintetis berlabel; tanpa secret/data pribadi asli | A (Backend) + D (README) + Vibe coder | G1 · 21 Des (repo + CI), G3 · 2 Jan (README lengkap) | `README.md` final + `LICENSE` MIT ada; suite 141/141; tinggal publikasi repo ke GitHub & isi nama/NIM |
 | 4 | Deployment publik tanpa login | URL publik bisa dibuka tanpa akun; alur inti jalan; hidup sampai **19 Jan 2027**; dicek berkala | A (Backend), cek oleh QA | G2 · 28 Des (end-to-end) | **LIVE** https://web-production-25e004d4.up.railway.app (20 Des 2026); QA G2 10/10 di URL publik lulus; uptime sampai 19 Jan dipantau |
-| 5 | Video demo | **90–180 detik**, **satu take**, resolusi **720p+**, memperlihatkan unggah → 6 langkah → 2 gerbang → 3 dokumen; tanpa klaim terlarang | D (QA) + operator demo | G3 · 2 Jan (draft), G4 · 4 Jan (final) | **Berkas video ada** `docs/assets/BELA-demo-720p.mp4` (110 dtk, 1280×720, 30 fps, satu take, tanpa audio); narasi/unggah resmi menunggu |
+| 5 | Video demo | **90–180 detik**, **satu take**, resolusi **720p+**, memperlihatkan unggah → 6 langkah → 2 gerbang → 3 dokumen; tanpa klaim terlarang | D (QA) + operator demo | G3 · 2 Jan (draft), G4 · 4 Jan (final) | **Perlu rekam ulang (F-QA-07):** berkas 110 dtk ada tetapi ±12 dtk akhir error & Setujui/Kirim tidak terlihat; skrip revisi + dry-run siap; unggah resmi menunggu |
 | 6 | Surat orisinalitas + deklarasi AI | Dokumen resmi bertanda tangan seluruh anggota; deklarasi penggunaan AI jujur; karya asli; tanggal sebelum tenggat | D (QA) + semua anggota | G3 · 2 Jan (draft), unggah 5 Jan | Template siap (`docs/ORIGINALITY-AI.md`); menunggu nama/NIM, daftar alat AI faktual & tanda tangan |
 
 ## 1. Proposal teknis (PDF, ≤ 10 halaman)
 
 - [ ] Format PDF, jumlah halaman ≤ 10 (dihitung termasuk lampiran).
 - [ ] Judul, ringkasan solusi, dan nama tim.
-- [ ] Masalah dengan angka README dan atribusi (Rp104,3 T OJK 2026; 80% lapor >12 jam; 3% pelapor; 12% uang kembali; jendela emas 30–60 menit).
+- [ ] Masalah dengan angka dan atribusi benar: Rp104,3 T & 112% (GASA State of Scams in Indonesia 2026); 80% lapor >12 jam (IASC/OJK via Kontan 17 Nov 2026); 3% korban lapor otoritas & 12% pelapor terima uang kembali (GASA 2026); jendela emas 30–60 menit (Kepala Sekretariat Satgas PASTI OJK via Kontan 17 Nov 2026); 135 ribu laporan/Rp1,39 T (IASC per 31 Okt 2026 via Radar Banyumas 14 Des 2026).
 - [ ] Solusi: 3 fitur utama, 6 langkah agen, 2 gerbang manusia, 4 status insiden.
-- [ ] Arsitektur & stack: Next.js, orkestrator agen, Postgres, object storage, 6 tool + kalender, jejak audit.
-- [ ] Metrik: dari rata-rata 12 jam → target < 5 menit; definisi selesai (3 dokumen siap, 0 kirim tanpa Setujui, 10/10 latihan, hidup sampai 19 Jan).
+- [ ] Arsitektur & stack: Next.js, orkestrator agen (`runAgent` sinkron), Postgres/demo repo, penyimpanan lokal privat volume, **7 tool** (`vision.extract`, `rdap.lookup`, `webrisk.lookup`, `laporan.search`, `pdf.render`, `smtp.send`, `calendar.schedule`) + parser deterministik, jejak audit per insiden.
+- [ ] Metrik: dari rata-rata 12 jam → target < 5 menit; definisi selesai (3 dokumen siap, 0 kirim tanpa Setujui, 10/10 latihan — cakupan T01–T10 terverifikasi via smoke/API/UI; 10 putaran penuh dijadwalkan sebelum 4 Jan, hidup sampai 19 Jan).
 - [ ] Batas produk & etika: draft untuk diperiksa, user yang mengirim, bukan pengganti kuasa hukum, data sintetis, daftar yang sengaja tidak dibangun.
 - [ ] Tim & pembagian peran.
 - [ ] Audit klaim: tidak ada kalimat terlarang.
@@ -65,7 +65,7 @@ Daftar 9 bagian wajib (disetujui Vibe coder; memo tidak menyebut daftar lain):
 - [ ] 5. Arsitektur & stack (Next.js, orkestrator, Postgres, object storage, daftar tool).
 - [ ] 6. Struktur repo singkat + cara menjalankan lokal + fixture demo sintetis.
 - [ ] 7. Deployment publik tanpa login & status hidup sampai 19 Jan 2027.
-- [ ] 8. Metrik, rubrik, QA, dan hasil 10/10 latihan.
+- [ ] 8. Metrik, rubrik, QA, dan status latihan (cakupan T01–T10 vs 10 putaran penuh).
 - [ ] 9. Batasan, etika, larangan klaim, atribusi AI, lisensi, data sintetis, tim.
 
 Cek repo:
@@ -110,21 +110,21 @@ Status per 20 Des 2026. Centang hanya bila artefak/bukti nyata sudah ada dan div
 ### Deliverable
 - [x] **Proposal PDF ≤ 10 halaman** final diekspor dari `docs/PROPOSAL.md` versi terbaru (`docs/BELA-Proposal-Teknis.pdf`, 6 halaman) — *Pemilik: QA + Vibe coder/pemilik*; nama/NIM & tanggal final masih perlu diisi
   - [x] Sumber proposal diperbarui: identitas sementara "Tim BELA · Tech League 2026", URL publik `https://web-production-25e004d4.up.railway.app`, G2 publik 10/10, smoke 15/15, waktu, evaluasi ekstraksi mock vs live
-  - [ ] Ekspor PDF final (≤10 hal) ditempatkan di repo/kanal resmi; cek tidak ada placeholder `https://web-production-25e004d4.up.railway.app`/kalimat terlarang
-- [ ] **Poster 4:5 + QR final** — *Pemilik: Frontend + pemilik*
+  - [x] Ekspor ulang PDF 20 Des 2026 (6 hal, bersih dari catatan drafting/internal & tanpa kalimat terlarang; sumber GASA/IASC/OJK) di `docs/BELA-Proposal-Teknis.pdf` + `public/landing/BELA-Proposal-Teknis.pdf`; verifikasi pypdf 6 halaman
+- [ ] **Poster 4:5 + QR final** — *Pemilik: Frontend + pemilik* (catatan audit: J-08 visual & J-19 metadata dijadwalkan Wave 3)
   - [x] PNG 1080×1350 & PDF ada (`poster/bela-poster-4x5.png`, `poster/bela-poster-4x5.pdf`); QR mengarah ke URL publik; screenshot asli; tanpa klaim terlarang
   - [ ] Identitas tim (`team_identity`) diisi pemilik; regenerate bila berubah
   - [ ] Uji pindai QR di perangkat iOS + Android; simpan bukti tanggal & tangkapan layar halaman yang terbuka
 - [ ] **Repo publik + README 9 bagian** — *Pemilik: Backend + QA + Vibe coder*
-  - [x] Sumber README final 9 bagian diperbarui (`docs/README-FINAL-DRAFT.md`: URL publik, hasil QA publik, lisensi MIT, atribusi AI, data tim)
+  - [x] Sumber README final 9 bagian diperbarui (`README.md`: URL publik, hasil QA publik, lisensi MIT, atribusi AI, data tim; `docs/README-FINAL-DRAFT.md` ditandai arsip superseded)
   - [x] Salin `docs/README-FINAL-DRAFT.md` → `README.md` (oleh Vibe coder); tambah file `LICENSE` MIT
   - [ ] Repo publik/remote dapat diakses tanpa login; CI hijau terbukti; secret & data asli 0 di tracked/history; fixture berlabel SINTETIS
 - [x] **Deployment publik tanpa login** live di `https://web-production-25e004d4.up.railway.app` (20 Des 2026, Railway/Postgres/`/data`) — *Pemilik: Backend/owner; QA memantau*
   - [x] Healthcheck `/api/health` 200; halaman publik HTTP 200 tanpa login
   - [ ] Cek uptime berkala tercatat sampai 19 Jan 2027
-- [x] **Video demo versi 1** 110 dtk, satu take, 1280×720 30 fps — *Pemilik: QA + operator/pemilik*
-  - [x] Skrip final per detik siap (`docs/VIDEO-SCRIPT.md`, 165 dtk; urutan unggah→6 langkah→Gerbang 1→3 dokumen→Setujui→Kirim→terkirim; tanpa klaim terlarang)
-  - [x] Berkas video direkam dari URL publik (`docs/assets/BELA-demo-720p.mp4`) & ditautkan di README; unggah ke kanal resmi menunggu
+- [ ] **Video demo versi 1** 110 dtk, satu take, 1280×720 30 fps — *Pemilik: QA + operator/pemilik*
+  - [x] Skrip revisi per detik siap (`docs/VIDEO-SCRIPT.md`, 150 dtk; 2 file case-03, dry-run `scripts/verify-demo-script.mjs` lulus; urutan unggah→ask-back→6 langkah→Gerbang 1→3 dokumen→Setujui→Kirim→terkirim)
+  - [ ] **Rekam ulang** satu take dengan skrip revisi: berkas 110 dtk yang ada cacat ±12 dtk akhir (halaman error) & belum memperlihatkan Setujui/Kirim (F-QA-07); unggah ke kanal resmi menunggu
 - [ ] **Surat orisinalitas + deklarasi AI** bertanda tangan — *Pemilik: pemilik/ketua + semua anggota*
   - [x] Template lengkap siap (`docs/ORIGINALITY-AI.md`)
   - [ ] Nama/NIM/ketua diisi; daftar alat AI faktual; tanda tangan seluruh anggota; tanggal sebelum tenggat; siap unggah
@@ -134,7 +134,7 @@ Status per 20 Des 2026. Centang hanya bila artefak/bukti nyata sudah ada dan div
 - [x] G2 resmi: 10/10 kriteria `SPEC.md` §14 lulus di URL publik (`docs/G2-ACCEPTANCE.md`, `docs/QA-STATUS.md`)
 - [x] Smoke publik standard 15/15, askback 15/15, skenario API F1/F2/F3+KTP+E03 6/6, fixture case-04..10 terverifikasi, visual browser lulus
 - [x] 0 dokumen keluar tanpa Setujui; guard approval/hash/revoke lulus; KTP blur; mapping status UI 46/46; klaim & secret statis bersih
-- [ ] F-QA-06 (`BELA_REFERENCE_DATE=2026-12-19` untuk determinisme fixture `case-08`) selesai diperbaiki Backend & diverifikasi ulang
+- [x] F-QA-06 (`BELA_REFERENCE_DATE=2026-12-19` untuk determinisme fixture `case-08`) **ditutup 20 Des 2026**: `fixture-cases-final.json` 7/7 + `fixture-case08-fresh-2026-12-20.json` fresh PASS
 - [ ] Semua deliverable versi pertama di atas ada di kanal/lokasi resmi G3 (2 Jan)
 
 ## Checklist final G4 (4 Jan 2027)
@@ -154,7 +154,7 @@ Status per 20 Des 2026 — **belum dijalankan; isi saat G4**. Gerbang G4 = latih
 - [ ] **Proposal PDF final** ≤ 10 halaman, isi konsisten dengan produk yang didemokan (URL, hasil G2, evaluasi, tim); nama/NIM/tanggal final — *QA + Vibe coder*
 - [ ] **Poster final** 1080×1350 + QR teruji pindai ke URL publik; identitas tim benar; tanpa klaim terlarang — *Frontend + pemilik*
 - [ ] **Repo publik + README final** 9 bagian (URL, hasil 10/10, lisensi MIT + `LICENSE`, atribusi AI, data tim, fixture sintetis, tanpa secret) — *Backend + QA + Vibe coder*
-- [ ] **Video demo final** 90–180 detik, satu take, 720p+, memperlihatkan unggah → 6 langkah → 2 gerbang → 3 dokumen → Setujui → kirim; tanpa klaim terlarang; diunggah & ditautkan — *QA + pemilik*
+- [ ] **Video demo final** 90–180 detik, satu take, 720p+, memperlihatkan unggah → 6 langkah → 2 gerbang → 3 dokumen → Setujui → kirim; tanpa halaman error; tanpa klaim terlarang; diunggah & ditautkan — *QA + pemilik*
 - [ ] **Surat orisinalitas + deklarasi AI final** bertanda tangan seluruh anggota, nama/NIM/ketua benar, tanggal sebelum tenggat — *pemilik/ketua + semua*
 - [ ] **Unggah 5 Jan** semua berkas final ke kanal resmi; verifikasi berkas dapat dibuka benar
 - [ ] **Submit 6 Jan sebelum 15.00 WIB**; simpan konfirmasi submit, hash/commit final, URL, screenshot, log smoke — *Vibe coder + QA*
@@ -184,3 +184,4 @@ Status per 20 Des 2026 — **belum dijalankan; isi saat G4**. Gerbang G4 = latih
 | 20 Des 2026 | QA putaran publik G2 di URL Railway: smoke standard 15/15, askback 15/15, skenario API 6/6, fixture case-04..10, 10/10 kriteria lulus; update G2-ACCEPTANCE, QA-STATUS, TEST-PLAN, DELIVERABLES; temuan F-QA-06 (env reference date) | BELA QA |
 | 20 Des 2026 | QA visual browser publik (Playwright Chromium): start mobile, review desktop/mobile, KTP blur, dialog Setujui, layar disetujui/terkirim, 0 console error, tanpa overflow; F-QA-02 ditutup | BELA QA |
 | 20 Des 2026 | Finalisasi Sprint 2/3: PROPOSAL.md & README-FINAL-DRAFT.md diisi URL publik `https://web-production-25e004d4.up.railway.app`, hasil G2 publik, lisensi MIT, atribusi AI, data tim; checklist final G3/G4 ditambahkan; F-QA-06 dicatat sedang diperbaiki Backend | BELA QA |
+| 20 Des 2026 | Tindak lanjut audit Wave 1.5: F-QA-06 ditutup dengan bukti fresh case-08; PROPOSAL/PDF 6 hal diekspor ulang bersih + sumber GASA/IASC; README-FINAL-DRAFT diarsipkan; video dicatat F-QA-07 (perlu rekam ulang); 10/10 latihan dirumuskan ulang sebagai cakupan T01–T10; suite 141/141 | BELA QA |
