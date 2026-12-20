@@ -48,28 +48,28 @@ export type Stat = {
 export const STATS: Stat[] = [
   {
     value: "Rp104,3 T",
-    text: "kerugian penipuan digital nasional dalam setahun.",
-    source: "(OJK, 2026)",
+    text: "kerugian penipuan digital nasional dalam setahun, naik 112% dari 2025.",
+    source: "(GASA 2026)",
   },
   {
     value: "80%",
     text: "korban baru melapor ke IASC setelah 12 jam.",
-    source: "(memo keputusan tim, 2026)",
+    source: "(IASC/OJK via Kontan, 17 Nov 2026)",
   },
   {
     value: "3%",
-    text: "pelapor yang akhirnya melapor ke otoritas.",
-    source: "(memo keputusan tim, 2026)",
+    text: "korban yang melapor ke otoritas.",
+    source: "(GASA 2026)",
   },
   {
     value: "12%",
     text: "pelapor yang akhirnya menerima uang kembali.",
-    source: "(memo keputusan tim, 2026)",
+    source: "(GASA 2026)",
   },
   {
     value: "30–60 menit",
     text: "jendela emas: waktu uang berpindah setelah transfer.",
-    source: "(memo keputusan tim, 2026)",
+    source: "(Satgas PASTI OJK via Kontan, 17 Nov 2026)",
   },
 ];
 
@@ -282,7 +282,7 @@ export const FAQS: FaqItem[] = [
   {
     question: "Apakah BELA memakai AI? Jujur saja.",
     answer:
-      "Ya. Agen membaca screenshot dan dokumen dengan model vision, lalu nominal, nomor rekening, dan tanggal diurai ulang oleh parser deterministik. Setiap field menampilkan sumber dan tingkat keyakinan untuk Anda periksa. Di demo publik, sebagian alat berjalan dengan data sintetis — jangan unggah bukti asli ke demo.",
+      "Ya. Tapi jujur soal batasnya: di demo publik, screenshot dan dokumen dibaca dari transkrip sintetis (mode mock_vision), bukan model vision live. Adapter model vision sudah ada, tetapi belum diuji ke layanan produksi. Nominal, nomor rekening, dan tanggal diurai ulang oleh parser deterministik, dan setiap field tetap menampilkan sumber serta tingkat keyakinan untuk Anda periksa. Jangan unggah bukti asli ke demo.",
   },
   {
     question: "Untuk kasus apa saja BELA bisa dipakai?",

@@ -133,8 +133,9 @@ export default function ProductTour() {
 
         <div className="lp-tour-foot">
           <p className="lp-fineprint">
-            Catatan QA, 20 Des 2026: 10/10 latihan alur inti lulus di URL publik; 0 dokumen
-            keluar tanpa Setujui.
+            Catatan QA, 20 Des 2026: 10/10 kriteria cakupan T01–T10 terverifikasi lewat
+            smoke/API/UI di URL publik; 10 putaran penuh dijadwalkan sebelum 4 Jan 2027. 0
+            dokumen keluar tanpa Setujui.
           </p>
           <a className="lp-btn lp-btn-primary" href={DEMO_URL}>
             Buka demo live

@@ -137,11 +137,11 @@
 
 | Angka | Teks |
 |---|---|
-| `Rp104,3 T` | `kerugian penipuan digital nasional dalam setahun. (OJK, 2026)` |
-| `80%` | `korban baru melapor ke IASC setelah 12 jam. (memo keputusan tim, 2026)` |
-| `3%` | `pelapor yang akhirnya melapor ke otoritas. (memo keputusan tim, 2026)` |
-| `12%` | `pelapor yang akhirnya menerima uang kembali. (memo keputusan tim, 2026)` |
-| `30–60 menit` | `jendela emas: waktu uang berpindah setelah transfer. (memo keputusan tim, 2026)` |
+| `Rp104,3 T` | `kerugian penipuan digital nasional dalam setahun, naik 112% dari 2025. (GASA 2026)` |
+| `80%` | `korban baru melapor ke IASC setelah 12 jam. (IASC/OJK via Kontan, 17 Nov 2026)` |
+| `3%` | `korban yang melapor ke otoritas. (GASA 2026)` |
+| `12%` | `pelapor yang akhirnya menerima uang kembali. (GASA 2026)` |
+| `30–60 menit` | `jendela emas: waktu uang berpindah setelah transfer. (Satgas PASTI OJK via Kontan, 17 Nov 2026)` |
 
 **Diagram garis waktu 12 jam (`<figure>`)**
 
@@ -156,7 +156,14 @@
 
 **Footnote sumber (`small`, `--muted`):**
 
-`Sumber: OJK (2026) untuk kerugian nasional; kenaikan 112% serta angka 80%, 3%, 12%, dan jendela emas mengacu pada memo keputusan tim BELA dan README.`
+`Sumber: GASA State of Scams in Indonesia 2026 (rilis 17 Nov 2026; Bisnis.com, Katadata, Liputan6) untuk Rp104,3 T, 112%, 3%, dan 12%; IASC/OJK via Kontan (17 Nov 2026) untuk 80%; Satgas PASTI OJK via Kontan (17 Nov 2026) untuk 30–60 menit.`
+
+**Daftar sumber primer (ringkas; rincian lengkap di memo keputusan tim hlm. 8):**
+
+1. **Global Anti-Scam Alliance (GASA), *State of Scams in Indonesia 2026*** — rilis 17 Nov 2026; diberitakan Bisnis.com (22 Nov 2026), Katadata (Des 2026), dan Liputan6 (17 Nov 2026). Dipakai untuk: `Rp104,3 T` per tahun, kenaikan `112%` dari 2025, `3%` korban melapor ke otoritas, dan `12%` pelapor yang akhirnya menerima uang kembali.
+2. **Kontan, "IASC Terima 741.545 Laporan Scam, 80% Korban Lapor Setelah 12 Jam", 17 Nov 2026 (data IASC/OJK)** — dipakai untuk: `80%` korban baru melapor ke IASC setelah 12 jam.
+3. **Kepala Sekretariat Satgas PASTI OJK, kutipan dalam Kontan, 17 Nov 2026** ("Penipuan itu setengah jam, satu jam sudah ke mana-mana.") — dipakai untuk: jendela emas `30–60 menit`.
+4. **Radar Banyumas, "Penipuan Transaksi Jual Beli Online Meningkat Pesat, Duduki Peringkat Pertama", 14 Des 2026 (data IASC per 31 Okt 2026)** — hanya bila angka `135 ribu laporan` / `Rp1,39 T` (rata-rata Rp10,27 juta) ditampilkan; angka ini **tidak** tampil di landing saat ini.
 
 ---
 
@@ -343,7 +350,7 @@
 | **E — Terkirim** | **Terkirim.** `Setelah Setujui lalu Kirim ke bank: dokumen final, ringkasan tiga poin siap salin, dan pengingat follow-up terjadwal.` | `/landing/assets/05-terkirim.webp` (1200×1359) |
 
 - **Crop Gerbang 1 (section Dua gerbang, bukan di ProductTour):** `/landing/assets/03-review-field.webp` (830×1030) dan `/landing/assets/03-review-ktp.webp` (620×330). Caption figure: `Data sintetis` + `Baris field dengan keyakinan dan chip sumber bukti; di bawahnya pratinjau KTP diblur dengan labelnya.`
-- **Catatan QA (`small`):** `Catatan QA, 20 Des 2026: 10/10 latihan alur inti lulus di URL publik; 0 dokumen keluar tanpa Setujui.`
+- **Catatan QA (`small`):** `Catatan QA, 20 Des 2026: 10/10 kriteria cakupan T01–T10 terverifikasi lewat smoke/API/UI di URL publik; 10 putaran penuh dijadwalkan sebelum 4 Jan 2027. 0 dokumen keluar tanpa Setujui.`
 - **CTA penutup section:** `Buka demo live` (ikon `ArrowRight`, → `/`)
 - **Tanpa lightbox:** semua gambar tampil langsung di halaman; caption (`figcaption`) selalu tampil di bawah figure. Teks lengkap alt ada di §14.
 
@@ -407,7 +414,7 @@ Gunakan `<details><summary>` native. Ikon `Plus` di kanan `summary` (berputar 45
 `24 jam, lalu dihapus otomatis. Anda juga bisa menghapus insiden seketika kapan pun. Tidak ada akun atau kata sandi: setiap insiden diakses lewat tautan acak yang tidak bisa ditebak.`
 
 **6. `Apakah BELA memakai AI? Jujur saja.`**
-`Ya. Agen membaca screenshot dan dokumen dengan model vision, lalu nominal, nomor rekening, dan tanggal diurai ulang oleh parser deterministik. Setiap field menampilkan sumber dan tingkat keyakinan untuk Anda periksa. Di demo publik, sebagian alat berjalan dengan data sintetis — jangan unggah bukti asli ke demo.`
+`Ya. Tapi jujur soal batasnya: di demo publik, screenshot dan dokumen dibaca dari transkrip sintetis (mode mock_vision), bukan model vision live. Adapter model vision sudah ada, tetapi belum diuji ke layanan produksi. Nominal, nomor rekening, dan tanggal diurai ulang oleh parser deterministik, dan setiap field tetap menampilkan sumber serta tingkat keyakinan untuk Anda periksa. Jangan unggah bukti asli ke demo.`
 
 **7. `Untuk kasus apa saja BELA bisa dipakai?`**
 `Fokus saat ini penipuan belanja online, satu insiden untuk satu pelapor, dalam Bahasa Indonesia. Batasnya: 20 gambar per kasus, 10 MB per berkas, PDF maksimal 10 halaman. Belum untuk semua jenis penipuan.`
@@ -544,18 +551,18 @@ Aturan umum: **satu layar 1440×900 memuat ≤ 70 kata teks pemasaran** (di luar
 | Hero kiri (eyebrow, H1, lead, CTA, microcopy) | 65 |
 | GateDemo (semua label UI) | 95 |
 | Strip fakta | 26 |
-| 01 Masalah (termasuk stat, figure, footnote) | 170 |
+| 01 Masalah (termasuk stat, figure, footnote) | 185 |
 | Interlude | 12 |
 | 02 Cara kerja (intro + 6 langkah + panggung Berhenti + rail) | 340 |
 | 03 Dua gerbang | 235 |
 | 04 Tiga dokumen | 180 |
-| 05 Bukti produk | 180 |
+| 05 Bukti produk | 195 |
 | 06 Privasi & etika | 200 |
-| 07 FAQ | 270 |
+| 07 FAQ | 295 |
 | CTA akhir | 65 |
 | Footer | 70 |
 | Dialog video | 80 |
-| **Total (dengan UI & footer)** | **≈ 1.990 (target aktual ≤ 1.800)** |
+| **Total (dengan UI & footer)** | **≈ 2.050 (target aktual ≤ 1.850)** |
 
 Catatan: angka di tabel adalah **anggaran maksimum**, bukan hasil ukur. Jika perlu memangkas, potong dulu lead opsional FAQ, caption figure B/E, dan baris catatan QA; **jangan** memotong butir privasi, "Setujui tidak mengirim otomatis", atau kalimat batas di FAQ. Ukur ulang jumlah kata atas §1–§13 (dan DOM setelah dibangun) sebelum rilis.
 
@@ -573,6 +580,8 @@ Catatan: angka di tabel adalah **anggaran maksimum**, bukan hasil ukur. Jika per
 - Kata "resmi" untuk menggambarkan BELA, dokumen, atau afiliasi — tulis `kanal CekRekening`, `formulir IASC`, `prosedur bank`.
 - Buzzword: "AI-powered", "revolusi", "seamless", "next-gen", "game-changer", "supercharge", "solver cerdas".
 - Emoji, huruf kapital semua untuk judul/teriakan, tanda seru beruntun, lorem ipsum, angka tanpa sumber, testimoni/logo palsu, persentase progres buatan.
+- Klaim QA: jangan menulis klaim 10/10 latihan lulus tanpa kaveat sampai 10 putaran penuh dijalankan dan buktinya tersimpan; gunakan `10/10 kriteria cakupan T01–T10 terverifikasi lewat smoke/API/UI di URL publik; 10 putaran penuh dijadwalkan sebelum 4 Jan 2027` (J-12/LEAD-02).
+- Atribusi angka: jangan memakai atribusi OJK untuk `Rp104,3 T`/`112%` dan jangan memakai label "memo keputusan tim" sebagai sumber angka; ikuti pemetaan GASA/IASC-OJK/Satgas PASTI OJK di §3 (J-05).
 - Logo atau identitas bank/institusi nyata; nama bank hanya boleh sebagai data sintetis berlabel dan termask (mis. `BCA 8830••••429`) tanpa logo atau klaim afiliasi; data pribadi asli; nomor rekening lengkap sintetis tanpa tanda termask (`••••`) di luar lembar yang memang butuh.
 - Logo BELA hanya dari aset `public/landing/brand/`; jangan menambah simbol (perisai, centang, kunci, gelembung chat) atau menggantinya dengan ikon Lucide; jangan mengetik ulang wordmark dengan font/teks CSS.
 
@@ -588,8 +597,8 @@ Catatan: angka di tabel adalah **anggaran maksimum**, bukan hasil ukur. Jika per
 
 ## 18. Sumber & hal yang perlu dikonfirmasi sebelum tayang
 
-**Keputusan Vibe coder (20 Des 2026):** atribusi yang dipakai adalah `(OJK, 2026)` khusus untuk `Rp104,3 T`; kenaikan `112%` dan angka `80%`, `3%`, `12%`, `12 jam`, `30–60 menit` ditulis `(memo keputusan tim, 2026)` agar tidak mengklaim sumber yang tidak tercatat di README/PROPOSAL. Jika nanti ada dokumen sumber resmi IASC/OJK untuk angka tersebut, atribusi boleh diperbarui sebelum tayang.
-2. **Angka produk:** `< 5 menit` selalu disebut sebagai **target** ("target dari unggah ke tiga dokumen siap"). `10/10 latihan alur inti lulus di URL publik` dan `0 dokumen keluar tanpa Setujui` berasal dari README §8 / QA 20 Des 2026.
+1. **Sumber angka masalah — DIPUTUSKAN (audit J-05, 21 Des 2026):** `Rp104,3 T` dan kenaikan `112%` → GASA *State of Scams in Indonesia 2026* (rilis 17 Nov 2026; Bisnis.com/Katadata/Liputan6) — **bukan OJK**; `80%` korban baru melapor ke IASC setelah 12 jam → IASC/OJK via Kontan, 17 Nov 2026; `3%` korban melapor ke otoritas dan `12%` pelapor yang akhirnya menerima uang kembali → GASA 2026 (memo hlm. 3/8); `30–60 menit` jendela emas → kutipan Kepala Sekretariat Satgas PASTI OJK via Kontan, 17 Nov 2026; `135 ribu laporan / Rp1,39 T` bila ditampilkan → IASC per 31 Okt 2026 via Radar Banyumas, 14 Des 2026 (tidak dipakai di landing saat ini). Daftar sumber primer ringkas ada di §3. Atribusi lama (OJK untuk kerugian nasional dan "memo keputusan tim" sebagai sumber angka) dihapus.
+2. **Angka produk & klaim QA (audit J-12/LEAD-02):** `< 5 menit` selalu disebut sebagai **target** ("target dari unggah ke tiga dokumen siap"). Klaim QA di landing memakai rumusan akurat: `10/10 kriteria cakupan T01–T10 terverifikasi lewat smoke/API/UI di URL publik; 10 putaran penuh dijadwalkan sebelum 4 Jan 2027` — jangan menulis klaim 10/10 latihan lulus tanpa kaveat sampai 10 putaran penuh dijalankan dan buktinya tersimpan. `0 dokumen keluar tanpa Setujui` tetap dipakai (lulus QA 20 Des 2026).
 3. **Contoh di GateDemo & figure Gerbang 1:** `03:12`, `04:05`, `sha256 9f2c…c41e`, `Rina W.`, `toko-style-id`, `Rp18.500.000`, `BCA 8830••••429`, `Budi S.`, serta keyakinan `92% (Sedang)` di crop field semuanya contoh/sintetis berlabel; timer dan keyakinan adalah tampilan contoh, bukan statistik produk.
 4. **Video:** `docs/assets/BELA-demo-720p.mp4` berdurasi 110 detik, 720p, tanpa suara, satu take (README §1, DELIVERABLES). Jika video diganti, perbarui angka `110 detik` di CTA, footer, dan dialog.
 5. **Proposal:** `docs/BELA-Proposal-Teknis.pdf` 6 halaman (DELIVERABLES). Jika berubah, perbarui `6 halaman`.
@@ -597,3 +606,29 @@ Catatan: angka di tabel adalah **anggaran maksimum**, bukan hasil ukur. Jika per
 7. **Repo belum publik:** jangan menautkan PDF/video ke GitHub; sajikan lewat `/landing/...` (lihat CONCEPT §9).
 8. **Logo:** Arah B (`B.` Berkas + wordmark `BELA.` + titik akhir teal) oleh BELA Brand Designer sudah disetujui; aset final di `public/landing/brand/`, aturan pakai di CONCEPT §4.7. Copy tidak berubah karena logo tidak memuat teks selain nama `BELA`; jangan mengetik ulang wordmark sebagai teks.
 9. **Sinkronisasi pasca-QA final (20 Des 2026):** F-01 keyakinan contoh `92%`, caption Figure C satu rekening tujuan/tiga dokumen draf, label meta description `135 karakter`; F-02 OG image alt sesuai `layout.tsx`; F-03 alt gambar & diagram disamakan dengan `GatesSection.tsx`, `ProductTour.tsx`, `ProblemSection.tsx`; F-04/F-05 `aria-modal="true"` pada dialog video dan `<fieldset disabled>` + `aria-describedby` pada `GateDemo` sudah terverifikasi ada di kode final; catatan `aria-labelledby` versi lama sudah dihapus/diganti sesuai implementasi final.
+10. **FAQ AI — DIPUTUSKAN (audit L3-13, 21 Des 2026):** jawaban FAQ 6 diganti agar jujur soal demo publik (`mock_vision`/transkrip sintetis, adapter live belum diuji ke produksi). String final di §10 FAQ 6; Landing Engineer memperbarui `FAQS[5].answer` di `src/lib/landing/content.ts` (JSON-LD FAQ mengikuti otomatis).
+11. **String final untuk Landing Engineer:** tabel target file & string lama → baru ada di §19. Landing Engineer yang mengubah kode; Art Director tidak mengedit komponen/aset.
+
+
+---
+
+## 19. Perubahan untuk Landing Engineer (audit 21 Des 2026 — J-05, J-12/LEAD-02, L3-13)
+
+Art Director tidak mengedit kode/aset. Landing Engineer menerapkan string final berikut di komponen landing, lalu menjalankan ulang build + QA:
+
+| Target | String lama (di kode) | String final siap pakai |
+|---|---|---|
+| `src/lib/landing/content.ts` — `STATS[0]` | `value: "Rp104,3 T"`, `text: "kerugian penipuan digital nasional dalam setahun."`, `source: atribusi OJK (lama; ganti)` | `value: "Rp104,3 T"`; `text: "kerugian penipuan digital nasional dalam setahun, naik 112% dari 2025."`; `source: "(GASA 2026)"` |
+| `src/lib/landing/content.ts` — `STATS[1]` | `value: "80%"`, `text: "korban baru melapor ke IASC setelah 12 jam."`, `source: "(memo keputusan tim, 2026)"` | `value: "80%"`; `text: "korban baru melapor ke IASC setelah 12 jam."`; `source: "(IASC/OJK via Kontan, 17 Nov 2026)"` |
+| `src/lib/landing/content.ts` — `STATS[2]` | `value: "3%"`, `text: "pelapor yang akhirnya melapor ke otoritas."`, `source: "(memo keputusan tim, 2026)"` | `value: "3%"`; `text: "korban yang melapor ke otoritas."`; `source: "(GASA 2026)"` |
+| `src/lib/landing/content.ts` — `STATS[3]` | `value: "12%"`, `text: "pelapor yang akhirnya menerima uang kembali."`, `source: "(memo keputusan tim, 2026)"` | `value: "12%"`; `text: "pelapor yang akhirnya menerima uang kembali."`; `source: "(GASA 2026)"` |
+| `src/lib/landing/content.ts` — `STATS[4]` | `value: "30–60 menit"`, `text: "jendela emas: waktu uang berpindah setelah transfer."`, `source: "(memo keputusan tim, 2026)"` | `value: "30–60 menit"`; `text: "jendela emas: waktu uang berpindah setelah transfer."`; `source: "(Satgas PASTI OJK via Kontan, 17 Nov 2026)"` |
+| `src/components/landing/ProblemSection.tsx` — footnote | Footnote lama: sumber OJK untuk kerugian nasional; angka lain merujuk memo keputusan tim BELA dan README. | `Sumber: GASA State of Scams in Indonesia 2026 (rilis 17 Nov 2026; Bisnis.com, Katadata, Liputan6) untuk Rp104,3 T, 112%, 3%, dan 12%; IASC/OJK via Kontan (17 Nov 2026) untuk 80%; Satgas PASTI OJK via Kontan (17 Nov 2026) untuk 30–60 menit.` |
+| `src/components/landing/ProductTour.tsx` — catatan QA | Catatan QA lama (`ProductTour.tsx:136`): klaim 10/10 lulus di URL publik tanpa kaveat 10 putaran penuh. | `Catatan QA, 20 Des 2026: 10/10 kriteria cakupan T01–T10 terverifikasi lewat smoke/API/UI di URL publik; 10 putaran penuh dijadwalkan sebelum 4 Jan 2027. 0 dokumen keluar tanpa Setujui.` |
+| `src/lib/landing/content.ts` — `FAQS[5].answer` (FAQ "Apakah BELA memakai AI? Jujur saja.") | `Ya. Agen membaca screenshot dan dokumen dengan model vision, lalu nominal, nomor rekening, dan tanggal diurai ulang oleh parser deterministik. Setiap field menampilkan sumber dan tingkat keyakinan untuk Anda periksa. Di demo publik, sebagian alat berjalan dengan data sintetis — jangan unggah bukti asli ke demo.` | `Ya. Tapi jujur soal batasnya: di demo publik, screenshot dan dokumen dibaca dari transkrip sintetis (mode mock_vision), bukan model vision live. Adapter model vision sudah ada, tetapi belum diuji ke layanan produksi. Nominal, nomor rekening, dan tanggal diurai ulang oleh parser deterministik, dan setiap field tetap menampilkan sumber serta tingkat keyakinan untuk Anda periksa. Jangan unggah bukti asli ke demo.` |
+
+Catatan implementasi:
+- `STATS` dirender di `ProblemSection.tsx` sebagai `<dt>{stat.text} <span>{stat.source}</span></dt>`; pastikan tanda kurung sumber tetap tampil dan `tabular-nums` tidak berubah.
+- `FAQS` juga menjadi sumber `JSON_LD_FAQ` di `src/app/landing/page.tsx`; setelah `FAQS[5].answer` diubah, JSON-LD FAQ ikut otomatis — cek output halaman tetap sinkron.
+- Setelah perubahan, jalankan ulang `npm run lint`, `npm run build`, QA statis, dan grep sumber: tidak boleh ada atribusi OJK untuk `Rp104,3 T`/`112%`, tidak boleh ada klaim 10/10 lulus tanpa kaveat 10 putaran penuh, dan tidak boleh ada `model vision` tanpa kaveat demo.
+- Teks privasi/FAQ lain yang menyebut `IASC, OJK, atau bank` (klaim tidak terhubung) tidak perlu diubah.
