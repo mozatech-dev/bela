@@ -281,3 +281,124 @@ test("L3-03: tanggal ISO (dan DMY berstrip) tidak diparse sebagai nomor rekening
   ]);
   assert.deepEqual(f.accounts.map((x) => x.value), ["5271048392"]);
 });
+
+
+test("L3-04: 'dana' kata biasa bukan e-wallet DANA; brand DANA butuh konteks jelas", () => {
+  // "transfer dana" adalah kata umum, bukan brand DANA.
+  const plain = parsePaymentMethod([L("Tolong transfer dana ke rekening saya ya kak")]);
+  assert.notEqual(plain?.value, "ewallet");
+  const acc = parseAccounts([L("Transfer dana ke BCA 5271048392 a.n Budi Santoso")]);
+  assert.deepEqual(acc.banks.map((b) => b.value), ["BCA"]);
+  assert.ok(acc.accounts.every((a) => a.bank !== "DANA"));
+
+  // Konteks brand: uppercase, "akun/dompet DANA", atau nomor e-wallet setelah DANA.
+  for (const line of [
+    "Transfer ke DANA 081234567890 a.n Budi Santoso",
+    "Kirim ke akun DANA 081234567890 a.n Budi Santoso",
+    "Dompet DANA 081234567890",
+    "DANA 081234567890",
+  ]) {
+    const r = parseAccounts([L(line)]);
+    assert.ok(r.accounts.some((a) => a.bank === "DANA"), `harus DANA: ${line}`);
+  }
+  assert.equal(parsePaymentMethod([L("Transfer ke akun DANA 081234567890 a.n Budi")])?.value, "ewallet");
+});
+
+test("L3-05: nominal OCR-spaced / sufiks tak dikenal tidak terpotong menjadi 1", () => {
+  for (const line of [
+    "Transfer Rp 1. 500. 000 ke BCA 5271048392",
+    "Transfer Rp1T ke BCA 5271048392",
+    "Transfer Rp 1 500 000 ke BCA 5271048392",
+    "Transfer Rp1.500.000.000XYZ ke BCA 5271048392",
+  ]) {
+    const r = parseNominals([L(line)]);
+    assert.equal(r.valid.length, 0, `tidak boleh valid: ${line} -> ${JSON.stringify(r.valid)}`);
+    assert.ok(r.ambiguous.length >= 1, `harus ambiguous: ${line}`);
+    assert.ok(r.valid.every((n) => n.value !== 1));
+  }
+
+  // Format valid tetap terbaca.
+  const ok = parseNominals([
+    L("Total Rp1.500.000"),
+    L("Transfer Rp 1.500.000,- ke BCA"),
+    L("Transfer Rp1jt ke BCA"),
+    L("Transfer Rp1,5jt ke BCA"),
+  ]);
+  assert.deepEqual(ok.valid.map((n) => n.value).sort((a, b) => a - b), [1000000, 1500000, 1500000, 1500000]);
+  assert.equal(ok.ambiguous.length, 0);
+});
+
+test("L3-06: holder berhenti sebelum token mata uang / kata kunci", () => {
+  const a = parseAccounts([L("Transfer ke BCA 5271048392 a.n Budi Santoso Rp500.000")]);
+  assert.equal(a.accounts[0].pemilik, "Budi Santoso");
+  assert.ok(!/Rp|IDR/i.test(a.accounts[0].pemilik ?? ""));
+
+  const b = parseAccounts([L("Transfer ke BCA 5271048392 a.n Budi Santoso IDR 500.000")]);
+  assert.equal(b.accounts[0].pemilik, "Budi Santoso");
+
+  const c = parseAccounts([L("Transfer ke BRI 3170098765 a.n Siti Aminah transfer Rp250.000")]);
+  assert.equal(c.accounts[0].pemilik, "Siti Aminah");
+});
+
+test("L3-07: dua rekening beda bank dalam satu baris tidak mewarisi bank/holder pertama", () => {
+  const r = parseAccounts([
+    L("Penjual: Transfer ke BCA 5271048392 a.n Budi Santoso atau BRI 3170098765 a.n Siti Aminah ya kak."),
+  ]);
+  assert.equal(r.accounts.length, 2);
+  const byBank = new Map(r.accounts.map((a) => [a.bank, a]));
+  assert.equal(byBank.get("BCA")?.value, "5271048392");
+  assert.equal(byBank.get("BCA")?.pemilik, "Budi Santoso");
+  assert.equal(byBank.get("BRI")?.value, "3170098765");
+  assert.equal(byBank.get("BRI")?.pemilik, "Siti Aminah");
+  assert.ok(r.accounts.every((a) => a.role === "tujuan"));
+  assert.deepEqual(r.banks.map((b) => b.value).sort(), ["BCA", "BRI"]);
+});
+
+test("L3-08: nominal negatif tidak menjadi nominal kerugian positif", () => {
+  for (const line of [
+    "Transfer -Rp1.500.000 ke BCA 5271048392",
+    "Transfer Rp -1.500.000 ke BCA 5271048392",
+    "Transfer -1,5jt ke BCA 5271048392",
+    "Kerugian: -Rp 750.000",
+  ]) {
+    const r = parseNominals([L(line)]);
+    assert.equal(r.valid.length, 0, `tidak boleh valid positif: ${line}`);
+    assert.ok(r.ambiguous.some((a) => /negatif/i.test(a.reason)), `harus alasan negatif: ${line}`);
+  }
+});
+
+test("L3-09: batas tanggal masa depan off-by-one memakai awal hari referenceDate", () => {
+  const ref = parseReferenceDate("2026-12-19")!;
+  const sameDay = parseDates([L("Tanggal: 19/12/2026")], ref);
+  assert.equal(sameDay.valid[0].value, "2026-12-19");
+  assert.ok(sameDay.valid[0].confidence >= 0.8);
+  assert.ok(!sameDay.valid[0].warning);
+
+  const nextDay = parseDates([L("Tanggal: 20/12/2026")], ref);
+  assert.ok((nextDay.valid[0]?.confidence ?? 0) <= 0.3);
+  assert.match(nextDay.valid[0]?.warning ?? "", /masa depan/i);
+
+  const far = parseDates([L("Tanggal: 21/12/2026")], ref);
+  assert.ok((far.valid[0]?.confidence ?? 0) <= 0.3);
+});
+
+test("L3-10: beberapa header Chat: berbeda menghasilkan opsi konflik + warning, bukan header pertama", () => {
+  const r = parseSellerAndPlatform([
+    L("Chat: Toko A (Shopee)"),
+    L("Chat: Toko B (WhatsApp)"),
+  ]);
+  assert.equal(r.seller, null);
+  assert.equal(r.platform, null);
+  assert.deepEqual(r.sellerOptions, ["Toko A", "Toko B"]);
+  assert.deepEqual(r.platformOptions, ["Shopee", "WhatsApp"]);
+  assert.ok(r.warnings.some((w) => /beberapa header Chat/i.test(w)));
+
+  // Header identik berulang tidak dianggap konflik.
+  const same = parseSellerAndPlatform([
+    L("Chat: Toko A (Shopee)"),
+    L("Chat: Toko A (Shopee)"),
+  ]);
+  assert.equal(same.seller?.value, "Toko A");
+  assert.equal(same.platform?.value, "Shopee");
+  assert.equal(same.warnings.length, 0);
+});

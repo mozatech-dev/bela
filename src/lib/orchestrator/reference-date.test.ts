@@ -110,3 +110,24 @@ test("regresi F-QA-06: agen memakai BELA_REFERENCE_DATE untuk tanggal relatif (c
     else process.env.BELA_REFERENCE_DATE = prevRef;
   }
 });
+
+
+test("L3-11: resolveReferenceDate memakai Asia/Jakarta pada host UTC (boundary 17:00 UTC)", () => {
+  // Host UTC: 20 Des 16:59 UTC masih 20 Des WIB; 17:00 UTC sudah 21 Des WIB.
+  assert.equal(resolveReferenceDate(new Date("2026-12-20T16:59:59Z"), {}), "2026-12-20");
+  assert.equal(resolveReferenceDate(new Date("2026-12-20T17:00:00Z"), {}), "2026-12-21");
+  assert.equal(resolveReferenceDate(new Date("2026-12-20T17:57:00Z"), {}), "2026-12-21");
+  // Override timezone eksplisit tersedia (mis. UTC).
+  assert.equal(
+    resolveReferenceDate(new Date("2026-12-20T17:57:00Z"), { BELA_REFERENCE_TIMEZONE: "UTC" }),
+    "2026-12-20",
+  );
+  // Env BELA_REFERENCE_DATE tetap menang atas timezone.
+  assert.equal(
+    resolveReferenceDate(new Date("2026-12-20T17:57:00Z"), {
+      BELA_REFERENCE_DATE: "2026-12-19",
+      BELA_REFERENCE_TIMEZONE: "UTC",
+    }),
+    "2026-12-19",
+  );
+});
