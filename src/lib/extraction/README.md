@@ -133,9 +133,9 @@ Menjalankan tes dari root repo:
 npx tsx --test src/lib/extraction/*.test.ts
 ```
 
-Hasil saat ini: **31 tes lulus** (parser deterministik, 10 fixture end-to-end + `validateReportDraft`, merge/konflik/recompute, fallback, kegagalan total, live adapter via HTTP server lokal, mode auto, penolakan fixture non-sintetis).
+Hasil saat ini: **44 tes lulus** (20 Des 2026, main `2d40b79`; parser deterministik yang diperkuat untuk DANA/nominal/pemilik rekening/multi-akun/tanggal, 10 fixture end-to-end + `validateReportDraft`, merge/konflik/recompute, fallback, kegagalan total, live adapter via HTTP server lokal, mode auto, penolakan fixture non-sintetis). Tanggal acuan `BELA_REFERENCE_DATE` ditafsirkan di zona Asia/Jakarta (`time.ts`).
 
-Catatan `package.json`: `npm test` menjalankan seluruh `src/**/*.test.ts` (termasuk tes ekstraksi); per 20 Des 2026 suite repo 141/141 lulus.
+Catatan `package.json`: `npm test` menjalankan seluruh `src/**/*.test.ts` (termasuk tes ekstraksi); per 20 Des 2026 suite repo **222/222** lulus (uji regresi sintetis, bukan klaim bebas bug/100%).
 
 **Teruji nyata vs di-mock:**
 - Teruji: seluruh aturan parser deterministik; pipeline fixture → fields → `ReportDraft` → `validateReportDraft` untuk 10 kasus; fallback `ocr_text` dengan cap 0,70; kegagalan total → unreadable; adapter live memakai server HTTP lokal (sukses, HTTP 500 + retry 1×, endpoint tidak diset, mode auto); `recomputeReportDraft`.

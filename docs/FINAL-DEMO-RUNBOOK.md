@@ -11,6 +11,8 @@
 **Set fixture tunggal (jangan dicampur!):** `fixtures/screenshots/sintetis-03-chat.png` + `fixtures/screenshots/sintetis-03-bukti-transfer.png` (case-03, nominal sama Rp1.500.000, fallback deterministik jujur, 2 ask-back identitas pelapor → 3 dokumen DRAF). Diverifikasi dry-run: `node scripts/verify-demo-script.mjs --base-url <URL> --report docs/qa-evidence/verify-demo-script.json`.
 
 > Catatan adaptasi dari memo hlm. 5: memo menyebut "3 screenshot + 1 bukti transfer". Dengan kode sekarang campuran itu memicu konflik nominal dan memblokir Gerbang 1 (L16-01), jadi runbook memakai **2 file case-03** yang sudah terbukti berakhir di `menunggu_persetujuan` + 3 dokumen. Sampaikan alasan ini bila ditanya; jangan diam-diam memakai 4 file lama.
+>
+> Catatan UI pasca-Wave 3: layar awal menampilkan **Data pelapor (opsional)** (nama/telepon/email) — biarkan kosong atau isi data sintetis; tidak wajib dan tidak menghalangi consent/unggah. Duplikat unggahan ditampilkan sebagai "Duplikat — tidak ditambahkan"; penolakan unggah saat `disetujui` vs `terkirim` punya pesan berbeda. Tombol **Unduh kalender (.ics)** muncul di layar terkirim bila `followUp.icsUrl` ada.
 
 | Waktu | Pemilik | Tindakan di layar | Poin yang diucapkan (ringkas, tanpa klaim terlarang) |
 |---|---|---|---|
@@ -19,7 +21,7 @@
 | 0:50–1:20 | B | Layar review Gerbang 1: field, confidence, sumber bukti. Koreksi satu field (mis. nominal menjadi Rp1.510.000), simpan → dokumen dirakit ulang → Gerbang 1 lulus. | "Gerbang pertama adalah validasi fakta manusia. Setiap field menampilkan sumber dan keyakinan; koreksi saya merender ulang dokumen dan tercatat di audit." |
 | 1:20–1:50 | B | Tiga kartu dokumen DRAF: Form IASC, surat pengaduan bank, aduan CekRekening; buka pratinjau, tunjukkan watermark **DRAF — BELUM DISETUJUI**, ringkasan 3 poin, tombol Salin ke WhatsApp. | "Tiga dokumen siap sebagai draf ber-watermark. Form IASC dibuat per rekening tujuan unik; surat pengaduan per bank tujuan. Belum ada yang dikirim." |
 | 1:50–2:20 | B + D | Tunjukkan panel kirim terkunci dan 0 dokumen keluar; tekan **Setujui** → dialog "Setujui berkas ini?" yang menyebut "Belum ada yang dikirim" → konfirmasi; status `disetujui`, dokumen FINAL ber-hash; berhenti 2 detik. | "Sebelum Setujui, nol dokumen keluar — server menolak kirim dan unduhan final. Setujui mengunci berkas dengan hash dan snapshot fakta, tetapi tidak mengirim otomatis." |
-| 2:20–2:50 | A + D | Tekan **Kirim ke bank** → dialog penerima demo, subjek, 3 lampiran → konfirmasi → status `terkirim`, messageId sandbox; tunjukkan follow-up terjadwal dan sekilas audit `smtp.send` + `calendar.schedule`. | "Kirim ke bank adalah aksi eksplisit kedua. Pada mode sandbox email hanya ke alamat demo. Status terkirim, follow-up dijadwalkan, dan tautan resmi tetap tersedia untuk korban kirim sendiri." |
+| 2:20–2:50 | A + D | Tekan **Kirim ke bank** → dialog penerima demo, subjek, 3 lampiran → konfirmasi → status `terkirim`, messageId sandbox; tunjukkan follow-up terjadwal, tombol **Unduh kalender (.ics)**, dan sekilas audit `smtp.send` + `calendar.schedule`. | "Kirim ke bank adalah aksi eksplisit kedua. Pada mode sandbox email hanya ke alamat demo. Status terkirim, follow-up terjadwal dengan berkas kalender .ics yang bisa diunduh; email pengingat otomatis belum dikirim — itu ditulis jujur di layar. Tautan resmi tetap tersedia untuk korban kirim sendiri." |
 | 2:50–3:00 | D | Kembali ke ringkasan/timer; tampilkan waktu nyata < 5 menit dan URL publik. | "Di bawah lima menit dari unggah ke tiga dokumen siap, dibanding rata-rata korban melapor setelah 12 jam. BELA mempercepat dan melengkapi laporan — berkas siap kirim, user yang mengirim, draft untuk diperiksa sebelum lapor." |
 
 **Pembagian pembicara (ringkas):**
@@ -33,9 +35,9 @@
 ## 2. Checklist pra-demo
 
 **H-1 (sehari sebelumnya):**
-- [ ] Konfirmasi URL publik hidup: `curl -s https://web-production-25e004d4.up.railway.app/api/health` → 200 `status:ok`.
+- [ ] Konfirmasi URL publik hidup: `curl -s https://web-production-25e004d4.up.railway.app/api/health` → 200 `status:ok`; cek readiness `curl -s 'https://web-production-25e004d4.up.railway.app/api/health?deep=1'` → 200 `checks.db/storage ok` (503 `degraded` = jangan tampil dari URL publik).
 - [ ] Pastikan repo/commit final sudah di-deploy dan smoke standar lulus di URL publik.
-- [ ] Jalankan dry-run skrip: `node scripts/verify-demo-script.mjs --base-url <URL publik>` → `OK dry-run demo`.
+- [ ] Jalankan dry-run skrip: `node scripts/verify-demo-script.mjs --base-url <URL publik>` → `OK dry-run demo` (cek bantuan: `node scripts/verify-demo-script.mjs --help`).
 - [ ] Pastikan dua file fixture `sintetis-03-chat.png` dan `sintetis-03-bukti-transfer.png` ada di folder unduhan laptop demo (bukan 4 file lama).
 - [ ] Simpan salinan lokal repo + `node_modules` atau build siap pakai untuk server cadangan; unduh video lokal `docs/assets/BELA-demo-720p.mp4` (lihat catatan §3).
 - [ ] Latih minimal 1 kali dengan stopwatch; perbaiki pembagian pembicara.
@@ -43,7 +45,7 @@
 **H-0 (15 menit sebelum tampil):**
 - [ ] Buka URL publik di browser bersih tanpa ekstensi; zoom 100%; layar 1280×720 atau 1920×1080; mode terang.
 - [ ] Tutup notifikasi, tab lain, aplikasi chat; nonaktifkan sleep; sambungkan charger; cek mikrofon hanya bila presentasi lisan (video demo sendiri tanpa audio).
-- [ ] Cek koneksi utama + hotspot cadangan; matikan VPN yang bisa mengganggu; uji `curl /api/health`.
+- [ ] Cek koneksi utama + hotspot cadangan; matikan VPN yang bisa mengganggu; uji `curl /api/health` dan `/api/health?deep=1`.
 - [ ] Buka tab cadangan: server lokal (bila sudah dinyalakan) dan berkas video lokal.
 - [ ] Siapkan stopwatch/timer dan lembar log §5; satu orang (D) memegang waktu dan urutan.
 - [ ] Ucapkan ulang tiga kalimat aman dan daftar larangan klaim; pastikan tidak ada data pribadi asli di layar.
@@ -56,6 +58,7 @@
 |---|---|---|
 | Internet/URL publik lambat atau mati | **Server lokal cadangan:** jalankan dari repo final dengan env mode demo/fixture/sandbox (`BELA_REPO_DRIVER=demo`, `BELA_TOOL_MODE=fixture`, `BELA_VISION_MODE=fixture`, `BELA_DELIVERY_MODE=sandbox`, `BELA_REFERENCE_DATE=2026-12-19`, `BELA_DATA_DIR=/tmp/bela-demo-data`), `npm run build && npx next start -H 127.0.0.1 -p 3000`, lalu `node scripts/verify-demo-script.mjs --base-url http://127.0.0.1:3000` sebelum tampil. | Sebutkan "ini server lokal mode fixture yang sama dengan deployment"; jangan mengklaim sedang memakai URL publik. |
 | Aplikasi error di tengah demo | Tenang, tunjukkan pesan error jujur (tidak ada sukses palsu), lalu pindah ke **server lokal cadangan** atau **video lokal**. Jangan mengulang kirim/approve tanpa memeriksa state. | Jelaskan gangguan apa adanya; jangan mengklaim fitur yang gagal berjalan. |
+| Readiness `?deep=1` 503 (`degraded`) padahal `/` terbuka | Cek `checks.db`/`checks.storage` di respons; jangan unggah data baru bila storage tidak dapat ditulis. Pindah ke server lokal cadangan bila perlu; catat kejadian. | Sebut status degraded apa adanya; jangan mengklaim sistem sehat. |
 | Layanan eksternal (RDAP/Web Risk/vision) gagal | Mode `fixture` sudah default; tampilkan status `unavailable`/fallback deterministik sebagai perilaku jujur yang memang dirancang. | "Gagal bukan berarti aman; temuan adalah indikasi." |
 | Video lokal cadangan | Putar `docs/assets/BELA-demo-720p.mp4` dari disk. **Peringatan QA 20 Des 2026:** rekaman 110 dtk yang ada memakai 4 file lama, tidak memperlihatkan klik Setujui/Kirim, dan **±12 detik terakhir menampilkan halaman "Laporan tidak ditemukan atau tautan sudah kedaluwarsa"**. Hanya putar sampai ±97 dtk lalu hentikan dan lanjutkan narasi; **rekam ulang video dengan `docs/VIDEO-SCRIPT.md` sebelum submit**. | Jangan memutar sampai halaman error; jangan mengklaim video memuat Setujui/Kirim bila tidak terlihat. |
 | Laptop demo bermasalah | Pakai laptop anggota lain + server lokal cadangan atau video lokal; login screen share disiapkan. | Catat kejadian di log; jangan menyambung video/potongan. |
@@ -71,6 +74,7 @@ BELA_TOOL_MODE=fixture BELA_VISION_MODE=fixture BELA_DELIVERY_MODE=sandbox \
 npx next start -H 127.0.0.1 -p 3000
 # terminal lain:
 curl -s http://127.0.0.1:3000/api/health
+curl -s 'http://127.0.0.1:3000/api/health?deep=1'
 node scripts/verify-demo-script.mjs --base-url http://127.0.0.1:3000
 ```
 
@@ -91,7 +95,7 @@ Definisi lengkap ada di `docs/TEST-PLAN.md` §2. Satu putaran = satu insiden sin
 | T07 | Rakit tiga dokumen | 3 dokumen DRAF ber-watermark, ringkasan 3 poin, `pdfFinalUrl: null` |
 | T08 | Gerbang 1 validasi & koreksi | Koreksi tersimpan, dokumen dirender ulang (hash baru), audit tercatat |
 | T09 | Gerbang 2 Setujui tidak mengirim otomatis | Deliver/final-download ditolak sebelum Setujui; setelah Setujui status `disetujui`, belum terkirim |
-| T10 | Kirim eksplisit & waktu total | `terkirim` hanya setelah `smtp.send` sandbox sukses; follow-up; 3 PDF final; waktu < 5 menit |
+| T10 | Kirim eksplisit & waktu total | `terkirim` hanya setelah `smtp.send` sandbox sukses; follow-up + berkas `.ics` dapat diunduh via cookie sesi (email pengingat jujur `reminderEmailSent:false`); 3 PDF final; waktu < 5 menit |
 
 **Aturan pengisian:** jalankan 10 putaran penuh berurutan; catat **tanggal/jam WIB, URL, commit, waktu unggah→3 dokumen siap (ms), hasil tiap T01–T10, error state yang muncul, path bukti (screenshot/log), catatan deviasi**. Jangan menandai putaran lulus bila ada T yang gagal. Jangan mengisi tabel sebelum latihan benar-benar dilakukan.
 
@@ -133,22 +137,22 @@ Definisi lengkap ada di `docs/TEST-PLAN.md` §2. Satu putaran = satu insiden sin
 2. **Bagaimana membuktikan 0 dokumen keluar tanpa Setujui?**
    `POST /deliver` sebelum approve ditolak 409; unduhan `?version=final` ditolak 403; `smtp.send` dan render FINAL mewajibkan `approvalId` Gerbang 2 yang valid dan cocok dengan hash dokumen + snapshot fakta. Smoke G6/G7/G8/G9 dan audit membuktikannya; mengubah fakta setelah Setujui mencabut approval dan mengembalikan status ke `menunggu`.
 3. **Apakah orkestrator memakai antrean/worker?**
-   Tidak ada antrean job. `POST /api/incidents/:id/run` memanggil `runAgent` secara sinkron di route; `src/worker.ts` (`npm run worker`) hanya loop retensi 24 jam (interval 15 menit). Retensi juga diperiksa lazily saat `GET` insiden kedaluwarsa. Penjadwalan worker di deployment produksi sedang dirapikan Backend (lihat `docs/MEMO-ADDENDUM.md` dan catatan risiko).
+   Tidak ada antrean job. `POST /api/incidents/:id/run` memanggil `runAgent` secara sinkron di route; mutasi per insiden diserialkan dengan mutex + advisory lock Postgres (`pg_advisory_lock`) / lock file demo, dan `saveIncident` update-only. Retensi 24 jam berjalan lewat **penjadwal in-process** yang aktif saat server start (`src/instrumentation.ts` → `retention-scheduler.ts`, default tiap 15 menit, sweep pertama ~250 ms; env `BELA_RETENTION_DISABLED`/`BELA_RETENTION_INTERVAL_MS`), ditambah cek lazy saat `GET` insiden kedaluwarsa dan `npm run worker` opsional. Sweep menghapus record + prefix storage + baris terkait termasuk audit/outbox/tool_cache.
 4. **Apa saja tool yang dipakai dan bagaimana mode demo dibuat deterministik?**
-   Tujuh tool: `vision.extract`, `rdap.lookup`, `webrisk.lookup`, `laporan.search`, `pdf.render`, `smtp.send`, `calendar.schedule`, ditambah parser deterministik untuk nominal/rekening/tanggal. Default `BELA_TOOL_MODE=fixture` dan `BELA_VISION_MODE=fixture`; mode fixture membaca transkrip/fixture sintetis dan basis laporan sintetis, sehingga demo tidak bergantung internet. Mode `live`/`auto` opsional lewat env.
+   Tujuh tool: `vision.extract`, `rdap.lookup`, `webrisk.lookup`, `laporan.search`, `pdf.render`, `smtp.send`, `calendar.schedule`, ditambah parser deterministik untuk nominal/rekening/tanggal. Default `BELA_TOOL_MODE=fixture` dan `BELA_VISION_MODE=fixture`; mode fixture membaca transkrip/fixture sintetis dan basis laporan sintetis, sehingga demo tidak bergantung internet. Mode `live`/`auto` opsional lewat env. Setiap hasil membawa label jujur `modeUsed`/`fallback`/`warning`; RDAP fixture hanya mengenal `toko-style-id.shop` (umur 2 hari), domain lain `not_configured` dengan `ageDays: null`. `calendar.schedule` membuat `.ics` yang dapat diunduh via `GET /api/incidents/:id/follow-up.ics` (wajib cookie sesi); email pengingat belum dikirim otomatis (`reminderEmailSent: false`).
 5. **Bagaimana data & berkas disimpan, dan apakah ada enkripsi at-rest aplikasi?**
-   Postgres untuk data/state/audit (fallback adapter demo JSON lokal) dan penyimpanan berkas lokal privat di volume (`BELA_STORAGE_DIR`, default `<BELA_DATA_DIR>/storage`; Railway `/data/uploads`), bukan S3. Akses berkas hanya lewat route ber-sesi. TLS melindungi in-transit. **Tidak ada enkripsi aplikasi tambahan di atas disk/volume**; dokumen tidak mengklaim enkripsi at-rest aplikasi. Retensi 24 jam: hapus insiden + prefix storage + data terkait.
+   Postgres untuk data/state/audit (fallback adapter demo JSON lokal dengan reload tiap operasi, lock file lokal lintas-proses single-host, persist atomik, karantina file korup) dan penyimpanan berkas lokal privat di volume (`BELA_STORAGE_DIR`, default `<BELA_DATA_DIR>/storage`; Railway `/data/uploads`), bukan S3. Akses berkas hanya lewat route ber-sesi; **byte mentah KTP tidak disimpan** (hanya metadata/hash + pratinjau SVG terblur generik). TLS melindungi in-transit; header CSP/HSTS/frame/nosniff aktif. Payload audit/`toolCalls`/log diredaksi dan mirror audit append-only. **Tidak ada enkripsi aplikasi tambahan di atas disk/volume**; dokumen tidak mengklaim enkripsi at-rest aplikasi. Retensi 24 jam: hapus insiden + prefix storage + data terkait termasuk audit/outbox/tool_cache.
 
 ### Peran B — Frontend + Desain
 
 1. **Bagaimana status kontrak dipetakan ke UI?**
-   Mapping di `src/lib/ui/normalize.ts` dan tesnya (46/46 lulus): `belum_ada→belum_ada`, `belum_diverifikasi→perlu_dicek`, `terkonfirmasi→terverifikasi`, `dikoreksi→dikoreksi_manusia`, `konflik→konflik`; ambang keyakinan Tinggi ≥0,85, Sedang 0,70–0,84, Rendah <0,70.
+   Mapping di `src/lib/ui/normalize.ts` dan tesnya (76/76 lulus, 20 Des 2026 main `2d40b79`): `belum_ada→belum_ada`, `belum_diverifikasi→perlu_dicek`, `terkonfirmasi→terverifikasi`, `dikoreksi→dikoreksi_manusia`, `konflik→konflik`; ambang keyakinan Tinggi ≥0,85, Sedang 0,70–0,84, Rendah <0,70.
 2. **Bagaimana UI memastikan Setujui tidak sama dengan Kirim?**
    Dialog Setujui menyatakan "Belum ada yang dikirim" dan setelah konfirmasi layar menunjukkan "Berkas siap. Anda yang menentukan kapan dikirim." Pengiriman adalah tombol/aksi kedua **Kirim ke bank** dengan dialog penerima, subjek, dan 3 lampiran. Server tetap penjaga akhir; UI tidak punya jalur auto-kirim.
 3. **Bagaimana KTP diblur?**
-   Di layar review, KTP ditampilkan sebagai pratinjau SVG ber-`feGaussianBlur` dengan label "KTP diblur — hanya field yang perlu masuk berkas"; tidak ada kontrol menampilkan tajam dan KTP tidak otomatis masuk `laporan.evidence`. **Batas jujur:** blur ini proteksi tampilan; berkas asli masih tersimpan di penyimpanan privat — jangan mengklaim gambar asli sudah diblur permanen di server.
+   Di layar review, KTP ditampilkan sebagai pratinjau SVG ber-`feGaussianBlur` dengan label "KTP diblur — hanya field yang perlu masuk berkas"; tidak ada kontrol menampilkan tajam dan KTP tidak otomatis masuk `laporan.evidence`. **Pasca-remediasi (SEC-06):** byte mentah KTP **tidak disimpan** ke storage — hanya metadata/hash + pratinjau SVG terblur generik; jangan mengklaim server menyimpan gambar KTP asli. Unggahan KTP tetap dihitung dalam kuota 20 bukti total.
 4. **Apakah UI responsif dan aksesibel? Bagaimana dengan pengguna tanpa JavaScript di landing?**
-   Diuji Playwright di 390×844 dan desktop lewat review, dialog Setujui/Kirim, layar disetujui/terkirim tanpa overflow dan 0 console error; landing 320–1920 overflow 0, axe 0 violation critical/serious, focus-visible, skip link, dan dialog native. Landing punya fallback tanpa JS (tombol simulasi disabled + alasan + tautan demo live); catatan: ruang insiden `/` tanpa JS masih menampilkan skeleton "Memuat insiden…" (backlog L06-03, jujur bila ditanya).
+   Diuji Playwright di 390×844 dan desktop lewat review, dialog Setujui/Kirim, layar disetujui/terkirim tanpa overflow dan 0 console error (putaran sebelum Wave 3); landing 320–1920 overflow 0, axe 0 violation critical/serious, focus-visible, skip link, dan dialog native. Wave 3 menambah pemulihan fokus dialog (termasuk tutup via backdrop/Escape), polling 1,5 dtk saat `sedang_mengirim` setelah refresh, footer mobile tidak tertutup action bar, form pelapor opsional, dan `<noscript>` di `/` (pemberitahuan bahwa JavaScript diperlukan + tautan ke `/landing`); perilaku ini diuji unit (76/76), belum visual ulang. Landing tetap punya fallback tanpa JS (tombol simulasi disabled + alasan + tautan demo live).
 5. **Apa dasar visual BELA dan bagaimana landing dibuat?**
    Arah "Meja Periksa": token warna (`--bg #F7F6F3`, `--ink #1A1D21`, `--primary #0B5563`, dll.), Plus Jakarta Sans lokal, ikon Lucide, tanpa emoji/gradien, logo Arah B (monogram B + wordmark ter-outline + titik teal). Landing `/landing` terpisah dari ruang insiden `/`; CTA mengarah ke `/`. Bukti QA landing ada di `docs/landing/QA-REPORT.md`.
 
@@ -157,7 +161,7 @@ Definisi lengkap ada di `docs/TEST-PLAN.md` §2. Satu putaran = satu insiden sin
 1. **Kenapa parser deterministik dan bagaimana confidence dipakai?**
    LLM/vision memasok bacaan teks, tetapi nominal rupiah, nomor rekening/e-wallet, bank, tanggal/waktu, mutasi, dan metode pembayaran dinormalkan ulang oleh parser deterministik — parser yang menang bila berbeda. Nilai kosong selalu `null`; field wajib kosong/konflik/confidence <0,70 memicu ask-back, bukan tebakan. Konflik disajikan sebagai opsi, tidak dipilih otomatis.
 2. **Apa hasil evaluasi 10 kasus sintetis?**
-   10/10 kasus lulus ekspektasi; 123 pemeriksaan field: 107 benar, 0 salah, 16 kosong sesuai ekspektasi, 0 terlewat; 9 field wajib: 75 benar, 0 salah, 15 kosong sesuai; 3/3 anti-jebakan; 18 ask-back prioritas tinggi; 1 konflik beropsi; `validateReportDraft` 10/10 ok; tes ekstraksi 31/31 lulus (20 Des 2026). **Batas jujur:** ini uji regresi dengan transkrip `mock_vision`, bukan OCR/LLM produksi dan bukan estimasi akurasi lapangan.
+   10/10 kasus lulus ekspektasi; 123 pemeriksaan field: 107 benar, 0 salah, 16 kosong sesuai ekspektasi, 0 terlewat; 9 field wajib: 75 benar, 0 salah, 15 kosong sesuai; 3/3 anti-jebakan; 18 ask-back prioritas tinggi; 1 konflik beropsi; `validateReportDraft` 10/10 ok; tes ekstraksi 44/44 lulus (20 Des 2026, main `2d40b79`; suite repo 222/222). **Batas jujur:** ini uji regresi sintetis dengan transkrip `mock_vision`, bukan OCR/LLM produksi, bukan estimasi akurasi lapangan, dan bukan klaim bebas bug/100%.
 3. **Bagaimana fallback bekerja saat vision gagal?**
    Bila vision gagal tetapi ada teks OCR, dipakai `fallback_deterministic` dengan seluruh confidence ≤0,70 dan warning jujur (contoh: case-03 bukti transfer). Bila tidak ada teks yang bisa dipakai, bukti ditandai `gagal`/tidak terbaca, `ok:false`, field `null`, dan agen bertanya — tidak pernah mengarang nilai.
 4. **Apakah tool eksternal di demo benar-benar memanggil RDAP/Web Risk?**
@@ -176,7 +180,7 @@ Definisi lengkap ada di `docs/TEST-PLAN.md` §2. Satu putaran = satu insiden sin
 4. **Apa batas produk dan etika yang wajib disebut?**
    Semua keluaran draft untuk diperiksa sebelum lapor; berkas siap kirim, user yang mengirim; BELA tidak tersambung ke IASC/OJK/bank dan tidak auto-submit; tidak menjanjikan uang kembali; temuan adalah indikasi, bukan putusan hukum. Privasi: consent eksplisit, KTP diblur di layar review, retensi 24 jam + hapus seketika, TLS in-transit, akses privat lewat sesi; tidak ada klaim enkripsi at-rest aplikasi; data demo sintetis. Bukti 0 dokumen keluar tanpa Setujui: deliver 409 & final download 403 sebelum Setujui.
 5. **Apa status bukti & video demo saat ini?**
-   F-QA-06 sudah ditutup (20 Des 2026): `fixture-cases-final.json` 7/7 PASS termasuk case-08 strict; fresh case-08 PASS tersimpan di `docs/qa-evidence/public/fixture-case08-fresh-2026-12-20.json`. Suite repo 141/141 lulus (tes ekstraksi 31/31), smoke publik 15/15 ×2, skenario 6/6. **Video:** berkas 110 dtk ada, satu take, 720p, tanpa audio, tetapi rekaman lama memakai 4 file dan ±12 detik terakhirnya error "Laporan tidak ditemukan atau tautan sudah kedaluwarsa" serta belum memperlihatkan Setujui/Kirim; rekaman ulang dengan skrip revisi diperlukan sebelum submit. Jangan mengklaim video sudah lengkap.
+   F-QA-06 sudah ditutup (20 Des 2026): `fixture-cases-final.json` 7/7 PASS termasuk case-08 strict; fresh case-08 PASS tersimpan di `docs/qa-evidence/public/fixture-case08-fresh-2026-12-20.json`. Suite repo **222/222** lulus (uji regresi sintetis; ekstraksi 44/44, UI 76/76, statis 4/4) pada main `2d40b79`; smoke publik pra-remediasi 15/15 ×2, skenario 6/6; smoke lokal pasca-remediasi 15/15 ×2; deployment pasca-remediasi live (health/deep 200); verifikasi publik lengkap pasca-remediasi belum dijalankan ulang. **Video:** berkas 110 dtk ada, satu take, 720p, tanpa audio, tetapi rekaman lama memakai 4 file dan ±12 detik terakhirnya error "Laporan tidak ditemukan atau tautan sudah kedaluwarsa" serta belum memperlihatkan Setujui/Kirim; rekaman ulang dengan skrip revisi diperlukan sebelum submit. Jangan mengklaim video sudah lengkap.
 
 ---
 

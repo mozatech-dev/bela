@@ -1,7 +1,7 @@
 # BELA — Spesifikasi Produk (SPEC)
 
 > Versi: 0.1 — Sprint 0 (G1, 21 Des 2026) · Pemilik: BELA Backend
-> Status: **draf untuk dikunci di G1**. Acuan: [README.md](../README.md), [SPRINT-0.md](SPRINT-0.md), memo keputusan tim.
+> Status: **draf untuk dikunci di G1**; bagian privasi/keamanan, batas unggah, ask-back, follow-up, dan kriteria 10 disinkronkan 20 Des 2026 pasca-remediasi audit (main `2d40b79`). Acuan: [README.md](../README.md), [SPRINT-0.md](SPRINT-0.md), memo keputusan tim.
 > Semua contoh data, nama, nomor rekening, domain, dan angka di dokumen ini **sintetis** dan hanya untuk demo.
 
 ---
@@ -38,7 +38,7 @@ Tidak ada login/akun: sesi bersifat anonim dan diakses lewat tautan insiden yang
 2. Korban mengunggah bukti: screenshot chat, bukti transfer, mutasi (PDF/gambar), tautan.
 3. Agen menjalankan **langkah 1–5** (§4). Jika ada data kurang, agen **bertanya balik** secara spesifik dan status kembali ke `menunggu` (§6).
 4. Agen selesai bekerja dan berhenti di layar review; status kembali `menunggu` (menunggu persetujuan). Korban memeriksa di **Gerbang 1** (validasi fakta, semua field bisa dikoreksi, skor keyakinan terlihat) dan **Gerbang 2** (persetujuan kirim).
-5. Setelah **Setujui** ditekan (status `disetujui`), sistem merender dokumen final dan mengizinkan pengiriman: unduh PDF, kirim email ke bank melalui `smtp.send`, dan menjadwalkan follow-up melalui `calendar.schedule`. Setelah pengiriman email berhasil, status `terkirim`.
+5. Setelah **Setujui** ditekan (status `disetujui`), sistem merender dokumen final dan mengizinkan pengiriman: unduh PDF, kirim email ke bank melalui `smtp.send`, dan menjadwalkan follow-up melalui `calendar.schedule` (berkas `.ics` dapat diunduh lewat `GET /api/incidents/:id/follow-up.ics` dengan cookie sesi; email pengingat belum dikirim otomatis — `reminderEmailSent: false`). Setelah pengiriman email berhasil, status `terkirim`.
 6. Korban dapat menyalin ringkasan 3 poin tiap dokumen ke WhatsApp dan mengikuti follow-up yang dijadwalkan.
 
 **Error state jujur:** kegagalan apa pun (unggah, parsing, tool eksternal, render, kirim) ditampilkan apa adanya dengan langkah pulih; sistem tidak pernah mengarang hasil atau menandai sukses palsu.
@@ -52,11 +52,11 @@ Setiap langkah adalah handler terpisah di orkestrator, memanggil tool lewat tool
 ### Langkah 1 — Kumpulkan bukti
 - **Input:** berkas yang diunggah korban per insiden.
   - Jenis: gambar `PNG/JPG/WEBP`, `PDF` (maks. 10 halaman per berkas), teks tautan.
-  - Batas: **maks. 20 gambar per kasus**, maks. 10 MB per berkas; total unggahan dibatasi agar hemat kuota.
-  - Setiap bukti punya `evidenceId`, nama berkas, jenis (`screenshot_chat`, `bukti_transfer`, `mutasi`, `tautan`), hash SHA-256, waktu unggah.
+  - Batas: **maks. 20 bukti total per kasus (termasuk KTP)**, maks. 10 MB per berkas, body multipart maks. 25 MB; total unggahan dibatasi agar hemat kuota. Duplikat dicek sebelum kuota (tidak memakan kuota).
+  - Setiap bukti punya `evidenceId`, nama berkas, jenis (`screenshot_chat`, `bukti_transfer`, `mutasi`, `tautan`, `ktp`), hash SHA-256, waktu unggah.
 - **Proses:**
-  - Validasi tipe (magic bytes), ukuran, duplikat (hash sama = satu bukti).
-  - Normalisasi: orientasi/eksif dibersihkan, gambar disimpan di penyimpanan berkas lokal privat (volume).
+  - Validasi tipe **magic bytes** (PNG/JPEG/WebP/PDF/teks) terhadap MIME klien (mismatch 415), ukuran, duplikat (hash SHA-256 sama = satu bukti; respons 200 bila semua duplikat, 201 bila ada bukti baru; audit `evidence.duplicate`).
+  - Normalisasi: gambar disimpan di penyimpanan berkas lokal privat (volume). **KTP tidak menyimpan byte mentah** — hanya metadata/hash + pratinjau SVG terblur generik.
   - Ekstraksi: `vision.extract` untuk screenshot/transfer → kandidat field dengan confidence per field; parser deterministik untuk **nominal**, **nomor rekening**, **tanggal/waktu**, **bank**, **nomor telepon** (aturan parser: pemisah ribuan Indonesia, awalan Rp, format `••••` pada nomor tersamar, tanggal `DD/MM/YYYY` dan variasi umum).
   - `mutasi.parse` membaca mutasi (baris debit/kredit, tanggal, lawan, nominal).
   - `pdf.parse` membaca PDF teks; PDF hasil pindai diperlakukan sebagai gambar (jalan vision) bila memungkinkan.
@@ -99,14 +99,14 @@ Setiap langkah adalah handler terpisah di orkestrator, memanggil tool lewat tool
 - **Proses:**
   - `template.fill`: mengisi template Bahasa Indonesia awam; kronologi ditulis sebagai narasi singkat dari timeline; setiap dokumen punya **ringkasan 3 poin** dan tombol **salin ke WhatsApp** (frontend).
   - `pdf.render`: merender PDF. Sebelum **Setujui**, dokumen adalah **pratinjau ber-watermark `DRAF — BELUM DISETUJUI`** dan tidak dapat dikirim/diunduh sebagai berkas final (lihat §5 Gerbang 2). Setelah Setujui, `pdf.render` merender versi **final** dari snapshot yang disetujui.
-  - Melampirkan bukti pendukung (screenshot diblur untuk area KTP di layar review; hanya field yang perlu masuk berkas).
+  - Melampirkan bukti pendukung (KTP tidak disimpan mentah dan tidak dilampirkan otomatis; pratinjau KTP adalah SVG terblur; hanya field yang perlu masuk berkas).
 - **Output:** 3 dokumen (atau sesuai jalur) dalam `documents` dengan `docType`, versi, hash SHA-256, status draf/final.
 - **Aturan:** setiap koreksi fakta di Gerbang 1 atau perubahan pilihan dokumen **merender ulang** draf dan **membatalkan persetujuan** yang ada (bila sudah pernah disetujui). Tidak ada dokumen final tanpa persetujuan yang cocok dengan hash-nya.
 
 ### Langkah 6 — Berhenti untuk manusia
 - **Input:** paket dokumen draf + rangkuman temuan + daftar field berkeyakinan rendah.
 - **Proses:** menampilkan layar review; membuka **Gerbang 1** dan **Gerbang 2**; menunggu aksi manusia. Setelah **Setujui**, sistem (bukan agen) menjalankan `smtp.send` untuk email bank dan `calendar.schedule` untuk follow-up, hanya atas permintaan eksplisit korban dan dengan token persetujuan yang valid.
-- **Output:** status `disetujui`, lalu `terkirim` setelah pengiriman berhasil; jadwal follow-up tersimpan.
+- **Output:** status `disetujui`, lalu `terkirim` setelah pengiriman berhasil; jadwal follow-up + berkas `.ics` tersimpan dan dapat diunduh lewat endpoint ber-sesi (tombol **Unduh kalender (.ics)**); envelope `pengiriman.followUp` jujur menyatakan `reminderEmailSent: false` (email pengingat belum dikirim otomatis).
 - **Larangan keras:** agen tidak pernah menekan kirim, tidak pernah mengirim tanpa persetujuan, tidak pernah auto-submit ke portal resmi (IASC/CekRekening/polisi), dan tidak pernah mengirim follow-up tanpa dasar persetujuan pengiriman.
 
 ---
@@ -156,8 +156,8 @@ Agen **bertanya spesifik, bukan mengarang**. Pertanyaan muncul pada langkah 2 (d
 
 **Aturan ask-back:**
 1. Pertanyaan ditulis dalam Bahasa Indonesia awam, spesifik, menyebut alasan singkat ("Agar Form IASC mencantumkan nominal yang benar, berapa total uang yang ditransfer?").
-2. Maksimal **3 pertanyaan terbuka sekaligus**; diutamakan satu per field. Setiap pertanyaan punya `id`, `field`, `question`, `reason`.
-3. Formulir jawaban menyediakan opsi cepat (mis. "tidak tahu", "tidak yakin") — korban boleh melewati. Jawaban disimpan sebagai fakta dengan `source: user_input`, `verification: terkonfirmasi` (atau dikoreksi saat Gerbang 1).
+2. Maksimal **3 pertanyaan prioritas tinggi berstatus terbuka sekaligus**; diutamakan satu per field. Pertanyaan tinggi sisanya disimpan berstatus `antrean` (tidak ditampilkan) dan dipromosikan otomatis saat batch aktif dijawab/dilewati. Setiap pertanyaan punya `id`, `field`, `question`, `reason`.
+3. Formulir jawaban menyediakan opsi cepat (mis. "tidak tahu", "tidak yakin") — korban boleh melewati (jawaban `skipped`). Jawaban penolakan/panik ("tidak tahu", "gak ada", "lupa", "skip", dll.) tidak pernah dijadikan fakta — server menolak (`VALIDATION_ERROR`) atau memperlakukannya sebagai lewati; jawaban untuk pertanyaan `antrean`, jawaban duplikat, atau tanpa jawaban baru ditolak 400 `VALIDATION_ERROR`. Jawaban valid disimpan sebagai fakta dengan `source: user_input`, `verification: terkonfirmasi` (atau dikoreksi saat Gerbang 1).
 4. Saat pertanyaan wajib diajukan dan belum dijawab, agen selesai dengan `run.waiting_user` dan status insiden kembali ke `menunggu` (menunggu jawaban); run berhenti di titik itu dan kembali `memeriksa` setelah jawaban masuk. Draf parsial boleh ditampilkan sebagai pratinjau ber-watermark DRAF dengan penanda `[BELUM ADA]` pada field kosong, tetapi tidak dapat disetujui (Gerbang 2 terkunci) atau dikirim sampai field wajib terisi.
 5. Jika korban memilih "tidak tahu" atau tidak menjawab setelah **2 kali** pengingat dalam sesi, field ditandai belum terselesaikan dan muncul sebagai **blocker** di Gerbang 1; agen tidak boleh mengisinya dengan tebakan. Gerbang 2 terkunci selama blocker wajib ada.
 6. Konflik antar-bukti (mis. nominal transfer vs mutasi berbeda) tidak dipilih otomatis: keduanya ditampilkan dan ditanyakan/divalidasi di Gerbang 1.
@@ -176,7 +176,7 @@ Contoh pertanyaan sintetis:
 - Tampilan: semua field dari kontrak laporan, masing-masing dengan **nilai, sumber bukti, skor keyakinan (0–1), status verifikasi** (`belum_diverifikasi`, `terkonfirmasi`, `dikoreksi`, `konflik`).
 - **Setiap field bisa dikoreksi** korban; koreksi mencatat `corrected_by` (sesi anonim) + `corrected_at` + nilai lama/baru di audit.
 - Skor keyakinan terlihat jelas (label kontrak final: **Tinggi ≥ 0,85**; **Sedang 0,70–0,84** disorot di Gerbang 1; **Rendah < 0,70** wajib dikonfirmasi manusia dan field wajib memicu ask-back `priority: "tinggi"`). Field berkeyakinan rendah atau berkonflik disorot dan wajib dikonfirmasi/dikoreksi.
-- Field foto identitas/KTP diblur di layar review; hanya field yang perlu masuk berkas.
+- Field foto identitas/KTP diblur di layar review (byte mentah KTP tidak disimpan); hanya field yang perlu masuk berkas.
 - Aksi: simpan & rakit ulang draf. Mengubah fakta setelah Gerbang 2 mencabut persetujuan (`approval.revoked`; status kembali `menunggu`, layar review).
 - **Gerbang 1 tidak mengubah status** (status tetap `menunggu` selama layar review); ia menandai fakta siap atau masih ada blocker.
 
@@ -270,7 +270,7 @@ Detail antarmuka lengkap ada di [ARCHITECTURE.md](ARCHITECTURE.md) §4. Ringkasn
 | `laporan.search` | 3 | Cari riwayat laporan rekening/telepon | Basis data lokal (demo: sintetis berlabel), read-only |
 | `pdf.render` | 5 | Render Form IASC / surat bank / aduan CekRekening ke PDF | Deterministik untuk snapshot + timestamp tetap, watermark DRAF sebelum Setujui, hash tercatat, simpan di penyimpanan berkas lokal privat |
 | `smtp.send` | 6 | Kirim dokumen final ke email bank | **Wajib token Gerbang 2** + hash cocok; idempoten; tercatat di `deliveries` |
-| `calendar.schedule` | 6 | Jadwalkan follow-up | **Wajib persetujuan**; simpan `followups`; kirim pengingat/ICS |
+| `calendar.schedule` | 6 | Jadwalkan follow-up + berkas `.ics` | **Wajib persetujuan**; simpan `followups` + `.ics`; unduh via `GET /api/incidents/:id/follow-up.ics` (wajib cookie sesi); email pengingat **belum** dikirim otomatis (`reminderEmailSent: false`, `catatan` jujur) |
 
 Tidak ada tool yang boleh dipanggil langsung dari UI tanpa lewat orkestrator/otorisasi; tool tidak pernah memutuskan sendiri untuk mengirim.
 
@@ -279,11 +279,11 @@ Tidak ada tool yang boleh dipanggil langsung dari UI tanpa lewat orkestrator/oto
 ## 10. Data pribadi, consent, dan retensi
 
 - **Consent eksplisit** saat membuat insiden: tujuan (merakit laporan), bahwa data sensitif diproses, opsi hapus seketika, dan auto-hapus.
-- **Minimisasi data:** hanya field yang perlu masuk berkas; KTP diblur di layar review; berkas mentah tidak pernah menjadi publik.
+- **Minimisasi data:** hanya field yang perlu masuk berkas; **KTP tidak menyimpan byte mentah** (hanya metadata/hash + pratinjau SVG terblur generik); berkas mentah tidak pernah menjadi publik.
 - **TLS in-transit**; **tidak ada enkripsi at-rest aplikasi** — berkas disimpan di penyimpanan lokal privat (volume) dan hanya diakses lewat route ber-sesi. Enkripsi disk platform (bila ada) adalah fitur platform yang tidak diverifikasi independen dan tidak diklaim sebagai fitur aplikasi (lihat `docs/MEMO-ADDENDUM.md` §5).
-- **Auto-hapus sesi 24 jam**: bukti dan data insiden dihapus otomatis; tersedia tombol **Hapus sekarang** (seketika). **Kebijakan 20 Des 2026:** seluruh data insiden termasuk jejak audit dihapus bersama insiden (tidak ada metadata audit yang ditinggalkan). Mekanisme saat ini: cek kedaluwarsa saat `GET` (lazy) + worker retensi `npm run worker`; penjadwalan worker di produksi dan pembersihan outbox/tool_cache sedang diperbaiki Backend (L04-02).
+- **Auto-hapus sesi 24 jam**: bukti dan data insiden dihapus otomatis; tersedia tombol **Hapus sekarang** (seketika). **Kebijakan 20 Des 2026:** seluruh data insiden termasuk jejak audit dihapus bersama insiden (tidak ada metadata audit yang ditinggalkan). Mekanisme: penjadwal in-process aktif saat server start (`src/instrumentation.ts` → `retention-scheduler.ts`, default tiap 15 menit, sweep pertama ~250 ms), cek kedaluwarsa saat `GET` (lazy), dan `npm run worker` opsional; sweep menghapus record + prefix storage + baris terkait termasuk `outbox_messages`/`tool_cache` (L04-02 selesai). Payload audit/`toolCalls`/log diredaksi dan mirror audit append-only.
 - **Data sintetis**: semua fixture/demo diberi label sintetis; tidak ada data pribadi, nomor rekening, atau nama asli di repo.
-- **Akses tanpa login**: hanya lewat ID insiden acak berentropi tinggi (tidak bisa ditebak) di sesi cookie HttpOnly; tidak ada PII di URL/query/log.
+- **Akses tanpa login**: hanya lewat ID insiden acak berentropi tinggi (tidak bisa ditebak) di sesi cookie HttpOnly; tidak ada PII di URL/query/log; header keamanan/CSP/HSTS, CSRF content-type + `APP_BASE_URL`, dan rate limit in-memory diterapkan (lihat `docs/ARCHITECTURE.md` §7/§9).
 
 ---
 
@@ -350,7 +350,7 @@ Untuk lulus G2 (end-to-end di deployment publik tanpa login), alur berikut harus
 7. Setujui (Gerbang 2) → status `disetujui`, dokumen final + hash tercatat di `approvals`.
 8. Kirim email bank (mode demo/controlled inbox) → status `terkirim`; `calendar.schedule` membuat follow-up; semua tercatat di audit.
 9. Mengubah fakta setelah Setujui → persetujuan batal (`approval.revoked`), status kembali `menunggu` (review), wajib Setujui ulang.
-10. Waktu dari unggah sampai tiga dokumen siap **< 5 menit**; semua status/error menggunakan empat status resmi dan pesan jujur; 10/10 latihan alur inti lulus di Sprint 3.
+10. Waktu dari unggah sampai tiga dokumen siap **< 5 menit**; semua status/error menggunakan empat status resmi dan pesan jujur; 10/10 kriteria cakupan latihan alur inti T01–T10 terverifikasi (10 putaran penuh dijadwalkan sebelum 4 Jan 2027; lihat `docs/TEST-PLAN.md`).
 
 ---
 

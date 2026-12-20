@@ -14,7 +14,7 @@ BELA membantu korban penipuan belanja online mengubah bukti yang berserak (scree
 - **Landing page (arah "Meja Periksa" + logo brand):** https://web-production-25e004d4.up.railway.app/landing · sumber: [`docs/landing/CONCEPT.md`](docs/landing/CONCEPT.md), [`docs/landing/COPY.md`](docs/landing/COPY.md), [`docs/landing/QA-REPORT.md`](docs/landing/QA-REPORT.md), [`brand/LOGO-CONCEPT.md`](brand/LOGO-CONCEPT.md) · ruang insiden tetap di `/`
 - **Video demo (110 detik, satu take, 720p, layar tanpa audio):** [`docs/assets/BELA-demo-720p.mp4`](docs/assets/BELA-demo-720p.mp4) · skrip: [`docs/VIDEO-SCRIPT.md`](docs/VIDEO-SCRIPT.md). **Catatan jujur (QA 20 Des 2026):** rekaman 110 dtk yang ada memperlihatkan unggah 4 bukti, 2 ask-back, 6 langkah, dan layar review; ±12 detik terakhir menampilkan halaman "Laporan tidak ditemukan atau tautan sudah kedaluwarsa" dan klik Setujui/Kirim belum terekam. Rekaman ulang dengan skrip yang sudah dikoreksi dijadwalkan sebelum submit.
 - **Proposal teknis (6 halaman PDF):** [`docs/BELA-Proposal-Teknis.pdf`](docs/BELA-Proposal-Teknis.pdf) · sumber: [`docs/PROPOSAL.md`](docs/PROPOSAL.md)
-- **Poster 4:5 + QR:** [`poster/bela-poster-4x5.png`](poster/bela-poster-4x5.png) (1080×1350) & [`poster/bela-poster-4x5.pdf`](poster/bela-poster-4x5.pdf); QR mengarah ke URL publik
+- **Poster 4:5 + QR:** [`poster/bela-poster-4x5.png`](poster/bela-poster-4x5.png) (1080×1350) & [`poster/bela-poster-4x5.pdf`](poster/bela-poster-4x5.pdf); komposit layar review 2 kolom (Gerbang 1/2 + tombol Setujui), QR 41×41 ECC Q terverifikasi piksel mengarah ke URL publik
 - **Catatan status:** semua data demo **sintetis dan berlabel**; tidak ada data pribadi asli.
 
 ## 2. Masalah
@@ -58,22 +58,22 @@ Sumber primer: GASA, *State of Scams in Indonesia 2026* (rilis 17 Nov 2026); IAS
 ### Ekstraksi bukti & evaluasi
 
 - Kode: `src/lib/extraction/**` (TypeScript) — `extractEvidence` untuk tool `vision.extract`, `buildReportDraft` dan `recomputeReportDraft` untuk menyusun/menghitung ulang `ReportDraft` v1.0 (timeline, `missingFields`, `openQuestions`, `kelengkapan`).
-- Parser deterministik untuk nominal rupiah, nomor rekening/e-wallet, bank, tanggal/waktu (termasuk tanggal relatif + `referenceDate`), mutasi (debit vs kredit), dan metode pembayaran. Nilai kosong selalu `null`; field wajib `< 0,70` memicu ask-back; konflik antar-bukti tidak dipilih otomatis.
+- Parser deterministik untuk nominal rupiah, nomor rekening/e-wallet (termasuk DANA), bank, tanggal/waktu (termasuk tanggal relatif terhadap `BELA_REFERENCE_DATE` di zona Asia/Jakarta via `src/lib/extraction/time.ts`), mutasi (debit vs kredit), dan metode pembayaran. Nilai kosong selalu `null`; field wajib `< 0,70` memicu ask-back (maks. 3 pertanyaan prioritas tinggi aktif; sisanya antrean dan dipromosikan otomatis); konflik antar-bukti tidak dipilih otomatis; jawaban penolakan/panik tidak diterima sebagai fakta.
 - 10 kasus uji sintetis di `fixtures/cases/**`; laporan evaluasi lengkap: [`docs/EVALUATION-REPORT.md`](docs/EVALUATION-REPORT.md).
 - Ringkasan hasil: 10/10 kasus lulus ekspektasi, 123 pemeriksaan field: 107 benar / 0 salah / 16 kosong sesuai ekspektasi / 0 terlewat (9 field wajib: 75 benar, 0 salah, 15 kosong sesuai), 3/3 anti-jebakan lolos, 18 pertanyaan ask-back prioritas tinggi, 1 konflik dengan opsi, fallback OCR dibatasi ≤ 0,70, bukti tidak terbaca ditandai jujur, `validateReportDraft` 10/10 `ok`.
-- Jalankan sendiri: `npx tsx src/lib/extraction/evaluation-cli.ts`; tes: `npx tsx --test src/lib/extraction/*.test.ts` (**31/31 lulus** per 20 Des 2026).
-- **Catatan jujur:** seluruh data sintetis; 10 fixture memakai transkrip `mock_vision`, bukan OCR/LLM asli. Adapter live opsional (`BELA_VISION_MODE=live|auto`) sudah diuji terhadap server HTTP lokal (sukses + gagal/retry/fallback) tetapi belum ke provider vision produksi. Hasil 10/10 adalah uji regresi, bukan estimasi akurasi lapangan.
+- Jalankan sendiri: `npx tsx src/lib/extraction/evaluation-cli.ts`; tes: `npx tsx --test src/lib/extraction/*.test.ts` (**44/44 lulus** per 20 Des 2026, main `2d40b79`). Suite repo penuh **222/222** lulus.
+- **Catatan jujur:** seluruh data sintetis; 10 fixture memakai transkrip `mock_vision`, bukan OCR/LLM asli. Adapter live opsional (`BELA_VISION_MODE=live|auto`) sudah diuji terhadap server HTTP lokal (sukses + gagal/retry/fallback) tetapi belum ke provider vision produksi. Hasil 10/10 dan 222 tes adalah **uji regresi sintetis**, bukan estimasi akurasi lapangan, klaim bebas bug, atau klaim 100%.
 
 ## 5. Arsitektur & stack
 
 - **Next.js (App Router, TypeScript)** — UI ruang insiden + route API `/api/...` + orkestrator agen + tool layer dalam satu repo dan satu deploy.
 - **Postgres** — data insiden, bukti, fakta, pertanyaan, dokumen, approval, delivery, follow-up, jejak audit per insiden, cache tool (adapter demo lokal tersedia untuk pengembangan).
 - **Penyimpanan berkas privat** — bukti dan PDF di volume lokal privat (akses lewat route ber-sesi; adapter lokal; S3 belum diimplementasikan).
-- **Tool layer deterministik** — `vision.extract`, `rdap.lookup`, `webrisk.lookup`, `laporan.search`, `pdf.render`, `smtp.send`, `calendar.schedule`; mode `fixture` (default demo), `live`, `auto`; timeout, cache, error jujur, input teredaksi.
+- **Tool layer deterministik** — `vision.extract`, `rdap.lookup`, `webrisk.lookup`, `laporan.search`, `pdf.render`, `smtp.send`, `calendar.schedule`; mode `fixture` (default demo), `live`, `auto`; timeout, cache, error jujur, input teredaksi; setiap hasil fallback/fixture diberi label jujur (`modeUsed`, `fallback`, `warning`). RDAP fixture hanya mengenal `toko-style-id.shop` (umur 2 hari); domain lain `not_configured` dengan `ageDays: null` — tidak mengarang umur.
 - **Dua gerbang ditegakkan di server** — `smtp.send` dan unduhan final menolak tanpa approval Gerbang 2 valid + hash dokumen cocok; perubahan fakta mencabut approval (`approval.revoked`).
-- **Privasi & keamanan** — cookie sesi `HttpOnly`, ID insiden acak, tanpa login/akun, consent eksplisit, KTP diblur di layar review, retensi 24 jam (hapus saat diakses + worker retensi; penjadwalan worker di produksi sedang dirapikan Backend), hapus seketika, TLS in-transit, tanpa PII di URL, tanpa secret di repo; redaksi PII pada audit/log sedang diperbaiki Backend (L04-04). Tidak ada enkripsi aplikasi tambahan di atas disk/volume platform; dokumen tidak mengklaim enkripsi at-rest aplikasi.
+- **Privasi & keamanan** — cookie sesi `HttpOnly`, ID insiden acak, tanpa login/akun, consent eksplisit, **KTP tidak menyimpan byte mentah** (hanya metadata/hash + pratinjau SVG terblur; tidak masuk dokumen), retensi 24 jam (penjadwal in-process via `src/instrumentation.ts` saat server start + cek lazy GET + `npm run worker` opsional; `outbox_messages`/`tool_cache` ikut dibersihkan), hapus seketika, TLS in-transit, tanpa PII di URL, tanpa secret di repo; redaksi PII diterapkan pada payload audit, `toolCalls`, dan log (`src/lib/security/redact.ts`), mirror audit Postgres append-only, header keamanan/CSP/HSTS, validasi magic bytes unggahan, CSRF via content-type JSON + `APP_BASE_URL`; rate limit in-memory (create 10/jam per IP, upload 60/jam per sesi/IP, umum 300/menit). Tidak ada enkripsi aplikasi tambahan di atas disk/volume platform; dokumen tidak mengklaim enkripsi at-rest aplikasi.
 - **PDF tanpa browser headless** agar hemat RAM; jejak audit diekspor lewat `GET /api/incidents/:id/audit`.
-- **Deployment target:** Railway (healthcheck `/api/health`, migrasi + seed saat start/one-off, volume `/data`, env rahasia di platform).
+- **Deployment target:** Railway (liveness `/api/health`, readiness `/api/health?deep=1` yang mengecek `repo.ping()` + `storage.checkWritable()`, migrasi 0001–0004 + seed saat start, volume `/data`, env rahasia di platform).
 
 Detail: [`docs/SPEC.md`](docs/SPEC.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/UX-FLOW.md`](docs/UX-FLOW.md), [`docs/EXTRACTION-CONTRACT.md`](docs/EXTRACTION-CONTRACT.md).
 
@@ -106,7 +106,7 @@ npm run dev                       # http://localhost:3000
 npm run build && npm run start
 ```
 
-Mode default pengembangan/demo: driver repo demo lokal + storage lokal + tool mode `fixture` + delivery mode `sandbox` (lihat `.env.example` dan `docs/ARCHITECTURE.md`). Bila Backend menambah perintah migrasi/seed/deploy, perintah final dicantumkan di sini dan di `docs/ARCHITECTURE.md`.
+Mode default pengembangan/demo: driver repo demo lokal + storage lokal + tool mode `fixture` + delivery mode `sandbox` (lihat `.env.example` dan `docs/ARCHITECTURE.md`). Perintah migrasi/seed/deploy ada di `docs/DEPLOY-RAILWAY.md`; repo demo memakai reload tiap operasi, lock file lokal lintas-proses, dan persist atomik (single-host).
 
 **Verifikasi & tes:**
 
@@ -134,7 +134,7 @@ Jangan mengunggah data pribadi asli. Semua nama, nomor, rekening, domain, dan tr
 - **Status hidup:** target **hidup sampai 19 Jan 2027**; dicek berkala oleh QA (log tanggal, status, bukti di `docs/QA-STATUS.md`). Uptime sampai 19 Jan masih dalam pemantauan (belum diklaim selesai).
 - **Catatan demo:** env `BELA_REFERENCE_DATE=2026-12-19` diset di Railway sehingga fixture `case-08` (tanggal relatif "kemarin") deterministik → `2026-12-18`. **F-QA-06 ditutup (20 Des 2026):** `fixture-cases-final.json` 7/7 PASS termasuk case-08 strict; verifikasi ulang fresh case-08 PASS (`docs/qa-evidence/public/fixture-case08-fresh-2026-12-20.json`).
 - **Mode demo:** tool `fixture`, delivery `sandbox` (hanya alamat demo terkendali; alamat bank asli ditolak jujur), banner data sintetis, auto-hapus 24 jam.
-- **Operasi:** pemantauan `/api/health`, kuota/rate limit, cadangan bila layanan eksternal gagal, retensi 24 jam (hapus saat diakses + worker; penjadwalan produksi sedang dirapikan Backend). Redaksi PII audit/log sedang diperbaiki Backend (L04-04); jangan diklaim bebas PII sebelum terverifikasi.
+- **Operasi:** pemantauan `/api/health` (readiness `?deep=1`), kuota/rate limit, cadangan bila layanan eksternal gagal, retensi 24 jam (penjadwal in-process interval 15 menit saat server start + cek lazy GET + worker opsional; `BELA_RETENTION_DISABLED`/`BELA_RETENTION_INTERVAL_MS` tersedia). Redaksi PII audit/toolCalls/log sudah diterapkan (L04-04); mirror audit append-only. Deployment pasca-remediasi (`fb41688a…`) dilaporkan SUCCESS + smoke standard live 15/15 (Vibe coder, 20 Des 2026); QA read-only 20 Des 2026: `/api/health` 200, `/api/health?deep=1` 200 (`db=ok`, `storage=ok`), `/` 200.
 - **Tanpa login:** sesi anonim lewat cookie `HttpOnly`; tidak ada halaman akun; ID insiden acak tidak dapat ditebak; tidak ada endpoint daftar insiden.
 
 Langkah deploy dan variabel lingkungan (nama variabel saja, tanpa nilai rahasia): lihat `docs/ARCHITECTURE.md` §10 dan `.env.example`.
@@ -147,7 +147,7 @@ Langkah deploy dan variabel lingkungan (nama variabel saja, tanpa nilai rahasia)
 **Rubrik penilaian utama (total 100%):** Implementasi agen & kolaborasi manusia 25% · Fungsi & kualitas teknis 20% · Identifikasi masalah & nilai solusi 20% · Arsitektur & rekayasa 15% · UI/UX & poster 10% · Dampak & keberlanjutan 10%.
 **Final:** live demo 30% · penguasaan teknis 25% · stabilitas 20%.
 
-**Status QA — putaran publik 20 Des 2026 (https://web-production-25e004d4.up.railway.app, tanpa login; suite repo 141/141 lulus; tes ekstraksi 31/31 lulus; tanggal verifikasi 20 Des 2026 — angka tes dapat bertambah setelah perbaikan kode Wave 1):**
+**Status QA — putaran publik 20 Des 2026 (https://web-production-25e004d4.up.railway.app, tanpa login; suite repo 222/222 lulus pada main `2d40b79` — uji regresi sintetis, bukan klaim bebas bug/100%; tes ekstraksi 44/44, UI 76/76, statis 4/4; `npm run typecheck`/`build` bersih, `npm run lint` 0 error/3 warning `no-img-element`; tanggal verifikasi 20 Des 2026):**
 
 | Evaluasi | Status | Bukti |
 |---|---|---|
@@ -155,7 +155,7 @@ Langkah deploy dan variabel lingkungan (nama variabel saja, tanpa nilai rahasia)
 | 3 skenario fixture F1–F3 | **LULUS** — F1 lengkap/fallback (conf 0,70), F2 bukti kurang/ask-back (tanpa karangan), F3 duplikat + multi-bukti + multi-rekening default (2 akun → 5 dokumen DRAF) | `tests/qa-api-scenarios.mjs`, `tests/qa-fixture-cases.mjs` |
 | 0 dokumen keluar tanpa Setujui | **LULUS** — sebelum Setujui `POST /deliver` 409, unduhan final 403, audit tanpa `smtp.send`; Setujui idempoten dan tidak auto-kirim; perubahan fakta mencabut persetujuan dan wajib Setujui ulang; PDF final SHA-256 cocok | Smoke G6/G7/G8/G9, audit |
 | Waktu unggah → 3 dokumen siap | **LULUS** — timer server **2.149 ms** (standard) & **4.355 ms** (askback); durasi klien 3,9–6,0 dtk; F1 722 ms — semua < 5 menit | Timer server + laporan `docs/qa-evidence/public/` |
-| Audit klaim, secret, data asli | **LULUS** — static QA 4/4, UI tests 46/46, 0 secret tracked, 0 klaim terlarang, halaman publik HTTP 200; visual Playwright: KTP blur (`feGaussianBlur`), dialog Setujui/Kirim, desktop 1440 & mobile 390×844 tanpa overflow, 0 console error | `docs/RUBRIC-AUDIT.md`, `tests/qa-static.test.mjs`, `docs/QA-STATUS.md` §Putaran visual |
+| Audit klaim, secret, data asli | **LULUS** — static QA 4/4, UI tests 76/76, 0 secret tracked, 0 klaim terlarang, halaman publik HTTP 200; visual Playwright: KTP blur (`feGaussianBlur`), dialog Setujui/Kirim, desktop 1440 & mobile 390×844 tanpa overflow, 0 console error | `docs/RUBRIC-AUDIT.md`, `tests/qa-static.test.mjs`, `docs/QA-STATUS.md` §Putaran visual |
 | 10 kasus uji ekstraksi | **10/10 kasus lulus ekspektasi; 107 field benar / 0 salah / 16 kosong sesuai / 0 terlewat; 3/3 anti-jebakan; 18 ask-back; 1 konflik; `validateReportDraft` 10/10 ok** — data sintetis, `mock_vision` (bukan OCR/LLM asli); provider live belum diuji ke layanan produksi; uji regresi, bukan akurasi lapangan | `docs/EVALUATION-REPORT.md`, `fixtures/cases/**` |
 
 **Cara menguji ulang:** `node scripts/smoke.mjs --base-url https://web-production-25e004d4.up.railway.app --report docs/qa-evidence/public/smoke-standard.json` (skenario `standard` dan `askback`), `node tests/qa-api-scenarios.mjs --base-url https://web-production-25e004d4.up.railway.app`, `node tests/qa-fixture-cases.mjs --base-url https://web-production-25e004d4.up.railway.app`, lalu ikuti `docs/TEST-PLAN.md` dan matriks G2 `docs/G2-ACCEPTANCE.md`.
@@ -172,7 +172,7 @@ Langkah deploy dan variabel lingkungan (nama variabel saja, tanpa nilai rahasia)
 
 Semua dokumen adalah draft untuk diperiksa korban. Tidak ada janji hasil, tidak ada klaim resmi institusi. Temuan RDAP/Web Risk/laporan adalah indikasi, bukan putusan hukum; `unknown`/gagal bukan `safe`.
 
-**Etika data & privasi:** consent eksplisit sebelum unggah; minimisasi data; KTP diblur di layar review dan tidak dilampirkan otomatis; retensi 24 jam (hapus saat diakses + worker retensi; penjadwalan produksi sedang dirapikan Backend) + tombol hapus seketika; TLS in-transit dan akses privat lewat sesi; tidak ada klaim enkripsi at-rest aplikasi; tidak ada data pribadi, rekening, atau nomor asli di repo/demo; data demo **sintetis dan berlabel**.
+**Etika data & privasi:** consent eksplisit sebelum unggah; minimisasi data; KTP tidak menyimpan byte mentah (hanya metadata/hash + pratinjau SVG terblur) dan tidak dilampirkan otomatis; retensi 24 jam (penjadwal in-process + cek lazy GET + worker opsional; outbox/tool_cache ikut dibersihkan) + tombol hapus seketika; TLS in-transit dan akses privat lewat sesi; redaksi PII pada audit/toolCalls/log; tidak ada klaim enkripsi at-rest aplikasi; tidak ada data pribadi, rekening, atau nomor asli di repo/demo; data demo **sintetis dan berlabel**.
 
 **Atribusi AI:** pengembangan kode, fixture, tes, dokumen, dan QA dibantu oleh agen AI melalui Orca — bot **Vibe coder** (koordinasi/review), **BELA Backend** (orkestrator/tool/API/deployment), **BELA Frontend** (UI/poster), **BELA AI** (ekstraksi/fixture/evaluasi), dan **BELA QA** (QA/audit/deliverable) — di bawah arahan, verifikasi, dan tanggung jawab manusia. Semua keluaran AI diperiksa, diuji, dan disunting manusia; keputusan arsitektur, keamanan, etika, dan konten final ada di tangan tim. Daftar alat/model dan bagian yang dibantu didokumentasikan jujur di [`docs/ORIGINALITY-AI.md`](docs/ORIGINALITY-AI.md); lengkapi nama model/alat sesuai pemakaian nyata sebelum unggah.
 

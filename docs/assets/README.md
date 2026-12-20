@@ -7,6 +7,6 @@ Tangkapan layar asli dari deployment publik BELA (Railway) diambil dengan Chromi
 
 Semua nama, nominal, nomor rekening, dan dokumen adalah data sintetis berlabel. Tangkapan layar dipakai untuk poster/README; jangan menampilkan data asli.
 
-Bukti QA visual lengkap (start mobile, dialog Setujui/Kirim, layar disetujui/terkirim) ada di `docs/qa-evidence/visual/` bersama `report.json` dan `check.cjs`.
+Bukti QA visual lengkap (start mobile, dialog Setujui/Kirim, layar disetujui/terkirim) ada di `docs/qa-evidence/visual/` bersama `report.json` dan `check.cjs`; screenshot diambil 20 Des 2026 **sebelum Wave 3** (perubahan UI Wave 3 seperti fokus dialog, tombol Unduh kalender (.ics), dan form pelapor opsional diuji unit 76/76, belum visual ulang).
 
 Catatan video: `BELA-demo-720p.mp4` di folder ini adalah rekaman 110 dtk yang **perlu direkam ulang** — ±12 detik terakhir menampilkan halaman "Laporan tidak ditemukan atau tautan sudah kedaluwarsa" dan klik Setujui/Kirim belum terlihat (F-QA-07; lihat `docs/VIDEO-SCRIPT.md`).

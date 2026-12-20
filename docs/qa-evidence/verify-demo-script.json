@@ -1,7 +1,7 @@
 {
-  "baseUrl": "http://127.0.0.1:3118",
-  "startedAt": "2026-12-20T20:51:06.477Z",
-  "finishedAt": "2026-12-20T20:51:07.264Z",
+  "baseUrl": "http://127.0.0.1:3120",
+  "startedAt": "2026-12-20T23:14:08.338Z",
+  "finishedAt": "2026-12-20T23:14:09.002Z",
   "ok": true,
   "scriptedUploads": [
     "fixtures/screenshots/sintetis-03-chat.png",
@@ -37,7 +37,7 @@
       "id": "D1",
       "name": "Buat insiden sintetis dengan consent",
       "status": "PASS",
-      "detail": "id=8b8316e5-b2e6-4cda-8734-4c87f6cf0d99; bukti=2 file"
+      "detail": "id=50980778-c09c-44ee-927f-61e2fc15b488; bukti=2 file"
     },
     {
       "id": "D2",
@@ -55,7 +55,7 @@
       "id": "D4",
       "name": "Tiga dokumen DRAF + Gerbang 1 lulus + timer berhenti",
       "status": "PASS",
-      "detail": "docs=form_iasc,surat_bank,aduan_cekrekening; watermark=DRAFT; durasiMs=303; ekstraksi=sebagian"
+      "detail": "docs=form_iasc,surat_bank,aduan_cekrekening; watermark=DRAFT; durasiMs=199; ekstraksi=sebagian"
     }
   ],
   "finalState": {
@@ -89,12 +89,12 @@
       "fallback_deterministic"
     ],
     "timer": {
-      "mulaiPada": "2026-12-20T20:51:06.650Z",
-      "berhentiPada": "2026-12-20T20:51:06.953Z",
-      "durasiMs": 303,
+      "mulaiPada": "2026-12-20T23:14:08.533Z",
+      "berhentiPada": "2026-12-20T23:14:08.732Z",
+      "durasiMs": 199,
       "targetMs": 300000
     },
     "openQuestions": 0
   },
-  "incidentId": "8b8316e5-b2e6-4cda-8734-4c87f6cf0d99"
+  "incidentId": "50980778-c09c-44ee-927f-61e2fc15b488"
 }

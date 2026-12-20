@@ -50,6 +50,24 @@ const BASE = (arg("base-url", process.env.BELA_BASE_URL || "http://127.0.0.1:300
 const REPORT = arg("report", null);
 const POLL_MS = Number(arg("poll", "250"));
 const TIMEOUT_MS = Number(arg("timeout", "60000"));
+const HELP = process.argv.includes("--help") || process.argv.includes("-h");
+const USAGE = `BELA — dry-run skrip demo (case-03: 2 file sintetis).
+
+Pemakaian:
+  node scripts/verify-demo-script.mjs --base-url <URL> [--report <path>] [--poll <ms>] [--timeout <ms>]
+  node scripts/verify-demo-script.mjs --help
+
+Opsi:
+  --base-url <URL>   URL aplikasi BELA (default BELA_BASE_URL atau http://127.0.0.1:3000)
+  --report <path>    Tulis laporan JSON hasil dry-run ke path ini
+  --poll <ms>        Interval polling status (default 250)
+  --timeout <ms>     Batas waktu tiap tahap (default 60000)
+  -h, --help         Tampilkan bantuan ini tanpa menghubungi server
+
+Skrip membuat insiden sintetis dengan consent, mengunggah fixtures/screenshots/sintetis-03-chat.png
+dan fixtures/screenshots/sintetis-03-bukti-transfer.png, menjawab 2 ask-back identitas pelapor,
+lalu memverifikasi status menunggu/menunggu_persetujuan + 3 dokumen DRAF tanpa konflik.
+Tidak merekam video dan tidak mengubah aset.`;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function expect(cond, msg) {
@@ -114,17 +132,6 @@ async function uploadOne(client, incidentId, filePath) {
 function pendingQuestions(state) {
   const qs = Array.isArray(state?.pertanyaan) ? state.pertanyaan : [];
   return qs.filter((q) => q && (q.status === "terbuka" || q.status === "open"));
-}
-
-async function waitFor(fn, label, timeout = TIMEOUT_MS) {
-  const deadline = Date.now() + timeout;
-  let last = null;
-  while (Date.now() < deadline) {
-    last = await fn();
-    if (last) return last;
-    await sleep(POLL_MS);
-  }
-  throw new Error(`Timeout menunggu ${label} setelah ${timeout} ms`);
 }
 
 async function main() {
@@ -282,6 +289,8 @@ async function main() {
   console.log(`OK dry-run demo: ${SCRIPTED_UPLOADS.length} bukti -> ${out.finalState.status}/${out.finalState.subStatus}; ${docs.length} dokumen DRAF; ${askback.length} ask-back terjawab; tanpa konflik.`);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (HELP) {
+  console.log(USAGE);
+} else if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   await main();
 }

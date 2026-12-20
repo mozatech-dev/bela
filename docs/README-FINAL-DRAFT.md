@@ -1,6 +1,6 @@
 # BELA — agen tanggap darurat penipuan belanja online
 
-> **ARSIP — SUPERSEDED oleh [`README.md`](../README.md) (20 Des 2026).** Dokumen ini adalah draf finalisasi Sprint 2 yang sudah disalin ke README.md dan tidak lagi menjadi rujukan status. Isinya masih memuat data lama (mis. atribusi OJK untuk Rp104,3 T, klaim 10/10 latihan tanpa kaveat, video belum ada); gunakan `README.md`, `docs/QA-STATUS.md`, dan `docs/MEMO-ADDENDUM.md`.
+> **ARSIP — SUPERSEDED oleh [`README.md`](../README.md) (20 Des 2026; tidak diperbarui pasca-remediasi `main` `2d40b79`).** Dokumen ini adalah draf finalisasi Sprint 2 yang sudah disalin ke README.md dan tidak lagi menjadi rujukan status. Isinya masih memuat data lama (mis. atribusi OJK untuk Rp104,3 T, klaim 10/10 latihan tanpa kaveat, video belum ada, status tes lama); gunakan `README.md`, `docs/QA-STATUS.md`, `docs/MEMO-ADDENDUM.md`, dan `docs/ARCHITECTURE.md`.
 
 > **README final (9 bagian)** — disiapkan BELA QA untuk diterapkan ke `README.md` setelah disetujui Vibe coder. **Tim BELA · Tech League 2026**. Sisa yang belum final hanya nama/NIM anggota, tanda tangan surat, berkas video final, dan file `LICENSE` (disetujui MIT).
 >

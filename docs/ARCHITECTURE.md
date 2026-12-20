@@ -1,6 +1,6 @@
 # BELA — Arsitektur Sistem (ARCHITECTURE)
 
-> Versi: 0.2 — diperbarui 20 Des 2026 oleh BELA QA agar sesuai implementasi nyata (L10-1/L10-5/L10-7/L11-4/L11-6/J-10). Pemilik: BELA Backend
+> Versi: 0.3 — diperbarui 20 Des 2026 oleh BELA QA pasca-remediasi audit Wave 1/2/2A/2B/Frontend (main `2d40b79`); sinkron dengan implementasi nyata (J-10, L04-*, SEC-*, L16-*, L10-*, L11-*). Pemilik: BELA Backend
 > Pasangan dokumen: [SPEC.md](SPEC.md) (produk), [SPRINT-0.md](SPRINT-0.md) (gate & pembagian).
 > Semua nama, nomor rekening, domain, dan data di contoh **sintetis**.
 
@@ -12,9 +12,9 @@
 2. **Tool layer terpisah dan deterministik**: setiap tool punya kontrak input/output tervalidasi (zod), timeout, cache, dan jejak audit; orkestrator hanya memanggil lewat registry tool.
 3. **Orkestrator agen stateful**: enam langkah, persist ke Postgres, bisa pause untuk bertanya balik dan resume; LLM hanya dipakai untuk ekstraksi (vision) dan penulisan narasi, dengan validasi + confidence per field; parser deterministik mengalahkan tebakan.
 4. **Gerbang manusia ditegakkan di server**: `smtp.send` dan unduhan final menolak tanpa token persetujuan Gerbang 2 yang cocok dengan hash dokumen. Agen tidak pernah menekan kirim.
-5. **Jejak audit lengkap**: setiap langkah, panggilan tool, koreksi fakta, persetujuan, dan pengiriman tercatat per insiden untuk audit dan demo. Catatan implementasi: skema `audit_events` dirancang sebagai log per insiden, tetapi mirror Postgres saat ini menulis ulang baris per insiden dan menelan konflik insert secara best-effort — belum append-only ketat (lihat §5 dan §8).
-6. **Publik tanpa login, aman secara default**: akses lewat ID insiden acak + cookie sesi HttpOnly; penyimpanan berkas lokal privat; consent, minimisasi data, retensi 24 jam (hapus saat diakses + worker; penjadwalan produksi sedang dirapikan).
-7. **Hemat sumber daya**: mesin pengembangan 4 vCPU / 3,8 GB RAM; render PDF dengan `pdf-lib` tanpa browser headless; satu proses aplikasi Next.js + satu worker retensi ringan (opsional lewat `npm run worker`). Tidak ada antrean job.
+5. **Jejak audit lengkap**: setiap langkah, panggilan tool, koreksi fakta, persetujuan, dan pengiriman tercatat per insiden untuk audit dan demo. Mirror Postgres `audit_events` kini append-only (`event_id` unik per insiden, `ON CONFLICT DO NOTHING`), dan payload audit/`toolCalls` diredaksi saat ditulis maupun saat diekspor (L04-06/L04-04; lihat §5 dan §8).
+6. **Publik tanpa login, aman secara default**: akses lewat ID insiden acak + cookie sesi HttpOnly; penyimpanan berkas lokal privat; KTP tidak menyimpan byte mentah (hanya metadata/hash + pratinjau terblur); consent, minimisasi data, retensi 24 jam (penjadwal in-process via `src/instrumentation.ts` saat server start + cek lazy GET + `npm run worker` opsional).
+7. **Hemat sumber daya**: mesin pengembangan 4 vCPU / 3,8 GB RAM; render PDF dengan `pdf-lib` tanpa browser headless; satu proses aplikasi Next.js dengan penjadwal retensi in-process (opsional worker terpisah lewat `npm run worker`). Tidak ada antrean job.
 8. **Bisa didemokan walau internet/API gagal**: mode fixture/cache untuk tool eksternal, ditandai jujur di UI dan audit.
 
 ---
@@ -50,10 +50,11 @@
 ```
 
 Komponen runtime (implementasi nyata):
-- **Web/API process** (Next.js `next start`) — melayani UI & route handlers. `POST /api/incidents/:id/run` menjalankan `runAgent` secara **sinkron** di dalam route; UI melakukan polling `GET /api/incidents/:id` untuk melihat progres. Tidak ada `start:all`, tidak ada antrean job, tidak ada `SELECT … FOR UPDATE SKIP LOCKED`.
-- **Worker retensi** (`src/worker.ts`, `npm run worker`) — loop ringan yang menghapus insiden kedaluwarsa (record + prefix storage) saat start lalu tiap 15 menit. Worker ini **tidak dijalankan oleh `npm start`/`start:railway`**; retensi juga dicek lazily saat `GET` insiden. Penjadwalan worker di deployment produksi sedang dirapikan Backend (L04-02/J-06).
-- **Postgres** — sumber kebenaran saat `BELA_REPO_DRIVER=postgres` (aksi manusia, status, persetujuan, audit). Tanpa Postgres, adapter demo menyimpan state di file JSON di `BELA_DATA_DIR` (default `.data`, Railway `/data/bela`).
-- **Penyimpanan berkas lokal privat** — direktori `BELA_STORAGE_DIR` (default `<BELA_DATA_DIR>/storage`, Railway `/data/uploads`) berisi bukti & PDF draf/final. Akses hanya lewat route ber-sesi yang memeriksa cookie pemilik insiden; tidak ada S3 adapter, tidak ada signed URL, dan tidak ada enkripsi at-rest aplikasi (lihat §9).
+- **Web/API process** (Next.js `next start`) — melayani UI & route handlers. `POST /api/incidents/:id/run` menjalankan `runAgent` secara **sinkron** di dalam route; UI melakukan polling `GET /api/incidents/:id` untuk melihat progres (dan polling 1,5 dtk saat `sedang_mengirim` setelah refresh). Mutasi per insiden diserialkan dengan mutex in-process + advisory lock Postgres (`pg_advisory_lock(hashtext('bela-incident'), hashtext(id))`) / lock file demo. Tidak ada `start:all`, tidak ada antrean job, tidak ada `SELECT … FOR UPDATE SKIP LOCKED`.
+- **Penjadwal retensi** — `src/instrumentation.ts` memanggil `startInProcessRetention()` saat server mulai (runtime nodejs, bukan fase build/test): sweep pertama ~250 ms lalu tiap 15 menit (default; `BELA_RETENTION_INTERVAL_MS`, `BELA_RETENTION_DISABLED=1`), timer di-unref. `src/worker.ts` (`npm run worker`) tetap tersedia untuk worker terpisah. Retensi juga dicek lazily saat `GET` insiden kedaluwarsa. Sweep menghapus record insiden + prefix storage + baris terkait (termasuk audit, `outbox_messages`, `tool_cache`).
+- **Postgres** — sumber kebenaran saat `BELA_REPO_DRIVER=postgres` (aksi manusia, status, persetujuan, audit). `saveIncident` bersifat **update-only** (tidak me-resurrect baris yang sudah dihapus/dipurge); `withIncidentLock` memakai mutex in-process dibatasi slot koneksi + advisory lock Postgres per insiden.
+- **Adapter demo JSON** (tanpa Postgres) — state di file JSON `BELA_DATA_DIR` (default `.data`, Railway `/data/bela`): reload dari disk setiap operasi, lock file `.lock` lintas-proses **single-host**, persist atomik (tulis tmp + rename), file korup dikarantina lalu mulai dari state segar, `ping()` memeriksa state & direktori dapat ditulis. Lock file bukan mekanisme multi-host.
+- **Penyimpanan berkas lokal privat** — direktori `BELA_STORAGE_DIR` (default `<BELA_DATA_DIR>/storage`, Railway `/data/uploads`) berisi bukti & PDF draf/final. Byte mentah KTP **tidak ditulis** ke storage (hanya metadata/hash + pratinjau SVG terblur). Akses hanya lewat route ber-sesi yang memeriksa cookie pemilik insiden; tidak ada S3 adapter, tidak ada signed URL, dan tidak ada enkripsi at-rest aplikasi (lihat §9).
 
 ---
 
@@ -63,9 +64,11 @@ Komponen runtime (implementasi nyata):
 bela/
 ├─ package.json  tsconfig.json  next.config.ts  eslint.config.mjs  .env.example
 ├─ db/
-│  ├─ migrations/0001_init.sql       # skema awal Postgres
+│  ├─ migrations/0001_init.sql       # skema awal Postgres (idempoten: IF NOT EXISTS, drop/create trigger)
 │  ├─ migrations/0002_sprint1.sql    # state/timer/outbox (kolom & tabel tambahan)
-│  ├─ migrate.mjs                    # runner migrasi idempoten (schema_migrations)
+│  ├─ migrations/0003_audit_fixes.sql # retensi outbox/tool_cache + FK/indeks unik
+│  ├─ migrations/0004_audit_normalized.sql # mirror audit append-only + status dokumen
+│  ├─ migrate.mjs                    # runner idempoten: advisory lock, transaksi per migrasi, schema_migrations
 │  ├─ seed/laporan_demo.sql          # laporan SINTETIS berlabel
 │  └─ README.md
 ├─ .github/workflows/ci.yml          # lint · typecheck · test · build
@@ -74,22 +77,27 @@ bela/
 ├─ spikes/chat-to-json/              # spike screenshot→JSON (BELA AI)
 └─ src/
    ├─ app/
-   │  ├─ page.tsx  layout.tsx                    # UI ruang insiden (/)
+   │  ├─ page.tsx  layout.tsx                    # UI ruang insiden (/) + <noscript>
    │  ├─ landing/…                               # landing page (/landing)
-   │  └─ api/health/route.ts  api/incidents/…    # GET /api/health + route insiden
+   │  ├─ robots.ts  sitemap.ts                   # Allow /landing; Disallow / dan /api
+   │  └─ api/health/route.ts  api/incidents/…    # GET /api/health (+?deep=1), follow-up.ics, route insiden
    ├─ components/                                # komponen UI ruang insiden + landing
+   ├─ instrumentation.ts                         # hook start penjadwal retensi in-process
    └─ lib/
       ├─ incidents/status.ts                     # 4 status + guard transisi + event
       ├─ contracts/report.ts                     # tipe ReportDraft v1.0 (docs/EXTRACTION-CONTRACT.md)
       ├─ contracts/tools.ts                      # tipe/registry 7 tool
       ├─ orchestrator/service.ts                 # runAgent sinkron, pause/resume ask-back, guard
-      ├─ orchestrator/retention.ts               # purgeExpiredRecords
+      ├─ orchestrator/retention.ts               # runRetentionSweep (insiden + cache tool)
+      ├─ orchestrator/retention-scheduler.ts     # penjadwal in-process (interval 15 menit)
+      ├─ security/redact.ts  security/upload.ts  # redaksi audit/log + validasi magic bytes/ukuran
+      ├─ logging/logger.ts                       # log terstruktur tanpa PII/secret
       ├─ tools/…                                 # implementasi 7 tool (pdf.render memakai pdf-lib)
-      ├─ extraction/…                            # vision.extract, parser deterministik, fixture, evaluasi
-      ├─ db/…                                    # adapter Postgres + demo JSON
-      ├─ storage/…                               # local-storage (filesystem)
+      ├─ extraction/…                            # vision.extract, parser deterministik, time.ts (Asia/Jakarta), fixture, evaluasi
+      ├─ db/…                                    # adapter Postgres (lock/migrasi) + demo JSON (file lock)
+      ├─ storage/…                               # local-storage (filesystem; checkWritable)
       └─ ui/…                                    # normalisasi & tampilan
-   └─ worker.ts                                  # loop retensi 24 jam (bukan antrean agen)
+   └─ worker.ts                                  # loop retensi 24 jam opsional (bukan antrean agen)
 ```
 
 Struktur di atas mencerminkan implementasi per 20 Des 2026. Detail riwayat pengembangan ada di `docs/SPRINT-*.md` dan `docs/QA-STATUS.md`.
@@ -102,8 +110,8 @@ Struktur di atas mencerminkan implementasi per 20 Des 2026. Detail riwayat penge
 - Semua tool didefinisikan di registry `src/lib/contracts/tools.ts` → implementasi `src/lib/tools/<tool>/index.ts`.
 - Kontrak: `{ name, description, inputSchema, outputSchema, timeoutMs, retries, cacheable, requiresApproval }`.
 - **Tidak ada pemanggilan tool dari UI**; hanya orkestrator / route delivery yang terotorisasi.
-- Setiap panggilan dicatat di `tool_calls`: `id`, `incident_id`, `run_id`, `step`, `tool`, `input_redacted` (JSONB), `output` (JSONB), `status` (`ok|error|unavailable`), `error_code`, `duration_ms`, `cached`, `created_at`. **Catatan jujur:** audit/toolCalls saat ini masih dapat memuat PII/teks mentah; redaksi audit sedang diperbaiki Backend (L04-04/J-07) dan belum boleh diklaim bebas PII.
-- **Mode tool**: env `BELA_TOOL_MODE=fixture|live|auto`; **default `fixture`** (bukan `auto`). Mode `auto` mencoba live lalu fallback fixture/cache; setiap fallback ditandai jujur. Demo memakai `fixture` agar dapat diulang.
+- Setiap panggilan dicatat di `tool_calls`: `id`, `incident_id`, `run_id`, `step`, `tool`, `input_redacted` (JSONB), `output` (JSONB), `status` (`ok|error|unavailable`), `error_code`, `mode_used`, `warning`, `duration_ms`, `cached`, `created_at`. Input/output/detail error diredaksi dengan `redactForAudit`/`redactAuditPayload` (`src/lib/security/redact.ts`): nama/telepon/rekening/email disamarkan, teks mentah diringkas + hash, `storageKey`/`dataSnapshot`/`newValue` mentah dihapus, secret di-redact; redaksi diterapkan lagi saat ekspor `/audit` (L04-04).
+- **Mode tool**: env `BELA_TOOL_MODE=fixture|live|auto`; **default `fixture`** (bukan `auto`). Mode `auto` mencoba live lalu fallback fixture/cache; setiap panggilan membawa label jujur `modeUsed` (`live|fixture|fixture_fallback`), `fallback`, dan `warning`, dan label ini diteruskan ke temuan/toolCalls. Demo memakai `fixture` agar dapat diulang.
 - Cache: tabel `tool_cache(key, tool, payload, expires_at)` dengan key = hash(input). TTL: RDAP 24 jam, Web Risk 12 jam, vision per hash berkas (permanen selama insiden hidup).
 - Error tidak pernah ditelan: output error bertipe (`unavailable`, `rate_limited`, `invalid_input`, `approval_required`) tampil di UI dan audit.
 
@@ -132,16 +140,16 @@ Struktur di atas mencerminkan implementasi per 20 Des 2026. Detail riwayat penge
   ```
   Field memakai bentuk `ExtractedField<T>` final: `raw` (kutipan bukti; null jika nilai null), `evidenceIds[]` (semua bukti pendukung; `evidenceId` = elemen pertama), `warning?`, `note?`, `options?` (hanya saat konflik). Nilai kosong selalu `null` + `verification: "belum_ada"` (tidak pernah `""`).
 - **Proses:** LLM vision memasok bacaan/teks; **parser deterministik** menormalkan nominal (Rp18.500.000 → `18500000`), nomor rekening (digit polos; e-wallet sesuai aturan kontrak), tanggal/waktu (ISO-8601 `+07:00` atau `YYYY-MM-DD`), bank, nomor referensi, telepon. Parser adalah sumber kebenaran untuk angka/rekening/tanggal; bila LLM dan parser berbeda → parser menang dan selisih dicatat `konflik` (`value: null` + `options`). Confidence otomatis tidak pernah `1.0` (maks 0.98 parser eksplisit; `user_input` 0.95).
-- **Fallback jujur:** vision gagal + ada teks OCR → `fallback_deterministic`, semua confidence `<= 0.70` + `warning`; vision gagal tanpa OCR → bukti `extractionMode: "gagal"`, `ok: false`, field `null` + pertanyaan, `extraction.errors`/`warnings` terisi. Tidak ada nilai karangan.
+- **Fallback jujur:** vision gagal + ada teks OCR → `fallback_deterministic`, semua confidence `<= 0.70` + `warning`; vision gagal tanpa OCR → bukti `extractionMode: "gagal"`, `ok: false`, field `null` + pertanyaan, `extraction.errors`/`warnings` terisi. Tidak ada nilai karangan. Tanggal relatif diselesaikan terhadap `BELA_REFERENCE_DATE` di zona **Asia/Jakarta** (`src/lib/extraction/time.ts`), bukan timezone host. Temuan/toolCalls membawa `modeUsed`, `fallback`, `warning` (mis. mode fixture ditandai eksplisit).
 - **Batasan/keamanan:** hanya berkas yang diunggah; maks. 20 gambar/kasus; tidak menyimpan gambar di log; provider dipilih dengan kebijakan tidak melatih model dari input (config env).
 - **Timeout:** 30 dtk/gambar; retry 1×.
 - **Approval:** tidak perlu (hanya ekstraksi; tidak ada efek keluar).
 
 ### 4.3 `rdap.lookup`
 - **Input:** `{ domain: string }` (sudah dinormalkan: lowercase, tanpa skema/path).
-- **Output:** `{ domain, registeredAt: string|null, ageDays: number|null, registrar: string|null, statuses: string[], source: "rdap", fetchedAt, error?: "unavailable"|"not_found" }`.
-- **Proses:** RDAP bootstrap IANA → endpoint TLD, GET `domain/<domain>`; hitung `ageDays` dari `registeredAt` vs waktu Jakarta sekarang.
-- **Determinisme:** read-only; cache 24 jam; timeout 5 dtk; retry 1×. Gagal = `unavailable`, **bukan** "tidak ada domain".
+- **Output:** `{ domain, registeredAt: string|null, ageDays: number|null, registrar: string|null, statuses: string[], source: "rdap", fetchedAt, error?: "unavailable"|"not_found"|"not_configured" }`.
+- **Proses:** mode `fixture` hanya mengenal domain uji `toko-style-id.shop` (`ageDays: 2`); domain lain mengembalikan `error: "not_configured"`, `ageDays: null` dan registry melaporkan `ok: false` — **tidak mengarang umur/registrar**. Mode live: GET `https://rdap.org/domain/{domain}` (atau `RDAP_URL`), 404 → `not_found`, gagal jaringan → `unavailable`.
+- **Determinisme:** read-only; cache 24 jam; timeout 5 dtk; retry 1×. Gagal = `unavailable`/`not_configured`, **bukan** "tidak ada domain".
 - **Approval:** tidak perlu.
 
 ### 4.4 `webrisk.lookup`
@@ -196,15 +204,16 @@ Struktur di atas mencerminkan implementasi per 20 Des 2026. Detail riwayat penge
 ### 4.8 `calendar.schedule`
 - **Input:** `{ incidentId, approvalId, title, scheduledFor (ISO-8601 + timezone Asia/Jakarta), channel: "email_reminder"|"ics_download", note? }`.
 - **Prasyarat:** `approvalId` valid dari Gerbang 2 (follow-up hanya setelah laporan disetujui).
-- **Output:** `{ followupId, scheduledFor, channel, status: "scheduled", icsToken? }`.
-- **Efek:** menulis `followups` dan berkas `.ics` lokal di penyimpanan (`calendar.schedule` di `src/lib/tools/calendar.schedule.ts`), tercatat di audit; tidak mengirim dokumen apa pun. **Catatan jujur:** belum ada cron/worker pengirim pengingat, belum ada endpoint unduh ICS di UI, dan `BELA_FOLLOWUP_CHANNEL` belum dipakai penuh (L16-06) — jangan mengklaim pengingat benar-benar terkirim; perbaikan dijadwalkan.
+- **Output:** `{ followupId, scheduledFor, channel, status: "scheduled", icsToken? }` (token internal disimpan sebagai `icsStorageKey`, tidak diekspos di URL).
+- **Efek:** menulis `followups` dan berkas `.ics` lokal di penyimpanan (`src/lib/tools/calendar.schedule.ts`), tercatat di audit; tidak mengirim dokumen apa pun. Envelope `pengiriman.followUp` berisi `dijadwalkan`, `pada`, `channel`, `icsUrl` (`/api/incidents/:id/follow-up.ics`), `reminderEmailSent`, dan `catatan`; UI menampilkan tombol **Unduh kalender (.ics)** same-origin bila `icsUrl` ada. `GET /api/incidents/:id/follow-up.ics` wajib cookie sesi pemilik (401 tanpa sesi, 404 bila belum ada jadwal), tanpa token di URL; respons `text/calendar`, `Content-Disposition: attachment`, `Cache-Control: no-store, private`, `X-Content-Type-Options: nosniff`, `CSP sandbox`.
+- **Catatan jujur (L16-06):** `BELA_FOLLOWUP_CHANNEL` default `email_reminder` | `ics_download`; pada mode `email_reminder` **email pengingat belum benar-benar dikirim** (`reminderEmailSent: false` dan `catatan` menyatakan jujur bahwa pengingat email belum dikirim otomatis — pengguna mengunduh `.ics`). Belum ada cron/worker pengirim pengingat.
 - **Approval: WAJIB** (mengacu ke persetujuan yang sama).
 
 ---
 
 ## 5. Basis data (Postgres)
 
-Migrasi: `db/migrations/0001_init.sql` + `db/migrations/0002_sprint1.sql` (Postgres 15+, `gen_random_uuid()`); `db/migrate.mjs` idempoten via `schema_migrations`. Tabel `0002` menambah kolom state/timer pada `incidents`, kolom pada `followups`, dan tabel `outbox_messages` (outbox email sandbox). Ringkasan tabel:
+Migrasi: `0001_init.sql`, `0002_sprint1.sql`, `0003_audit_fixes.sql`, `0004_audit_normalized.sql` (Postgres 15+, `gen_random_uuid()`). `db/migrate.mjs` mengambil advisory lock `hashtext('bela:migrations')`, membuat `schema_migrations`, lalu untuk tiap migrasi: dalam satu transaksi cek `schema_migrations` (skip bila sudah tercatat), jalankan SQL (pembungkus BEGIN/COMMIT terluar dilepas), insert `schema_migrations`, COMMIT — rollback saat gagal; seed `laporan_demo.sql` juga dalam transaksi; `0001` idempoten (`IF NOT EXISTS`, drop/create trigger). Tabel `0002` menambah kolom state/timer pada `incidents`, kolom pada `followups`, dan tabel `outbox_messages`; `0003` menambah `tool_cache.incident_id`, FK cascade + indeks unik `(incident_id, approval_id)` pada `outbox_messages`; `0004` menambah `audit_events.event_id` unik per insiden, `documents.status`, dan melepas constraint unik lama yang menghambat versi/usang. Ringkasan tabel:
 
 | Tabel | Isi utama |
 |---|---|
@@ -215,19 +224,20 @@ Migrasi: `db/migrations/0001_init.sql` + `db/migrations/0002_sprint1.sql` (Postg
 | `agent_runs` | `id`, `incident_id`, `status` (`queued|running|waiting_user|done|failed`), `current_step`, `started_at`, `finished_at`, `error jsonb` |
 | `agent_steps` | `id`, `run_id`, `step_no` (1..6), `name`, `status`, `summary`, `started_at`, `finished_at` |
 | `tool_calls` | `id`, `incident_id`, `run_id`, `step_no`, `tool`, `input_redacted jsonb`, `output jsonb`, `status`, `error_code`, `duration_ms`, `cached`, `created_at` |
-| `tool_cache` | `key pk`, `tool`, `payload jsonb`, `expires_at` |
-| `documents` | `id`, `incident_id`, `doc_type` (`form_iasc|surat_bank|aduan_cekrekening`), `version int`, `watermark` (`DRAFT|FINAL`), `sha256`, `storage_key`, `template_version`, `snapshot_hash`, `page_count`, `rendered_at`, `approval_id` |
+| `tool_cache` | `key pk`, `tool`, `payload jsonb`, `expires_at`, `incident_id` (nullable; untuk purge saat hapus/retensi, `0003`) |
+| `documents` | `id`, `incident_id`, `doc_type` (`form_iasc|surat_bank|aduan_cekrekening`), `version int`, `watermark` (`DRAFT|FINAL`), `status` (`siap|usang|...`, `0004`), `sha256`, `storage_key`, `template_version`, `snapshot_hash`, `page_count`, `rendered_at`, `approval_id`; baris lama tetap tersimpan, versi sama setelah revoke/re-approve tidak bertabrakan |
 | `approvals` | `id`, `incident_id`, `gate` (`1|2`), `actor_session`, `document_hashes text[]`, `facts_snapshot_hash`, `created_at`, `revoked_at`, `revoke_reason` |
 | `deliveries` | `id`, `incident_id`, `approval_id`, `channel` (`smtp_bank`), `to_addresses text[]`, `subject`, `document_ids uuid[]`, `idempotency_key`, `status` (`sent|failed`), `message_id`, `error`, `attempt`, `sent_at` |
 | `followups` | `id`, `incident_id`, `approval_id`, `title`, `scheduled_for timestamptz`, `channel`, `status` (`scheduled|sent|cancelled`), `created_at` |
-| `audit_events` | log audit per insiden: `id bigserial`, `incident_id`, `actor_type` (`human|agent|tool|system`), `actor_ref`, `event_type`, `payload jsonb`, `created_at`; index `(incident_id, created_at)`. **Catatan:** mirror Postgres saat ini menulis ulang baris per insiden via DELETE+INSERT dan best-effort insert (belum append-only ketat; L04-06); payload audit masih dapat memuat PII (L04-04) |
-| `outbox_messages` | outbox email mode sandbox (ditambahkan `0002_sprint1.sql`); pembersihan saat delete/purge sedang diperbaiki Backend (L04-02) |
+| `audit_events` | log audit per insiden: `id bigserial`, `incident_id`, `event_id text` (unik per insiden, `0004`), `actor_type` (`human|agent|tool|system`), `actor_ref`, `event_type`, `payload jsonb`, `created_at`; index `(incident_id, created_at)`. Mirror append-only: `INSERT ... ON CONFLICT DO NOTHING` sehingga event yang sudah ada tidak ditulis ulang/diduplikasi (L04-06); payload diredaksi dengan `redactAuditPayload` sebelum disimpan/diekspor (L04-04) |
+| `outbox_messages` | outbox email mode sandbox (`0002_sprint1.sql`), `incident_id` FK cascade + indeks unik `(incident_id, approval_id)` (`0003`); dihapus bersama insiden saat delete/purge (`deleteIncident` + cascade) |
 | `laporan` | basis data rujukan demo (SINTETIS): `id`, `kind` (`account|phone`), `bank`, `account_number` (digit), `phone`, `report_count`, `last_reported_at`, `categories text[]`, `source` (`synthetic_demo_db`), `note` |
 
 **Aturan:**
 - Status & transisi ditegakkan di kode domain *dan* CHECK constraint di DB; trigger/audit minimal di kode.
 - `approvals` Gerbang 2 yang aktif = `revoked_at IS NULL` terbaru; menambah `approvals` baru (koreksi) mencabut yang lama dalam transaksi yang sama.
-- Retensi (kebijakan yang dipilih): insiden dengan `expires_at < now()` dihapus beserta prefix storage (bukti + dokumen) dan seluruh baris terkait per insiden — **termasuk `audit_events` (cascade/delete)**; tidak ada metadata audit yang ditinggalkan. Pemicu saat ini: cek lazy pada `GET` insiden kedaluwarsa + `worker` retensi (`npm run worker`, interval 15 menit); penjadwalan worker di produksi dan pembersihan `outbox_messages`/`tool_cache` sedang diperbaiki Backend (L04-02/J-06, L11-4).
+- Retensi (kebijakan yang dipilih): insiden dengan `expires_at < now()` dihapus beserta prefix storage (bukti + dokumen) dan seluruh baris terkait per insiden — **termasuk `audit_events` (cascade/delete), `outbox_messages`, dan `tool_cache`**; tidak ada metadata audit yang ditinggalkan (L04-02). Pemicu: penjadwal in-process (`src/instrumentation.ts` → `retention-scheduler.ts`, sweep pertama ~250 ms lalu tiap 15 menit; `BELA_RETENTION_DISABLED`/`BELA_RETENTION_INTERVAL_MS`), cek lazy pada `GET` insiden kedaluwarsa, dan `npm run worker` opsional.
+- `saveIncident` update-only (tidak me-resurrect baris terhapus); semua mutasi insiden diserialkan per insiden via `withIncidentLock` (mutex in-process + advisory lock Postgres / lock file demo).
 - Indeks: `incidents(status, expires_at)`, `evidence(incident_id)`, `facts(incident_id, path)`, `tool_calls(incident_id, created_at)`, `audit_events(incident_id, created_at)`, `laporan(account_number)`, `laporan(phone)`, `agent_runs(status)`.
 
 Contoh baris sintetis (`db/seed/laporan_demo.sql`): bank `BCA`, rekening `88300000429`, `report_count = 3`, sumber `synthetic_demo_db`, catatan `SINTETIS — hanya untuk demo`.
@@ -280,23 +290,25 @@ Semua route `/api/incidents/*` memerlukan cookie sesi yang memiliki insiden (sel
 
 | Method & path | Fungsi | Status/guard |
 |---|---|---|
-| `GET /api/health` | health check publik | 200 `{status:"ok", service:"bela", version, time}` |
+| `GET /api/health` | liveness publik cepat (statis) | 200 `{status:"ok", service:"bela", version, time}` |
+| `GET /api/health?deep=1` | readiness dalam: `repo.ping()` + `storage.checkWritable()` | 200 `{status:"ok", checks:{db:"ok",storage:"ok"}}` atau 503 `{status:"degraded", checks}` |
 | `POST /api/incidents` | buat insiden + consent | → `menunggu`; set cookie sesi HttpOnly; mengembalikan `id` |
 | `GET /api/incidents/:id` | state lengkap untuk UI (status, bukti, fakta, pertanyaan, dokumen, temuan, audit ringkas) | hanya pemilik sesi |
 | `DELETE /api/incidents/:id` | hapus seketika (bukti + dokumen + data) | hanya pemilik sesi |
-| `POST /api/incidents/:id/evidence` | unggah multipart (gambar/PDF); validasi tipe/ukuran/batas 20 | tidak di `terkirim` |
+| `POST /api/incidents/:id/evidence` | unggah multipart (gambar/PDF/teks); magic bytes, 10 MB/file, body 25 MB, total 20 termasuk KTP; hash duplikat dicek sebelum kuota | tidak di `terkirim`; 201 bila ada bukti baru, 200 bila semua duplikat; respons memuat `duplikat`, `duplicate`, `evidenceId`, `duplikatDari`, `upload.{duplikat,evidenceId,hasil[]}`; audit `evidence.duplicate` |
 | `POST /api/incidents/:id/run` | mulai/lanjutkan agen (idempoten per run) | `menunggu`/`memeriksa` |
-| `POST /api/incidents/:id/answers` | jawab `open_questions` | `menunggu` → `memeriksa` bila lengkap |
+| `POST /api/incidents/:id/answers` | jawab `open_questions` (maks. 3 prioritas tinggi aktif; sisanya `antrean` lalu dipromosikan otomatis) | `menunggu` → `memeriksa` bila lengkap; jawaban duplikat/tanpa jawaban baru atau untuk pertanyaan `antrean` → 400 `VALIDATION_ERROR`; jawaban penolakan/panik tidak dijadikan fakta |
 | `PATCH /api/incidents/:id/facts/:factId` | Gerbang 1 koreksi field | mencatat audit & render ulang; bila `disetujui` → `approval.revoked` → `menunggu` (wajib Setujui ulang) |
 | `POST /api/incidents/:id/documents/render` | rakit/render ulang draf (DRAFT) | `menunggu` (review) / `memeriksa` |
 | `GET /api/incidents/:id/documents/:docId/download` | unduh: DRAFT sebelum Setujui (ber-watermark), FINAL hanya dengan persetujuan aktif & hash cocok | 403 sebelum approval untuk FINAL |
 | `POST /api/incidents/:id/approve` | **Gerbang 2 — Setujui**: event `gate2.approved`, cap persetujuan + render FINAL | `menunggu` → `disetujui`, tanpa blocker |
 | `POST /api/incidents/:id/revoke` | batalkan persetujuan (`approval.revoked`) | `disetujui` → `menunggu` |
-| `POST /api/incidents/:id/deliver` | kirim email bank (`smtp.send`) + `calendar.schedule` opsional | `disetujui` + approval valid; sukses → `terkirim` |
+| `POST /api/incidents/:id/deliver` | kirim email bank (`smtp.send`) + `calendar.schedule` opsional; envelope `pengiriman.followUp` (`dijadwalkan`, `pada`, `channel`, `icsUrl`, `reminderEmailSent`, `catatan`) | `disetujui` + approval valid; sukses → `terkirim`; `reminderEmailSent:false` (email pengingat belum dikirim; `.ics` dapat diunduh) |
+| `GET /api/incidents/:id/follow-up.ics` | unduh `.ics` tindak lanjut terbaru | wajib cookie sesi (401 tanpa sesi; 404 bila belum ada jadwal); tanpa token di URL; `text/calendar` attachment, `no-store, private`, nosniff, CSP sandbox |
 | `GET /api/incidents/:id/audit` | ekspor jejak audit insiden | hanya pemilik sesi |
 | `GET /api/incidents/:id/documents/:docId/summary` | ringkasan 3 poin + teks salin WhatsApp | semua status (isi publik terbatas) |
 
-Rate limit aktual (`src/lib/api/http.ts`, L10-1/SEC-04): in-memory per proses, berbasis IP dari `X-Forwarded-For` pertama / `X-Real-IP` — **30 create/jam** dan **300 request umum/menit**; tidak ada bucket per sesi/upload; body limit unggahan 10 MB/berkas dan 20 gambar/kasus. Dokumentasi lama (10 create/jam, 60 upload/jam/sesi) tidak berlaku. Validasi input memakai zod; pengerasan rate limit/kepercayaan proxy dijadwalkan.
+Rate limit aktual (`src/lib/api/http.ts`): in-memory per instance Node (reset saat restart, tidak dibagi antar-replika): **create 10/jam per IP** (IP dari `X-Real-IP` atau token terakhir `X-Forwarded-For`), **upload 60/jam per sesi/IP**, **umum 300/menit per sesi/IP**; `BELA_RATE_LIMIT=off` hanya untuk test lokal. Respons API memakai `Cache-Control: no-store, private`; body JSON dibatasi 128 KB dan wajib `application/json` (415 bila bukan); mutasi dengan `APP_BASE_URL` diisi menolak Origin/Referer lintas-origin (403); unggahan: 10 MB/berkas, body multipart 25 MB, maks. 20 bukti total termasuk KTP, magic bytes dicek. Error 500 dicatat terstruktur tanpa PII (`src/lib/logging/logger.ts`). Validasi input memakai zod.
 
 ---
 
@@ -310,9 +322,10 @@ Yang dicatat:
 - **Sistem:** transisi status (dari→ke, event, aktor), penolakan transisi ilegal, penolakan `smtp.send` tanpa approval, render dokumen, retensi/hapus.
 
 Aturan & batas saat ini (jujur):
-- Skema tidak mendefinisikan UPDATE/DELETE aplikasi per baris, tetapi adapter Postgres menyinkronkan mirror dengan DELETE+INSERT per insiden dan best-effort insert (L04-06) — **jangan klaim append-only ketat**.
-- Payload audit saat ini **belum teredaksi penuh**: masih dapat memuat PII/teks mentah dan snapshot laporan (L04-04/J-07). Perbaikan redaksi dijadwalkan Wave 2; sampai terverifikasi jangan klaim "log tanpa PII" untuk audit.
-- Tiap baris: `id`, `incident_id`, `actor_type`, `actor_ref`, `event_type`, `payload`, `created_at`.
+- Mirror Postgres `audit_events` append-only: `INSERT ... ON CONFLICT DO NOTHING` dengan `event_id` unik per insiden (L04-06); event lama tidak ditulis ulang/diduplikasi.
+- Payload audit, `toolCalls`, dan detail error **diredaksi saat ditulis dan sekali lagi saat diekspor** (`src/lib/security/redact.ts`, `redactAuditPayload`/`redactForAudit`): nama/telepon/rekening/email disamarkan, teks mentah diringkas + hash, `storageKey`/`dataSnapshot`/`newValue` mentah dihapus, secret di-redact (L04-04). Ini mitigasi berbasis pola — bukan jaminan klasifikasi sempurna untuk semua kemungkinan PII baru.
+- Event penolakan/keamanan ikut dicatat (mis. `evidence.duplicate`, `tool.failed`, penolakan approval); log server terstruktur JSON tanpa PII/URL kredensial (`src/lib/logging/logger.ts`).
+- Tiap baris: `id`, `incident_id`, `event_id`, `actor_type`, `actor_ref`, `event_type`, `payload`, `created_at`.
 - Diekspor lewat `GET /api/incidents/:id/audit` untuk demo/juri: urutan waktu yang bisa ditelusuri (bukti → ekstraksi → tool → gerbang → kirim).
 
 ---
@@ -320,13 +333,13 @@ Aturan & batas saat ini (jujur):
 ## 9. Privasi dan keamanan
 
 - **Sesi anonim tanpa login:** saat `POST /api/incidents`, server membuat `incidentId` (UUIDv4/ULID 128-bit) + token sesi acak 256-bit; token disimpan hash-nya (`session_hash`) dan dikirim sebagai cookie `HttpOnly; Secure; SameSite=Lax; Path=/`. Akses insiden wajib cocok sesi. Tidak ada PII di URL; tautan tidak dapat ditebak; tidak ada endpoint daftar insiden.
-- **Penyimpanan berkas privat (bukan object storage/S3):** berkas ditulis ke filesystem lokal `BELA_STORAGE_DIR` (volume Railway `/data/uploads` atau direktori lokal); tidak ada bucket, tidak ada signed URL, tidak ada SSE. Akses hanya lewat route API ber-sesi setelah verifikasi cookie pemilik insiden. Kunci objek: `incidents/{id}/evidence/{evidenceId}` dan `incidents/{id}/documents/{docId}-{watermark}.pdf`.
-- **TLS in-transit:** deployment publik memakai HTTPS. **Enkripsi at-rest aplikasi tidak ada**; bila platform Railway menyediakan enkripsi disk terkelola, itu tidak diverifikasi independen dan tidak boleh diklaim sebagai fitur aplikasi (lihat `docs/MEMO-ADDENDUM.md` §5).
-- **Unggah:** validasi MIME/ekstensi/ukuran (maks 10 MB/berkas, 20 gambar/kasus) dan nama berkas; **cek magic bytes, penegakan cap KTP, pembatasan buffering multipart, dan batas panjang field belum diimplementasikan** (L04-07) — jangan klaim unggah "aman magic bytes" sampai perbaikan Wave 2 terverifikasi.
-- **Data minimization & consent:** hanya field yang perlu masuk berkas; KTP diblur **di layar review/pratinjau (SVG `feGaussianBlur`)** dan tidak otomatis ikut ke dokumen/PDF/lampiran. **Batas jujur:** blur adalah proteksi tampilan; berkas asli tetap tersimpan di penyimpanan privat (SEC-06). Checkbox consent sebelum unggah.
-- **Retensi 24 jam:** `expires_at = created_at + interval '24 hours'`; penghapusan dilakukan saat `GET` insiden kedaluwarsa (lazy) dan oleh worker retensi (`npm run worker`, interval 15 menit) yang menghapus prefix storage + baris terkait termasuk audit. Worker belum dijadwalkan oleh `npm start`/deploy saat ini, dan pembersihan `outbox_messages`/`tool_cache` sedang diperbaiki Backend (L04-02); tombol Hapus sekarang menjalankan delete yang sama seketika. Tidak ada lifecycle bucket karena bukan object storage.
-- **Rahasia:** semua kunci di env (`.env.example` hanya nama variabel + placeholder); tidak ada secret di repo/CI/log; log server tidak memuat isi bukti atau PII.
-- **Anti-penyalahgunaan:** rate limit in-memory 30 create/jam + 300 request umum/menit per IP (lihat §7), batas ukuran, verifikasi owner sesi di setiap route, `smtp.send` hanya ke alamat demo/terkonfigurasi saat mode sandbox, tidak ada auto-submit. CSRF saat ini mengandalkan cookie `SameSite=Lax` tanpa token/Origin check (SEC-09); header keamanan (CSP/frame-options/nosniff) belum lengkap (SEC-08) — perbaikan dijadwalkan Wave 2.
+- **Penyimpanan berkas privat (bukan object storage/S3):** berkas ditulis ke filesystem lokal `BELA_STORAGE_DIR` (volume Railway `/data/uploads` atau direktori lokal); tidak ada bucket, tidak ada signed URL, tidak ada SSE. Akses hanya lewat route API ber-sesi setelah verifikasi cookie pemilik insiden. Kunci objek: `incidents/{id}/evidence/{evidenceId}` dan `incidents/{id}/documents/{docId}-{watermark}.pdf`; **KTP tidak menulis byte mentah** (hanya metadata/hash + pratinjau SVG terblur generik di route preview).
+- **TLS in-transit & header:** deployment publik memakai HTTPS; `next.config.ts` memasang CSP, `Strict-Transport-Security` (produksi), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`; respons API `Cache-Control: no-store, private`. **Enkripsi at-rest aplikasi tidak ada**; bila platform Railway menyediakan enkripsi disk terkelola, itu tidak diverifikasi independen dan tidak boleh diklaim sebagai fitur aplikasi (lihat `docs/MEMO-ADDENDUM.md` §5).
+- **Unggah (SEC-06/L04-07):** validasi MIME/ekstensi/ukuran (maks 10 MB/berkas, body multipart 25 MB, 20 bukti total per kasus termasuk KTP) dan nama berkas; **magic bytes** JPEG/PNG/WebP/PDF/teks dicocokkan dengan MIME klien (mismatch 415); duplikat SHA-256 dicek sebelum kuota sehingga tidak memakan kuota; duplikat dicatat di audit `evidence.duplicate` dan respons.
+- **Data minimization & consent:** hanya field yang perlu masuk berkas; KTP **tidak menyimpan byte mentah** — hanya metadata/hash + pratinjau SVG `feGaussianBlur` generik di layar review/pratinjau (SEC-06), dan tidak otomatis ikut ke dokumen/PDF/lampiran. Checkbox consent sebelum unggah.
+- **Retensi 24 jam:** `expires_at = created_at + interval '24 hours'`; penghapusan dilakukan oleh penjadwal in-process yang aktif saat server start (`src/instrumentation.ts` → `retention-scheduler.ts`, sweep pertama ~250 ms lalu tiap 15 menit), cek lazy saat `GET` insiden kedaluwarsa, dan `npm run worker` opsional; menghapus prefix storage + baris terkait termasuk audit, `outbox_messages`, `tool_cache` (L04-02). Tombol Hapus sekarang menjalankan delete yang sama seketika. Tidak ada lifecycle bucket karena bukan object storage.
+- **Rahasia & log:** semua kunci di env (`.env.example` hanya nama variabel + placeholder); tidak ada secret di repo/CI; log terstruktur (`src/lib/logging/logger.ts`) diredaksi + scrub kredensial/URL dan dipotong; error 500 tidak mengembalikan detail di produksi.
+- **Anti-penyalahgunaan:** rate limit in-memory create 10/jam per IP + upload 60/jam per sesi/IP + umum 300/menit per sesi/IP (lihat §7), `APP_BASE_URL` origin check untuk mutasi, `readJson` menolak content-type non-JSON (CSRF), cookie `SameSite=Lax; HttpOnly; Secure` di produksi, verifikasi owner sesi di setiap route, `smtp.send` hanya ke alamat demo/terkonfigurasi saat mode sandbox, tidak ada auto-submit.
 - **Integritas persetujuan:** hash dokumen + snapshot fakta disimpan di `approvals`; `smtp.send`/unduhan final memverifikasi ulang hash berkas aktual.
 - **Tool eksternal:** hanya data yang diperlukan dikirim (domain/URL ke RDAP/Web Risk; gambar ke provider vision dengan kebijakan tanpa pelatihan); mode fixture tersedia agar demo tidak bergantung internet.
 
@@ -351,16 +364,16 @@ Aturan & batas saat ini (jujur):
 
 **Langkah rilis:**
 1. Push `main` → Railway build (`npm run build`) → start (`npm run start:railway` yang menjalankan `node db/migrate.mjs` lalu `next start`). Healthcheck `/api/health` 200 JSON.
-2. Set variabel di Railway (bukan repo; placeholder di `.env.example`): `BELA_STORE` (`demo|postgres`), `DATABASE_URL` (bila postgres), `BELA_DATA_DIR=/data/bela`, `BELA_STORAGE_DIR=/data/uploads`, `BELA_TOOL_MODE=fixture`, `BELA_VISION_MODE=fixture`, `BELA_DELIVERY_MODE=sandbox`, `BELA_DEMO_BANK_EMAIL`, `MAIL_FROM`, `BELA_REFERENCE_DATE=2026-12-19`, `WEBRISK_API_KEY`, `BELA_VISION_ENDPOINT/API_KEY/MODEL`, `SMTP_*`. Tanpa secret di repo/CI.
+2. Set variabel di Railway (bukan repo; placeholder di `.env.example`): `BELA_STORE` (`demo|postgres`), `DATABASE_URL` (bila postgres), `BELA_DATA_DIR=/data/bela`, `BELA_STORAGE_DIR=/data/uploads`, `BELA_TOOL_MODE=fixture`, `BELA_VISION_MODE=fixture`, `BELA_DELIVERY_MODE=sandbox`, `BELA_DEMO_BANK_EMAIL`, `MAIL_FROM`, `BELA_FOLLOWUP_CHANNEL=email_reminder`, `APP_BASE_URL=https://<domain>`, `BELA_REFERENCE_DATE=2026-12-19`, `WEBRISK_API_KEY`, `BELA_VISION_ENDPOINT/API_KEY/MODEL`, `SMTP_*`. Tanpa secret di repo/CI.
 3. Attach volume Railway ke `/data`; pastikan direktori upload/data dapat ditulis; bukti & dokumen disimpan privat (tidak ada akses publik tanpa sesi).
-4. Migrasi + seed idempoten saat start (`db/migrate.mjs`); bila mode demo, step ini no-op dan aplikasi tetap jalan tanpa DB.
+4. Migrasi + seed idempoten saat start (`db/migrate.mjs`, advisory lock + transaksi per migrasi, 0001–0004); bila mode demo, step ini no-op dan aplikasi tetap jalan tanpa DB.
 5. Deploy dari `main` setelah CI hijau; smoke test publik (`scripts/smoke.mjs` QA): `GET /api/health` 200, buat insiden, unggah fixture, 6 langkah, ask-back, review 3 dokumen DRAF, Setujui, Kirim ke bank (sandbox outbox), status `terkirim`, audit, unduh FINAL.
-6. Pembersih retensi 24 jam: cek kedaluwarsa lazy di setiap GET sudah aktif; `npm run worker` (interval 15 menit) tersedia tetapi belum dijalankan oleh start command/deploy saat ini — penjadwalan worker produksi & pembersihan outbox/tool_cache sedang diperbaiki Backend (L04-02).
-7. Operasi sampai 19 Jan 2027: uptime monitor eksternal (cek `/api/health` tiap 5 menit, alert ke tim), log tanpa PII, rate limit, banner "demo — data sintetis/otomatis dihapus 24 jam", mode fixture bila API eksternal down. Anggaran: $0–10/bulan; review biaya/uptime tiap gate.
+6. Pembersih retensi 24 jam: penjadwal in-process aktif otomatis saat server start (`src/instrumentation.ts`; default 15 menit, sweep pertama ~250 ms), ditambah cek kedaluwarsa lazy di setiap GET dan `npm run worker` opsional; `outbox_messages`/`tool_cache` ikut terhapus (L04-02).
+7. Operasi sampai 19 Jan 2027: uptime monitor eksternal — liveness `/api/health` tiap 5 menit, readiness `/api/health?deep=1` (200 `checks.db/storage ok`, 503 `degraded` → alert ke tim); log terstruktur tanpa PII, rate limit, banner "demo — data sintetis/otomatis dihapus 24 jam", mode fixture bila API eksternal down. Anggaran: $0–10/bulan; review biaya/uptime tiap gate.
 
 **Alternatif tanpa layanan terkelola (cadangan):** satu VPS + Docker Compose (`app`, `postgres`, `minio`, `caddy`) — tetap URL HTTPS publik, tanpa login, retensi sama.
 
-**Variabel lingkungan (`.env.example`, tanpa nilai rahasia; disinkronkan 20 Des 2026 dengan `process.env` di kode):** `PORT`, `BELA_STORE`, `BELA_REPO_DRIVER`, `DATABASE_URL`, `BELA_CWD`, `BELA_DATA_DIR`, `BELA_STORAGE_DRIVER` (hanya `local`; nilai lain diabaikan karena config meng-hardcode local), `BELA_STORAGE_DIR`, `BELA_TOOL_MODE`, `BELA_VISION_MODE`, `BELA_VISION_ENDPOINT`, `BELA_VISION_API_KEY`, `BELA_VISION_MODEL`, `BELA_VISION_TIMEOUT_MS`, `BELA_FIXTURE_CASES_DIR`, `BELA_REFERENCE_DATE`, `BELA_DELIVERY_MODE`, `BELA_DEMO_BANK_EMAIL`, `MAIL_FROM`, `BELA_FOLLOWUP_CHANNEL`, `BELA_RATE_LIMIT`, `BELA_SMTP_FORCE_FAIL`, `WEBRISK_API_KEY`, `RDAP_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `NEXT_PUBLIC_SITE_URL`, `NEXT_TELEMETRY_DISABLED`. `APP_BASE_URL` dan `NEXT_PUBLIC_APP_NAME` tidak dibaca kode (dihapus dari daftar). Catatan: beberapa env masih dibaca langsung di luar `config.ts` (BELA_VISION_MODE, BELA_FIXTURE_CASES_DIR, BELA_REFERENCE_DATE, BELA_RATE_LIMIT, env live provider) — sentralisasi dijadwalkan (L10-7).
+**Variabel lingkungan (`.env.example`, tanpa nilai rahasia; disinkronkan 20 Des 2026 dengan `process.env` di kode):** `PORT`, `BELA_STORE`, `BELA_REPO_DRIVER`, `DATABASE_URL`, `BELA_CWD`, `BELA_DATA_DIR`, `BELA_STORAGE_DRIVER` (hanya `local`; nilai lain diabaikan karena config meng-hardcode local), `BELA_STORAGE_DIR`, `BELA_TOOL_MODE`, `BELA_VISION_MODE`, `BELA_VISION_ENDPOINT`, `BELA_VISION_API_KEY`, `BELA_VISION_MODEL`, `BELA_VISION_TIMEOUT_MS`, `BELA_FIXTURE_CASES_DIR`, `BELA_REFERENCE_DATE`, `BELA_DELIVERY_MODE`, `BELA_DEMO_BANK_EMAIL`, `MAIL_FROM`, `BELA_FOLLOWUP_CHANNEL`, `BELA_RATE_LIMIT`, `BELA_RETENTION_DISABLED`, `BELA_RETENTION_INTERVAL_MS`, `BELA_SMTP_FORCE_FAIL`, `WEBRISK_API_KEY`, `RDAP_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `APP_BASE_URL` (origin untuk validasi Origin/Referer mutasi; opsional), `NEXT_PUBLIC_SITE_URL`, `NEXT_TELEMETRY_DISABLED`. `NEXT_PUBLIC_APP_NAME` tidak dibaca kode. Catatan: beberapa env masih dibaca langsung di luar `config.ts` (BELA_VISION_MODE, BELA_FIXTURE_CASES_DIR, BELA_REFERENCE_DATE, BELA_RATE_LIMIT, BELA_RETENTION_*, env live provider) — sentralisasi dijadwalkan (L10-7).
 
 ---
 
@@ -372,9 +385,9 @@ Aturan & batas saat ini (jujur):
 | LLM salah baca screenshot | Confidence per field, parser deterministik untuk nominal/rekening/tanggal, konflik ditandai, Gerbang 1 wajib |
 | Dokumen keluar tanpa persetujuan | Guard state machine + cek approval di `smtp.send`/unduh final + hash cocok + test (0 dokumen tanpa Setujui) |
 | Persetujuan basi setelah koreksi | Persetujuan terikat hash snapshot; edit → `approval.revoked` → `menunggu` (review) |
-| Data pribadi bocor | Penyimpanan lokal privat di volume (akses lewat route ber-sesi, bukan signed URL/S3), ID insiden acak + cookie HttpOnly, retensi 24 jam (lazy GET + worker; penjadwalan produksi sedang diperbaiki), KTP diblur di tampilan, data demo sintetis. Risiko sisa: tidak ada enkripsi aplikasi at-rest; audit/toolCalls masih dapat memuat PII sampai fix L04-04; berkas KTP asli tersimpan (blur tampilan saja). |
+| Data pribadi bocor | Penyimpanan lokal privat di volume (akses lewat route ber-sesi, bukan signed URL/S3), ID insiden acak + cookie HttpOnly, retensi 24 jam (penjadwal in-process + lazy GET + worker), KTP tidak menyimpan byte mentah (hanya metadata/hash + pratinjau terblur), redaksi audit/toolCalls/log, data demo sintetis. Risiko sisa: tidak ada enkripsi aplikasi at-rest; redaksi berbasis pola (bukan jaminan sempurna). |
 | RAM 3,8 GB / build & PDF berat | Next.js ringan, `pdf-lib` tanpa browser headless, `NODE_OPTIONS` dibatasi, rate limit & batas unggahan |
-| Race condition dua permintaan kirim | Idempotency key + update approval/delivery; serialisasi transaksi per insiden (CAS/lock) ditambahkan di Wave 1 `fix-backend` (L02-01) dan perlu diverifikasi ulang setelah merge |
+| Race condition dua permintaan kirim | Idempotency key + update approval/delivery; mutasi per insiden diserialkan dengan mutex + advisory lock Postgres / lock file demo (`withIncidentMutation`, L02-01) dan diuji di `audit-fixes.test.ts`/`wave2b.test.ts` |
 | Tool terlalu lambat | Timeout ketat, paralel sebatas jumlah tool per langkah, cache |
 | Kuota biaya model membengkak | Hanya berkas yang diunggah, maks 20 gambar/kasus, cache per hash, prompt pendek, fallback parser tanpa LLM |
 | Deployment mati sebelum 19 Jan | Uptime monitor, domain/URL tetap, deployment sederhana satu container, CI hijau, cadangan VPS/Compose |
@@ -386,7 +399,7 @@ Aturan & batas saat ini (jujur):
 - Migrasi & seed siap (`db/`), koneksi `pg`, adapter storage lokal.
 - Implementasi 7 tool + mode fixture; registry tervalidasi zod.
 - Orkestrator 6 langkah (`runAgent` sinkron) + API route §7 + UI integration (Frontend); worker retensi terpisah.
-- Test unit status machine, guard approval (`smtp.send` tanpa approval ditolak), tool fixture, alur end-to-end fixture, 10 latihan alur inti (bersama QA).
+- Test unit status machine, guard approval (`smtp.send` tanpa approval ditolak), tool fixture, alur end-to-end fixture; per 20 Des 2026 suite **222 tes regresi sintetis** lulus (bukan klaim bebas bug/100%); 10 putaran penuh T01–T10 dijadwalkan sebelum 4 Jan 2027 (bersama QA).
 - Deploy publik tanpa login + smoke test + uptime monitor (G2 · 28 Des).
 
 ---
