@@ -13,7 +13,7 @@
 
 Tagline produk: **Satu ruang insiden. Enam langkah agen. Satu tombol manusia.**
 
-BELA tidak menjanjikan hasil dan tidak menggantikan proses resmi. BELA **mempercepat dan melengkapi laporan**: berkas disiapkan siap kirim, user yang mengirim, dan semua keluaran adalah **draft untuk diperiksa sebelum lapor**. Target utama: waktu dari unggah bukti sampai tiga dokumen siap **di bawah 5 menit**, dari rata-rata korban yang baru melapor setelah **12 jam**. Deployment publik tanpa login sudah berjalan di `https://web-production-25e004d4.up.railway.app` dan telah lulus **10/10 kriteria alur inti** di URL publik pada 20 Des 2026 (smoke API standard 15/15, askback 15/15, timer server 2,1–4,4 detik; 10 putaran penuh T01–T10 dijadwalkan sebelum 4 Jan 2027).
+BELA tidak menjanjikan hasil dan tidak menggantikan proses resmi. BELA **mempercepat dan melengkapi laporan**: berkas disiapkan siap kirim, user yang mengirim, dan semua keluaran adalah **draft untuk diperiksa sebelum lapor**. Target utama: waktu dari unggah bukti sampai tiga dokumen siap **di bawah 5 menit**, dari rata-rata korban yang baru melapor setelah **12 jam**. Deployment publik tanpa login sudah berjalan di `https://web-production-25e004d4.up.railway.app` dan telah lulus **10/10 kriteria alur inti** di URL publik pada putaran 20 Des 2026 sebelum merge remediasi (smoke API standard 15/15, askback 15/15, timer server 2,1–4,4 detik; 10 putaran penuh T01–T10 dijadwalkan sebelum 4 Jan 2027).
 
 ---
 
@@ -91,7 +91,7 @@ Status yang terlihat pengguna hanya empat: **`menunggu` → `memeriksa` → `dis
 
 ## 4. Arsitektur dan Rekayasa
 
-**Bentuk sistem:** satu aplikasi **Next.js (App Router, TypeScript)** yang menyatukan UI ruang insiden, route API `/api/...`, orkestrator agen, dan tool layer; didukung **Postgres** untuk data/state/audit dan **penyimpanan berkas lokal privat** di volume untuk bukti serta PDF (akses hanya lewat route ber-sesi). Orkestrator berjalan sinkron di dalam route run; worker terpisah hanya untuk retensi 24 jam. Semua route insiden memerlukan cookie sesi `HttpOnly` yang dimiliki insiden; tidak ada login/akun.
+**Bentuk sistem:** satu aplikasi **Next.js (App Router, TypeScript)** yang menyatukan UI ruang insiden, route API `/api/...`, orkestrator agen, dan tool layer; didukung **Postgres** untuk data/state/audit dan **penyimpanan berkas lokal privat** di volume untuk bukti serta PDF (akses hanya lewat route ber-sesi; byte mentah KTP tidak disimpan). Orkestrator berjalan sinkron di dalam route run dengan lock per insiden; retensi 24 jam dijalankan penjadwal in-process saat server start (plus cek lazy GET dan `npm run worker` opsional). Semua route insiden memerlukan cookie sesi `HttpOnly` yang dimiliki insiden; tidak ada login/akun.
 
 ```
 Browser (ruang insiden, tanpa login)
@@ -118,19 +118,19 @@ audit per insiden, approval)   (volume lokal; bukti, PDF)
 | `laporan.search` | Cari riwayat laporan rekening/telepon | Basis data demo sintetis berlabel; tampilan termask |
 | `pdf.render` | Render tiga dokumen inti ke PDF | Deterministik untuk snapshot + timestamp tetap; DRAF sebelum Setujui; hash tercatat |
 | `smtp.send` | Kirim dokumen final ke email bank | **Wajib approval Gerbang 2 + hash cocok**; idempoten |
-| `calendar.schedule` | Jadwalkan follow-up | **Wajib approval**; menyimpan jadwal/pengingat |
+| `calendar.schedule` | Jadwalkan follow-up + berkas `.ics` | **Wajib approval**; `.ics` dapat diunduh lewat `GET /api/incidents/:id/follow-up.ics` (wajib cookie sesi); email pengingat belum dikirim otomatis (`reminderEmailSent: false`, ditulis jujur di layar) |
 
 ### Prinsip rekayasa
 
 - **Gerbang ditegakkan di server**, bukan hanya UI: `smtp.send` dan unduhan final menolak tanpa persetujuan valid dan hash yang cocok.
-- **Jejak audit per insiden**: langkah agen, panggilan tool (input teredaksi/output/status/durasi), pertanyaan-jawaban, koreksi fakta (nilai lama → baru), persetujuan, render, pengiriman; dapat diekspor lewat API audit.
+- **Jejak audit per insiden**: langkah agen, panggilan tool (input teredaksi/output/status/durasi), pertanyaan-jawaban, koreksi fakta (nilai lama → baru), persetujuan, render, pengiriman; mirror append-only di Postgres, payload/`toolCalls`/log diredaksi (`src/lib/security/redact.ts`), dapat diekspor lewat API audit.
 - **Kontrak data mengikat**: `ReportDraft` v1.0 (9 field wajib, `ExtractedField` dengan sumber/confidence/verifikasi), JSON Schema + fixture sintetis; status UI dipetakan dari status kontrak.
 - **Mode demo dapat diulang**: tool default mode fixture untuk demo; live opsional lewat environment; kegagalan eksternal ditampilkan jujur; email sandbox hanya ke alamat demo terkendali.
 - **Mode gagal jujur**: bukti kurang → ask-back atau blocker; tool gagal → `unavailable/unknown`; render/SMTP gagal → pesan jelas, status tidak berpindah palsu.
-- **Privasi sejak awal**: consent eksplisit, minimisasi data, KTP diblur di layar review dan tidak dilampirkan otomatis, retensi 24 jam (hapus saat diakses + worker retensi), tombol hapus seketika, TLS in-transit, akses berkas privat lewat sesi, tanpa PII di URL; redaksi PII audit/log sedang dirapikan Backend; tidak ada klaim enkripsi aplikasi di atas disk/volume platform.
+- **Privasi sejak awal**: consent eksplisit, minimisasi data, **KTP tidak menyimpan byte mentah** (hanya metadata/hash + pratinjau SVG terblur) dan tidak dilampirkan otomatis, retensi 24 jam (penjadwal in-process saat server start + cek lazy GET + worker opsional; outbox/tool_cache ikut dibersihkan), tombol hapus seketika, TLS in-transit, header keamanan/CSP/HSTS, akses berkas privat lewat sesi, tanpa PII di URL; redaksi PII audit/`toolCalls`/log diterapkan; tidak ada klaim enkripsi aplikasi di atas disk/volume platform.
 - **CI & kualitas**: lint, typecheck, test, build di GitHub Actions; unit test state machine dan kontrak; smoke API end-to-end untuk alur inti.
 
-**Stack ringkas:** Next.js (App Router) + TypeScript · Postgres (skema migrasi SQL) · penyimpanan berkas lokal privat di volume Railway (akses lewat route ber-sesi) · render PDF dengan `pdf-lib` tanpa browser headless · deployment publik tanpa login di **Railway** dengan healthcheck `/api/health` — **live di https://web-production-25e004d4.up.railway.app** (sejak 20 Des 2026; target hidup sampai 19 Jan 2027).
+**Stack ringkas:** Next.js (App Router) + TypeScript · Postgres (migrasi 0001–0004, advisory lock + transaksi) · penyimpanan berkas lokal privat di volume Railway (akses lewat route ber-sesi) · render PDF dengan `pdf-lib` tanpa browser headless · deployment publik tanpa login di **Railway** dengan liveness `/api/health` + readiness `/api/health?deep=1` — **live di https://web-production-25e004d4.up.railway.app** (sejak 20 Des 2026; target hidup sampai 19 Jan 2027).
 
 ---
 
@@ -161,16 +161,17 @@ audit per insiden, approval)   (volume lokal; bukti, PDF)
 
 | Evaluasi | Hasil nyata | Bukti / catatan |
 |---|---|---|
-| **Alur inti end-to-end (URL publik)** | **10/10 kriteria LULUS** di `https://web-production-25e004d4.up.railway.app` tanpa login; smoke standard **15/15**, askback **15/15**; skenario F1/F2/F3 + KTP + E03 **6/6** | `docs/G2-ACCEPTANCE.md`, `docs/QA-STATUS.md` §Putaran publik |
+| **Alur inti end-to-end (URL publik)** | **10/10 kriteria LULUS** di `https://web-production-25e004d4.up.railway.app` tanpa login pada putaran 20 Des 2026 (sebelum remediasi); smoke standard **15/15**, askback **15/15**; skenario F1/F2/F3 + KTP + E03 **6/6** | `docs/G2-ACCEPTANCE.md`, `docs/QA-STATUS.md` §Putaran publik |
 | **Waktu unggah → 3 dokumen siap** | Timer server **2.149 ms** (standard) dan **4.355 ms** (askback); durasi klien 3,9–6,0 detik; F1 722 ms — **< 5 menit** | Timer server; laporan `docs/qa-evidence/public/` |
 | 10 latihan alur inti (T01–T10) | **10/10 kriteria cakupan T01–T10 terverifikasi** di URL publik melalui smoke API/unit/tes UI/visual browser; **10 putaran penuh T01–T10 dijadwalkan sebelum 4 Jan 2027** | `docs/TEST-PLAN.md`, `docs/qa-evidence/public/` |
 | 3 skenario fixture sintetis (F1–F3) | F1 LULUS (fallback conf 0,70; anti-jebakan 5.000 & rekening 8801122334 ditolak); F2 LULUS (3 pertanyaan awal ≤3, tanpa karangan, jawaban melanjutkan); F3 LULUS (duplikat tidak menggandakan; multi-rekening default 2 akun → **5 dokumen DRAF**: 2 Form IASC, 2 surat bank, 1 aduan) | `tests/qa-api-scenarios.mjs`, `tests/qa-fixture-cases.mjs` |
 | Guard persetujuan & 0 dokumen keluar | Sebelum Setujui: `deliver` 409, unduhan final 403, audit tanpa `smtp.send`; Setujui idempoten, tidak auto-kirim; perubahan fakta mencabut persetujuan dan wajib Setujui ulang; PDF final SHA-256 cocok | Smoke G6/G7/G8/G9 |
 | Kasus tepi | E01 bukti kurang, E03 file tidak didukung/terlalu besar, E04 duplikat, E05 guard, E06 klik ganda, E10 klaim/data, E11 layar 390×844 lulus; E02/E08/E12 dicakup unit test (uji end-to-end dijadwalkan sebelum final) | `docs/TEST-PLAN.md` §4 |
 | 10 kasus uji ekstraksi (mock vision) | **10/10 kasus lulus ekspektasi; `validateReportDraft` 10/10 `ok`; 123 pemeriksaan field: 107 benar, 0 salah, 16 kosong sesuai, 0 terlewat; 3/3 anti-jebakan; 18 ask-back; 1 konflik tidak dipilih; fallback ≤0,70; 1 bukti tidak terbaca** | `docs/EVALUATION-REPORT.md` — **catatan jujur:** data sintetis, `mock_vision`, provider live belum diuji ke layanan produksi; bukan akurasi lapangan |
-| Audit internal & visual | Klaim terlarang 0; secret tracked 0; static test 4/4; UI tests 46/46; Playwright Chromium headless: review desktop 1440 & mobile 390×844 tanpa overflow, KTP diblur (`feGaussianBlur`, tanpa kontrol tajam), dialog Setujui/Kirim, 0 console error | `docs/QA-STATUS.md` §Putaran visual |
+| Audit internal & visual | Klaim terlarang 0; secret tracked 0; static test 4/4; UI tests **76/76** (pasca-remediasi); Playwright Chromium headless (pra-Wave 3): review desktop 1440 & mobile 390×844 tanpa overflow, KTP diblur (`feGaussianBlur`, tanpa kontrol tajam), dialog Setujui/Kirim, 0 console error | `docs/QA-STATUS.md` §Putaran visual |
+| **Suite tes regresi** | **222/222 lulus** (main `2d40b79`, 20 Des 2026): ekstraksi 44/44, UI 76/76, statis 4/4; typecheck/build bersih, lint 0 error/3 warning `no-img-element`; **bukan klaim bebas bug/100%** | `npm test`; `docs/QA-STATUS.md` |
 
-**Catatan metodologi:** semua angka di atas berasal dari eksekusi nyata di URL publik `https://web-production-25e004d4.up.railway.app` pada 20 Des 2026 (mode fixture/sandbox, data sintetis) dan bukti JSON-nya tersedia di `docs/qa-evidence/public/`. Evaluasi ekstraksi memakai transkrip `mock_vision`; adapter live hanya diuji terhadap server HTTP lokal — klaim dibatasi pada kontrak, parser, fallback, dan perilaku yang teruji, bukan akurasi lapangan. Angka cakupan T01–T10 bukan klaim 10 putaran penuh end-to-end; 10 putaran penuh dijadwalkan sebelum 4 Jan 2027.
+**Catatan metodologi:** semua angka putaran publik di atas berasal dari eksekusi nyata di URL publik `https://web-production-25e004d4.up.railway.app` pada 20 Des 2026 (sebelum remediasi; mode fixture/sandbox, data sintetis) dan bukti JSON-nya tersedia di `docs/qa-evidence/public/`. Setelah merge remediasi (main `2d40b79`), QA menjalankan 222 tes regresi sintetis (222/222), smoke lokal 15/15 ×2, dry-run skrip demo, dan cek read-only health/deep/root URL publik (200); verifikasi publik lengkap pasca-remediasi belum dijalankan ulang. Evaluasi ekstraksi memakai transkrip `mock_vision`; adapter live hanya diuji terhadap server HTTP lokal — klaim dibatasi pada kontrak, parser, fallback, dan perilaku yang teruji, bukan akurasi lapangan. Angka cakupan T01–T10 bukan klaim 10 putaran penuh end-to-end; 10 putaran penuh dijadwalkan sebelum 4 Jan 2027.
 
 ---
 
@@ -185,7 +186,7 @@ audit per insiden, approval)   (volume lokal; bukti, PDF)
 - **Draft untuk diperiksa sebelum lapor** — bukan pengganti kuasa hukum.
 - Temuan RDAP/Web Risk/laporan adalah **indikasi, bukan putusan hukum**; `unknown`/gagal bukan `safe`.
 
-**Etika data:** consent eksplisit sebelum unggah; hanya field yang perlu masuk berkas; KTP diblur di layar review; retensi 24 jam (hapus saat diakses + worker retensi) + hapus seketika; TLS in-transit dan penyimpanan privat di volume dengan akses lewat sesi; tidak ada enkripsi aplikasi tambahan di atas disk/volume platform; data demo 100% sintetis dan berlabel; tidak ada secret/kunci di repo; redaksi PII audit/log sedang dirapikan Backend; akses hanya lewat ID acak + cookie HttpOnly.
+**Etika data:** consent eksplisit sebelum unggah; hanya field yang perlu masuk berkas; **KTP tidak menyimpan byte mentah** (hanya metadata/hash + pratinjau SVG terblur); retensi 24 jam (penjadwal in-process + cek lazy GET + worker opsional; outbox/tool_cache ikut dibersihkan) + hapus seketika; TLS in-transit dan penyimpanan privat di volume dengan akses lewat sesi; header keamanan/CSP/HSTS; tidak ada enkripsi aplikasi tambahan di atas disk/volume platform; data demo 100% sintetis dan berlabel; tidak ada secret/kunci di repo; redaksi PII audit/`toolCalls`/log diterapkan dan mirror audit append-only; akses hanya lewat ID acak + cookie HttpOnly.
 
 ---
 

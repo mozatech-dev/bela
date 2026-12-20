@@ -197,6 +197,8 @@ Saat ekspor final, ukur ulang dengan skrip bounding box: target blok teks utama 
 
 ## 8. Produksi, sumber file, dan QA
 
+> **Status final (20 Des 2026, pasca-Wave 3):** poster final sudah diekspor dan memakai **komposit panel dari tangkapan layar asli `docs/assets/review-mobile.png` 2 kolom** (kiri: Gerbang 1, Gerbang 2, action bar + tombol `Setujui`; kanan: judul dokumen + 3 kartu dokumen DRAF) **tanpa baris field terpotong**; QR final 41×41 ECC Q (termasuk quiet zone 4 modul) terverifikasi piksel terhadap matriks `qrcode`; metadata PDF final (Author `Tim BELA · Tech League 2026`, Subject `Poster BELA 4:5 1080×1350 — final`). Deskripsi rinci & konfigurasi ada di [`../poster/README.md`](../poster/README.md); catatan di bawah adalah rencana/checklist desain historis — bila bertentangan dengan `poster/README.md`, rujuk `poster/README.md`.
+
 **Rencana file (dibuat di Sprint 2, bukan Sprint 0):**
 
 - `poster/src/` — sumber desain (disarankan halaman HTML/CSS berukuran tetap 1080×1350 dengan font lokal/`next/font` statis dan ikon Lucide inline SVG, lalu dirender Playwright; atau file desain vektor yang diekspor). Simpan juga `poster/src/screenshot-review-2x.png` hasil tangkapan.
