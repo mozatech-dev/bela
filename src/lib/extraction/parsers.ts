@@ -338,6 +338,31 @@ const HOLDER_STOP = new Set([
   "untuk", "via", "di", "ke", "dari", "halaman", "ini",
 ]);
 const THOUSANDS_ONLY = /^\d{1,3}(?:\.\d{3})+$/;
+
+// Audit L3-03: tanggal/waktu ISO (dan DMY berstrip) tidak boleh masuk tokenisasi rekening.
+const ISO_DATE_SPAN_RE =
+  /\b(?:19|20)\d{2}-\d{1,2}-\d{1,2}(?:(?:\s+|T)\d{1,2}[:.]\d{2}(?::\d{2})?(?:\s*(?:WIB|WITA|WIT|Z|[+-]\d{2}:?\d{2}))?)?\b/gi;
+const DMY_DASH_DATE_SPAN_RE =
+  /\b\d{1,2}-\d{1,2}-(?:19|20)\d{2}(?:(?:\s+|T)\d{1,2}[:.]\d{2}(?::\d{2})?)?\b/gi;
+
+/** Ganti span tanggal/waktu dengan spasi (panjang sama, indeks tetap). */
+function maskDateSpans(text: string): string {
+  let out = text;
+  for (const rx of [ISO_DATE_SPAN_RE, DMY_DASH_DATE_SPAN_RE]) {
+    rx.lastIndex = 0;
+    out = out.replace(rx, (m) => " ".repeat(m.length));
+  }
+  return out;
+}
+
+function looksLikeDateOrTimeToken(token: string): boolean {
+  const t = token.trim();
+  if (/^(?:19|20)\d{2}[-/.]\d{1,2}[-/.]\d{1,2}\b/.test(t)) return true;
+  if (/^\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}\b/.test(t)) return true;
+  // tanggal ringkas 8 digit YYYYMMDD yang valid (mis. 20261218)
+  if (/^(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])$/.test(t)) return true;
+  return false;
+}
 const ROLE_SELF = /\b(dari|rek(?:ening)?\s+saya|sumber|pengirim|akun\s+saya)\b/i;
 const ROLE_TARGET = /\b(ke|tujuan|penerima|kirim\s+ke|transfer\s+ke|bank\s+tujuan)\b/i;
 const REF_CTX =
@@ -403,13 +428,17 @@ export function parseAccounts(lines: EvidenceLine[]): {
       }
     }
 
+    // Masking span tanggal/waktu agar token rekening tidak menelan tanggal ISO
+    // (mis. "2026-12-18 14:05" -> "2026121814") atau menggabungkan tanggal+rekening.
+    const scanText = maskDateSpans(text);
     ACCOUNT_TOKEN_RE.lastIndex = 0;
-    for (let m = ACCOUNT_TOKEN_RE.exec(text); m; m = ACCOUNT_TOKEN_RE.exec(text)) {
+    for (let m = ACCOUNT_TOKEN_RE.exec(scanText); m; m = ACCOUNT_TOKEN_RE.exec(scanText)) {
       const token = m[1].trim();
-      const before = text.slice(0, m.index).toLowerCase();
-      const after = text.slice(m.index + m[0].length).toLowerCase();
+      const before = scanText.slice(0, m.index).toLowerCase();
+      const after = scanText.slice(m.index + m[0].length).toLowerCase();
       if (/(?:rp\.?|idr)\s*$/.test(before)) continue;
       if (/^\s*(rb|ribu|jt|juta|k)\b/.test(after)) continue;
+      if (looksLikeDateOrTimeToken(token)) continue;
       const digits = token.replace(/\D/g, "");
       if (digits.length < 8 || digits.length > 16) continue;
       if (THOUSANDS_ONLY.test(token)) continue;

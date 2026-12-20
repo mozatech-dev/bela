@@ -155,11 +155,9 @@ function parseHints(hints: string[] | undefined): HintInfo {
     }
     if (cases.some((c) => c.caseId === token)) {
       info.caseId = token;
-      continue;
     }
-    if (cases.some((c) => c.evidence.some((e) => e.evidence_id === token))) {
-      info.evidenceId = token;
-    }
+    // Token evidence_id lepas (mis. "ev_01") sengaja TIDAK dianggap hint fixture:
+    // evidenceId berurut mudah bertabrakan dengan upload arbitrer (audit L3-01).
   }
   return info;
 }
@@ -168,53 +166,75 @@ function fixtureKey(c: FixtureCase, e: FixtureEvidence): string {
   return e.storageKey ?? `fixture://${c.caseId}/${e.evidence_id}`;
 }
 
-function matches(
+function basenameLower(value: string): string {
+  const parts = value.replace(/\\/g, "/").split("/");
+  return (parts[parts.length - 1] ?? value).trim().toLowerCase();
+}
+
+/**
+ * Kecocokan eksplisit bukti -> entri fixture.
+ *
+ * `evidenceId` saja TIDAK pernah menjadi bukti kecocokan (audit L3-01): ID
+ * bukti berurut (`ev_01`, ...) mudah bertabrakan dengan upload arbitrer.
+ * Kecocokan harus datang dari salah satu:
+ *   - storageKey fixture (`fixture://<caseId>/<evidenceId>` atau path `file` fixture),
+ *   - sha256 fixture,
+ *   - basename `fileName` yang sama dengan `file` fixture,
+ *   - hint fixture eksplisit `fixture:<caseId>:<evidenceId>` (atau `case:<caseId>:<evidenceId>`).
+ */
+function matchesExplicit(
   c: FixtureCase,
   e: FixtureEvidence,
   input: VisionExtractInput,
   hint: HintInfo,
 ): boolean {
+  if (hint.caseId && hint.caseId !== c.caseId) return false;
+  if (hint.evidenceId && hint.evidenceId !== e.evidence_id) return false;
+
   const key = fixtureKey(c, e);
   if (input.storageKey && (key === input.storageKey || e.file === input.storageKey)) return true;
   if (input.sha256 && e.sha256 && e.sha256 === input.sha256) return true;
-  if (hint.caseId && hint.caseId !== c.caseId) return false;
-  if (hint.evidenceId && hint.evidenceId !== e.evidence_id) return false;
-  if (hint.caseId) {
-    return (
-      e.evidence_id === input.evidenceId ||
-      e.sumber === input.kind ||
-      Boolean(hint.evidenceId && hint.evidenceId === e.evidence_id)
-    );
+  if (input.fileName && e.file && basenameLower(input.fileName) === basenameLower(e.file)) {
+    return true;
   }
-  if (hint.evidenceId) return e.evidence_id === hint.evidenceId;
-  if (input.evidenceId && e.evidence_id === input.evidenceId) return true;
+  if (hint.caseId && hint.evidenceId) return true;
   return false;
 }
 
 /**
  * Cari entri fixture untuk input tool vision.extract.
  *
- * Urutan pencocokan: storageKey `fixture://caseId/evidenceId` atau storageKey
- * fixture, sha256 fixture, lalu hints (`fixture:<caseId>[:<evidenceId>]`,
- * `case:<caseId>`, atau caseId langsung) + evidenceId/kind.
+ * Hanya kecocokan eksplisit yang diterima: storageKey fixture, sha256 fixture,
+ * basename fileName fixture, atau hint `fixture:<caseId>:<evidenceId>`.
+ * Hint `fixture:<caseId>` tanpa evidenceId hanya dipakai bila tepat satu bukti
+ * berjenis sama di kasus itu; bila ambigu -> null (tidak memilih sembarang).
+ * Bila tidak ada kecocokan -> null; pemanggil menandai bukti tidak terbaca.
  */
 export function resolveFixtureEvidence(input: VisionExtractInput): FixtureMatch | null {
   const cases = loadFixtureCases();
   const hint = parseHints(input.hints);
 
-  const candidates: FixtureMatch[] = [];
+  const explicit: FixtureMatch[] = [];
   for (const c of cases) {
     if (c.sintetis !== true) continue;
     for (const e of c.evidence) {
-      if (matches(c, e, input, hint)) candidates.push({ fixtureCase: c, evidence: e });
+      if (matchesExplicit(c, e, input, hint)) explicit.push({ fixtureCase: c, evidence: e });
     }
   }
-  if (candidates.length === 0) return null;
-  if (candidates.length === 1) return candidates[0];
-  const sameKind = candidates.filter((m) => m.evidence.sumber === input.kind);
-  if (sameKind.length === 1) return sameKind[0];
-  if (sameKind.length > 1) return sameKind[0];
-  return candidates[0];
+  if (explicit.length === 1) return explicit[0];
+  if (explicit.length > 1) {
+    const sameKind = explicit.filter((m) => m.evidence.sumber === input.kind);
+    return sameKind.length === 1 ? sameKind[0] : null;
+  }
+
+  // Hint kasus eksplisit tanpa evidenceId: hanya bila satu bukti berjenis sama.
+  if (hint.caseId && !hint.evidenceId) {
+    const c = cases.find((x) => x.sintetis === true && x.caseId === hint.caseId);
+    if (!c) return null;
+    const byKind = c.evidence.filter((e) => e.sumber === input.kind);
+    if (byKind.length === 1) return { fixtureCase: c, evidence: byKind[0] };
+  }
+  return null;
 }
 
 /** Bentuk VisionExtractInput untuk seluruh bukti dalam satu fixture kasus. */

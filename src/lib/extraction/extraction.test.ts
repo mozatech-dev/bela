@@ -702,3 +702,140 @@ test("fixture tidak berlabel sintetis ditolak / tidak dipakai", () => {
     restoreEnv(snap);
   }
 });
+
+test("L3-01: evidenceId berurut saja tidak memetakan upload arbitrer ke fixture", async () => {
+  const snap = snapshotEnv();
+  try {
+    process.env.BELA_VISION_MODE = "fixture";
+    const probes: Array<[string, "screenshot_chat" | "bukti_transfer" | "mutasi"]> = [
+      ["ev_01", "screenshot_chat"],
+      ["ev_02", "bukti_transfer"],
+      ["ev_03", "screenshot_chat"],
+      ["ev_01", "mutasi"],
+    ];
+    for (const [evidenceId, kind] of probes) {
+      const input = {
+        evidenceId,
+        kind,
+        storageKey: `incidents/inc-random/evidence/${evidenceId}`,
+        mimeType: "image/png",
+        sha256: "sha256-acak-tidak-cocok",
+        fileName: "foto-bukti-saya.png",
+      };
+      assert.equal(resolveFixtureEvidence(input), null, `evidenceId ${evidenceId} tidak boleh cocok`);
+      const out = await extractEvidence(input);
+      assert.equal(out.unreadable, true);
+      assert.equal(out.extraction.mode, "gagal");
+      assert.equal(out.fields.length, 0);
+      assert.ok(out.extraction.errors.some((e) => e.includes("fixture bukti tidak ditemukan")));
+    }
+
+    // Teks biasa bernama .png sebagai ev_01: laporan gagal jujur, 0 field karangan
+    const randomInput = {
+      evidenceId: "ev_01",
+      kind: "screenshot_chat" as const,
+      storageKey: "incidents/inc/evidence/ev_01",
+      mimeType: "image/png",
+      sha256: "sha-acak",
+      fileName: "catatan-random.png",
+      referenceDate: "2026-12-19",
+    };
+    const draft = await buildReportDraft({
+      caseId: "case_upload_arbitrer",
+      evidence: [{ input: randomInput }],
+    });
+    assert.equal(draft.extraction.mode, "gagal");
+    assert.equal(draft.extraction.status, "gagal");
+    assert.equal(draft.incident.lossAmount.value, null);
+    assert.equal(draft.incident.bankTargets.value, null);
+    assert.equal(draft.incident.occurredAt.value, null);
+    assert.equal(draft.counterparty.sellerName.value, null);
+    assert.ok(
+      draft.openQuestions.some(
+        (q) => q.field === "incident.lossAmount" && q.priority === "tinggi",
+      ),
+    );
+    assert.deepEqual(validateReportDraft(draft), { ok: true });
+
+    // Cocok eksplisit lewat basename fileName tetap berjalan (case-01)
+    const byFile = resolveFixtureEvidence({
+      evidenceId: "ev_upload_99",
+      kind: "screenshot_chat",
+      storageKey: "incidents/x/evidence/ev_upload_99",
+      mimeType: "image/png",
+      sha256: "acak",
+      fileName: "fixtures/screenshots/sintetis-01-chat.png",
+    });
+    assert.equal(byFile?.fixtureCase.caseId, "case_sintetis_01");
+    assert.equal(byFile?.evidence.evidence_id, "ev_01");
+
+    // Cocok eksplisit lewat hint fixture:<caseId>:<evidenceId>
+    const byHint = resolveFixtureEvidence({
+      evidenceId: "ev_upload_99",
+      kind: "bukti_transfer",
+      storageKey: "incidents/x/evidence/ev_upload_99",
+      mimeType: "image/png",
+      sha256: "acak",
+      hints: ["fixture:case_sintetis_05:ev_03"],
+    });
+    assert.equal(byHint?.fixtureCase.caseId, "case_sintetis_05");
+    assert.equal(byHint?.evidence.evidence_id, "ev_03");
+
+    // Hint caseId saja yang ambigu (case-05 punya dua screenshot_chat) -> null
+    const ambiguous = resolveFixtureEvidence({
+      evidenceId: "ev_01",
+      kind: "screenshot_chat",
+      storageKey: "incidents/x/evidence/ev_01",
+      mimeType: "image/png",
+      sha256: "acak",
+      hints: ["fixture:case_sintetis_05"],
+    });
+    assert.equal(ambiguous, null);
+
+    // Hint caseId saja dengan satu bukti berjenis sama (case-03 bukti_transfer) -> cocok
+    const byCase = resolveFixtureEvidence({
+      evidenceId: "ev_02",
+      kind: "bukti_transfer",
+      storageKey: "incidents/x/evidence/ev_02",
+      mimeType: "image/png",
+      sha256: "acak",
+      hints: ["fixture:case_sintetis_03"],
+    });
+    assert.equal(byCase?.fixtureCase.caseId, "case_sintetis_03");
+    assert.equal(byCase?.evidence.evidence_id, "ev_02");
+  } finally {
+    restoreEnv(snap);
+  }
+});
+
+test("L3-01: live/auto gagal tidak mengganti OCR fixture untuk upload arbitrer", async () => {
+  const snap = snapshotEnv();
+  const server = http.createServer((_req, res) => {
+    res.writeHead(500);
+    res.end();
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", () => resolve()));
+  const port = (server.address() as AddressInfo).port;
+  try {
+    process.env.BELA_VISION_ENDPOINT = `http://127.0.0.1:${port}/extract`;
+    const input = {
+      evidenceId: "ev_02",
+      kind: "bukti_transfer" as const,
+      storageKey: "incidents/x/evidence/ev_02",
+      mimeType: "image/png",
+      sha256: "sha-acak",
+      fileName: "random.png",
+    };
+    for (const mode of ["live", "auto"] as const) {
+      process.env.BELA_VISION_MODE = mode;
+      const out = await extractEvidence(input);
+      assert.equal(out.unreadable, true, `mode ${mode}`);
+      assert.equal(out.extraction.mode, "gagal", `mode ${mode}`);
+      assert.equal(out.fields.length, 0, `mode ${mode}`);
+      assert.equal(out.extraction.modesUsed.includes("fallback_deterministic"), false);
+    }
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+    restoreEnv(snap);
+  }
+});

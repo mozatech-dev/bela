@@ -82,7 +82,7 @@ Hitung ulang **derived fields** (`timeline`, `missingFields`, `openQuestions`, `
 - `getFixtureCase(caseId)`, `listFixtureCaseIds()`, `resolveFixtureEvidence(input)`.
 - `clearFixtureCache()` dipakai tes bila env `BELA_FIXTURE_CASES_DIR` berubah.
 
-**Pencocokan fixture di mode fixture** (urutan): `storageKey` = `fixture://<caseId>/<evidenceId>` atau `storageKey`/`file` di fixture; `sha256` fixture; atau hints `fixture:<caseId>[:<evidenceId>]` / `case:<caseId>` / `<caseId>` langsung. Untuk demo mode, backend cukup memanggil `buildFixtureInputs(caseId)` atau menambahkan hint `fixture:<caseId>` pada input bukti. Fixture dengan `sintetis !== true` diabaikan/ditolak.
+**Pencocokan fixture di mode fixture (eksplisit saja):** hanya kecocokan eksplisit yang diterima — `storageKey` fixture (`fixture://<caseId>/<evidenceId>` atau path `file` fixture), `sha256` fixture, basename `fileName` yang sama dengan `file` fixture, atau hint `fixture:<caseId>:<evidenceId>` (atau `case:<caseId>:<evidenceId>`). Hint `fixture:<caseId>` tanpa evidenceId hanya dipakai bila tepat satu bukti berjenis sama di kasus itu; bila ambigu → tidak cocok. **`evidenceId` saja (mis. `ev_01`) tidak pernah dipakai untuk memilih fixture** — upload arbitrer tanpa kecocokan ditandai `unreadable`/`gagal` (field `null`, tanpa karangan), termasuk pada fallback live/auto. Untuk demo mode, backend cukup memanggil `buildFixtureInputs(caseId)` atau menambahkan hint `fixture:<caseId>:<evidenceId>` pada input bukti. Fixture dengan `sintetis !== true` diabaikan/ditolak.
 
 ### `validateReportDraft`
 

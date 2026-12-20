@@ -238,3 +238,46 @@ test("confidence: pita Tinggi >=0,85, Sedang 0,70-0,84, Rendah <0,70", () => {
   assert.equal(capConfidence(0.95, true), 0.7);
   assert.equal(formatIdr(1500000), "Rp1.500.000");
 });
+
+test("L3-03: tanggal ISO (dan DMY berstrip) tidak diparse sebagai nomor rekening", () => {
+  // (a) ISO date saja + nominal -> tidak ada rekening/bank palsu
+  const a = parseAccounts([L("Tanggal: 2026-12-18"), L("Nominal: Rp500.000")]);
+  assert.equal(a.accounts.length, 0);
+  assert.equal(a.banks.length, 0);
+
+  // (b) ISO date+time di baris yang sama dengan rekening asli -> hanya rekening asli
+  const b = parseAccounts([
+    L("Tanggal 2026-12-18 14:05 WIB transfer Rp500.000 ke BCA 5271048392 a.n Budi Santoso"),
+  ]);
+  assert.deepEqual(b.accounts.map((x) => x.value), ["5271048392"]);
+  assert.equal(b.accounts[0].role, "tujuan");
+  assert.equal(b.accounts[0].bank, "BCA");
+  assert.equal(b.accounts[0].pemilik, "Budi Santoso");
+  assert.ok(b.accounts[0].confidence <= 0.98);
+  assert.ok(b.accounts.every((x) => !x.value.includes("20261218")));
+
+  // (c) tanggal ISO di antara bank dan rekening -> rekening asli tetap terdeteksi
+  const c = parseAccounts([L("Transfer ke BCA 2026-12-18 5271048392 a.n Budi Santoso")]);
+  assert.deepEqual(c.accounts.map((x) => x.value), ["5271048392"]);
+  assert.equal(c.accounts[0].role, "tujuan");
+  assert.equal(c.accounts[0].pemilik, "Budi Santoso");
+
+  // (d) format DD/MM/YYYY existing dan DMY berstrip tetap aman
+  const d = parseAccounts([
+    L("Tanggal: 18/12/2026 14:05 WIB"),
+    L("Transfer ke BCA 5271048392 a.n Budi Santoso"),
+  ]);
+  assert.deepEqual(d.accounts.map((x) => x.value), ["5271048392"]);
+
+  const e = parseAccounts([
+    L("Tanggal: 18-12-2026 14:05 WIB"),
+    L("Transfer ke BCA 5271048392 a.n Budi Santoso"),
+  ]);
+  assert.deepEqual(e.accounts.map((x) => x.value), ["5271048392"]);
+
+  // (e) ISO dengan huruf T + zona waktu tidak menelan rekening
+  const f = parseAccounts([
+    L("Transfer ke BCA 2026-12-18T14:05:00+07:00 5271048392 a.n Budi Santoso"),
+  ]);
+  assert.deepEqual(f.accounts.map((x) => x.value), ["5271048392"]);
+});
