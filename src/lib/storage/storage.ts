@@ -22,4 +22,6 @@ export interface ObjectStorage {
   delete(key: string): Promise<void>;
   list(prefix?: string): Promise<string[]>;
   deletePrefix(prefix: string): Promise<void>;
+  /** Pemeriksaan readiness: storage dapat ditulis (probe kecil lalu dihapus). */
+  checkWritable?(): Promise<void>;
 }

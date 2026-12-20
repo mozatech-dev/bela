@@ -19,6 +19,7 @@ import {
 import { getIncident } from "../orchestrator/service";
 import type { IncidentRecord } from "../domain/types";
 import { ToolError } from "../tools";
+import { logError } from "../logging/logger";
 
 export const SESSION_COOKIE = "bela_session";
 export const SESSION_MAX_AGE_SECONDS = 86400;
@@ -298,6 +299,8 @@ export function jsonError(error: unknown): NextResponse {
       ),
     );
   }
+  // L10-9/L11-3: error 500 selalu dicatat terstruktur tanpa PII/secret.
+  logError("api.internal_error", error);
   const message =
     error instanceof Error && process.env.NODE_ENV !== "production"
       ? error.message

@@ -88,21 +88,20 @@ test("rdap.lookup fixture deterministic, cached, and records tool call/audit", a
       assert.deepEqual(second.output, first.output);
     }
 
+    // Domain tak dikenal di mode fixture: jujur unknown/not_configured,
+    // tidak mengarang umur 400 hari.
     const other = await executeTool(
       "rdap.lookup",
       { domain: "contoh-domain.test" },
       ctx,
     );
-    assert.equal(other.ok, true);
-    if (other.ok) {
-      assert.equal(other.output.ageDays, 400);
-      assert.equal(other.output.registrar, "Registrar Demo");
-      assert.deepEqual(other.output.statuses, ["client transfer prohibited"]);
-      assert.equal(
-        Date.parse(other.output.registeredAt as string),
-        now.getTime() - 400 * 24 * 60 * 60 * 1000,
-      );
-    }
+    assert.equal(other.ok, false);
+    if (!other.ok) assert.equal(other.error.code, "not_configured");
+    const unknownFixture = fixtureRdapLookup("contoh-domain.test", now);
+    assert.equal(unknownFixture.ageDays, null);
+    assert.equal(unknownFixture.registeredAt, null);
+    assert.equal(unknownFixture.registrar, null);
+    assert.equal(unknownFixture.error, "not_configured");
 
     // Determinisme fungsi fixture langsung dengan now sama.
     assert.deepEqual(
@@ -135,16 +134,16 @@ test("rdap.lookup fixture deterministic, cached, and records tool call/audit", a
     });
     const res = await executeTool(
       "rdap.lookup",
-      { domain: "domain-baru.test" },
+      { domain: "toko-style-id.shop" },
       { ...ctx, incident },
     );
     assert.equal(res.ok, true);
     assert.equal(incident.toolCalls.length, 1);
     assert.equal(incident.toolCalls[0].tool, "rdap.lookup");
     assert.equal(incident.toolCalls[0].status, "ok");
-    assert.equal(incident.toolCalls[0].cached, false);
+    assert.equal(incident.toolCalls[0].cached, true);
     assert.deepEqual(incident.toolCalls[0].inputRedacted, {
-      domain: "domain-baru.test",
+      domain: "toko-style-id.shop",
     });
     assert.ok(incident.toolCalls[0].output);
     assert.equal(incident.auditEvents.length, 2);

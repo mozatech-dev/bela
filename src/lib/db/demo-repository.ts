@@ -14,6 +14,7 @@ import path from "node:path";
 
 import { getConfig } from "../config";
 import type { IncidentRecord } from "../domain/types";
+import { logError, logStructured } from "../logging/logger";
 import {
   DEFAULT_LAPORAN_SEED,
   matchLaporanRows,
@@ -68,7 +69,6 @@ export class DemoRepository implements BelaRepository {
   private readonly outboxDir: string | null;
   private readonly clock: () => Date;
   private state: DemoDbState | null = null;
-  private loading: Promise<DemoDbState> | null = null;
   private writeChain: Promise<void> = Promise.resolve();
   private incidentLocks = new Map<string, Promise<void>>();
 
@@ -118,42 +118,127 @@ export class DemoRepository implements BelaRepository {
     return next;
   }
 
-  private async loadState(): Promise<DemoDbState> {
-    if (this.state) return this.state;
-    if (this.loading) return this.loading;
-    this.loading = (async () => {
-      let state = freshState();
-      if (this.filePath) {
+  /**
+   * Lock lintas-proses sederhana (file `.lock`) untuk mode file JSON demo.
+   * Mencegah dua proses/worker saling menimpa state. Mode in-memory tidak
+   * memakai lock file.
+   */
+  private async withFileLock<T>(fn: () => Promise<T>): Promise<T> {
+    if (!this.filePath) return fn();
+    const dir = path.dirname(this.filePath);
+    await fs.mkdir(dir, { recursive: true });
+    const lockPath = `${this.filePath}.lock`;
+    const deadline = Date.now() + 5000;
+    let handle: Awaited<ReturnType<typeof fs.open>> | null = null;
+    while (!handle) {
+      try {
+        handle = await fs.open(lockPath, "wx");
+        await handle.writeFile(`${process.pid}\n${Date.now()}\n`, "utf8");
+      } catch (err) {
+        const code = (err as NodeJS.ErrnoException).code;
+        if (code !== "EEXIST") throw err;
         try {
-          const raw = await fs.readFile(this.filePath, "utf8");
-          const parsed = JSON.parse(raw) as Partial<DemoDbState>;
-          state = {
-            incidents: parsed.incidents ?? {},
-            laporan: Array.isArray(parsed.laporan)
-              ? parsed.laporan
-              : deepClone(DEFAULT_LAPORAN_SEED) as LaporanSeedRow[],
-            toolCache: parsed.toolCache ?? {},
-            outbox: parsed.outbox ?? [],
-          };
-        } catch (err) {
-          const code = (err as NodeJS.ErrnoException).code;
-          if (code !== "ENOENT") {
-            throw new Error(
-              `Gagal membaca demo-db di ${this.filePath}: ${(err as Error).message}`,
-            );
+          const st = await fs.stat(lockPath);
+          if (Date.now() - st.mtimeMs > 30000) {
+            await fs.rm(lockPath, { force: true });
+            continue;
           }
+        } catch {
+          // lock hilang; coba lagi
         }
+        if (Date.now() > deadline) {
+          throw new Error("Timeout menunggu lock repository demo.");
+        }
+        await new Promise((r) => setTimeout(r, 10 + Math.floor(Math.random() * 15)));
       }
-      this.state = state;
-      this.loading = null;
-      return state;
-    })();
+    }
     try {
-      return await this.loading;
+      return await fn();
+    } finally {
+      await handle.close().catch(() => undefined);
+      await fs.rm(lockPath, { force: true }).catch(() => undefined);
+    }
+  }
+
+  private async quarantineCorruptFile(reason: string): Promise<void> {
+    if (!this.filePath) return;
+    const quarantine = `${this.filePath}.corrupt-${Date.now()}-${Math.random()
+      .toString(36)
+      .slice(2, 8)}`;
+    try {
+      await fs.rename(this.filePath, quarantine);
+      logStructured("error", "demo_repo.corrupt_state_quarantined", {
+        quarantinedFile: path.basename(quarantine),
+        reason,
+      });
     } catch (err) {
-      this.loading = null;
+      logError("demo_repo.corrupt_state_quarantine_failed", err, {
+        reason,
+      });
+    }
+  }
+
+  private async readDiskState(): Promise<DemoDbState | null> {
+    if (!this.filePath) return null;
+    let raw: string;
+    try {
+      raw = await fs.readFile(this.filePath, "utf8");
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code;
+      if (code === "ENOENT") return null;
       throw err;
     }
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      await this.quarantineCorruptFile("invalid_json");
+      return freshState();
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      await this.quarantineCorruptFile("invalid_shape");
+      return freshState();
+    }
+    const p = parsed as Partial<DemoDbState>;
+    if (
+      (p.incidents !== undefined &&
+        (typeof p.incidents !== "object" ||
+          p.incidents === null ||
+          Array.isArray(p.incidents))) ||
+      (p.toolCache !== undefined &&
+        (typeof p.toolCache !== "object" ||
+          p.toolCache === null ||
+          Array.isArray(p.toolCache))) ||
+      (p.outbox !== undefined && !Array.isArray(p.outbox)) ||
+      (p.laporan !== undefined && !Array.isArray(p.laporan))
+    ) {
+      await this.quarantineCorruptFile("invalid_shape");
+      return freshState();
+    }
+    return {
+      incidents: (p.incidents ?? {}) as Record<string, IncidentRecord>,
+      laporan: Array.isArray(p.laporan)
+        ? p.laporan
+        : (deepClone(DEFAULT_LAPORAN_SEED) as LaporanSeedRow[]),
+      toolCache: (p.toolCache ?? {}) as Record<string, ToolCacheEntry>,
+      outbox: p.outbox ?? [],
+    };
+  }
+
+  /**
+   * Mode file: baca ulang dari disk setiap operasi sehingga cache tidak basi
+   * dan perubahan proses lain terlihat. File korup dikarantina + log, lalu
+   * mulai dari state kosong (L10-4).
+   */
+  private async loadState(): Promise<DemoDbState> {
+    if (!this.filePath) {
+      if (!this.state) this.state = freshState();
+      return this.state;
+    }
+    const disk = await this.readDiskState();
+    const next = disk ?? freshState();
+    this.state = next;
+    return next;
   }
 
   private async persist(state: DemoDbState): Promise<void> {
@@ -163,8 +248,13 @@ export class DemoRepository implements BelaRepository {
     const tmp = `${this.filePath}.${process.pid}.${Date.now()}.${Math.random()
       .toString(36)
       .slice(2)}.tmp`;
-    await fs.writeFile(tmp, `${JSON.stringify(state, null, 2)}\n`, "utf8");
-    await fs.rename(tmp, this.filePath);
+    try {
+      await fs.writeFile(tmp, `${JSON.stringify(state, null, 2)}\n`, "utf8");
+      await fs.rename(tmp, this.filePath);
+    } catch (err) {
+      await fs.rm(tmp, { force: true }).catch(() => undefined);
+      throw err;
+    }
   }
 
   private async writeOutboxCopy(msg: OutboxMessage): Promise<void> {
@@ -176,14 +266,47 @@ export class DemoRepository implements BelaRepository {
     await fs.rename(tmp, file);
   }
 
+  /** Mutasi atomik: reload disk di dalam lock, ubah salinan, persist dulu. */
+  private async mutateState<T>(
+    fn: (draft: DemoDbState) => Promise<{ result: T; persist?: boolean }> | { result: T; persist?: boolean },
+  ): Promise<T> {
+    return this.withWriteLock(async () =>
+      this.withFileLock(async () => {
+        const current = await this.loadState();
+        const draft = deepClone(current);
+        const outcome = await fn(draft);
+        if (outcome.persist !== false) {
+          try {
+            await this.persist(draft);
+          } catch (err) {
+            logError("demo_repo.persist_failed", err);
+            throw err;
+          }
+          this.state = draft;
+        }
+        return outcome.result;
+      }),
+    );
+  }
+
+  async ping(): Promise<void> {
+    // Validasi state dapat dibaca (quarantine bila korup) dan direktori dapat ditulis.
+    await this.loadState();
+    if (!this.filePath) return;
+    const dir = path.dirname(this.filePath);
+    await fs.mkdir(dir, { recursive: true });
+    const probe = path.join(dir, `.health-${process.pid}-${Date.now()}.tmp`);
+    await fs.writeFile(probe, "ok", "utf8");
+    await fs.rm(probe, { force: true });
+  }
+
   async createIncident(rec: IncidentRecord): Promise<void> {
-    await this.withWriteLock(async () => {
-      const state = await this.loadState();
-      if (state.incidents[rec.id]) {
+    await this.mutateState((draft) => {
+      if (draft.incidents[rec.id]) {
         throw new Error(`Insiden ${rec.id} sudah ada di repository demo.`);
       }
-      state.incidents[rec.id] = deepClone(rec);
-      await this.persist(state);
+      draft.incidents[rec.id] = deepClone(rec);
+      return { result: undefined };
     });
   }
 
@@ -194,51 +317,51 @@ export class DemoRepository implements BelaRepository {
   }
 
   async saveIncident(rec: IncidentRecord): Promise<void> {
-    await this.withWriteLock(async () => {
-      const state = await this.loadState();
-      state.incidents[rec.id] = deepClone(rec);
-      await this.persist(state);
+    await this.mutateState((draft) => {
+      // L04-03: update-only. Jangan menghidupkan kembali insiden yang sudah
+      // dihapus/dipurge oleh proses lain.
+      if (!draft.incidents[rec.id]) {
+        throw new Error(
+          `Insiden ${rec.id} tidak ditemukan; save ditolak (update-only).`,
+        );
+      }
+      draft.incidents[rec.id] = deepClone(rec);
+      return { result: undefined };
     });
   }
 
   async deleteIncident(id: string): Promise<void> {
     const outboxFilesToRemove: string[] = [];
-    await this.withWriteLock(async () => {
-      const state = await this.loadState();
+    await this.mutateState((draft) => {
       let changed = false;
-      if (id in state.incidents) {
-        delete state.incidents[id];
+      if (id in draft.incidents) {
+        delete draft.incidents[id];
         changed = true;
       }
       // L04-02: outbox email (state + salinan file) milik insiden ikut dihapus.
       const remainingOutbox: OutboxMessage[] = [];
-      for (const msg of state.outbox) {
+      for (const msg of draft.outbox) {
         if (msg.incidentId === id) {
           changed = true;
           if (this.outboxDir && msg.messageId) {
             outboxFilesToRemove.push(
-              path.join(
-                this.outboxDir,
-                `${safeFileName(msg.messageId)}.json`,
-              ),
+              path.join(this.outboxDir, `${safeFileName(msg.messageId)}.json`),
             );
           }
         } else {
           remainingOutbox.push(msg);
         }
       }
-      state.outbox = remainingOutbox;
+      draft.outbox = remainingOutbox;
       // L04-02: cache tool yang ditandai milik insiden ikut dihapus.
-      for (const key of Object.keys(state.toolCache)) {
-        const entry = state.toolCache[key];
+      for (const key of Object.keys(draft.toolCache)) {
+        const entry = draft.toolCache[key];
         if (entry && entry.incidentId === id) {
-          delete state.toolCache[key];
+          delete draft.toolCache[key];
           changed = true;
         }
       }
-      if (changed) {
-        await this.persist(state);
-      }
+      return { result: undefined, persist: changed };
     });
     const toRemove = new Set(outboxFilesToRemove);
     // Jaring kedua: hapus juga salinan outbox yatim (mis. crash antara tulis
@@ -302,56 +425,52 @@ export class DemoRepository implements BelaRepository {
     expiresAtIso: string,
     incidentId?: string | null,
   ): Promise<void> {
-    await this.withWriteLock(async () => {
-      const state = await this.loadState();
-      state.toolCache[key] = {
+    await this.mutateState((draft) => {
+      draft.toolCache[key] = {
         key,
         tool,
         payload: deepClone(payload),
         expiresAt: expiresAtIso,
         ...(incidentId ? { incidentId } : {}),
       };
-      await this.persist(state);
+      return { result: undefined };
     });
   }
 
   async purgeExpiredToolCache(nowIso: string): Promise<number> {
     const parsed = Date.parse(nowIso);
     const cutoff = Number.isNaN(parsed) ? this.clock().getTime() : parsed;
-    return this.withWriteLock(async () => {
-      const state = await this.loadState();
+    return this.mutateState((draft) => {
       let removed = 0;
-      for (const key of Object.keys(state.toolCache)) {
-        const entry = state.toolCache[key];
+      for (const key of Object.keys(draft.toolCache)) {
+        const entry = draft.toolCache[key];
         const exp = entry ? Date.parse(entry.expiresAt) : Number.NaN;
         if (Number.isNaN(exp) || exp <= cutoff) {
-          delete state.toolCache[key];
+          delete draft.toolCache[key];
           removed += 1;
         }
       }
-      if (removed > 0) await this.persist(state);
-      return removed;
+      return { result: removed, persist: removed > 0 };
     });
   }
 
   async appendOutbox(msg: OutboxMessage): Promise<void> {
-    await this.withWriteLock(async () => {
-      const state = await this.loadState();
+    await this.mutateState(async (draft) => {
       const copy = deepClone(msg);
       if (!copy.createdAt) copy.createdAt = this.clock().toISOString();
       // Idempoten: id, messageId, atau (insiden, approval) yang sama tidak
       // boleh menambah entri outbox kedua (L02-01).
-      const duplicate = state.outbox.some(
+      const duplicate = draft.outbox.some(
         (m) =>
           m.id === copy.id ||
           (copy.messageId && m.messageId === copy.messageId) ||
           (m.incidentId === copy.incidentId &&
             m.approvalId === copy.approvalId),
       );
-      if (duplicate) return;
-      state.outbox.push(copy);
+      if (duplicate) return { result: undefined, persist: false };
+      draft.outbox.push(copy);
       await this.writeOutboxCopy(copy);
-      await this.persist(state);
+      return { result: undefined };
     });
   }
 

@@ -52,6 +52,11 @@ export async function POST(
     const kindRaw = form.get("kind");
     const kind = typeof kindRaw === "string" && kindRaw.trim() ? kindRaw.trim() : null;
     const beforeCount = record.evidences.length;
+    const hasil: Array<{
+      fileName: string;
+      duplikat: boolean;
+      evidenceId: string | null;
+    }> = [];
     for (const file of candidates) {
       if (file.size > MAX_UPLOAD_FILE_BYTES) {
         throw new DomainError(
@@ -59,6 +64,7 @@ export async function POST(
           "Ukuran berkas melebihi batas 10 MB.",
         );
       }
+      const beforeIds = new Set(record.evidences.map((e) => e.id));
       const buffer = Buffer.from(await file.arrayBuffer());
       await addEvidence(deps, record, {
         fileName: file.name,
@@ -66,12 +72,39 @@ export async function POST(
         buffer,
         kind,
       });
+      const added = record.evidences.find((e) => !beforeIds.has(e.id));
+      if (added) {
+        hasil.push({ fileName: file.name, duplikat: false, evidenceId: added.id });
+      } else {
+        const dupId =
+          typeof record.meta.lastUploadDuplicate === "string"
+            ? record.meta.lastUploadDuplicate
+            : null;
+        hasil.push({ fileName: file.name, duplikat: true, evidenceId: dupId });
+      }
     }
     const createdNew = record.evidences.length > beforeCount;
-    const isDuplicate = !createdNew && Boolean(record.meta.lastUploadDuplicate);
+    const duplicateItems = hasil.filter((h) => h.duplikat);
+    const anyDuplicate = duplicateItems.length > 0;
+    const lastDuplicateId =
+      duplicateItems[duplicateItems.length - 1]?.evidenceId ?? null;
+    const lastId = hasil[hasil.length - 1]?.evidenceId ?? null;
     return jsonNoStore(
-      buildEnvelope(record, deps),
-      isDuplicate ? 200 : 201,
+      {
+        ...buildEnvelope(record, deps),
+        // Kontrak L16-05 (aditif, kompatibel klien lama): penanda duplikat
+        // untuk UI unggah; juga tersedia per berkas di `upload.hasil`.
+        duplikat: anyDuplicate,
+        duplicate: anyDuplicate,
+        evidenceId: anyDuplicate ? lastDuplicateId : lastId,
+        duplikatDari: anyDuplicate ? lastDuplicateId : null,
+        upload: {
+          duplikat: anyDuplicate,
+          evidenceId: anyDuplicate ? lastDuplicateId : lastId,
+          hasil,
+        },
+      },
+      createdNew ? 201 : 200,
     );
   } catch (err) {
     return jsonError(err);

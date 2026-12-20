@@ -88,7 +88,7 @@ export interface RdapLookupOutput {
   statuses: string[];
   fetchedAt: string;
   ageDays: number | null;
-  error?: "unavailable" | "not_found";
+  error?: "unavailable" | "not_found" | "not_configured";
 }
 
 // --- 4.4 webrisk.lookup ----------------------------------------------------

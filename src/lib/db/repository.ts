@@ -25,6 +25,8 @@ export interface OutboxMessage {
 }
 
 export interface BelaRepository {
+  /** Pemeriksaan readiness ringan (DB SELECT 1 / demo writable). */
+  ping(): Promise<void>;
   /**
    * Serialisasi mutasi per insiden (mutex in-process + advisory lock DB untuk
    * Postgres). Wajib membungkus baca-ubah-tulis agar approve/deliver/revoke/

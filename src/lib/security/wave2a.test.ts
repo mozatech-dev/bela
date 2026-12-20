@@ -282,7 +282,10 @@ test("L04-06: mirror Postgres inkremental/append-only, tanpa delete massal dan t
       if (failOnAudit && text.includes("INSERT INTO audit_events")) {
         throw new Error("mirror gagal");
       }
-      return { rows: [], rowCount: 0 };
+      return {
+        rows: [],
+        rowCount: text.trim().toUpperCase().startsWith("UPDATE INCIDENTS") ? 1 : 0,
+      };
     },
     release: () => undefined,
   };
