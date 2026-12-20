@@ -10,6 +10,11 @@ import {
   validasiFileBukti,
 } from "@/lib/ui/api";
 import { formatUkuran } from "@/lib/ui/format";
+import type { StatusInsiden } from "@/lib/ui/types";
+import {
+  deteksiDuplikatUnggahan,
+  pesanUploadDitolak,
+} from "@/lib/ui/upload";
 import {
   CircleAlert,
   CircleCheck,
@@ -28,6 +33,7 @@ export interface UploadPanelProps {
   onBatchDone: () => Promise<void> | void;
   disabled?: boolean;
   disabledReason?: string;
+  incidentStatus?: StatusInsiden;
 }
 
 type TaskStatus =
@@ -67,6 +73,7 @@ export default function UploadPanel({
   onBatchDone,
   disabled = false,
   disabledReason,
+  incidentStatus,
 }: UploadPanelProps) {
   const [tasks, setTasks] = useState<UploadTask[]>([]);
   const [kind, setKind] = useState("");
@@ -98,29 +105,23 @@ export default function UploadPanel({
       controllersRef.current.set(task.id, controller);
       perbaruiTask(task.id, { status: "mengunggah", progress: 0, error: undefined });
       try {
-        const hasil = await uploadEvidence(incidentId, task.file, {
-          kind: task.kind || undefined,
-          signal: controller.signal,
-          onProgress: (p) => {
-            perbaruiTask(task.id, { progress: p });
+        const { data: hasil, status: httpStatus } = await uploadEvidence(
+          incidentId,
+          task.file,
+          {
+            kind: task.kind || undefined,
+            signal: controller.signal,
+            onProgress: (p) => {
+              perbaruiTask(task.id, { progress: p });
+            },
           },
-        });
-        const info =
-          hasil && typeof hasil === "object" && !Array.isArray(hasil)
-            ? (hasil as Record<string, unknown>)
-            : {};
-        const duplikat =
-          info.duplicate === true ||
-          info.duplikat === true ||
-          info.status === "duplikat" ||
-          info.status === "duplicate" ||
-          (info.error &&
-            typeof info.error === "object" &&
-            /dup/i.test(String((info.error as Record<string, unknown>).code ?? "")));
-        if (duplikat) {
+        );
+        const duplikat = deteksiDuplikatUnggahan(hasil, httpStatus, task.file.name);
+        if (duplikat.duplikat) {
           perbaruiTask(task.id, {
             status: "duplikat",
-            error: "Berkas ini sama dengan yang sudah diunggah.",
+            error:
+              "Duplikat — tidak ditambahkan. Berkas ini sama dengan yang sudah diunggah.",
           });
           await onUploaded();
           return false;
@@ -138,7 +139,8 @@ export default function UploadPanel({
         if (code.includes("DUP") || /duplikat|duplicate/i.test(apiErr.message)) {
           perbaruiTask(task.id, {
             status: "duplikat",
-            error: "Berkas ini sama dengan yang sudah diunggah.",
+            error:
+              "Duplikat — tidak ditambahkan. Berkas ini sama dengan yang sudah diunggah.",
           });
           return false;
         }
@@ -153,8 +155,13 @@ export default function UploadPanel({
           pesan = `Unggah ${task.file.name} terputus. Belum tersimpan di BELA.`;
         } else if (code === "TIMEOUT") {
           pesan = `Unggah ${task.file.name} terlalu lama. Belum tersimpan di BELA.`;
-        } else if (apiErr.status === 409) {
-          pesan = "Unggahan belum bisa diterima pada status insiden ini.";
+        } else if (code === "ILLEGAL_TRANSITION" || code === "APPROVAL_LOCKED" || apiErr.status === 409) {
+          pesan = pesanUploadDitolak({
+            statusInsiden: incidentStatus,
+            code,
+            httpStatus: apiErr.status,
+            message: apiErr.message,
+          });
         } else {
           const mapped = petakanErrorApi(apiErr);
           pesan = mapped.pesan;
@@ -165,7 +172,7 @@ export default function UploadPanel({
         controllersRef.current.delete(task.id);
       }
     },
-    [incidentId, onUploaded, perbaruiTask],
+    [incidentId, incidentStatus, onUploaded, perbaruiTask],
   );
 
   const prosesAntrean = useCallback(

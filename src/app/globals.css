@@ -2098,6 +2098,47 @@ details.disclosure > summary {
   color: var(--muted);
 }
 
+/* Saat action bar ponsel (fixed) tampil, beri ruang agar footer disclaimer
+   bisa digulir sampai penuh di atas action bar. */
+@media (max-width: 1023px) {
+  .app-shell:has(.action-bar) .site-footer,
+  .site-footer.has-actionbar {
+    padding-bottom: calc(196px + env(safe-area-inset-bottom));
+  }
+}
+
+.noscript-notice {
+  max-width: var(--content-max);
+  margin: 16px auto;
+  padding: 12px 16px;
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-sm);
+  background: var(--warning-tint);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.noscript-notice a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.pelapor-fields {
+  margin-top: 12px;
+  margin-bottom: 12px;
+  display: grid;
+  gap: 4px;
+}
+
+.field-label-row {
+  margin-top: 8px;
+}
+
+.field-error {
+  color: var(--danger);
+}
+
 @media (max-width: 400px) {
   h1 {
     font-size: 24px;

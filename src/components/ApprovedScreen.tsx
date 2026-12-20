@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { DokumenUI, InsidenUI } from "@/lib/ui/types";
 import { formatJamWib, formatRupiah, maskRekening } from "@/lib/ui/format";
 import { ApiError, petakanErrorApi } from "@/lib/ui/api";
+import { sedangMengirimServer } from "@/lib/ui/pengiriman";
 import Banner from "./Banner";
 import Dialog from "./Dialog";
 import { DocCard } from "./ReviewScreen";
@@ -54,6 +55,9 @@ export default function ApprovedScreen({
   const [deliverError, setDeliverError] = useState<string | null>(null);
   const [revokeError, setRevokeError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState<"deliver" | "revoke" | null>(null);
+  const submitLockRef = useRef(false);
+  const sedangMengirim = sedangMengirimServer(insiden);
+  const sibuk = Boolean(busy || submitting || sedangMengirim);
 
   const waktuSetuju = insiden.gerbang.gerbang2.pada;
   const jamSetuju = formatJamWib(waktuSetuju);
@@ -98,7 +102,8 @@ export default function ApprovedScreen({
   })();
 
   const kirim = async () => {
-    if (submitting || busy) return;
+    if (submitLockRef.current || submitting || busy || sedangMengirim) return;
+    submitLockRef.current = true;
     setSubmitting("deliver");
     setDeliverError(null);
     try {
@@ -111,12 +116,14 @@ export default function ApprovedScreen({
       );
       setDeliverOpen(false);
     } finally {
+      submitLockRef.current = false;
       setSubmitting(null);
     }
   };
 
   const batalkan = async () => {
-    if (submitting || busy) return;
+    if (submitLockRef.current || submitting || busy || sedangMengirim) return;
+    submitLockRef.current = true;
     setSubmitting("revoke");
     setRevokeError(null);
     try {
@@ -125,6 +132,7 @@ export default function ApprovedScreen({
     } catch (err) {
       setRevokeError(petakanErrorApi(err).pesan);
     } finally {
+      submitLockRef.current = false;
       setSubmitting(null);
     }
   };
@@ -136,6 +144,10 @@ export default function ApprovedScreen({
         }. Berkas tetap tersimpan dan berstatus disetujui.`
       : null;
   const galatKirim = deliverError ?? galatKirimState;
+  const labelKirim =
+    busy === "deliver" || submitting === "deliver" || sedangMengirim
+      ? "Mengirim…"
+      : "Kirim ke bank";
 
   const docIasc = insiden.dokumen.find((d) => d.docType === "form_iasc");
   const deepLinkIasc = docIasc?.deepLinkIasc ?? IASC_URL;
@@ -147,13 +159,22 @@ export default function ApprovedScreen({
         <div>
           <strong>
             Berkas disetujui{jamSetuju !== "—" ? ` pukul ${jamSetuju}` : ""}. Field terkunci.
-            Belum ada yang dikirim ke bank.
+            {sedangMengirim ? " Pengiriman sedang berjalan…" : " Belum ada yang dikirim ke bank."}
           </strong>
           <span className="small">
-            Anda masih perlu menekan &ldquo;Kirim ke bank&rdquo; secara terpisah.
+            {sedangMengirim
+              ? "Email ke bank sedang dikirim. Halaman diperbarui otomatis; jangan kirim ulang."
+              : "Anda masih perlu menekan “Kirim ke bank” secara terpisah."}
           </span>
         </div>
       </div>
+
+      {sedangMengirim ? (
+        <Banner variant="info" title="Email sedang dikirim…">
+          Pengiriman sedang berjalan di server. Halaman diperbarui otomatis sampai status
+          terkirim atau gagal; tombol Kirim dan Batalkan persetujuan dinonaktifkan.
+        </Banner>
+      ) : null}
 
       <div className="layout-two-col">
         <div>
@@ -274,11 +295,9 @@ export default function ApprovedScreen({
                     type="button"
                     className="btn btn-secondary btn-sm"
                     onClick={() => void kirim()}
-                    disabled={Boolean(busy || submitting)}
+                    disabled={sibuk}
                   >
-                    {submitting === "deliver" || busy === "deliver"
-                      ? "Mengirim…"
-                      : "Coba kirim lagi"}
+                    {labelKirim === "Mengirim…" ? labelKirim : "Coba kirim lagi"}
                   </button>
                 }
               >
@@ -310,14 +329,15 @@ export default function ApprovedScreen({
               type="button"
               className="btn btn-primary btn-block"
               onClick={() => {
+                if (sibuk) return;
                 setDeliverError(null);
                 setDeliverOpen(true);
               }}
-              disabled={Boolean(busy) || Boolean(submitting)}
-              aria-disabled={Boolean(busy) || Boolean(submitting)}
+              disabled={sibuk}
+              aria-disabled={sibuk}
               aria-describedby="kirim-help"
             >
-              {busy === "deliver" || submitting === "deliver" ? "Mengirim…" : "Kirim ke bank"}
+              {labelKirim}
             </button>
             <p id="kirim-help" className="field-help">
               {insiden.pengiriman.emailBank
@@ -336,12 +356,14 @@ export default function ApprovedScreen({
               className="btn btn-secondary btn-block"
               style={{ marginTop: 8 }}
               onClick={() => {
+                if (sibuk) return;
                 setRevokeError(null);
                 setRevokeOpen(true);
               }}
-              disabled={Boolean(busy) || Boolean(submitting)}
+              disabled={sibuk}
+              aria-disabled={sibuk}
             >
-              Batalkan persetujuan
+              {submitting === "revoke" || busy === "revoke" ? "Membatalkan…" : "Batalkan persetujuan"}
             </button>
             <p className="caption muted" style={{ marginTop: 8, marginBottom: 0 }}>
               Batalkan persetujuan hanya tersedia selama belum terkirim.
@@ -377,9 +399,9 @@ export default function ApprovedScreen({
         <Dialog
           title="Kirim berkas ke bank?"
           onClose={() => {
-            if (!submitting && !busy) setDeliverOpen(false);
+            if (!sibuk) setDeliverOpen(false);
           }}
-          disableClose={Boolean(submitting || busy)}
+          disableClose={sibuk}
         >
           <div className="dialog-body">
             <p style={{ marginBottom: 8 }}>Yang akan dikirim:</p>
@@ -418,7 +440,7 @@ export default function ApprovedScreen({
                 className="btn btn-secondary"
                 data-autofocus
                 onClick={() => setDeliverOpen(false)}
-                disabled={Boolean(submitting || busy)}
+                disabled={sibuk}
               >
                 Batal
               </button>
@@ -426,10 +448,10 @@ export default function ApprovedScreen({
                 type="button"
                 className="btn btn-primary"
                 onClick={() => void kirim()}
-                disabled={Boolean(submitting || busy)}
-                aria-disabled={Boolean(submitting || busy)}
+                disabled={sibuk}
+                aria-disabled={sibuk}
               >
-                {submitting === "deliver" || busy === "deliver" ? "Mengirim…" : "Kirim ke bank"}
+                {labelKirim}
               </button>
             </div>
           </div>
@@ -440,9 +462,9 @@ export default function ApprovedScreen({
         <Dialog
           title="Batalkan persetujuan?"
           onClose={() => {
-            if (!submitting && !busy) setRevokeOpen(false);
+            if (!sibuk) setRevokeOpen(false);
           }}
-          disableClose={Boolean(submitting || busy)}
+          disableClose={sibuk}
         >
           <div className="dialog-body">
             <p>
@@ -460,7 +482,7 @@ export default function ApprovedScreen({
                 className="btn btn-secondary"
                 data-autofocus
                 onClick={() => setRevokeOpen(false)}
-                disabled={Boolean(submitting || busy)}
+                disabled={sibuk}
               >
                 Batal
               </button>
@@ -468,7 +490,7 @@ export default function ApprovedScreen({
                 type="button"
                 className="btn btn-danger-outline"
                 onClick={() => void batalkan()}
-                disabled={Boolean(submitting || busy)}
+                disabled={sibuk}
               >
                 {submitting === "revoke" || busy === "revoke"
                   ? "Membatalkan…"

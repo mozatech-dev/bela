@@ -235,7 +235,7 @@ export interface PengirimanUI {
   pesanId: string | null;
   dikirimPada: string | null;
   error: string | null;
-  followUp: { dijadwalkan: boolean; pada: string | null; error?: string };
+  followUp: { dijadwalkan: boolean; pada: string | null; error?: string; icsUrl?: string };
 }
 
 export interface TimerUI {
