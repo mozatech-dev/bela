@@ -35,6 +35,16 @@ export function toPgUuid(id: string): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
 }
 
+/**
+ * ID turunan yang hanya unik di dalam satu insiden (mis. `ev_01`, `q_01`)
+ * harus di-scope ke id insiden sebelum dipetakan ke kolom uuid global;
+ * tanpa ini baris mirror antar-insiden saling menimpa dan memicu pelanggaran
+ * UNIQUE (incident_id, sha256) / PRIMARY KEY.
+ */
+function scopedUuid(incidentId: string, kind: string, id: string): string {
+  return toPgUuid(`${incidentId}:${kind}:${id}`);
+}
+
 function toIso(value: unknown): string | null {
   if (value === null || value === undefined) return null;
   if (value instanceof Date) return value.toISOString();
@@ -315,7 +325,7 @@ export class PostgresRepository implements BelaRepository {
            uploaded_at = EXCLUDED.uploaded_at,
            metadata = EXCLUDED.metadata`,
         [
-          toPgUuid(ev.id),
+          scopedUuid(rec.id, "evidence", ev.id),
           incidentUuid,
           ev.kind,
           ev.fileName || `${ev.id}.bin`,
@@ -389,7 +399,7 @@ export class PostgresRepository implements BelaRepository {
           typeof field.confidence === "number" ? field.confidence : 0,
           field.source ?? null,
           field.evidenceId && evidenceIds.has(field.evidenceId)
-            ? toPgUuid(field.evidenceId)
+            ? scopedUuid(rec.id, "evidence", field.evidenceId)
             : null,
           field.evidenceIds ?? [],
           field.verification ?? "belum_ada",
@@ -419,7 +429,7 @@ export class PostgresRepository implements BelaRepository {
            answer_value = EXCLUDED.answer_value,
            answered_at = EXCLUDED.answered_at`,
         [
-          toPgUuid(q.id),
+          scopedUuid(rec.id, "question", q.id),
           incidentUuid,
           q.field,
           q.question,

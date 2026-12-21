@@ -461,6 +461,71 @@ test("L04-03: Postgres saveIncident UPDATE-only menolak baris hilang tanpa write
   assert.ok(queries.includes("ROLLBACK"));
 });
 
+test("L04-03b: ID mirror per-insiden (ev_01/q_01) di-scope agar tidak bentrok antar-insiden", async () => {
+  const inserted: Array<{ table: string; id: string }> = [];
+  const fakeClient = {
+    query: async (text: string, params?: unknown[]) => {
+      const q = text.replace(/\s+/g, " ").trim();
+      if (q.startsWith("UPDATE incidents SET")) return { rows: [], rowCount: 1 };
+      if (q.startsWith("INSERT INTO evidence")) {
+        inserted.push({ table: "evidence", id: String(params?.[0]) });
+      }
+      if (q.startsWith("INSERT INTO open_questions")) {
+        inserted.push({ table: "question", id: String(params?.[0]) });
+      }
+      return { rows: [], rowCount: 0 };
+    },
+    release: () => undefined,
+  };
+  const fakePool = {
+    connect: async () => fakeClient,
+    query: async () => ({ rows: [], rowCount: 0 }),
+  };
+  const repo = new PostgresRepository({
+    connectionString: "",
+    pool: fakePool as unknown as Pool,
+  });
+  const mk = (id: string) =>
+    makeTestIncident({
+      id,
+      caseId: id,
+      evidences: [
+        {
+          id: "ev_01",
+          kind: "screenshot_chat",
+          fileName: "chat.png",
+          mimeType: "image/png",
+          sizeBytes: 12,
+          sha256: "a".repeat(64),
+          storageKey: `incidents/${id}/evidence/ev_01`,
+          uploadedAt: new Date().toISOString(),
+          diblur: false,
+          statusUnggah: "selesai",
+        },
+      ],
+      questions: [
+        {
+          id: "q_01",
+          field: "victim.name",
+          question: "Nama pelapor?",
+          reason: "wajib",
+          priority: "tinggi",
+          status: "terbuka",
+          jawaban: null,
+          dijawabPada: null,
+        },
+      ],
+    });
+  await repo.saveIncident(mk("11111111-1111-4111-8111-111111111111"));
+  await repo.saveIncident(mk("22222222-2222-4222-8222-222222222222"));
+  const evIds = inserted.filter((r) => r.table === "evidence").map((r) => r.id);
+  const qIds = inserted.filter((r) => r.table === "question").map((r) => r.id);
+  assert.equal(evIds.length, 2);
+  assert.equal(qIds.length, 2);
+  assert.notEqual(evIds[0], evIds[1]);
+  assert.notEqual(qIds[0], qIds[1]);
+});
+
 test("L10-4: file JSON korup dikarantina+log lalu fresh; dua instance tidak saling menimpa", async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "bela-corrupt-"));
   const filePath = path.join(dir, "demo-db.json");
