@@ -1,8 +1,10 @@
 import { Clock } from "lucide-react";
+import LandingDecor from "./LandingDecor";
 
 export default function StopBand() {
   return (
     <section className="lp-stopband" aria-labelledby="stop-title">
+      <LandingDecor variant="stopband" />
       <div className="lp-container lp-stopband-inner">
         <img
           className="lp-stopband-logo"

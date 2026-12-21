@@ -1,9 +1,11 @@
 import { Check } from "lucide-react";
 import { DOCUMENTS, DOCUMENT_RULES } from "@/lib/landing/content";
+import LandingDecor from "./LandingDecor";
 
 export default function DocumentsSection() {
   return (
     <section id="tiga-dokumen" className="lp-section" aria-labelledby="dokumen-title">
+      <LandingDecor variant="documents" />
       <div className="lp-container">
         <div className="lp-section-head">
           <p className="lp-eyebrow">Paket laporan</p>

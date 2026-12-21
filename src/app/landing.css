@@ -1885,3 +1885,720 @@
     opacity: 0.05;
   }
 }
+
+/* ==========================================================================
+   Arah seni "Meja Periksa" untuk seluruh landing: kertas berkas, tinta teal,
+   seafoam, dan aksen pasir pucat. Semua dekorasi adalah lapisan latar
+   (aria-hidden, pointer-events none, position absolute) yang tidak menggeser
+   grid, hierarki, copy, maupun CTA. Kontras teks dijaga di area teks.
+   ========================================================================== */
+
+.lp {
+  --lp-seafoam: #97d3c1;
+  --lp-seafoam-soft: #cfeae2;
+  --lp-teal-deep: #063d47;
+  --lp-teal-ink: #0b4f55;
+  --lp-sand: #f3e6cc;
+  --lp-sand-soft: #fbf5e9;
+  --lp-line-teal: rgba(11, 85, 99, 0.14);
+  --lp-shadow-soft:
+    0 1px 0 rgba(255, 255, 255, 0.85) inset,
+    0 18px 42px -30px rgba(11, 79, 85, 0.42);
+}
+
+/* ---------- Kerangka dekorasi bersama ---------- */
+
+.lp-section,
+.lp-statement,
+.lp-stopband,
+.lp-footer {
+  position: relative;
+  isolation: isolate;
+}
+
+.lp-section > .lp-container,
+.lp-statement > .lp-container,
+.lp-stopband > .lp-container,
+.lp-footer > .lp-container {
+  position: relative;
+  z-index: 1;
+}
+
+.lp-decor {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--lp-teal-ink);
+}
+
+.lp-decor::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.lp-decor-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.09;
+}
+
+/* Motif arus untuk seksi hangat / gelap, motif sudut untuk seksi terang. */
+.lp-decor-statement .lp-decor-lines,
+.lp-decor-steps .lp-decor-lines,
+.lp-decor-cta .lp-decor-lines {
+  opacity: 0.13;
+}
+
+.lp-decor-stopband .lp-decor-lines,
+.lp-decor-footer .lp-decor-lines {
+  color: var(--lp-seafoam);
+  opacity: 0.17;
+}
+
+/* Pola titik halus ala kertas berkas, dimask agar tidak mengganggu teks. */
+.lp-decor-problem::before,
+.lp-decor-documents::before,
+.lp-decor-tour::before,
+.lp-decor-faq::before {
+  background-image: radial-gradient(rgba(11, 79, 85, 0.22) 1px, transparent 1.35px);
+  background-size: 22px 22px;
+  opacity: 0.34;
+  -webkit-mask-image: radial-gradient(circle at 92% 8%, #000 0%, transparent 44%);
+  mask-image: radial-gradient(circle at 92% 8%, #000 0%, transparent 44%);
+}
+
+.lp-decor-documents::before {
+  -webkit-mask-image: radial-gradient(circle at 6% 12%, #000 0%, transparent 42%);
+  mask-image: radial-gradient(circle at 6% 12%, #000 0%, transparent 42%);
+}
+
+.lp-decor-tour::before {
+  -webkit-mask-image: radial-gradient(circle at 6% 88%, #000 0%, transparent 44%);
+  mask-image: radial-gradient(circle at 6% 88%, #000 0%, transparent 44%);
+}
+
+.lp-decor-faq::before {
+  -webkit-mask-image: radial-gradient(circle at 94% 86%, #000 0%, transparent 44%);
+  mask-image: radial-gradient(circle at 94% 86%, #000 0%, transparent 44%);
+}
+
+.lp-decor-statement::before,
+.lp-decor-cta::before {
+  background-image: radial-gradient(rgba(11, 79, 85, 0.2) 1px, transparent 1.35px);
+  background-size: 24px 24px;
+  opacity: 0.3;
+  -webkit-mask-image: radial-gradient(circle at 88% 18%, #000 0%, transparent 46%);
+  mask-image: radial-gradient(circle at 88% 18%, #000 0%, transparent 46%);
+}
+
+.lp-decor-steps::before {
+  background-image: radial-gradient(rgba(11, 79, 85, 0.2) 1px, transparent 1.35px);
+  background-size: 22px 22px;
+  opacity: 0.28;
+  -webkit-mask-image: radial-gradient(circle at 4% 84%, #000 0%, transparent 42%);
+  mask-image: radial-gradient(circle at 4% 84%, #000 0%, transparent 42%);
+}
+
+.lp-decor-stopband::before,
+.lp-decor-footer::before {
+  background-image: radial-gradient(rgba(151, 211, 193, 0.55) 1px, transparent 1.35px);
+  background-size: 22px 22px;
+  opacity: 0.32;
+  -webkit-mask-image: radial-gradient(circle at 90% 22%, #000 0%, transparent 46%);
+  mask-image: radial-gradient(circle at 90% 22%, #000 0%, transparent 46%);
+}
+
+.lp-decor-footer::before {
+  -webkit-mask-image: radial-gradient(circle at 8% 88%, #000 0%, transparent 46%);
+  mask-image: radial-gradient(circle at 8% 88%, #000 0%, transparent 46%);
+}
+
+/* Garis ledger/ruled halus untuk seksi ala berkas. */
+.lp-decor-privacy::before,
+.lp-decor-gates::before {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(11, 85, 99, 0.11) 0 1px,
+    transparent 1px 32px
+  );
+  opacity: 0.55;
+  -webkit-mask-image: linear-gradient(90deg, transparent 2%, #000 68%);
+  mask-image: linear-gradient(90deg, transparent 2%, #000 68%);
+}
+
+.lp-decor-gates::before {
+  opacity: 0.36;
+}
+
+/* Gerak dekoratif sangat pelan, hanya transform, dan mati saat reduced motion. */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .lp-decor-statement .lp-decor-lines,
+  .lp-decor-cta .lp-decor-lines,
+  .lp-decor-footer .lp-decor-lines,
+  .lp-decor-stopband .lp-decor-lines {
+    animation: lpDecorDrift 28s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes lpDecorDrift {
+  from {
+    transform: translate3d(-10px, 0, 0);
+  }
+  to {
+    transform: translate3d(10px, 0, 0);
+  }
+}
+
+/* ---------- Header ---------- */
+
+.lp-header {
+  background:
+    radial-gradient(420px 110px at 84% 0%, rgba(151, 211, 193, 0.26), transparent 72%),
+    linear-gradient(180deg, #fffdfa 0%, #f8f6f1 100%);
+  border-bottom: 0;
+  box-shadow: 0 1px 0 rgba(227, 224, 218, 0.9);
+}
+
+.lp-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(151, 211, 193, 0.85) 20%,
+    rgba(11, 85, 99, 0.38) 56%,
+    rgba(243, 230, 204, 0.95) 82%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.lp-header-inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Tombol ---------- */
+
+.lp-btn-primary {
+  background: linear-gradient(180deg, #0f5f6f 0%, #0b5563 58%, #0a4b58 100%);
+  border-color: #0a4b58;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.18) inset,
+    0 10px 22px -14px rgba(11, 79, 85, 0.55);
+}
+
+.lp-btn-primary:hover {
+  background: linear-gradient(180deg, #0d5462 0%, #094450 100%);
+  border-color: var(--primary-hover);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.14) inset,
+    0 12px 24px -14px rgba(11, 79, 85, 0.6);
+}
+
+.lp-btn-secondary {
+  background: linear-gradient(180deg, #ffffff 0%, #faf9f5 100%);
+  box-shadow:
+    0 1px 0 #ffffff inset,
+    0 8px 18px -16px rgba(26, 29, 33, 0.28);
+}
+
+.lp-btn-secondary:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f9f6 100%);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* ---------- Hero: kertas berkas dengan titik halus + pasir pucat ---------- */
+
+.lp-hero-backdrop {
+  background:
+    radial-gradient(
+      720px 460px at 88% -8%,
+      rgba(151, 211, 193, 0.42),
+      rgba(151, 211, 193, 0) 68%
+    ),
+    radial-gradient(
+      560px 380px at 104% 38%,
+      rgba(11, 79, 85, 0.14),
+      rgba(11, 79, 85, 0) 70%
+    ),
+    radial-gradient(
+      640px 420px at -12% 108%,
+      rgba(151, 211, 193, 0.2),
+      rgba(151, 211, 193, 0) 68%
+    ),
+    radial-gradient(
+      520px 340px at 34% 96%,
+      rgba(243, 230, 204, 0.5),
+      rgba(243, 230, 204, 0) 72%
+    ),
+    linear-gradient(
+      112deg,
+      rgba(255, 255, 255, 0.97) 0%,
+      rgba(244, 251, 248, 0.9) 44%,
+      rgba(222, 242, 235, 0.74) 100%
+    );
+}
+
+.lp-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(11, 79, 85, 0.28) 1px, transparent 1.4px);
+  background-size: 24px 24px;
+  opacity: 0.32;
+  -webkit-mask-image: linear-gradient(120deg, #000 0%, transparent 32%, transparent 68%, #000 100%);
+  mask-image: linear-gradient(120deg, #000 0%, transparent 32%, transparent 68%, #000 100%);
+}
+
+.lp-factstrip {
+  background: linear-gradient(
+    90deg,
+    rgba(151, 211, 193, 0.16) 0%,
+    rgba(255, 255, 255, 0.58) 46%,
+    rgba(243, 230, 204, 0.34) 100%
+  );
+  border-color: rgba(11, 85, 99, 0.16);
+}
+
+/* ---------- Masalah ---------- */
+
+.lp #masalah {
+  background:
+    radial-gradient(640px 440px at 92% 6%, rgba(151, 211, 193, 0.26), transparent 70%),
+    radial-gradient(560px 400px at 0% 94%, rgba(243, 230, 204, 0.58), transparent 72%),
+    linear-gradient(180deg, #f7f6f3 0%, #f3f8f5 48%, #f7f6f3 100%);
+}
+
+.lp #masalah .lp-decor::before {
+  content: "";
+  position: absolute;
+  inset: 6% 0 6% 46%;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(11, 85, 99, 0.08) 0 1px,
+    transparent 1px 34px
+  );
+  opacity: 0.6;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 42%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 42%, #000 100%);
+}
+
+.lp-stats {
+  padding: 4px 20px 6px;
+  border: 1px solid var(--lp-line-teal);
+  border-top: 2px solid var(--ink);
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(247, 251, 249, 0.48));
+  box-shadow: var(--lp-shadow-soft);
+}
+
+.lp-pivot {
+  margin-left: -12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    rgba(151, 211, 193, 0.26),
+    rgba(243, 230, 204, 0.16) 62%,
+    transparent
+  );
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+/* ---------- Interlude produk ---------- */
+
+.lp-statement {
+  background:
+    radial-gradient(700px 440px at 90% -4%, rgba(151, 211, 193, 0.4), transparent 70%),
+    radial-gradient(560px 380px at 2% 102%, rgba(243, 230, 204, 0.7), transparent 72%),
+    linear-gradient(112deg, #fbf8f0 0%, #eef7f4 52%, #e4f3ee 100%);
+  border-bottom: 1px solid rgba(11, 85, 99, 0.14);
+}
+
+.lp-statement-lines p {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* ---------- Enam langkah ---------- */
+
+.lp #cara-kerja {
+  background:
+    radial-gradient(620px 460px at 6% 4%, rgba(151, 211, 193, 0.24), transparent 70%),
+    radial-gradient(580px 440px at 98% 88%, rgba(243, 230, 204, 0.58), transparent 72%),
+    linear-gradient(180deg, #f5f8f6 0%, #f7f6f3 100%);
+}
+
+.lp-step {
+  position: relative;
+}
+
+.lp-step::before {
+  content: attr(data-lp-step);
+  position: absolute;
+  top: 50%;
+  right: 0;
+  z-index: 0;
+  color: rgba(11, 79, 85, 0.055);
+  font-size: clamp(3.25rem, 8vw, 6.5rem);
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  transform: translateY(-50%);
+  pointer-events: none;
+  user-select: none;
+}
+
+.lp-step > * {
+  position: relative;
+  z-index: 1;
+}
+
+.lp-step-icon {
+  border-color: rgba(11, 85, 99, 0.22);
+  background: linear-gradient(145deg, #ffffff 0%, #e7f4f0 62%, #d8efe8 100%);
+  box-shadow:
+    0 1px 0 #ffffff inset,
+    0 10px 20px -16px rgba(11, 79, 85, 0.55);
+}
+
+.lp-steps {
+  border-top-color: rgba(11, 85, 99, 0.32);
+}
+
+/* ---------- Stop band ---------- */
+
+.lp-stopband {
+  background:
+    radial-gradient(700px 480px at 94% 10%, rgba(151, 211, 193, 0.22), transparent 68%),
+    radial-gradient(540px 380px at 6% 102%, rgba(243, 230, 204, 0.12), transparent 70%),
+    linear-gradient(135deg, #073c46 0%, #0b5563 52%, #0c5f6d 100%);
+  box-shadow: inset 0 1px 0 rgba(151, 211, 193, 0.3);
+}
+
+.lp-stopband-inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Dua gerbang ---------- */
+
+.lp #dua-gerbang {
+  background:
+    radial-gradient(660px 460px at 94% 10%, rgba(151, 211, 193, 0.24), transparent 70%),
+    radial-gradient(580px 400px at 0% 96%, rgba(243, 230, 204, 0.52), transparent 72%),
+    linear-gradient(180deg, #f4f8f6 0%, #f7f6f3 58%, #f8f5ed 100%);
+}
+
+.lp-zero {
+  position: relative;
+  overflow: hidden;
+  padding: 20px;
+  border: 1px solid var(--lp-line-teal);
+  border-top: 2px solid var(--primary);
+  border-radius: 8px;
+  background:
+    radial-gradient(240px 170px at 100% 0%, rgba(151, 211, 193, 0.3), transparent 72%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(239, 248, 245, 0.74));
+  box-shadow: var(--lp-shadow-soft);
+}
+
+.lp-gate {
+  position: relative;
+  overflow: hidden;
+  border-color: var(--lp-line-teal);
+  background:
+    radial-gradient(380px 230px at 100% 0%, rgba(151, 211, 193, 0.17), transparent 72%),
+    linear-gradient(180deg, #ffffff 0%, #fcfefd 58%, #f2f9f6 100%);
+  box-shadow: var(--lp-shadow-soft);
+}
+
+.lp-gate::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), #3d9a94 58%, var(--lp-seafoam));
+  pointer-events: none;
+}
+
+.lp-gate-label {
+  padding: 4px 10px;
+  border: 1px solid rgba(11, 85, 99, 0.12);
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(227, 242, 239, 0.96), rgba(227, 242, 239, 0.55));
+  margin-right: 0;
+  margin-left: 0;
+}
+
+.lp-flow {
+  border-color: var(--lp-line-teal);
+  background: linear-gradient(180deg, rgba(247, 246, 243, 0.9), rgba(239, 248, 245, 0.78));
+}
+
+.lp-shot-frame {
+  border-color: rgba(11, 85, 99, 0.16);
+  background: linear-gradient(180deg, #ffffff, #f7fbfa);
+  box-shadow:
+    0 1px 2px rgba(26, 29, 33, 0.05),
+    0 22px 46px -34px rgba(11, 79, 85, 0.45);
+}
+
+/* ---------- Tiga dokumen ---------- */
+
+.lp #tiga-dokumen {
+  background:
+    radial-gradient(640px 440px at 4% 8%, rgba(243, 230, 204, 0.58), transparent 72%),
+    radial-gradient(700px 460px at 96% 82%, rgba(151, 211, 193, 0.24), transparent 70%),
+    linear-gradient(180deg, #f7f6f3 0%, #f6f7f4 100%);
+}
+
+.lp-doc-sheet {
+  position: relative;
+  overflow: hidden;
+  border-color: var(--lp-line-teal);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(253, 255, 254, 0.96) 62%,
+    rgba(240, 248, 246, 0.92) 100%
+  );
+  box-shadow: var(--lp-shadow-soft);
+}
+
+.lp-doc-sheet::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), #3d9a94 60%, var(--lp-seafoam));
+  pointer-events: none;
+}
+
+.lp-doc-index {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(227, 242, 239, 0.96), rgba(227, 242, 239, 0.58));
+  color: var(--primary);
+}
+
+.lp-chip {
+  background: linear-gradient(180deg, #ffffff, #f5f3ee);
+}
+
+.lp-doc-rules {
+  padding: 18px 20px;
+  border: 1px solid var(--lp-line-teal);
+  border-left: 3px solid var(--primary);
+  border-radius: 0 8px 8px 0;
+  background: linear-gradient(90deg, rgba(227, 242, 239, 0.58), rgba(247, 246, 243, 0.32));
+}
+
+/* ---------- Bukti produk ---------- */
+
+.lp #bukti {
+  background:
+    radial-gradient(680px 450px at 98% 2%, rgba(151, 211, 193, 0.24), transparent 70%),
+    radial-gradient(560px 390px at 0% 90%, rgba(243, 230, 204, 0.48), transparent 72%),
+    linear-gradient(180deg, #f2f8f6 0%, #f7f6f3 46%, #f8f5ee 100%);
+}
+
+.lp-tour-foot {
+  padding: 18px 20px;
+  border: 1px solid var(--lp-line-teal);
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(227, 242, 239, 0.55), rgba(255, 255, 255, 0.72));
+}
+
+/* ---------- Privasi ---------- */
+
+.lp #privasi {
+  background:
+    radial-gradient(620px 420px at 94% 88%, rgba(151, 211, 193, 0.24), transparent 70%),
+    radial-gradient(520px 360px at 4% 6%, rgba(243, 230, 204, 0.48), transparent 72%),
+    linear-gradient(180deg, #f7f6f3 0%, #f5f8f6 100%);
+}
+
+.lp-ledger-col {
+  position: relative;
+  overflow: hidden;
+  padding: 24px;
+  border: 1px solid var(--lp-line-teal);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(246, 251, 249, 0.8));
+  box-shadow: var(--lp-shadow-soft);
+}
+
+.lp-ledger-col::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), #3d9a94 60%, var(--lp-seafoam));
+  pointer-events: none;
+}
+
+.lp-ledger-col:last-child::before {
+  background: linear-gradient(90deg, var(--muted), #b9c6c3 55%, var(--lp-sand));
+}
+
+.lp-ledger-title svg {
+  box-sizing: content-box;
+  padding: 5px;
+  border-radius: 6px;
+  background: var(--primary-tint);
+}
+
+.lp-ledger-col:last-child .lp-ledger-title svg {
+  background: #eceae4;
+}
+
+/* ---------- FAQ ---------- */
+
+.lp #faq {
+  background:
+    radial-gradient(620px 420px at 6% 10%, rgba(151, 211, 193, 0.22), transparent 70%),
+    radial-gradient(540px 370px at 100% 92%, rgba(243, 230, 204, 0.52), transparent 72%),
+    linear-gradient(180deg, #f6f8f6 0%, #f7f6f3 100%);
+}
+
+.lp-faq-list {
+  padding: 0 20px;
+  border: 1px solid var(--lp-line-teal);
+  border-top: 2px solid var(--primary);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(249, 252, 251, 0.78));
+  box-shadow: var(--lp-shadow-soft);
+}
+
+.lp-faq-item[open] {
+  background: linear-gradient(180deg, rgba(227, 242, 239, 0.46), rgba(227, 242, 239, 0));
+}
+
+/* ---------- CTA akhir ---------- */
+
+.lp .lp-cta {
+  background:
+    radial-gradient(700px 480px at 92% 8%, rgba(151, 211, 193, 0.46), transparent 68%),
+    radial-gradient(580px 400px at 4% 100%, rgba(243, 230, 204, 0.74), transparent 72%),
+    linear-gradient(118deg, #fbf7ee 0%, #f0f9f6 48%, #e4f4ef 100%);
+  border-top: 1px solid rgba(11, 85, 99, 0.16);
+  border-bottom: 1px solid rgba(11, 85, 99, 0.16);
+}
+
+/* ---------- Footer teal gelap ---------- */
+
+.lp-footer {
+  overflow: hidden;
+  color: #e6f1ef;
+  background:
+    radial-gradient(700px 470px at 88% 0%, rgba(151, 211, 193, 0.24), transparent 66%),
+    radial-gradient(540px 390px at 2% 100%, rgba(243, 230, 204, 0.12), transparent 70%),
+    linear-gradient(155deg, #063a44 0%, #0b5563 52%, #0d6472 100%);
+  box-shadow: inset 0 1px 0 rgba(151, 211, 193, 0.32);
+}
+
+.lp-footer .lp-footer-tag {
+  color: #e8f3f1;
+}
+
+.lp-footer .lp-footer-coltitle {
+  color: #ffffff;
+}
+
+.lp-footer .lp-footer-col li {
+  color: #e8f3f1;
+}
+
+.lp-footer .lp-footer-col a,
+.lp-footer .lp-footer-linkbtn {
+  color: #e8f3f1;
+}
+
+.lp-footer .lp-footer-col a:hover,
+.lp-footer .lp-footer-linkbtn:hover {
+  color: #ffffff;
+  text-decoration-color: #ffffff;
+}
+
+.lp-footer .lp-footer-disclaimer {
+  border-top-color: rgba(255, 255, 255, 0.18);
+  color: #f4faf9;
+}
+
+.lp-footer .lp-footer-meta {
+  color: #e8f3f1;
+}
+
+.lp-footer .lp-footer-copy {
+  color: #e8f3f1;
+}
+
+.lp-footer :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* ---------- Penyesuaian ponsel ---------- */
+
+@media (max-width: 767px) {
+  .lp-stats {
+    padding-inline: 14px;
+  }
+
+  .lp-ledger-col {
+    padding: 20px;
+  }
+
+  .lp-faq-list {
+    padding-inline: 16px;
+  }
+
+  .lp-step::before {
+    top: 28px;
+    font-size: 3rem;
+    transform: none;
+    opacity: 0.85;
+  }
+
+  .lp-hero::after {
+    opacity: 0.22;
+  }
+
+  .lp-decor-lines {
+    opacity: 0.075;
+  }
+
+  .lp-decor-statement .lp-decor-lines,
+  .lp-decor-steps .lp-decor-lines,
+  .lp-decor-cta .lp-decor-lines {
+    opacity: 0.1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-decor-lines {
+    animation: none !important;
+  }
+}

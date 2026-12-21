@@ -1,9 +1,11 @@
 import { Plus } from "lucide-react";
 import { FAQS } from "@/lib/landing/content";
+import LandingDecor from "./LandingDecor";
 
 export default function FaqSection() {
   return (
     <section id="faq" className="lp-section" aria-labelledby="faq-title">
+      <LandingDecor variant="faq" />
       <div className="lp-container">
         <div className="lp-split">
           <div className="lp-split-aside">

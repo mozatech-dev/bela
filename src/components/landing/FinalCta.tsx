@@ -1,10 +1,12 @@
 import { ArrowRight, FileText } from "lucide-react";
 import VideoDialogButton from "./VideoDialogButton";
 import { DEMO_URL, PROPOSAL_URL } from "@/lib/landing/content";
+import LandingDecor from "./LandingDecor";
 
 export default function FinalCta() {
   return (
     <section id="mulai" className="lp-section lp-cta" aria-labelledby="cta-title">
+      <LandingDecor variant="cta" />
       <div className="lp-container">
         <p className="lp-eyebrow">Mulai</p>
         <h2 id="cta-title" className="lp-cta-title">

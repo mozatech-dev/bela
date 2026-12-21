@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { STEPS } from "@/lib/landing/content";
 import { StepsProgress } from "./motion";
+import LandingDecor from "./LandingDecor";
 
 const STEP_SUMMARY = STEPS.map(({ number, title, body, tool }) => ({
   number,
@@ -16,6 +17,7 @@ export default function StepsSection({
 }) {
   return (
     <section id="cara-kerja" className="lp-section" aria-labelledby="cara-kerja-title">
+      <LandingDecor variant="steps" />
       <div className="lp-container">
         <div className="lp-split">
           <div className="lp-split-aside">
@@ -40,6 +42,7 @@ export default function StepsSection({
                     <article
                       className="lp-step"
                       id={`langkah-${step.number}`}
+                      data-lp-step={step.number}
                       aria-label={`Langkah ${step.number}: ${step.title}`}
                     >
                       <div className="lp-step-head">

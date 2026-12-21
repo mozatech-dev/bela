@@ -1,9 +1,11 @@
 import { CircleCheck, Minus } from "lucide-react";
 import { PRIVACY_DO, PRIVACY_DONT, PRIVACY_NOTE } from "@/lib/landing/content";
+import LandingDecor from "./LandingDecor";
 
 export default function PrivacySection() {
   return (
     <section id="privasi" className="lp-section" aria-labelledby="privasi-title">
+      <LandingDecor variant="privacy" />
       <div className="lp-container">
         <div className="lp-section-head">
           <p className="lp-eyebrow">Privasi &amp; etika</p>

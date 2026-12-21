@@ -64,7 +64,7 @@ Satu-satunya kalimat alternatif (opsional, bila owner ingin lebih emosional di H
 1. **Satu sistem dengan produk.** Landing memakai token, font, ikon, radius, dan istilah `docs/DESIGN.md` dan poster. Landing harus terlihat seperti potongan ruang insiden BELA, bukan kampanye terpisah.
 2. **Struktur dulu.** Hairline, grid, dan skala tipografi membentuk halaman; warna aksen hanya menandai aksi dan status.
 3. **Kosong itu mahal.** Whitespace lebar (section padding 64px ponsel / 128px desktop) adalah bahan desain utama. Tidak ada ornamen pengisi.
-4. **Tidak ada warna baru.** Seluruh permukaan memakai token DESIGN §1; tidak ada gradien, blob, aurora, glow, glass, neumorphism.
+4. **Bahasa warna tetap, corak artistik terkendali (pembaruan 21 Des 2026).** Permukaan tetap memakai token DESIGN §1 ditambah aksen lokal seafoam/teal/pasir pucat (`.lp` token di §4.2). Atas permintaan owner, seluruh landing dari header sampai footer diperkaya lapisan latar dekoratif: gradien radial/linear lembut, kontur topografi tipis, pola titik/ledger halus, dan kartu berbayangan halus. Tetap tanpa blob neon ungu/biru, glassmorphism, noise/grain, atau emoji. Semua dekorasi adalah lapisan `aria-hidden`, `pointer-events: none`, `position: absolute` yang tidak mengubah grid, urutan seksi, copy, maupun posisi CTA.
 5. **Jujur secara visual.** Semua angka di layar berasal dari dokumen atau dari simulasi yang berlabel jelas; tidak ada grafik hias.
 
 ### 4.2 Warna (hanya token DESIGN §1)
@@ -85,9 +85,11 @@ Satu-satunya kalimat alternatif (opsional, bila owner ingin lebih emosional di H
 | Sukses | `--success` / `--success-tint` | `#1B6B3A` / `#E7F4EC` | Hanya di dalam chip status `terkirim` dan tangkapan layar |
 | Nonaktif | `--disabled-bg` | `#ECEAE4` | Latar lembar tumpukan belakang, state nonaktif (bila ada) |
 
+**Token corak artistik (lokal `.lp`, pembaruan 21 Des 2026):** `--lp-seafoam #97D3C1` (garis kontur/titik di seksi gelap dan aksen gradien), `--lp-seafoam-soft #CFEAE2`, `--lp-teal-ink #0B4F55` (tinta garis kontur di seksi terang), `--lp-teal-deep #063D47` (ujung gradien pita/footer), `--lp-sand #F3E6CC` dan `--lp-sand-soft #FBF5E9` (akses hangat terbatas pada gradien latar), `--lp-line-teal rgba(11, 85, 99, 0.14)` (hairline kartu), dan `--lp-shadow-soft` (bayangan tipis 1px highlight + 18px/42px teal 42%). Warna teks tidak berubah; gradien dijaga terang di area teks (efektif minimal 4.87:1 untuk body pada ukuran terkecil) dan gelap di area teks putih/pita tint (minimal 5.17:1 di footer).
+
 **Proporsi warna:** ± 85% `--bg`/`--surface`, 10% `--ink`/`--ink-2`, ≤ 5% `--primary`. Warna status (`#7A5000/#FDF3DC`, `#1D4F91/#E8F0FB`, `#0B5563/#E3F2EF`, `#1B6B3A/#E7F4EC`) hanya muncul di **chip status** dan di dalam tangkapan layar produk.
 
-**Satu-satunya blok terang-terbalik:** pita **"Berhenti untuk manusia."** memakai latar `--primary #0B5563` penuh, teks `--surface` (8,42:1) dan `--primary-tint` (7,30:1). Focus ring di atas pita ini memakai outline `#FFFFFF` 2px + offset 2px. Tidak ada blok gelap lain di halaman.
+**Dua blok terang-terbalik (pembaruan 21 Des 2026):** pita **"Berhenti untuk manusia."** memakai gradien teal gelap `#073C46 → #0B5563 → #0C5F6D` dengan kontur seafoam tipis, teks `#FFFFFF` dan `--primary-tint #E3F2EF` (terukur minimal 5.47:1), plus **footer** memakai gradien teal gelap `#063A44 → #0B5563 → #0D6472` dengan kontur seafoam dan logo `bela-logo-tile-white.svg`; teks footer `#E8F3F1` dan `#FFFFFF` (terukur minimal 5.17:1). Focus ring di kedua blok memakai outline `#FFFFFF` 2px + offset 2px. Blok gelap lain tidak ada.
 
 **Data graphic jendela emas:** bar 12 jam memakai `--line-strong`; segmen 30–60 menit memakai `--danger #B42318` dengan label teks di chip `--danger-tint` + `--danger` (5,75:1) dan caption, warna tidak pernah satu-satunya pembeda (ada label + pola diagonal 45° 2px pada segmen). Skalanya jujur: 12 jam = 100%; 30–60 menit = 4,2–8,3% lebar bar (dilebarkan visual minimum 8px dengan garis penunjuk ke label; caption menjelaskan "skala 12 jam, segmen jendela emas dilebarkan agar terbaca").
 
@@ -120,12 +122,12 @@ Aturan: tanpa huruf kapital semua untuk judul; huruf kapital hanya eyebrow dan s
 - **Aturan hero atas (koreksi owner 21 Des 2026):** jarak navbar→eyebrow **96px di desktop** (padding atas hero 72px + offset atas kolom teks 24px), **40px di ponsel**, 72px di tablet. Grid hero desktop memakai `align-items: start` (bukan `center`) supaya kolom teks tidak terdorong ke tengah oleh kartu `GateDemo` yang tinggi; eyebrow boleh 24px lebih rendah dari atas kartu kanan. Target: di laptop 1366×768 judul, dua CTA, tautan proposal, dan microcopy terlihat tanpa scroll; jangan mengembalikan padding 96px + `align-items: center` (gap navbar→eyebrow menjadi 216px).
 - **Skala jarak (kelipatan 4/8):** 4, 8, 12, 16, 20, 24, 32, 40, 48, 56, 64, 96, 128. Section padding-block: 64px ponsel, 96px tablet, 128px desktop; jarak eyebrow→H2 12px, H2→lead 16px, lead→konten 40px (desktop 48px), antar-langkah 72–96px.
 - **Radius:** chip 4px; tombol, input, kartu demo, lembar dokumen, bingkai figure 8px; dialog video 12px. Tidak ada pil untuk tombol. Tidak ada radius > 12px. Tidak ada kartu di dalam kartu.
-- **Elevasi:** garis 1px `--line` lebih dulu. Bayangan hanya untuk: dialog video (shadow DESIGN: `0 1px 2px rgba(26,29,33,.06), 0 8px 24px rgba(26,29,33,.08)`) dan nav yang menempel setelah scroll (cukup garis bawah 1px `--line` + latar `--surface`, tanpa bayangan). Kartu demo hero dan lembar dokumen: **tanpa bayangan**: kedalaman datang dari tumpukan lembar (`--surface` + 1px `--line` + offset 8px/16px).
+- **Elevasi:** garis 1px `--line` lebih dulu. Bayangan hanya untuk: dialog video (shadow DESIGN: `0 1px 2px rgba(26,29,33,.06), 0 8px 24px rgba(26,29,33,.08)`), kartu/panel landing yang memakai `--lp-shadow-soft` (halus, 18px/42px, tanpa blur raksasa), dan header sticky (garis bawah gradien 1px + latar gradien krem terang). Kartu demo hero tetap datar dengan tumpukan lembar (`--surface` + 1px `--line` + offset 8px/16px). Pembaruan 21 Des 2026 tidak mengubah grid, radius, atau padding section.
 - **Hairline sebagai ritme:** setiap section dibuka oleh garis 1px `--line` selebar konten (bukan dekorasi melainkan pemisah dokumen, seperti garis pada formulir).
 
 ### 4.5 Treatment gambar, ilustrasi, tekstur
 
-- **Tidak ada** ilustrasi vektor, maskot, karakter 3D, render 3D, foto stok, bingkai ponsel/laptop palsu, mockup miring, atau glassmorphism. (Melanjutkan larangan DESIGN §10 dan POSTER-CONCEPT.)
+- **Tidak ada** ilustrasi figuratif, maskot, karakter 3D, render 3D, foto stok, bingkai ponsel/laptop palsu, mockup miring, atau glassmorphism. (Melanjutkan larangan DESIGN §10 dan POSTER-CONCEPT.) Lapisan dekoratif abstrak diizinkan (pembaruan 21 Des 2026): kontur topografi SVG inline (`LandingDecor`, `aria-hidden="true"`, `pointer-events: none`) dan pola CSS titik/ledger yang dimask di belakang konten, tidak pernah menutupi teks atau CTA.
 - **Logo brand (bukan ilustrasi, bukan ikon):** lockup `BELA.`, monogram `B.`, dan favicon dari `public/landing/brand/` (§4.7). Bidang rata satu warna per elemen; tanpa gradien, bayangan, glow, outline, tekstur, atau opacity. Logo tidak dibungkus bingkai/kartu/kapsul, tidak diputar/diregangkan, dan tidak dijadikan bagian ilustrasi.
 - **Gambar = tangkapan layar asli** dari deployment publik dengan fixture sintetis berlabel; disajikan datar: bingkai 1px `--line`, radius 8px, latar putih, tanpa kemiringan/tilt, tanpa overlay dekoratif, tanpa drop-shadow tebal. Rasio tetap (16:10 untuk crop layar, atau tinggi penuh untuk review) agar CLS nol.
 - **Artefak tipografis produk (boleh digambar dengan HTML/CSS, bukan gambar):**
@@ -134,7 +136,9 @@ Aturan: tanpa huruf kapital semua untuk judul; huruf kapital hanya eyebrow dan s
   - **KTP diblur**: hanya di tangkapan layar asli (blur ≥ 20px, tanpa kontrol membuka) dan sebagai blok redaksi solid `--line-strong` 1px bila perlu placeholder; selalu dengan label `EyeOff` "KTP diblur, hanya field yang perlu masuk berkas". Tidak pernah ada interaksi "membuka" KTP.
   - **Jejak langkah**: garis vertikal 1px `--line-strong` dengan 6 node bulat 10px (isi `--bg`, active `--primary`).
   - **Satuan angka**: `tabular-nums` untuk timer, nominal (`Rp18.500.000`), rekening termask (`8830••••429`), hash (`sha256 9f2c…c41e`), durasi (`03:12`).
-- **Tekstur:** tidak ada noise/grain/gradient mesh; "tekstur" datang dari kertas `--bg`, garis 1px, dan tipografi besar. Latar selalu rata.
+- **Tekstur (pembaruan 21 Des 2026):** latar seksi kini bergantian memakai gradien radial/linear lembut (krem, seafoam, pasir pucat; hero tetap dengan kontur teal `43afe0f`), garis kontur topografi tipis dari `HeroBackdrop`/`LandingDecor`, pola titik dan garis ledger halus yang dimask ke sudut, serta pita/divider gradien. Tidak ada noise/grain, tidak ada `filter: blur` baru, dan tidak ada gambar eksternal. Animasi dekoratif hanya drift transform pelan 28 detik di beberapa seksi pada desktop dan mati total saat `prefers-reduced-motion: reduce`.
+
+Perlakuan per seksi: header gradien krem + hairline gradien; hero gradien seafoam + titik; Masalah kertas ledger + kartu statistik; Interlude gradien seafoam dan pulau kontur; Enam langkah watermark angka besar + ikon bertile gradien; pita Berhenti teal gelap + kontur; Dua gerbang kartu berbayangan halus + kartu 0; Tiga dokumen lembar kertas dengan garis atas gradien; Bukti produk bingkai screenshot berbayangan dan pita catatan; Privasi dua panel ledger; FAQ kartu putih bergaris atas teal; CTA akhir gradien krem-seafoam + kontur; footer teal gelap + kontur + logo ubin putih.
 
 ### 4.6 Ikonografi
 
@@ -495,13 +499,8 @@ Semua komponen baru, **lokasi final:** `src/app/page.tsx` (landing di route `/`,
 | `public/landing/assets/*` (final, WebP) | `01-mulai.webp` (1200×750), `02-langkah.webp` (1200×1042), `03-review.webp` (1200×1833), `03-review-docs.webp` (680×1780), `03-review-field.webp` (830×1030), `03-review-ktp.webp` (620×330), `04-review-ponsel-atas.webp` (780×2300), `05-terkirim.webp` (1200×1359) | `GatesSection` (field, ktp) & `ProductTour` (6 gambar lainnya); alt ada di COPY §14 |
 | `public/landing/og-cover.png` | OG image 1200×630 (kartu judul + tangkapan layar asli layar review) | `metadata.openGraph.images` / Twitter card (`src/app/page.tsx`) |
 | `public/landing/bela-demo-720p.mp4` + `bela-demo-poster.webp` | Video final 151 dtk (2:31), 720p, tanpa audio + takarir Indonesia terbakar, satu take + poster frame | `VideoDialogButton` |
-<<<<<<< HEAD
-| `public/landing/BELA-Proposal-Teknis.pdf` | Proposal teknis 6 halaman | Tautan CTA hero, CTA akhir, footer |
-| `public/landing/brand/*` (±17,6 KB) | Logo lockup primary/white/teal/mono, wordmark, mark, favicon SVG + PNG 32/512, app icon | Nav, footer, pita teal, favicon, rincian §4.7 |
-=======
 | `public/landing/BELA-Proposal-Teknis.pdf` | Proposal teknis 9 halaman (versi MTD owner) | Tautan CTA hero, CTA akhir, footer |
 | `public/landing/brand/*` (±17,6 KB) | Logo lockup primary/white/teal/mono, wordmark, mark, favicon SVG + PNG 32/512, app icon | Nav, footer, pita teal, favicon, rincian §4.7 |
->>>>>>> c409b0058ed11d6032a919d43588553a16fd1946
 | `docs/assets/review-desktop.png` (1440×4140, 1×) | Sumber mentah layar review R6 (fixture sintetis), KTP diblur, field confidence, tombol `Setujui` | Bahan crop capture final; tidak dipakai langsung di landing |
 | `docs/assets/review-mobile.png` (780×15408, DPR 2 → 390 CSS) | Sumber mentah layar review ponsel 390×844 penuh | Bahan crop atas final; tidak dipakai langsung |
 | `docs/assets/BELA-demo-720p.mp4`, `docs/BELA-Proposal-Teknis.pdf` | Sumber di repo | Disalin ke `public/landing/` |
@@ -550,13 +549,8 @@ Semua capture final sudah diambil dari **deployment publik** `https://web-produc
 3. **FAQ AI, DIPUTUSKAN (L3-13).** Jawaban final FAQ 6 (ganti `FAQS[5].answer` di `src/lib/landing/content.ts`; JSON-LD FAQ ikut otomatis): `Ya. Tapi jujur soal batasnya: di demo publik, screenshot dan dokumen dibaca dari transkrip sintetis (mode mock_vision), bukan model vision live. Adapter model vision sudah ada, tetapi belum diuji ke layanan produksi. Nominal, nomor rekening, dan tanggal diurai ulang oleh parser deterministik, dan setiap field tetap menampilkan sumber serta tingkat keyakinan untuk Anda periksa. Jangan unggah bukti asli ke demo.`
 4. **Timer & keyakinan adalah contoh tampilan.** `03:12` dan total `04:05` di GateDemo serta `Keyakinan 92% (Sedang)` di crop Gerbang 1 adalah contoh berlabel/sintetis, bukan statistik produk atau klaim waktu nyata.
 5. **`< 5 menit` adalah target produk**, bukan rata-rata terukur; selalu tulis "target < 5 menit dari unggah ke tiga dokumen siap".
-<<<<<<< HEAD
-6. **Route & aset, FINAL (diperbarui 21 Des 2026).** Landing di `/` (`src/app/page.tsx`), ruang insiden di `/ruang-insiden`, redirect `/landing` → `/` dan `/demo` → `/ruang-insiden`, CTA utama ke `/ruang-insiden`, aset final tetap di `public/landing/` (lihat §9, §12, §13); komponen final dipetakan di §9.
-7. **Static serving PDF/video.** Repo GitHub belum publik per 20 Des 2026; video & PDF disajikan dari `public/landing/`.
-=======
 6. **Route & aset, FINAL (diperbarui 21 Des 2026).** Landing di `/` (`src/app/page.tsx`), ruang insiden di `/ruang-insiden`, redirect `/landing` → `/` dan `/demo` → `/ruang-insiden`, CTA utama ke `/ruang-insiden`, aset final tetap di `public/landing/` (lihat §9, §12, §13); komponen final dipetakan di §9.
 7. **Static serving PDF/video.** Repo GitHub sudah publik (https://github.com/mozatech-dev/bela, 21 Des 2026); video & PDF tetap disajikan dari `public/landing/`.
->>>>>>> c409b0058ed11d6032a919d43588553a16fd1946
 8. **Capture final.** Aset final di `public/landing/assets/` (01-mulai, 02-langkah, 03-review*, 04-review-ponsel-atas, 05-terkirim) dan `public/landing/og-cover.png`; `docs/assets/*` tetap sebagai sumber mentah. Protokol & pemetaan di §12.2.
 9. **Logo BELA.** Arah B (monogram `B.` Berkas + wordmark `BELA.` + titik akhir teal) disetujui; konstruksi & verifikasi di `brand/LOGO-CONCEPT.md`; aset final di `public/landing/brand/`; favicon dipasang lewat `metadata.icons` (`icon.svg` sementara sudah dihapus).
 10. **Daftar perubahan untuk Landing Engineer (J-05, J-12/LEAD-02, L3-13).** Art Director hanya mengubah `docs/landing/COPY.md` dan `docs/landing/CONCEPT.md`; Landing Engineer menerapkan string final di kode: (a) `src/lib/landing/content.ts` `STATS[0..4]`: text/source sesuai butir 1 (termasuk `korban yang melapor ke otoritas.` untuk 3%); (b) `src/lib/landing/content.ts` `FAQS[5].answer`: string butir 3; (c) `src/components/landing/ProblemSection.tsx` footnote, string butir 1; (d) `src/components/landing/ProductTour.tsx` catatan QA, string butir 2. Tabel lengkap lama → baru ada di COPY §19. Setelah itu jalankan build/QA dan grep atribusi OJK pada statistik, klaim 10/10 tanpa kaveat, serta `model vision` tanpa kaveat demo untuk memastikan tidak ada sisa klaim lama.

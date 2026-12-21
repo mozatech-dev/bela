@@ -1,10 +1,12 @@
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { DEMO_URL } from "@/lib/landing/content";
+import LandingDecor from "./LandingDecor";
 
 export default function ProductTour() {
   return (
     <section id="bukti" className="lp-section" aria-labelledby="bukti-title">
+      <LandingDecor variant="tour" />
       <div className="lp-container">
         <div className="lp-section-head">
           <p className="lp-eyebrow">Bukti produk</p>

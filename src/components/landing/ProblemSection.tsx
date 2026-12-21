@@ -1,8 +1,10 @@
 import { STATS } from "@/lib/landing/content";
+import LandingDecor from "./LandingDecor";
 
 export default function ProblemSection() {
   return (
     <section id="masalah" className="lp-section" aria-labelledby="masalah-title">
+      <LandingDecor variant="problem" />
       <div className="lp-container">
         <div className="lp-split">
           <div className="lp-split-aside">

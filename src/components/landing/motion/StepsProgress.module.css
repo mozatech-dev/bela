@@ -21,9 +21,12 @@
   gap: 8px;
   margin-top: 28px;
   padding: 14px 16px;
-  border: 1px solid var(--line, #e3e0da);
+  border: 1px solid rgba(11, 85, 99, 0.16);
   border-radius: 8px;
-  background: var(--surface, #ffffff);
+  background: linear-gradient(145deg, #ffffff 0%, #eff8f5 100%);
+  box-shadow:
+    0 1px 0 #ffffff inset,
+    0 16px 34px -28px rgba(11, 79, 85, 0.42);
 }
 
 .statusRow {

@@ -1,15 +1,17 @@
 import { DEMO_URL, FOOTER_PRODUCT_LINKS, PROPOSAL_URL } from "@/lib/landing/content";
 import VideoDialogButton from "./VideoDialogButton";
+import LandingDecor from "./LandingDecor";
 
 export default function SiteFooter() {
   return (
     <footer className="lp-footer">
+      <LandingDecor variant="footer" />
       <div className="lp-container">
         <div className="lp-footer-grid">
           <div className="lp-footer-brand">
             <img
               className="lp-footer-logo"
-              src="/landing/brand/bela-logo-tile.svg"
+              src="/landing/brand/bela-logo-tile-white.svg"
               alt="BELA"
               width={136}
               height={30}

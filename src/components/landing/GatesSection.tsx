@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Clock, Gauge, Send, ShieldCheck } from "lucide-react";
 import { GATE1_CALLOUTS, GATE_FLOW } from "@/lib/landing/content";
+import LandingDecor from "./LandingDecor";
 
 const CHIP_ICON = {
   waiting: Clock,
@@ -11,6 +12,7 @@ const CHIP_ICON = {
 export default function GatesSection() {
   return (
     <section id="dua-gerbang" className="lp-section" aria-labelledby="gerbang-title">
+      <LandingDecor variant="gates" />
       <div className="lp-container">
         <div className="lp-split">
           <div className="lp-split-aside">
