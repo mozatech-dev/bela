@@ -4,6 +4,8 @@
 > Acuan: [`docs/landing/CONCEPT.md`](../docs/landing/CONCEPT.md) §4 (Meja Periksa), [`docs/landing/COPY.md`](../docs/landing/COPY.md) §1 & §12, [`docs/DESIGN.md`](../docs/DESIGN.md) §1–§2 & §4, [`src/app/landing/landing.css`](../src/app/landing/landing.css).
 > Status: konsep + aset final siap integrasi. `src/**` tidak disentuh; Landing Engineer mengintegrasikan sendiri sesuai §8.
 
+> **Revisi 21 Des 2026 — Pilihan 1 owner (diterapkan di landing):** setelah review owner (keterbacaan 9/10, kerapian 8/10, kekhasan 5,5/10, daya tarik emosional 5/10; lockup lama terasa mengulang "B BELA" dan terlalu hitam), navbar/footer/pita beralih ke **lockup ubin**: monogram `B` putih di dalam ubin teal membulat (geometri favicon, rx 9 pada tinggi 48) + wordmark `BELA.` ink + **titik akhir teal diperbesar** (`r 5.6` vs `4.51`; Ø 0,233X vs 0,188X). Varian pita teal invers: ubin putih, `B` teal, wordmark putih, titik `--primary-tint`. Aset: `bela-logo-tile.svg` (nav 26/24px, footer 30px) dan `bela-logo-tile-white.svg` (pita 30px). Dokumen §1–§9 dipertahankan sebagai arsip Arah B awal; lockup lama `bela-logo-primary.svg`/`bela-logo-white.svg` tetap ada untuk cetak/brand sheet, tidak dipakai di landing. Lihat §10.
+
 ---
 
 ## 1. Ringkasan strategi
@@ -318,3 +320,25 @@ PLAYWRIGHT_BROWSERS_PATH=/opt/data/.local/pw-browsers node brand/source/render_a
 ```
 
 `build_logo.py` membutuhkan `fontTools` (tidak ditambahkan ke `package.json`) dan membaca `poster/fonts/PlusJakartaSans-Bold.ttf`. Jika font atau fontTools tidak ada, SVG final di `public/landing/brand/` tetap valid dan mandiri (hanya path).
+
+
+---
+
+## 10. Revisi 21 Des 2026 — Lockup ubin teal (Pilihan 1 owner)
+
+**Masukan owner.** Logo lama kuat secara teknis (keterbacaan 9/10, kerapian 8/10) tetapi kurang khas (5,5/10) dan kurang menarik secara emosional (5/10): monogram `B` polos di samping huruf `B` pertama wordmark terbaca sebagai pengulangan "B BELA"; hampir seluruh logo hitam sehingga di 26px titik teal kecil hampir tak terlihat; bentuk "B sebagai lembar berkas" belum langsung terbaca. Rekomendasi utama owner: monogram `B` di dalam ubin teal membulat seperti favicon + wordmark `BELA.` di sebelahnya, dengan titik akhir teal diperbesar sedikit.
+
+**Keputusan.** Pilihan 1 diterapkan langsung di landing (bukan redesign monogram). Fondasi Arah B dipertahankan; yang ditambah adalah blok warna teal yang tegas dan titik akhir yang lebih terbaca.
+
+**Spesifikasi lockup ubin (`public/landing/brand/bela-logo-tile.svg`, `bela-logo-tile-white.svg`):**
+- ViewBox `-2 -2 236.4 52`; tinggi tinta 48 sama dengan tinggi kapital wordmark; padding 2 unit.
+- Ubin: persegi 48×48, `rx 9` (proporsi favicon 6/32), warna `--primary #0B5563` (varian putih: `#FFFFFF`).
+- Monogram: path favicon yang sama (`B` putih di ubin teal), di-skala 1,5×; pada varian pita teal `B` memakai `--primary` di atas ubin putih. Tanpa titik di dalam ubin (titik tetap milik wordmark).
+- Jarak ubin→wordmark: 14 unit; wordmark `BELA.` Plus Jakarta Sans Bold ter-outline, fill `--ink` (varian putih: `#FFFFFF`).
+- Titik akhir: `r 5.6` (sebelumnya 4.51), pusat `cx 226.8`, `cy 42.4` sehingga dasar titik tetap menempel baseline; `--primary` (varian putih: `--primary-tint`).
+- Ukuran render: tinggi 26px desktop → lebar ±118px; 24px ponsel → ±109px; 30px footer/pita → ±136px. Di 320px, header memakai gap 12px agar logo + CTA tetap muat tanpa overflow.
+- Kontras: `B` putih di ubin teal 8,42:1; wordmark ink di putih/kertas 15,65–16,91:1; wordmark putih & `B` teal di pita teal 8,42:1; titik tint di teal 7,30:1.
+
+**Diuji (Playwright, build lokal + live):** 320/360/390/768/1440/1920px: gambar termuat, tidak ada overflow horizontal, header 64/72px tidak berubah tinggi; 0 console error; fokus keyboard `.lp-brand` tetap outline 2px `--primary`; footer/pita logo termuat saat di-scroll. Preview ukuran 16/20/24/26/30/52px: B terbaca sebagai ubin, bukan huruf kedua yang polos.
+
+**Status aset lama.** `bela-logo-primary.svg`, `bela-logo-white.svg`, `bela-logo-teal.svg`, `bela-logo-mono*.svg` tetap dipertahankan (cetak, brand sheet, arsip). Favicon/app icon tidak berubah — justru menjadi acuan visual lockup baru.

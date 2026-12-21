@@ -6,9 +6,9 @@ export default function StopBand() {
       <div className="lp-container lp-stopband-inner">
         <img
           className="lp-stopband-logo"
-          src="/landing/brand/bela-logo-white.svg"
+          src="/landing/brand/bela-logo-tile-white.svg"
           alt="BELA"
-          width={123}
+          width={136}
           height={30}
           loading="lazy"
           decoding="async"

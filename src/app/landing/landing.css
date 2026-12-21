@@ -261,6 +261,14 @@
   }
 }
 
+@media (max-width: 359px) {
+  .lp-header-inner {
+    /* Lockup ubin lebih lebar dari monogram lama; rapatkan gap agar
+       logo + CTA tetap muat di 320px tanpa overflow. */
+    gap: 12px;
+  }
+}
+
 .lp-brand {
   display: inline-flex;
   align-items: center;

@@ -161,6 +161,41 @@ def svg_lockup(mark_fill: str, wm_fill: str, dot_fill: str, title: str = "BELA")
 """
 
 
+# ---------------------------------------------------------------- lockup ubin (revisi 21 Des 2026)
+# Pilihan owner: monogram B dalam ubin teal membulat (sama dengan favicon) +
+# wordmark BELA. dengan titik akhir diperbesar (r 5,6 vs 4,51) agar terbaca di
+# 24–26px. Varian putih untuk pita teal: ubin putih, B teal, wordmark putih.
+TILE = 48.0
+TILE_RX = 9.0                      # 6/32 x 48, proporsi favicon
+TILE_GAP = 14.0
+TILE_WM_X = TILE + TILE_GAP
+TILE_DOT_R = 5.6
+TILE_DOT_GAP = 4.7
+TILE_DOT_CX = TILE_WM_X + WM_W + TILE_DOT_GAP + TILE_DOT_R
+TILE_DOT_CY = CAP - TILE_DOT_R
+TILE_INK_W = TILE_DOT_CX + TILE_DOT_R
+VB_TILE = f"{-PAD} {-PAD} {fmt(TILE_INK_W + 2 * PAD)} {fmt(CAP + 2 * PAD)}"
+
+
+def svg_tile_lockup(tile_fill: str, mark_fill: str, wm_fill: str, dot_fill: str, title: str = "BELA") -> str:
+    fav_s = TILE / 32.0
+    bx = FAV_TX * fav_s
+    by = FAV_TY * fav_s
+    bs = FAV_S * fav_s
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="{VB_TILE}" width="{fmt(TILE_INK_W + 2 * PAD)}" height="{fmt(CAP + 2 * PAD)}" role="img" aria-label="{title}">
+  <title>{title}</title>
+  <g id="ubin-monogram-B">
+    <rect id="ubin" width="{fmt(TILE)}" height="{fmt(TILE)}" rx="{fmt(TILE_RX)}" fill="{tile_fill}"/>
+    <path id="monogram-B" fill-rule="evenodd" fill="{mark_fill}" d="{b_mark_d(bx, by, bs)}"/>
+  </g>
+  <g id="wordmark-BELA" transform="translate({fmt(TILE_WM_X, 3)} {fmt(CAP)})" fill="{wm_fill}">
+{WM.paths(0, 0, wm_fill)}
+  </g>
+  <circle id="titik-akhir" cx="{fmt(TILE_DOT_CX)}" cy="{fmt(TILE_DOT_CY)}" r="{fmt(TILE_DOT_R)}" fill="{dot_fill}"/>
+</svg>
+"""
+
+
 def svg_wordmark(wm_fill: str, dot_fill: str, title: str = "BELA") -> str:
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="{VB_WORDMARK}" width="{fmt(WM_W + DOT_GAP + 2 * DOT_R + 2 * PAD)}" height="{fmt(CAP + 2 * PAD)}" role="img" aria-label="{title}">
   <title>{title}</title>
@@ -212,6 +247,8 @@ masters = {
     "bela-mark-white.source.svg": svg_mark(WHITE, TINT),
     "bela-favicon.source.svg": svg_favicon(),
     "bela-app-icon.source.svg": svg_favicon(size_attr=512),
+    "bela-logo-tile.source.svg": svg_tile_lockup(TEAL, WHITE, INK, TEAL),
+    "bela-logo-tile-white.source.svg": svg_tile_lockup(WHITE, TEAL, WHITE, TINT),
 }
 
 for name, content in masters.items():
@@ -231,6 +268,8 @@ public_map = {
     "bela-mark-white.svg": "bela-mark-white.source.svg",
     "bela-favicon.svg": "bela-favicon.source.svg",
     "bela-app-icon.svg": "bela-app-icon.source.svg",
+    "bela-logo-tile.svg": "bela-logo-tile.source.svg",
+    "bela-logo-tile-white.svg": "bela-logo-tile-white.source.svg",
 }
 for pub, src in public_map.items():
     with open(os.path.join(SRC_DIR, src)) as fh:

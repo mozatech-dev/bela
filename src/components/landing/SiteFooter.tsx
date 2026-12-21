@@ -9,9 +9,9 @@ export default function SiteFooter() {
           <div className="lp-footer-brand">
             <img
               className="lp-footer-logo"
-              src="/landing/brand/bela-logo-primary.svg"
+              src="/landing/brand/bela-logo-tile.svg"
               alt="BELA"
-              width={123}
+              width={136}
               height={30}
               loading="lazy"
               decoding="async"

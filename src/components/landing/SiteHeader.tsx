@@ -8,9 +8,9 @@ export default function SiteHeader() {
         <a className="lp-brand" href="#atas" aria-label="BELA — kembali ke atas">
           <img
             className="lp-brand-logo"
-            src="/landing/brand/bela-logo-primary.svg"
+            src="/landing/brand/bela-logo-tile.svg"
             alt="BELA"
-            width={106}
+            width={118}
             height={26}
             decoding="async"
           />
