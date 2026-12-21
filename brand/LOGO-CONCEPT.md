@@ -4,7 +4,9 @@
 > Acuan: [`docs/landing/CONCEPT.md`](../docs/landing/CONCEPT.md) §4 (Meja Periksa), [`docs/landing/COPY.md`](../docs/landing/COPY.md) §1 & §12, [`docs/DESIGN.md`](../docs/DESIGN.md) §1–§2 & §4, [`src/app/landing/landing.css`](../src/app/landing/landing.css).
 > Status: konsep + aset final siap integrasi. `src/**` tidak disentuh; Landing Engineer mengintegrasikan sendiri sesuai §8.
 
-> **Revisi 21 Des 2026 — Pilihan 1 owner (diterapkan di landing):** setelah review owner (keterbacaan 9/10, kerapian 8/10, kekhasan 5,5/10, daya tarik emosional 5/10; lockup lama terasa mengulang "B BELA" dan terlalu hitam), navbar/footer/pita beralih ke **lockup ubin**: monogram `B` putih di dalam ubin teal membulat (geometri favicon, rx 9 pada tinggi 48) + wordmark `BELA.` ink + **titik akhir teal diperbesar** (`r 5.6` vs `4.51`; Ø 0,233X vs 0,188X). Varian pita teal invers: ubin putih, `B` teal, wordmark putih, titik `--primary-tint`. Aset: `bela-logo-tile.svg` (nav 26/24px, footer 30px) dan `bela-logo-tile-white.svg` (pita 30px). Dokumen §1–§9 dipertahankan sebagai arsip Arah B awal; lockup lama `bela-logo-primary.svg`/`bela-logo-white.svg` tetap ada untuk cetak/brand sheet, tidak dipakai di landing. Lihat §10.
+> **Revisi rute 21 Des 2026:** landing kini di `/` (`src/app/page.tsx`, `src/app/landing.css`, `src/app/fonts/`); `/landing` hanya redirect permanen → `/`; aset brand tetap di `public/landing/brand/`.
+
+**Revisi 21 Des 2026 — Pilihan 1 owner (diterapkan di landing):** setelah review owner (keterbacaan 9/10, kerapian 8/10, kekhasan 5,5/10, daya tarik emosional 5/10; lockup lama terasa mengulang "B BELA" dan terlalu hitam), navbar/footer/pita beralih ke **lockup ubin**: monogram `B` putih di dalam ubin teal membulat (geometri favicon, rx 9 pada tinggi 48) + wordmark `BELA.` ink + **titik akhir teal diperbesar** (`r 5.6` vs `4.51`; Ø 0,233X vs 0,188X). Varian pita teal invers: ubin putih, `B` teal, wordmark putih, titik `--primary-tint`. Aset: `bela-logo-tile.svg` (nav 26/24px, footer 30px) dan `bela-logo-tile-white.svg` (pita 30px). Dokumen §1–§9 dipertahankan sebagai arsip Arah B awal; lockup lama `bela-logo-primary.svg`/`bela-logo-white.svg` tetap ada untuk cetak/brand sheet, tidak dipakai di landing. Lihat §10.
 
 ---
 
@@ -240,7 +242,7 @@ Semua SVG sudah dioptimasi **SVGO 3 (multipass, presisi 2 desimal)** dengan `rem
 </div>
 ```
 
-`src/app/landing/landing.css` (tambahan; `.lp-brand-mark` / `.lp-footer-mark` lama boleh dihapus bila tak dipakai):
+`src/app/landing.css` (tambahan; `.lp-brand-mark` / `.lp-footer-mark` lama boleh dihapus bila tak dipakai):
 
 ```css
 .lp-brand-logo { display: block; height: 24px; width: auto; }
@@ -248,7 +250,7 @@ Semua SVG sudah dioptimasi **SVGO 3 (multipass, presisi 2 desimal)** dengan `rem
 .lp-footer-logo { display: block; height: 30px; width: auto; margin-bottom: 14px; }
 ```
 
-Metadata ikon (di `src/app/landing/page.tsx` / layout route `/landing`):
+Metadata ikon (di `src/app/page.tsx`, route landing `/`):
 
 ```ts
 icons: {

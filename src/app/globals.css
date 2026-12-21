@@ -228,11 +228,19 @@ img {
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-size: 20px;
   line-height: 24px;
   font-weight: 700;
   letter-spacing: 0.01em;
   color: var(--ink);
+  text-decoration: none;
+}
+
+.wordmark:hover {
+  color: var(--primary);
 }
 
 .incident-id {

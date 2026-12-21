@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import {
   useCallback,
   useEffect,
@@ -57,6 +59,7 @@ import UploadPanel from "@/components/UploadPanel";
 import { CircleCheck, RotateCw } from "@/components/icons";
 
 const STORAGE_KEY = "bela.incidentId";
+const ROOM_PATH = "/ruang-insiden";
 
 type JenisErrorHalaman = "not_found" | "expired" | "general" | "session_invalid";
 
@@ -330,7 +333,7 @@ export default function IncidentRoom() {
     }
     const urlId = new URLSearchParams(window.location.search).get("id");
     if (urlId !== id) {
-      window.history.replaceState(null, "", `/?id=${encodeURIComponent(id)}`);
+      window.history.replaceState(null, "", `${ROOM_PATH}?id=${encodeURIComponent(id)}`);
     }
     const t = setTimeout(() => {
       void muatAwal(id);
@@ -448,7 +451,7 @@ export default function IncidentRoom() {
     setLoading(false);
     hapusIdTersimpan();
     try {
-      window.history.replaceState(null, "", "/");
+      window.history.replaceState(null, "", ROOM_PATH);
     } catch {
       // abaikan
     }
@@ -507,7 +510,7 @@ export default function IncidentRoom() {
       } catch {
         // abaikan
       }
-      window.history.replaceState(null, "", `/?id=${encodeURIComponent(id)}`);
+      window.history.replaceState(null, "", `${ROOM_PATH}?id=${encodeURIComponent(id)}`);
       const awal = normalisasiInsidenResponse(data, id);
       terapkanInsiden(awal);
       setShowUpload(true);
@@ -1227,7 +1230,8 @@ export default function IncidentRoom() {
       </main>
 
       <footer className={`site-footer${tampilReview ? " has-actionbar" : ""}`}>
-        BELA — draft untuk diperiksa sebelum lapor. Berkas siap kirim, Anda yang mengirim.
+        BELA — draft untuk diperiksa sebelum lapor. Berkas siap kirim, Anda yang mengirim.{" "}
+        <Link href="/">Kembali ke landing BELA</Link>
       </footer>
 
       {auditOpen && insiden ? (

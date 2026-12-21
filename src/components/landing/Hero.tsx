@@ -29,11 +29,11 @@ export default function Hero() {
 
             <div className="lp-hero-actions">
               <a className="lp-btn lp-btn-primary" href={DEMO_URL}>
-                Buka demo live
+                Mulai buat laporan
                 <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
               </a>
               <VideoDialogButton className="lp-btn lp-btn-secondary" showIcon>
-                Tonton video · 151 detik
+                Tonton video
               </VideoDialogButton>
             </div>
 

@@ -8,7 +8,7 @@
 
 ## 1. Prinsip arsitektur
 
-1. **Satu aplikasi Next.js** (App Router, TypeScript): UI ruang insiden + API route + orkestrator agen + tool layer, satu repo, satu deploy.
+1. **Satu aplikasi Next.js** (App Router, TypeScript): landing publik di `/`, UI ruang insiden di `/ruang-insiden`, API route `/api/...`, orkestrator agen, dan tool layer; satu repo, satu deploy.
 2. **Tool layer terpisah dan deterministik**: setiap tool punya kontrak input/output tervalidasi (zod), timeout, cache, dan jejak audit; orkestrator hanya memanggil lewat registry tool.
 3. **Orkestrator agen stateful**: enam langkah, persist ke Postgres, bisa pause untuk bertanya balik dan resume; LLM hanya dipakai untuk ekstraksi (vision) dan penulisan narasi, dengan validasi + confidence per field; parser deterministik mengalahkan tebakan.
 4. **Gerbang manusia ditegakkan di server**: `smtp.send` dan unduhan final menolak tanpa token persetujuan Gerbang 2 yang cocok dengan hash dokumen. Agen tidak pernah menekan kirim.
@@ -77,9 +77,10 @@ bela/
 ├─ spikes/chat-to-json/              # spike screenshot→JSON (BELA AI)
 └─ src/
    ├─ app/
-   │  ├─ page.tsx  layout.tsx                    # UI ruang insiden (/) + <noscript>
-   │  ├─ landing/…                               # landing page (/landing)
-   │  ├─ robots.ts  sitemap.ts                   # Allow /landing; Disallow / dan /api
+   │  ├─ page.tsx  landing.css  fonts/           # landing page publik di `/` (metadata canonical/OG root, JSON-LD)
+   │  ├─ ruang-insiden/                          # UI ruang insiden (/ruang-insiden) + <noscript> + metadata sendiri
+   │  ├─ layout.tsx  globals.css                 # shell HTML global + token/komponen ruang insiden
+   │  ├─ robots.ts  sitemap.ts                   # Allow /; Disallow /ruang-insiden, /api, /*?id=; sitemap hanya /
    │  └─ api/health/route.ts  api/incidents/…    # GET /api/health (+?deep=1), follow-up.ics, route insiden
    ├─ components/                                # komponen UI ruang insiden + landing
    ├─ instrumentation.ts                         # hook start penjadwal retensi in-process
@@ -99,6 +100,8 @@ bela/
       └─ ui/…                                    # normalisasi & tampilan
    └─ worker.ts                                  # loop retensi 24 jam opsional (bukan antrean agen)
 ```
+**Rute publik (21 Des 2026):** `/` = landing page (statis, metadata title/description/OG/canonical root); `/ruang-insiden` = UI ruang insiden + API relatif `/api/*`; `/landing` → `/` redirect permanen 308 exact-path (aset publik `/landing/brand/...`, `/landing/assets/...`, `/landing/bela-demo-720p.mp4`, `/landing/BELA-Proposal-Teknis.pdf` tetap 200); `/demo` → `/ruang-insiden` (308).
+
 
 Struktur di atas mencerminkan implementasi per 20 Des 2026. Detail riwayat pengembangan ada di `docs/SPRINT-*.md` dan `docs/QA-STATUS.md`.
 
@@ -400,7 +403,7 @@ Aturan & batas saat ini (jujur):
 - Migrasi & seed siap (`db/`), koneksi `pg`, adapter storage lokal.
 - Implementasi 7 tool + mode fixture; registry tervalidasi zod.
 - Orkestrator 6 langkah (`runAgent` sinkron) + API route §7 + UI integration (Frontend); worker retensi terpisah.
-- Test unit status machine, guard approval (`smtp.send` tanpa approval ditolak), tool fixture, alur end-to-end fixture; per 21 Des 2026 suite **223 tes regresi sintetis** lulus (bukan klaim bebas bug/100%); 10 putaran penuh T01–T10 dijadwalkan sebelum 4 Jan 2027 (bersama QA).
+- Test unit status machine, guard approval (`smtp.send` tanpa approval ditolak), tool fixture, alur end-to-end fixture; per 21 Des 2026 suite **226 tes regresi sintetis** lulus (termasuk 3 tes regresi rute: landing di root, redirect `/landing` → `/` dan `/demo` → `/ruang-insiden`, canonical/CTA) (bukan klaim bebas bug/100%); 10 putaran penuh T01–T10 dijadwalkan sebelum 4 Jan 2027 (bersama QA).
 - Deploy publik tanpa login + smoke test + uptime monitor (G2 · 28 Des).
 
 ---

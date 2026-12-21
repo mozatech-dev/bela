@@ -6,9 +6,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/landing", "/landing/"],
-        // Jangan indeks ruang insiden (root) maupun endpoint API; landing publik boleh.
-        disallow: ["/", "/api/", "/*?id="],
+        allow: ["/"],
+        // Landing publik di root boleh diindeks; ruang insiden dan API tidak.
+        disallow: ["/ruang-insiden", "/api/", "/*?id="],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

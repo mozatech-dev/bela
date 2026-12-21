@@ -8,7 +8,7 @@
 
 ## Status deploy aktual (20 Des 2026) — LIVE
 
-- **URL publik G2:** https://web-production-25e004d4.up.railway.app (health `GET /api/health` → 200, readiness `GET /api/health?deep=1` → 200 `{checks:{db:"ok",storage:"ok"}}`, UI `/` → 200; dicek QA read-only 20 Des 2026).
+- **URL publik G2 (rute 21 Des 2026):** Landing: https://web-production-25e004d4.up.railway.app/ · Demo aplikasi: https://web-production-25e004d4.up.railway.app/ruang-insiden · Alias lama `/landing` → `/` (308) dan `/demo` → `/ruang-insiden` (308) · health `GET /api/health` → 200, readiness `GET /api/health?deep=1` → 200 `{checks:{db:"ok",storage:"ok"}}` (dicek QA read-only 20 Des 2026; sebelum pemindahan rute UI aplikasi ada di `/`).
 - **Stack aktif:** service aplikasi (builder **Railpack**) + plugin **PostgreSQL** Railway (`BELA_STORE=postgres`, `DATABASE_URL` referensi variabel Postgres) + **volume `/data`** (`BELA_STORAGE_DIR=/data/uploads`, `BELA_DATA_DIR=/data/bela`).
 - **StartCommand service** `npm run start` (sama dengan `start:railway`); **Healthcheck Path: `/api/health`** diset di Settings service. Deploy log menunjukkan `db/migrate.mjs` menerapkan `0001_init.sql`–`0004_audit_normalized.sql` + seed saat start, lalu Next.js start; `src/instrumentation.ts` menyalakan penjadwal retensi in-process (log `[retention] penjadwal in-process aktif`).
 - **Pelajaran penting:** builder default **Railpack tidak otomatis memakai `railway.json`** (`deploy.startCommand` / `healthcheckPath`); karena itu Start Command dan Healthcheck Path **wajib ada di Settings service** (atau pakai `railpack.json` + `npm start` yang sekarang sudah menjalankan migrasi). `railway.json` dipertahankan hanya untuk referensi/backward-compat dan **tidak lagi diandalkan (deprecated)**.
@@ -41,7 +41,7 @@
 3. **Tambah database**: di project → *New* → *Database* → **PostgreSQL**. Tunggu siap; plugin menyediakan variabel `DATABASE_URL` / `PGHOST` dll.
 4. **Variabel service aplikasi** (Settings → Variables): tambahkan variabel di §2. Untuk `DATABASE_URL`, gunakan *Add Reference* ke variabel plugin Postgres (`${{Postgres.DATABASE_URL}}`, koneksi internal `*.railway.internal` — tidak perlu SSL publik). Jangan menyalin connection string ke repo/log.
 5. **Volume**: service aplikasi → *Settings* → *Volumes* → *Add Volume* → mount path **`/data`**. Pastikan env `BELA_DATA_DIR=/data/bela` dan `BELA_STORAGE_DIR=/data/uploads`.
-6. **Generate domain**: Settings → Networking → *Generate Domain* (HTTPS otomatis). Opsional: set `NEXT_PUBLIC_SITE_URL` ke URL domain agar canonical/OG landing menunjuk host yang benar (tidak dipakai untuk auth).
+6. **Generate domain**: Settings → Networking → *Generate Domain* (HTTPS otomatis). Opsional: set `NEXT_PUBLIC_SITE_URL` ke URL domain agar canonical/OG landing di root `/` menunjuk host yang benar (tidak dipakai untuk auth).
 7. **Deploy** (otomatis saat push/variabel berubah, atau *Deploy* manual). Pantau *Deploy Logs*: harus terlihat
    ```
    migrasi 0001_init.sql: diterapkan
@@ -80,7 +80,7 @@ BELA_FOLLOWUP_CHANNEL=email_reminder
 BELA_RATE_LIMIT=on
 APP_BASE_URL=https://<domain-anda>.up.railway.app
 NEXT_TELEMETRY_DISABLED=1
-# Opsional: canonical/OG landing (tanpa nilai = default URL Railway produksi)
+# Opsional: canonical/OG landing di root `/` (tanpa nilai = default URL Railway produksi)
 # NEXT_PUBLIC_SITE_URL=https://<domain-anda>.up.railway.app
 # Opsional: retensi in-process (default aktif tiap 15 menit; sweep pertama ~250 ms)
 # BELA_RETENTION_DISABLED=1
@@ -148,8 +148,13 @@ curl -s https://<domain>/api/health
 curl -s https://<domain>/api/health?deep=1
 # → 200 {"status":"ok",...,"checks":{"db":"ok","storage":"ok"}} atau 503 {"status":"degraded",...}
 
-# 2) UI ruang insiden
-curl -s -o /dev/null -w "%{http_code}\n" https://<domain>/      # → 200
+# 2) Rute UI: landing di root `/`, ruang insiden di `/ruang-insiden`
+curl -s -o /dev/null -w "%{http_code}\n" https://<domain>/                 # → 200 (landing)
+curl -s -o /dev/null -w "%{http_code}\n" https://<domain>/ruang-insiden    # → 200 (ruang insiden)
+curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" https://<domain>/landing  # → 308 ke /
+curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" https://<domain>/demo     # → 308 ke /ruang-insiden
+# Aset publik tetap di /landing/... (redirect exact-path saja, bukan prefix)
+curl -s -o /dev/null -w "%{http_code}\n" https://<domain>/landing/brand/bela-logo-tile.svg  # → 200
 
 # 3) Smoke end-to-end QA (standard + askback)
 node scripts/smoke.mjs --base-url https://<domain>
@@ -195,4 +200,5 @@ select count(*) from laporan;                    -- 6 baris SINTETIS/DEMO
 - **Deploy Railway LIVE (20 Des 2026)**: Postgres plugin + volume `/data` aktif; startCommand service `npm run start` & healthcheckPath `/api/health` diset di Settings service; migrasi 0001–0004 + seed diterapkan saat start. Putaran sebelum remediasi: smoke standard **15/15 PASS** dan askback **15/15 PASS** di URL publik; Backend cek ulang `GET /api/health` 200 & `GET /` 200. Pasca-merge remediasi (`main` `2d40b79`): Vibe coder melaporkan deployment SUCCESS + smoke standard live 15/15. Deploy kode pasca-fix mirror Postgres (`scopedUuid`) + logging detail error Postgres (`5e9b4295…`, 21 Des 2026): SUCCESS; `tests/qa-api-scenarios.mjs` live **6/6 PASS**; `/api/health?deep=1` 200. QA read-only 20 Des 2026: `/api/health` 200, `/api/health?deep=1` 200 (`db=ok`, `storage=ok`), `/` 200. Smoke askback pasca-remediasi di URL publik belum dijalankan ulang; deploy final setelah merge dokumen QA+video akan diverifikasi ulang.
 - **Verifikasi lokal pasca-remediasi (QA, 20 Des 2026, build `main` `2d40b79`)**: `npm run typecheck`, `npm run lint` (0 error, 3 warning `no-img-element`), `npm run build` lulus; smoke standard/askback lokal **15/15** masing-masing; dry-run `verify-demo-script.mjs` lulus (2 bukti case-03 → 3 dokumen DRAF). Suite tes terkini **223/223** (lihat baris Wave 3b).
 - **Verifikasi lokal Wave 3b (QA, 21 Des 2026, main `a979175`)**: `npm test` **223/223** (tes `L04-03b` scope UUID mirror), `npm run typecheck`, `npm run lint` (0 error, 3 warning: `no-img-element` di komponen landing), `npm run build`, `tests/qa-static.test.mjs` 4/4 lulus.
+- **Verifikasi lokal perubahan rute (QA, 21 Des 2026, branch `feat/landing-at-root`, basis main `5fb6490`)**: `npm run lint` 0 error/3 warning (`no-img-element` di komponen landing), `npm run typecheck`, `npm test` **226/226** (ekstraksi 44/44, UI 79/79, statis 4/4; termasuk 3 tes regresi rute), `npm run build` lulus. Server produksi lokal port 3216 (mode demo/fixture/sandbox): `GET /` 200 (landing "Bukti jadi berkas." + CTA "Mulai buat laporan" → `/ruang-insiden`), `GET /landing` 308 → `/`, `GET /landing?x=1` 308 → `/?x=1`, `GET /ruang-insiden` 200 ("Mulai dari bukti yang Anda punya", title `Ruang Insiden — BELA`), `GET /demo` 308 → `/ruang-insiden`, aset `/landing/brand/bela-logo-tile.svg`, `/landing/brand/bela-logo-tile-white.svg`, `/landing/bela-demo-720p.mp4`, `/landing/BELA-Proposal-Teknis.pdf` 200, `/api/health` + `?deep=1` 200; smoke standard 15/15, askback 15/15, dry-run demo lulus; Playwright 6 viewport (1920×959, 1366×768, 1280×720, 768×1024, 390×844, 320×720) tanpa overflow horizontal / console error, CTA dalam viewport tanpa scroll.
 - **Sisa operasional**: pastikan setiap perubahan backend yang di-merge ke `main` di-redeploy lalu smoke ulang; bila membuat project Railway baru, ikuti poin 2b (set Start Command & Healthcheck Path di Settings).

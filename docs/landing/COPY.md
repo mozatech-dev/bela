@@ -1,5 +1,7 @@
 # COPY — Copy Final Landing BELA (Bahasa Indonesia)
 
+> **Pembaruan rute 21 Des 2026:** landing kini di **`/`** (bukan `/landing`); ruang insiden di **`/ruang-insiden`**; `/landing` → `/` redirect permanen 308 exact-path (aset `/landing/...` tetap 200); `/demo` → `/ruang-insiden`. Semua CTA ke aplikasi di bawah mengarah ke **`/ruang-insiden`**. Header CTA tetap `Buka demo live`; hero primer `Mulai buat laporan`; sekunder `Tonton video`.
+
 > Sprint Landing 0 · 20 Des 2026 · Pemilik: **BELA Landing Art Director** · Review: Vibe coder
 > Pasangan dari [`CONCEPT.md`](CONCEPT.md) (arah kreatif "Meja Periksa"). Semua teks di bawah **siap tempel** ke komponen Landing Engineer.
 > Tanda `→` di dalam label adalah pemisah, bukan bagian teks (kecuali di CTA yang memang memakai ikon `ArrowRight`).
@@ -27,7 +29,7 @@
 
 - **Logo:** lockup `BELA.` — `/landing/brand/bela-logo-primary.svg`, `alt="BELA"`, tinggi 26px desktop (≥768; lebar 106px) / 24px ponsel (lebar 98px); tautan ke `#atas`, `aria-label="BELA — kembali ke atas"`. Wordmark di dalam logo adalah path ter-outline: jangan diketik ulang sebagai teks.
 - **Tautan (desktop ≥1024):** `Cara kerja` · `Dua gerbang` · `Tiga dokumen` · `Privasi`
-- **CTA (semua ukuran):** `Buka demo live` (ikon `ArrowRight`, tujuan `/`)
+- **CTA (semua ukuran):** `Buka demo live` (ikon `ArrowRight`, tujuan `/ruang-insiden`)
 - **Skip link:** `Lewati ke konten utama`
 - **`aria-label` nav:** `Navigasi utama`
 
@@ -44,8 +46,8 @@
   - Implementasi: titik akhir `"."` dalam `<span class="text-primary" aria-hidden="true">.</span>`; aksesibel: "Bukti jadi berkas" (pembaca layar tidak perlu membaca titik).
   - Varian ponsel: boleh pecah baris setelah "jadi" — `Bukti jadi` / `berkas.`
 - **Lead (`p.lead`):** `BELA mengubah screenshot chat, bukti transfer, dan mutasi yang berserakan menjadi tiga dokumen siap kirim. Agen bekerja sampai gerbang terakhir, lalu berhenti. Anda yang memeriksa. Anda yang mengirim.`
-- **CTA primer:** `Buka demo live` (ikon `ArrowRight`, href `/`)
-- **CTA sekunder:** `Tonton video · 151 detik` (ikon `Play`, membuka dialog video)
+- **CTA primer:** `Mulai buat laporan` (ikon `ArrowRight`, href `/ruang-insiden`)
+- **CTA sekunder:** `Tonton video` (ikon `Play`, membuka dialog video; durasi 151 detik ada di judul dialog)
 - **CTA tersier (tautan teks):** `Baca proposal teknis` (ikon `FileText`, PDF 6 halaman)
 - **Microcopy di bawah CTA:** `Tanpa login · data demo sintetis · sesi terhapus otomatis dalam 24 jam`
 
@@ -110,7 +112,7 @@
 
 **Kaki kartu (semua state)**
 
-- `Simulasi dengan data sintetis. Alur lengkapnya ada di demo live.` + tautan `Buka demo live` (→ `/`)
+- `Simulasi dengan data sintetis. Alur lengkapnya ada di ruang insiden.` + tautan `Mulai buat laporan` (→ `/ruang-insiden`)
 
 **Pengumuman `aria-live="polite"` (satu elemen, teks diganti per transisi)**
 
@@ -122,7 +124,7 @@
 **Tanpa JavaScript (SSR/disabled)**
 
 - Semua kontrol dibungkus `<fieldset disabled>` sampai hidrasi selesai (state server & render hidrasi pertama: `menunggu`, tombol nonaktif). Teks bantuan state tetap tampil.
-- Teks di bawah tombol nonaktif (`role="note"`): `Aktifkan JavaScript untuk mencoba simulasi ini, atau buka demo live.` (tautan `buka demo live` → `/`)
+- Teks di bawah tombol nonaktif (`role="note"`): `Aktifkan JavaScript untuk mencoba simulasi ini, atau buka ruang insiden.` (tautan `buka ruang insiden` → `/ruang-insiden`)
 - Pengumuman perubahan state memakai satu elemen `<p class="sr-only" role="status" aria-live="polite" aria-atomic="true">`.
 
 ---
@@ -351,7 +353,7 @@
 
 - **Crop Gerbang 1 (section Dua gerbang, bukan di ProductTour):** `/landing/assets/03-review-field.webp` (830×1030) dan `/landing/assets/03-review-ktp.webp` (620×330). Caption figure: `Data sintetis` + `Baris field dengan keyakinan dan chip sumber bukti; di bawahnya pratinjau KTP diblur dengan labelnya.`
 - **Catatan QA (`small`):** `Catatan QA, 20 Des 2026: 10/10 kriteria cakupan T01–T10 terverifikasi lewat smoke/API/UI di URL publik; 10 putaran penuh dijadwalkan sebelum 4 Jan 2027. 0 dokumen keluar tanpa Setujui.`
-- **CTA penutup section:** `Buka demo live` (ikon `ArrowRight`, → `/`)
+- **CTA penutup section:** `Mulai buat laporan` (ikon `ArrowRight`, → `/ruang-insiden`)
 - **Tanpa lightbox:** semua gambar tampil langsung di halaman; caption (`figcaption`) selalu tampil di bawah figure. Teks lengkap alt ada di §14.
 
 **Varian ponsel:** caption tetap di bawah figure; grid tour menumpuk satu kolom: A → B → C (review + crop dokumen) → D (crop atas ponsel) → E.
@@ -426,8 +428,8 @@ Gunakan `<details><summary>` native. Ikon `Plus` di kanan `summary` (berputar 45
 - **Eyebrow:** `Mulai`
 - **H2:** `Bukti Anda sudah ada. Mari jadi berkas.`
 - **Isi:** `Buka ruang insiden di browser ini. Tanpa login, tanpa formulir panjang. Pilih Coba dengan data demo sintetis kalau ingin melihat alurnya lebih dulu.`
-- **Tombol primer:** `Buka demo live` (ikon `ArrowRight`, → `/`)
-- **Tombol sekunder:** `Tonton video · 151 detik` (ikon `Play`, membuka dialog video)
+- **Tombol primer:** `Mulai buat laporan` (ikon `ArrowRight`, → `/ruang-insiden`)
+- **Tombol sekunder:** `Tonton video` (ikon `Play`, membuka dialog video)
 - **Tautan tersier:** `Baca proposal teknis (PDF, 6 halaman)` (ikon `FileText`)
 - **Microcopy:** `Data demo sintetis berlabel · sesi terhapus otomatis dalam 24 jam · tidak ada yang dikirim tanpa Setujui dan Kirim ke bank.`
 
@@ -446,7 +448,7 @@ Gunakan `<details><summary>` native. Ikon `Plus` di kanan `summary` (berputar 45
 - `FAQ` (`#faq`)
 
 **Kolom `Coba`**
-- `Demo live` (→ `/`)
+- `Mulai buat laporan` (→ `/ruang-insiden`)
 - `Video demo · 151 detik, takarir Indonesia` (membuka dialog video)
 - `Proposal teknis · PDF, 6 halaman` (PDF)
 
@@ -630,6 +632,6 @@ Art Director tidak mengedit kode/aset. Landing Engineer menerapkan string final 
 
 Catatan implementasi:
 - `STATS` dirender di `ProblemSection.tsx` sebagai `<dt>{stat.text} <span>{stat.source}</span></dt>`; pastikan tanda kurung sumber tetap tampil dan `tabular-nums` tidak berubah.
-- `FAQS` juga menjadi sumber `JSON_LD_FAQ` di `src/app/landing/page.tsx`; setelah `FAQS[5].answer` diubah, JSON-LD FAQ ikut otomatis — cek output halaman tetap sinkron.
+- `FAQS` juga menjadi sumber `JSON_LD_FAQ` di `src/app/page.tsx`; setelah `FAQS[5].answer` diubah, JSON-LD FAQ ikut otomatis — cek output halaman tetap sinkron.
 - Setelah perubahan, jalankan ulang `npm run lint`, `npm run build`, QA statis, dan grep sumber: tidak boleh ada atribusi OJK untuk `Rp104,3 T`/`112%`, tidak boleh ada klaim 10/10 lulus tanpa kaveat 10 putaran penuh, dan tidak boleh ada `model vision` tanpa kaveat demo.
 - Teks privasi/FAQ lain yang menyebut `IASC, OJK, atau bank` (klaim tidak terhubung) tidak perlu diubah.

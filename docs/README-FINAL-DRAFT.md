@@ -1,5 +1,7 @@
 # BELA — agen tanggap darurat penipuan belanja online
 
+> **Arsip superseded (21 Des 2026):** rute terbaru — Landing `/`, Demo aplikasi `/ruang-insiden`, `/landing` → `/`, `/demo` → `/ruang-insiden`; lihat [`README.md`](../README.md) dan `docs/QA-STATUS.md`.
+
 > **ARSIP — SUPERSEDED oleh [`README.md`](../README.md) (20 Des 2026; tidak diperbarui pasca-remediasi/video final `main` `a979175`).** Dokumen ini adalah draf finalisasi Sprint 2 yang sudah disalin ke README.md dan tidak lagi menjadi rujukan status. Isinya masih memuat data lama (mis. atribusi OJK untuk Rp104,3 T, klaim 10/10 latihan tanpa kaveat, status video/tes lama); gunakan `README.md`, `docs/QA-STATUS.md`, `docs/MEMO-ADDENDUM.md`, dan `docs/ARCHITECTURE.md`.
 
 > **README final (9 bagian)** — disiapkan BELA QA untuk diterapkan ke `README.md` setelah disetujui Vibe coder. **Tim BELA · Tech League 2026**. Sisa yang belum final hanya nama/NIM anggota, tanda tangan surat, dan file `LICENSE` (disetujui MIT); video final 151 dtk sudah tersedia (F-QA-07 ditutup 21 Des 2026).
@@ -131,7 +133,7 @@ Jangan mengunggah data pribadi asli. Semua nama, nomor, rekening, domain, dan tr
 ## 7. Deployment publik tanpa login & status hidup sampai 19 Jan 2027
 
 - **Platform:** Railway (Postgres + volume `/data`); healthcheck `/api/health`.
-- **URL publik:** https://web-production-25e004d4.up.railway.app — **live dan dapat dibuka tanpa login sejak 20 Des 2026** (`GET /api/health` 200, `version: 0.1.0`).
+- **URL publik:** https://web-production-25e004d4.up.railway.app/ (landing) dan https://web-production-25e004d4.up.railway.app/ruang-insiden (demo aplikasi) — **live dan dapat dibuka tanpa login sejak 20 Des 2026** (`GET /api/health` 200, `version: 0.1.0`).
 - **Status hidup:** target **hidup sampai 19 Jan 2027**; dicek berkala oleh QA (log tanggal, status, bukti di `docs/QA-STATUS.md`). Uptime sampai 19 Jan masih dalam pemantauan (belum diklaim selesai).
 - **Catatan demo:** untuk fixture `case-08` (tanggal relatif "kemarin") yang deterministik pada `2026-12-18`, set env `BELA_REFERENCE_DATE=2026-12-19` di Railway; tanpa itu tanggal mengikuti jam sistem (perilaku tanggal relatif tetap benar). F-QA-06 dicatat di `docs/QA-STATUS.md`.
 - **Mode demo:** tool `fixture`, delivery `sandbox` (hanya alamat demo terkendali; alamat bank asli ditolak jujur), banner data sintetis, auto-hapus 24 jam.

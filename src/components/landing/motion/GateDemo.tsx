@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Timer,
 } from "lucide-react";
+import { DEMO_URL } from "@/lib/landing/content";
 import styles from "./GateDemo.module.css";
 
 type DemoState = "menunggu" | "disetujui" | "terkirim";
@@ -81,15 +82,15 @@ const ANNOUNCEMENT = {
 
 export type GateDemoProps = {
   /**
-   * Tujuan tautan "Buka demo live". Default "/" sesuai COPY §2.1
-   * (isi URL absolut / DEMO_URL bila landing dipreview di host lain).
+   * Tujuan tautan "Buka demo live" / "Mulai buat laporan".
+   * Default DEMO_URL ("/ruang-insiden"); berikan URL absolut bila perlu.
    */
   demoHref?: string;
   className?: string;
 };
 
 export default function GateDemo({
-  demoHref = "/",
+  demoHref = DEMO_URL,
   className,
 }: GateDemoProps) {
   const [state, setState] = useState<DemoState>("menunggu");
@@ -329,7 +330,7 @@ export default function GateDemo({
           <p className={styles.noJs} role="note">
             Aktifkan JavaScript untuk mencoba simulasi ini, atau{" "}
             <a className={styles.link} href={demoHref}>
-              buka demo live
+              buka ruang insiden
             </a>
             .
           </p>
@@ -337,9 +338,9 @@ export default function GateDemo({
       </fieldset>
 
       <p className={styles.foot}>
-        Simulasi dengan data sintetis. Alur lengkapnya ada di demo live.{" "}
+        Simulasi dengan data sintetis. Alur lengkapnya ada di ruang insiden.{" "}
         <a className={styles.link} href={demoHref}>
-          Buka demo live
+          Mulai buat laporan
         </a>
       </p>
 

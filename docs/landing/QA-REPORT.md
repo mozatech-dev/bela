@@ -1,4 +1,6 @@
-# QA REPORT — Landing Page BELA (`/landing`, `feat/landing`)
+# QA REPORT — Landing Page BELA (`/landing` → kini `/`, `feat/landing`)
+
+> **Catatan rute (21 Des 2026):** landing kini berada di root **`/`** dan ruang insiden di **`/ruang-insiden`** (branch `feat/landing-at-root`, basis main `5fb6490`); `/landing` → `/` redirect permanen 308 exact-path dan `/demo` → `/ruang-insiden` (308). Laporan §1–§5.y di bawah adalah baseline historis saat landing masih di `/landing` dan aplikasi di `/`; bukti verifikasi pemindahan rute ada di **§5.z**.
 
 - **Tanggal:** 20 Desember 2026
 - **Pelaksana:** BELA QA (independen)
@@ -202,3 +204,37 @@ Koreksi owner: di desktop lebar, `padding-top: 96px` + `align-items: center` pad
 ### 5.y Revisi logo navbar/footer/pita — lockup ubin teal (21 Des 2026)
 
 Koreksi owner atas lockup lama (`B` polos + `BELA.` terbaca "B BELA", terlalu hitam): Pilihan 1 diterapkan. `SiteHeader` dan `SiteFooter` memakai `bela-logo-tile.svg` (ubin teal rx 9 + `B` putih proporsi favicon + wordmark `BELA.` + titik akhir teal diperbesar r 5,6); `StopBand` memakai `bela-logo-tile-white.svg` (ubin putih + `B` teal + wordmark putih + titik tint). Dimensi: nav 26px/118px desktop, 24px/109px ponsel, footer & pita 30px/136px; header ≤359px memakai gap 12px. Diverifikasi Playwright build lokal: 320×720 (logo 109px + CTA 155px muat, tanpa overflow), 390×844, 768×900, 1440×900, 1920×959 — semua gambar termuat, 0 console error, header tetap 64/72px; screenshot header/footer/pita diperiksa visual; fokus `.lp-brand` tetap outline `--primary`. Favicon tidak diubah. Aturan brand dicatat di `brand/LOGO-CONCEPT.md` §10 dan `docs/landing/CONCEPT.md` §4.7.
+
+
+### 5.z Verifikasi perubahan rute landing ke root `/` (21 Des 2026)
+
+- **Lingkungan:** worktree `/opt/data/orca/workspaces/bela/route-landing`, branch `feat/landing-at-root` (basis main `5fb6490`), Next.js 16.5.3, production build lokal `npx next start -H 127.0.0.1 -p 3216` mode demo/fixture/sandbox (`BELA_REFERENCE_DATE=2026-12-19`), Playwright Chromium headless (`/opt/data/.local/pw`, `/opt/data/.local/pw-browsers`). Tidak mengubah video/poster/audit; tidak commit/push.
+- **Perubahan rute:** `src/app/page.tsx` = landing (CSS `src/app/landing.css`, font `src/app/fonts/`, metadata title/description/OG/canonical root, JSON-LD `#webpage`/`#faq` root + `SoftwareApplication` `/ruang-insiden`); `src/app/ruang-insiden/{page,layout}.tsx` = ruang insiden (title `Ruang Insiden — BELA`, canonical `/ruang-insiden`, robots `noindex`, `<noscript>` dengan tautan `/`); `next.config.ts` redirect `{ source: "/landing", destination: "/", permanent: true }` + `{ source: "/demo", destination: "/ruang-insiden", permanent: true }` (exact-path); `robots.ts` Allow `/` + Disallow `/ruang-insiden`, `/api/`, `/*?id=`; `sitemap.ts` hanya `/`.
+- **Build & tes:** `npm run lint` **0 error, 3 warning** (`no-img-element` di `SiteFooter.tsx:10`, `SiteHeader.tsx:9`, `StopBand.tsx:7`); `npm run typecheck` lulus; `npm test` **226/226** (ekstraksi 44/44, UI 79/79, statis 4/4; tambahan R01–R03: redirect config, metadata root/ruang insiden, CTA/`DEMO_URL`); `npm run build` lulus (`○ /`, `○ /ruang-insiden`; CSS landing hanya dimuat di `/`, ruang insiden hanya memuat `globals.css`).
+- **Status HTTP (curl, lokal):**
+  - `GET /` → **200**, HTML memuat `Bukti jadi berkas.` dan CTA `Mulai buat laporan` → `/ruang-insiden` (7 tautan `href="/ruang-insiden"`, 0 `href="/landing"`); title landing, `meta description`, canonical `https://web-production-25e004d4.up.railway.app`, `og:url` root, OG image `/landing/og-cover.png`, `theme-color #F7F6F3`; JSON-LD root + `/ruang-insiden`.
+  - `GET /landing` → **308** `location: /`; `GET /landing?x=1` → **308** `location: /?x=1`; `GET /landing/` → 308 `/landing` → 308 `/`.
+  - `GET /ruang-insiden` → **200**, memuat `Mulai dari bukti yang Anda punya`, title `Ruang Insiden — BELA`, canonical `https://web-production-25e004d4.up.railway.app/ruang-insiden`, form consent + identitas opsional + tombol `Mulai unggah` (disabled sebelum consent), logo + footer `Kembali ke landing BELA` → `/`.
+  - `GET /demo` → **308** `location: /ruang-insiden`.
+  - Aset: `/landing/brand/bela-logo-tile.svg` 200, `/landing/brand/bela-logo-tile-white.svg` 200, `/landing/bela-demo-720p.mp4` 200, `/landing/BELA-Proposal-Teknis.pdf` 200, `/landing/og-cover.png` 200.
+  - `/api/health` 200, `/api/health?deep=1` 200 (`db=ok`, `storage=ok`).
+- **Playwright — pengukuran 6 viewport** (screenshot di `/tmp/route-landing/landing-*.png` dan `/tmp/route-landing/ruang-insiden-*.png`, laporan `/tmp/route-landing/report.json`; tidak di-commit; semua screenshot dibuka & diperiksa visual):
+
+| Viewport | Header bottom | Eyebrow top (gap) | Primary rect | Secondary rect | Header CTA rect | Overflow X | CTA dalam viewport tanpa scroll | Konsol/page error |
+|---|---:|---:|---|---|---|---|---|---|---|
+| 1920×959 | 73 | 169 (96) | y 595–643, 198×48 | y 595–643, 160×48 | y 14–58, 156×44 | 0 (1920=1920) | ya (primary, secondary, header CTA) | 0 |
+| 1366×768 | 73 | 169 (96) | y 595–643, 198×48 | y 595–643, 160×48 | y 14–58, 156×44 | 0 | ya | 0 |
+| 1280×720 | 73 | 169 (96) | y 585–633, 198×48 | y 585–633, 160×48 | y 14–58, 156×44 | 0 | ya | 0 |
+| 768×1024 | 65 | 137 (72) | y 381–429, 198×48 | y 381–429, 160×48 | y 10–54, 156×44 | 0 | ya | 0 |
+| 390×844 | 65 | 105 (40) | y 419–467, 350×48 | y 479–527, 350×48 | y 10–54, 156×44 | 0 | ya | 0 |
+| 320×720 | 65 | 105 (40) | y 518–566, 280×48 | y 578–626, 280×48 | y 10–54, 156×44 | 0 | ya | 0 |
+
+  - Hero spacing tidak regresi dari commit `2131bc7` (desktop gap 96 px; tablet 72 px; ponsel 40 px; grid `align-items: start`; copy `padding-top: 24px` desktop; `.lp-hero` padding 40/72). Di 320px logo + header CTA muat tanpa overflow dan label `Mulai buat laporan`/`Tonton video` tidak pecah merusak layout (satu baris, tinggi 48px).
+  - Interaksi (1280×720): klik primary → `http://127.0.0.1:3216/ruang-insiden`; secondary membuka `<dialog>` (`Demo BELA · alur lengkap dalam 151 detik`, `<video>` dengan `<source src="/landing/bela-demo-720p.mp4">`, fokus awal `Tutup dialog video`), Escape menutup; header CTA → `/ruang-insiden`; link `Kembali ke landing BELA` dan logo `.wordmark` → `/`.
+  - Keyboard: Tab mencapai skip link, logo, nav, header CTA, primary (`Mulai buat laporan`), secondary (`Tonton video`) berurutan; semua `:focus-visible` outline `solid 2px` (putih di primary, `--primary` di secondary/tautan). Hover primary mengubah bg `#0B5563`→`#094450`; hover secondary mengubah border `--line-strong`→`--ink`; `transitionProperty` hanya `background-color, color, border-color, transform` (tanpa `all`).
+  - Reduced motion (`prefers-reduced-motion: reduce`): `transition-duration`/`animation-duration` 0,01 ms, `scroll-behavior: auto`, 0 animasi berjalan; tidak ada error.
+- **Cek hardcode URL ruang insiden:** `IncidentRoom.tsx` sebelumnya memakai `window.history.replaceState(null, "", "/?id=...")` dan `"/"`; diperbaiki ke `const ROOM_PATH = "/ruang-insiden"` (dan ditambah asersi regresi R03). Playwright: setelah consent + `Mulai unggah`, URL menjadi `http://127.0.0.1:3216/ruang-insiden?id=<uuid>`; reload tetap di `/ruang-insiden?id=<uuid>` dengan heading `Ruang insiden`, 0 console/page error. Adapter API tetap memakai path relatif `/api/*` same-origin.
+- **Smoke end-to-end lokal (rute baru):** `node scripts/smoke.mjs --base-url http://127.0.0.1:3216` → **15/15 PASS** (timer server 215 ms, client 1251 ms); `--scenario askback --fixture fixtures/screenshots/sintetis-02-bukti-kurang.png` → **15/15 PASS** (timer server 2113 ms, client 3150 ms); `node scripts/verify-demo-script.mjs --base-url http://127.0.0.1:3216` → lulus (2 bukti case-03 → `menunggu/menunggu_persetujuan`, 3 dokumen DRAF, 2 ask-back identitas). `scripts/record-demo.mjs` diperbarui (`/` → klik `Mulai buat laporan` → `/ruang-insiden`; `node --check` lulus; video tidak direkam ulang).
+- **Proposal PDF:** 6 halaman (≤10), `docs/BELA-Proposal-Teknis.pdf` = `public/landing/BELA-Proposal-Teknis.pdf`, sha256 **`6e741dc3e1d6014049aaa306b4b5fca837bcecd19b52e3c59cfdafc95bdc2db0`**, 152.895 B, metadata Title `BELA — Proposal Teknis`, Author `Tim BELA · Tech League 2026`, Subject rute deployment; link deployment di teks = `Landing: https://web-production-25e004d4.up.railway.app/` + `Demo aplikasi: https://web-production-25e004d4.up.railway.app/ruang-insiden`.
+- **QR/poster & video:** poster tidak diubah; `poster/src/config.json` `url` = `https://web-production-25e004d4.up.railway.app` (root) — sejak rute baru root menampilkan landing lalu satu klik ke `/ruang-insiden`, QR tetap valid tanpa cetak ulang. Video final & evidence historis tidak diubah (video lama mulai di landing → demo, tetap masuk akal; skrip perekam sudah mengikuti rute baru).
+- **Sisa:** commit/push/deploy oleh Vibe coder; verifikasi ulang smoke/Playwright di URL publik setelah deploy.

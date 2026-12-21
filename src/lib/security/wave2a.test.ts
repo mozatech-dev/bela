@@ -601,5 +601,6 @@ test("SEC-02/SEC-08: next.config headers memuat header keamanan dan no-store /ap
   assert.match(map.get("content-security-policy") ?? "", /object-src 'none'/);
   assert.ok(entries.some((e) => e.source === "/api/incidents/:path*"));
   // Pastikan tidak ada file landing yang diubah; cukup cek sumber header.
-  assert.equal(existsSync(path.resolve(process.cwd(), "src/app/landing/layout.tsx")), true);
+  assert.equal(existsSync(path.resolve(process.cwd(), "src/app/page.tsx")), true);
+  assert.equal(existsSync(path.resolve(process.cwd(), "src/app/ruang-insiden/page.tsx")), true);
 });

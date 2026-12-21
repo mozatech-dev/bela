@@ -12,6 +12,8 @@
 
 Kalimat produk: **Satu ruang insiden. Enam langkah agen. Satu tombol manusia.**
 
+- **Rute publik (diperbarui 21 Des 2026):** Landing: https://web-production-25e004d4.up.railway.app/ · Demo aplikasi (ruang insiden): https://web-production-25e004d4.up.railway.app/ruang-insiden · Alias lama `/landing` → `/` dan `/demo` → `/ruang-insiden` berupa redirect permanen 308. Aset publik tetap di `/landing/...`.
+
 - **Metrik utama:** waktu dari unggah bukti sampai tiga dokumen siap **< 5 menit** (dari rata-rata 12 jam).
 - **Definisi selesai:** < 5 menit dari unggah ke tiga dokumen siap; **0 dokumen terkirim tanpa Setujui**; 10/10 latihan alur inti lulus; deployment publik tanpa login hidup sampai 19 Jan 2027.
 - **Batas klaim:** BELA mempercepat dan melengkapi laporan; berkas siap kirim, user yang mengirim; semua keluaran adalah draft untuk diperiksa sebelum lapor. Tidak ada janji uang kembali, tidak ada klaim tersambung ke IASC, tidak ada nasihat hukum.
@@ -34,7 +36,7 @@ Tidak ada login/akun: sesi bersifat anonim dan diakses lewat tautan insiden yang
 
 ## 3. Alur utama (happy path)
 
-1. Korban membuka ruang insiden, menyetujui **consent** (data dipakai hanya untuk merakit laporan; dihapus otomatis 24 jam; bisa hapus seketika).
+1. Korban membuka landing di `/` lalu menekan **Mulai buat laporan** ke `/ruang-insiden` (langsung ke ruang insiden juga bisa), menyetujui **consent** (data dipakai hanya untuk merakit laporan; dihapus otomatis 24 jam; bisa hapus seketika).
 2. Korban mengunggah bukti: screenshot chat, bukti transfer, mutasi (PDF/gambar), tautan.
 3. Agen menjalankan **langkah 1–5** (§4). Jika ada data kurang, agen **bertanya balik** secara spesifik dan status kembali ke `menunggu` (§6).
 4. Agen selesai bekerja dan berhenti di layar review; status kembali `menunggu` (menunggu persetujuan). Korban memeriksa di **Gerbang 1** (validasi fakta, semua field bisa dikoreksi, skor keyakinan terlihat) dan **Gerbang 2** (persetujuan kirim).

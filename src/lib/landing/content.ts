@@ -9,7 +9,7 @@ import {
   Upload,
 } from "lucide-react";
 
-export const DEMO_URL = "/";
+export const DEMO_URL = "/ruang-insiden";
 export const PROPOSAL_URL = "/landing/BELA-Proposal-Teknis.pdf";
 export const VIDEO_URL = "/landing/bela-demo-720p.mp4";
 export const VIDEO_POSTER_URL = "/landing/bela-demo-poster.webp";

@@ -45,6 +45,14 @@ const securityHeaders: Array<{ key: string; value: string }> = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    return [
+      // Landing pindah ke root; /landing dipertahankan sebagai alias permanen
+      // exact-path saja agar aset publik /landing/brand/... tetap 200.
+      { source: "/landing", destination: "/", permanent: true },
+      { source: "/demo", destination: "/ruang-insiden", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

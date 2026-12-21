@@ -138,7 +138,7 @@ export default function ProductTour() {
             dokumen keluar tanpa Setujui.
           </p>
           <a className="lp-btn lp-btn-primary" href={DEMO_URL}>
-            Buka demo live
+            Mulai buat laporan
             <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
           </a>
         </div>

@@ -2,8 +2,8 @@
 /**
  * BELA — perekam video demo final (deliverable #5).
  *
- * Merekam SATU take alur UI penuh dari halaman awal sampai layar Terkirim dan
- * kembali ke halaman landing, memakai Playwright (Chromium + recordVideo).
+ * Merekam SATU take alur UI penuh dari landing di root `/` (klik "Mulai buat laporan"
+ * ke `/ruang-insiden`) sampai layar Terkirim dan kembali ke landing, memakai Playwright (Chromium + recordVideo).
  * Setelah take selesai: mengubah WebM menjadi MP4 H.264 yuv420p 30fps
  * (+faststart), membakar caption Indonesia (ASS), menyalin ke public/landing,
  * mengekstrak frame verifikasi, dan menulis report.json.
@@ -262,9 +262,9 @@ async function main() {
 
   try {
     // ------------------------------------------------------------------
-    // 1. Halaman publik /landing: judul + tagline
+    // 1. Halaman publik landing di root (/): judul + tagline
     // ------------------------------------------------------------------
-    await page.goto(`${BASE_URL}/landing`, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.goto(`${BASE_URL}/`, { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.getByRole("heading", { name: "Bukti jadi berkas", exact: false }).first().waitFor({ timeout: 30000 });
     await page.waitForTimeout(700);
     caption("BELA — agen tanggap darurat penipuan belanja online. Tanpa login; semua data demo sintetis.");
@@ -277,9 +277,12 @@ async function main() {
     markFrame("02-landing-tagline");
 
     // ------------------------------------------------------------------
-    // 2. Halaman awal ruang insiden (/)
+    // 2. Klik CTA "Mulai buat laporan" -> ruang insiden (/ruang-insiden)
     // ------------------------------------------------------------------
-    await page.goto(`${BASE_URL}/`, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.locator(".lp-hero").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    await page.locator(".lp-hero-actions").getByRole("link", { name: "Mulai buat laporan" }).click();
+    await page.waitForURL(/\/ruang-insiden(?:[/?#]|$)/, { timeout: 30000 });
     await page.getByRole("heading", { name: "Mulai dari bukti yang Anda punya", exact: false }).waitFor({ timeout: 30000 });
     await page.waitForTimeout(1000);
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -549,9 +552,9 @@ async function main() {
     await page.waitForTimeout(1800);
 
     // ------------------------------------------------------------------
-    // 12. Penutup di halaman landing: tagline + disclaimer + URL publik
+    // 12. Penutup di halaman landing (root /): tagline + disclaimer + URL publik
     // ------------------------------------------------------------------
-    await page.goto(`${BASE_URL}/landing`, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.goto(`${BASE_URL}/`, { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.getByRole("heading", { name: "Bukti jadi berkas", exact: false }).first().waitFor({ timeout: 30000 });
     await page.waitForTimeout(1000);
     await page.evaluate(() => window.scrollTo(0, 0));

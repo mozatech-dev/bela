@@ -34,7 +34,7 @@ export default function SiteFooter() {
             <p className="lp-footer-coltitle">Coba</p>
             <ul>
               <li>
-                <a href={DEMO_URL}>Demo live</a>
+                <a href={DEMO_URL}>Mulai buat laporan</a>
               </li>
               <li>
                 <VideoDialogButton className="lp-footer-linkbtn" showIcon>

@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import type { InsidenUI } from "@/lib/ui/types";
 import { formatTimer } from "@/lib/ui/format";
 import { timerBeku } from "@/lib/ui/timer";
@@ -98,7 +100,7 @@ export default function RoomHeader({
     <header className="room-header">
       <div className="room-header-inner">
         <div className="header-left">
-          <span className="wordmark">BELA</span>
+          <Link className="wordmark" href="/" aria-label="BELA — kembali ke landing">BELA</Link>
           {insiden ? (
             <>
               <span className="incident-id">Insiden #{insiden.id}</span>
