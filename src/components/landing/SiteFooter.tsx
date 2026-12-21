@@ -43,7 +43,7 @@ export default function SiteFooter() {
               </li>
               <li>
                 <a href={PROPOSAL_URL} target="_blank" rel="noopener noreferrer">
-                  Proposal teknis · PDF, 6 halaman
+                  Proposal teknis · PDF, 9 halaman
                 </a>
               </li>
             </ul>
