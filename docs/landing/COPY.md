@@ -27,7 +27,7 @@
 
 ## 1. Navigasi (header)
 
-- **Logo:** lockup `BELA.`: `/landing/brand/bela-logo-primary.svg`, `alt="BELA"`, tinggi 26px desktop (≥768; lebar 106px) / 24px ponsel (lebar 98px); tautan ke `#atas`, `aria-label="BELA: kembali ke atas"`. Wordmark di dalam logo adalah path ter-outline: jangan diketik ulang sebagai teks.
+- **Logo:** lockup ubin `BELA.`: `/landing/brand/bela-logo-tile.svg`, `alt="BELA"`, tinggi 26px desktop (≥768; lebar 118px) / 24px ponsel (lebar 109px); tautan ke `#atas`, `aria-label="BELA: kembali ke atas"`. Wordmark di dalam logo adalah path ter-outline: jangan diketik ulang sebagai teks.
 - **Tautan (desktop ≥1024):** `Cara kerja` · `Dua gerbang` · `Tiga dokumen` · `Privasi`
 - **CTA (semua ukuran):** `Buka demo live` (ikon `ArrowRight`, tujuan `/ruang-insiden`)
 - **Skip link:** `Lewati ke konten utama`
@@ -437,7 +437,7 @@ Gunakan `<details><summary>` native. Ikon `Plus` di kanan `summary` (berputar 45
 
 ## 12. Footer
 
-- **Logo:** lockup `BELA.`: `/landing/brand/bela-logo-primary.svg`, `alt="BELA"`, tinggi 30px (lebar 123px), `loading="lazy"`, margin-bottom ≥ 14px (clear space X/2)
+- **Logo:** lockup ubin `BELA.` putih di footer teal gelap: `/landing/brand/bela-logo-tile-white.svg`, `alt="BELA"`, tinggi 30px (lebar 136px), `loading="lazy"`, margin-bottom ≥ 14px (clear space X/2)
 - **Tagline di bawah logo:** `Agen tanggap darurat penipuan belanja online`
 
 **Kolom `Produk`**
@@ -507,7 +507,7 @@ Gunakan `<details><summary>` native. Ikon `Plus` di kanan `summary` (berputar 45
 
 **Label ARIA / `sr-only` (implementasi final)**
 
-- Logo: `<img src="/landing/brand/bela-logo-primary.svg" alt="BELA" width={106} height={26} decoding="async">` di `SiteHeader` (24px/98×24 via CSS di ponsel), `width={123} height={30}` + `loading="lazy"` di `SiteFooter`; `StopBand` memakai `/landing/brand/bela-logo-white.svg` (`alt="BELA"`, `width={123} height={30}`, `loading="lazy"`).
+- Logo: `<img src="/landing/brand/bela-logo-tile.svg" alt="BELA" width={118} height={26} decoding="async">` di `SiteHeader` (24px/109×24 via CSS di ponsel), `/landing/brand/bela-logo-tile-white.svg` `width={136} height={30}` + `loading="lazy"` di `SiteFooter` dan `StopBand` (`alt="BELA"`).
 - Skip link: `Lewati ke konten utama`; landmark: `header`, `nav aria-label="Navigasi utama"`, `main id="konten-utama"`, `footer`.
 - Hero: `<section aria-labelledby="hero-title">` menunjuk ke H1 "Bukti jadi berkas" (titik akhir `aria-hidden="true"`); strip fakta `<dl aria-label="Fakta singkat BELA">`.
 - Kartu demo (`GateDemo`): `<section aria-labelledby={titleId}>` dengan `<h2 id={titleId} class="sr-only">Simulasi Gerbang 2 dengan data sintetis: contoh alur Setujui dan Kirim ke bank.</h2>`; eyebrow terlihat `aria-hidden="true"`; tombol aktif memakai `aria-describedby` ke `<p id={helperId}>` berisi teks bantuan state aktif (kosong di state `terkirim`); lembar dokumen `role="group"` dengan `aria-label` "Contoh dokumen Form IASC berstatus draf" → "…berstatus final terkunci"; daftar dokumen `<ul aria-label="Contoh daftar tiga dokumen">`; semua kontrol di dalam `<fieldset disabled>` sampai hidrasi; teks tanpa-JS `role="note"`; pengumuman state lewat `<p class="sr-only" role="status" aria-live="polite" aria-atomic="true">`; stempel DRAF/FINAL dan baris hash memakai `aria-hidden` saat tidak aktif.

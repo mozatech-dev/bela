@@ -174,7 +174,7 @@ Logo BELA dikerjakan **BELA Brand Designer** dan disetujui sebagai pengembangan 
 | Aset di `public/landing/brand/` | Isi | Pakai di landing |
 |---|---|---|
 | `bela-logo-tile.svg` | Lockup ubin: ubin `--primary` rx 9 + `B` putih (proporsi favicon) + wordmark `BELA.` ink + titik `--primary` diperbesar (r 5.6) | Nav (26px desktop ≥768, 24px ponsel; lebar 118/109px), footer (30px; lebar 136px) di kertas/permukaan |
-| `bela-logo-tile-white.svg` | Lockup ubin invers: ubin putih + `B` teal + wordmark `#FFFFFF` + titik `--primary-tint` | Pita teal **"Berhenti untuk manusia."** (30px, lebar 136px), satu-satunya latar gelap |
+| `bela-logo-tile-white.svg` | Lockup ubin invers: ubin putih + `B` teal + wordmark `#FFFFFF` + titik `--primary-tint` | Pita teal **"Berhenti untuk manusia."** dan footer teal gelap (30px, lebar 136px); dua-satunya blok gelap |
 | `bela-logo-primary.svg` / `bela-logo-white.svg` (lama) | Arsip lockup monogram `B.` + wordmark tanpa ubin | Brand sheet/cetak; tidak dipakai di landing sejak revisi 21 Des 2026 |
 | `bela-logo-teal.svg` | Lockup satu warna `--primary` | Opsional untuk konteks satu warna di kertas/putih; tidak dipakai di nav default |
 | `bela-logo-mono.svg` / `bela-logo-mono-white.svg` | Monokrom ink / putih | Cetak, lampiran, dokumen (di luar halaman) |
@@ -217,7 +217,7 @@ Total **11 blok** + header/footer. Anchor: `#masalah`, `#cara-kerja`, `#dua-gerb
 | 7 | **Privasi & etika (06)** | Menunjukkan janji data yang konkret dan daftar "tidak dilakukan" | Dilihat: dua kolom ledger "Yang BELA lakukan / Yang tidak BELA lakukan", 6+6 baris dengan ikon. Didengar: -. Dirasakan: aman, batas jelas. | `PrivacySection` | Ikon Lucide |
 | 8 | **FAQ (07)** | Menjawab keraguan terbesar dan klaim yang mudah disalahpahami | Dilihat: 7 pertanyaan native `<details>`; jawaban pertama pendek dan terus terang. Didengar: -. Dirasakan: dihormati, tidak diputar-putar. | `FaqSection` |, |
 | 9 | **CTA akhir** | Memberi satu langkah berikutnya yang jelas ke produk nyata | Dilihat: H2 besar "Bukti Anda sudah ada. Mari jadi berkas.", tombol `Mulai buat laporan`, tautan video & proposal, microcopy. Didengar: -. Dirasakan: siap mencoba. | `FinalCta` |, |
-| 10 | **Footer** | Penutup, atribusi, disclaimer, status demo | Dilihat: logo BELA `BELA.` 30px + tagline, 3 kolom tautan, bar disclaimer, lisensi ikon/font, catatan demo hidup s.d. 19 Jan 2027. Didengar: -. Dirasakan: tuntas. | `LandingFooter` | `/landing/brand/bela-logo-tile.svg` (30px, §4.7) |
+| 10 | **Footer** | Penutup, atribusi, disclaimer, status demo | Dilihat: logo BELA `BELA.` 30px + tagline, 3 kolom tautan, bar disclaimer, lisensi ikon/font, catatan demo hidup s.d. 19 Jan 2027. Didengar: -. Dirasakan: tuntas. | `LandingFooter` | `/landing/brand/bela-logo-tile-white.svg` (30px di footer teal gelap, §4.7) |
 
 **Tidak ada suara/audio di halaman.** Video demo final (151 detik, tanpa audio dengan takarir Bahasa Indonesia terbakar) hanya diputar lewat dialog setelah diklik; tidak ada autoplay.
 
@@ -422,7 +422,7 @@ Semua komponen baru, **lokasi final:** `src/app/page.tsx` (landing di route `/`,
 | `PrivacySection` | server | Dua daftar ledger 6+6 baris dengan ikon | Heading `h3` per kolom; ikon `aria-hidden` |
 | `FaqSection` | server | 7 `<details><summary>` native; ikon `Plus` | Keyboard native; `summary` ≥44px; teks jawaban selalu ada di DOM |
 | `FinalCta` | server | H2 + 3 CTA + microcopy | CTA utama sama dengan nav/hero |
-| `LandingFooter` | server | Logo `<img src="/landing/brand/bela-logo-tile.svg" alt="BELA" width={136} height={30} loading="lazy">` + tagline (jarak ≥14px), 3 kolom tautan, disclaimer, lisensi, status demo. Logo bukan teks, jangan duplikasi wordmark teks + gambar | Landmark `footer`; tautan eksternal (bila ada) `rel="noopener"` |
+| `LandingFooter` | server | Footer teal gelap + kontur; logo `<img src="/landing/brand/bela-logo-tile-white.svg" alt="BELA" width={136} height={30} loading="lazy">` + tagline (jarak ≥14px), 3 kolom tautan, disclaimer, lisensi, status demo. Logo bukan teks, jangan duplikasi wordmark teks + gambar | Landmark `footer`; tautan eksternal (bila ada) `rel="noopener"` |
 | `BrandLogo` | server | Perender tipis untuk SVG `/landing/brand/*`: `<img>` statis dengan `width`/`height` intrinsik, `alt="BELA"`, varian dipilih per latar (primary/white/teal/mono); bukan `next/image` untuk SVG, bukan teks CSS; tanpa animasi | `alt="BELA"` (atau `alt=""` hanya bila dekoratif di dalam konteks berlabel); tidak mengandalkan warna saja |
 | `StatusChip` | server | Chip 4 status resmi (ikon+teks+warna token) dipakai ulang di hero & pita | Ikon `aria-hidden`, teks selalu ada |
 | `WatermarkStamp` | server | Stempel DRAF/FINAL | Teks nyata (bukan gambar teks) |
@@ -433,7 +433,7 @@ Semua komponen baru, **lokasi final:** `src/app/page.tsx` (landing di route `/`,
 - CTA video: `/landing/bela-demo-720p.mp4` (salin dari `docs/assets/BELA-demo-720p.mp4`, 151 dtk / 2:31, 720p, tanpa audio, takarir Indonesia terbakar) dengan poster frame `/landing/bela-demo-poster.webp`.
 - CTA proposal: `/landing/BELA-Proposal-Teknis.pdf` (salin dari `docs/BELA-Proposal-Teknis.pdf`, 9 halaman versi MTD owner).
 - OG image: `/landing/og-cover.png` (1200×630), alt sesuai COPY §0; canonical `/` (root), `robots: index, follow`.
-- Logo & favicon: `public/landing/brand/`: `bela-logo-tile.svg` (nav 26/24px, footer 30px), `bela-logo-tile-white.svg` (pita teal 30px), `bela-logo-teal.svg`, `bela-logo-mono.svg`, `bela-logo-mono-white.svg`, `bela-wordmark*.svg`, `bela-mark*.svg`, `bela-favicon.svg`, `bela-favicon-32.png`, `bela-favicon-512.png`, `bela-app-icon.svg` (total ±17,6 KB, tanpa dependensi baru; lihat §4.7).
+- Logo & favicon: `public/landing/brand/`: `bela-logo-tile.svg` (nav 26/24px), `bela-logo-tile-white.svg` (pita teal + footer 30px), `bela-logo-teal.svg`, `bela-logo-mono.svg`, `bela-logo-mono-white.svg`, `bela-wordmark*.svg`, `bela-mark*.svg`, `bela-favicon.svg`, `bela-favicon-32.png`, `bela-favicon-512.png`, `bela-app-icon.svg` (total ±17,6 KB, tanpa dependensi baru; lihat §4.7).
 - Favicon: sudah dipasang lewat `metadata.icons` di `src/app/page.tsx` (`/landing/brand/bela-favicon.svg` + PNG 32, `apple-touch-icon` 512); `icon.svg` sementara sudah dihapus sehingga tidak ada dua ikon bersaing.
 - Catatan: repo GitHub sudah publik (https://github.com/mozatech-dev/bela, 21 Des 2026, CI hijau), tetapi jangan menautkan PDF/video ke GitHub, landing tetap menyajikan aset statis di `public/landing/`.
 
