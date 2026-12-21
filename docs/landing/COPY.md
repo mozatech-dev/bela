@@ -45,7 +45,7 @@
   - Varian ponsel: boleh pecah baris setelah "jadi" — `Bukti jadi` / `berkas.`
 - **Lead (`p.lead`):** `BELA mengubah screenshot chat, bukti transfer, dan mutasi yang berserakan menjadi tiga dokumen siap kirim. Agen bekerja sampai gerbang terakhir, lalu berhenti. Anda yang memeriksa. Anda yang mengirim.`
 - **CTA primer:** `Buka demo live` (ikon `ArrowRight`, href `/`)
-- **CTA sekunder:** `Tonton video · 110 detik` (ikon `Play`, membuka dialog video)
+- **CTA sekunder:** `Tonton video · 151 detik` (ikon `Play`, membuka dialog video)
 - **CTA tersier (tautan teks):** `Baca proposal teknis` (ikon `FileText`, PDF 6 halaman)
 - **Microcopy di bawah CTA:** `Tanpa login · data demo sintetis · sesi terhapus otomatis dalam 24 jam`
 
@@ -427,7 +427,7 @@ Gunakan `<details><summary>` native. Ikon `Plus` di kanan `summary` (berputar 45
 - **H2:** `Bukti Anda sudah ada. Mari jadi berkas.`
 - **Isi:** `Buka ruang insiden di browser ini. Tanpa login, tanpa formulir panjang. Pilih Coba dengan data demo sintetis kalau ingin melihat alurnya lebih dulu.`
 - **Tombol primer:** `Buka demo live` (ikon `ArrowRight`, → `/`)
-- **Tombol sekunder:** `Tonton video · 110 detik` (ikon `Play`, membuka dialog video)
+- **Tombol sekunder:** `Tonton video · 151 detik` (ikon `Play`, membuka dialog video)
 - **Tautan tersier:** `Baca proposal teknis (PDF, 6 halaman)` (ikon `FileText`)
 - **Microcopy:** `Data demo sintetis berlabel · sesi terhapus otomatis dalam 24 jam · tidak ada yang dikirim tanpa Setujui dan Kirim ke bank.`
 
@@ -447,7 +447,7 @@ Gunakan `<details><summary>` native. Ikon `Plus` di kanan `summary` (berputar 45
 
 **Kolom `Coba`**
 - `Demo live` (→ `/`)
-- `Video demo · 110 detik, tanpa suara` (membuka dialog video)
+- `Video demo · 151 detik, takarir Indonesia` (membuka dialog video)
 - `Proposal teknis · PDF, 6 halaman` (PDF)
 
 **Kolom `Tentang & lisensi`**
@@ -469,16 +469,17 @@ Gunakan `<details><summary>` native. Ikon `Plus` di kanan `summary` (berputar 45
 
 ## 13. Dialog video (CTA sekunder)
 
-- **Judul dialog (`aria-labelledby`):** `Demo BELA · alur lengkap dalam 110 detik`
-- **Caption di bawah player:** `Rekaman satu kali jalan di deployment publik: consent, unggah bukti sintetis, enam langkah agen, dua gerbang manusia, tiga dokumen. Tanpa suara.`
+- **Judul dialog (`aria-labelledby`):** `Demo BELA · alur lengkap dalam 151 detik`
+- **Caption di bawah player:** `Rekaman satu kali jalan tanpa potongan (server lokal mode demo/fixture/sandbox, build main yang sama; URL publik tampil di penutup): consent, dua bukti sintetis case-03, dua pertanyaan balik, enam langkah agen, koreksi Gerbang 1, tiga dokumen draf, Setujui, Kirim ke bank, layar terkirim, follow-up. Tanpa audio; takarir Bahasa Indonesia terbakar.`
+  - **Catatan implementasi 21 Des 2026:** judul dialog, catatan dialog, dan footer sudah sesuai di kode (`VideoDialogButton.tsx`, `SiteFooter.tsx`); caption di atas dan dua poin pertama ringkasan **belum** disinkronkan di `VideoDialogButton.tsx`/`src/lib/landing/content.ts` (kode masih berbunyi "di deployment publik", "empat bukti sintetis", "satu pertanyaan balik") — perlu update Landing Engineer; string di sini adalah versi akurat mengikuti take final.
 - **Ringkasan isi video (`Yang terlihat di video:` sebagai `<ol>`):**
-  1. `Consent dicentang, lalu empat bukti sintetis diunggah. Timer mulai saat bukti pertama diterima.`
-  2. `Enam langkah agen berjalan di timeline, termasuk satu pertanyaan balik dan jawabannya.`
+  1. `Consent dicentang, lalu dua bukti sintetis (screenshot chat + bukti transfer case-03) diunggah. Timer mulai saat bukti pertama diterima.`
+  2. `Enam langkah agen berjalan di timeline, termasuk dua pertanyaan balik identitas pelapor dan jawabannya.`
   3. `Gerbang 1: satu field nominal dikoreksi; dokumen dirakit ulang.`
   4. `Gerbang 2: Setujui mengunci berkas. Kirim ke bank adalah aksi kedua. Status menjadi terkirim.`
 - **Tombol tutup:** `Tutup` (ikon `X`)
 - **Fallback bila video gagal dimuat:** `Video belum bisa dimuat. Buka berkas video langsung.` (tautan unduh)
-- **Catatan:** `Video tanpa audio. Semua data sintetis.`
+- **Catatan:** `Video dengan takarir Bahasa Indonesia (tanpa audio). Semua data sintetis.`
 
 ---
 
@@ -512,7 +513,7 @@ Gunakan `<details><summary>` native. Ikon `Plus` di kanan `summary` (berputar 45
 - Rail langkah (`StepsProgress`): slot rail `aria-hidden="true"` + `aria-live="off"` (duplikat visual); label chip: `Enam langkah agen` (statis), `Memeriksa…` (desktop), `Langkah N dari 6 · <judul>` (desktop saat langkah aktif), caption `Status insiden: memeriksa`; daftar langkah `<ol class="lp-steps">`; tiap `<article>` langkah memakai `aria-label="Langkah NN: <judul>"`; langkah aktif di desktop diberi `aria-current="step"` lewat IntersectionObserver (tidak ada di ponsel/reduced-motion).
 - Pita Berhenti: logo putih `alt="BELA"`; `<section aria-labelledby="stop-title">` dengan `<h2 id="stop-title">Berhenti untuk manusia</h2>` (titik akhir `aria-hidden="true"`); chip status teks nyata.
 - FAQ: `<details><summary>` native berisi teks pertanyaan; ikon `Plus` `aria-hidden="true"`.
-- Dialog video (`VideoDialogButton`): `<dialog>` native dengan `showModal()`, `aria-labelledby` ke judul `Demo BELA · alur lengkap dalam 110 detik`, `aria-modal="true"` (sudah terpasang di `VideoDialogButton.tsx`), pemicu memakai `aria-haspopup="dialog"`, tombol tutup berlabel `aria-label="Tutup dialog video"`, fokus awal di tombol `Tutup`; `Esc`/tombol tutup/klik backdrop menutup dan fokus kembali ke pemicu; `preload="none"` dan video baru dibuat saat dialog dibuka.
+- Dialog video (`VideoDialogButton`): `<dialog>` native dengan `showModal()`, `aria-labelledby` ke judul `Demo BELA · alur lengkap dalam 151 detik`, `aria-modal="true"` (sudah terpasang di `VideoDialogButton.tsx`), pemicu memakai `aria-haspopup="dialog"`, tombol tutup berlabel `aria-label="Tutup dialog video"`, fokus awal di tombol `Tutup`; `Esc`/tombol tutup/klik backdrop menutup dan fokus kembali ke pemicu; `preload="none"` dan video baru dibuat saat dialog dibuka.
 - Ikon dekoratif memakai `aria-hidden="true"` (Lucide di React tidak membutuhkan `focusable="false"`).
 
 ---
@@ -600,7 +601,7 @@ Catatan: angka di tabel adalah **anggaran maksimum**, bukan hasil ukur. Jika per
 1. **Sumber angka masalah — DIPUTUSKAN (audit J-05, 21 Des 2026):** `Rp104,3 T` dan kenaikan `112%` → GASA *State of Scams in Indonesia 2026* (rilis 17 Nov 2026; Bisnis.com/Katadata/Liputan6) — **bukan OJK**; `80%` korban baru melapor ke IASC setelah 12 jam → IASC/OJK via Kontan, 17 Nov 2026; `3%` korban melapor ke otoritas dan `12%` pelapor yang akhirnya menerima uang kembali → GASA 2026 (memo hlm. 3/8); `30–60 menit` jendela emas → kutipan Kepala Sekretariat Satgas PASTI OJK via Kontan, 17 Nov 2026; `135 ribu laporan / Rp1,39 T` bila ditampilkan → IASC per 31 Okt 2026 via Radar Banyumas, 14 Des 2026 (tidak dipakai di landing saat ini). Daftar sumber primer ringkas ada di §3. Atribusi lama (OJK untuk kerugian nasional dan "memo keputusan tim" sebagai sumber angka) dihapus.
 2. **Angka produk & klaim QA (audit J-12/LEAD-02):** `< 5 menit` selalu disebut sebagai **target** ("target dari unggah ke tiga dokumen siap"). Klaim QA di landing memakai rumusan akurat: `10/10 kriteria cakupan T01–T10 terverifikasi lewat smoke/API/UI di URL publik; 10 putaran penuh dijadwalkan sebelum 4 Jan 2027` — jangan menulis klaim 10/10 latihan lulus tanpa kaveat sampai 10 putaran penuh dijalankan dan buktinya tersimpan. `0 dokumen keluar tanpa Setujui` tetap dipakai (lulus QA 20 Des 2026).
 3. **Contoh di GateDemo & figure Gerbang 1:** `03:12`, `04:05`, `sha256 9f2c…c41e`, `Rina W.`, `toko-style-id`, `Rp18.500.000`, `BCA 8830••••429`, `Budi S.`, serta keyakinan `92% (Sedang)` di crop field semuanya contoh/sintetis berlabel; timer dan keyakinan adalah tampilan contoh, bukan statistik produk.
-4. **Video:** `docs/assets/BELA-demo-720p.mp4` berdurasi 110 detik, 720p, tanpa suara, satu take (README §1, DELIVERABLES). Jika video diganti, perbarui angka `110 detik` di CTA, footer, dan dialog.
+4. **Video:** `docs/assets/BELA-demo-720p.mp4` berdurasi **151,367 detik (2:31)**, 1280×720, 30 fps, tanpa audio dengan **takarir Bahasa Indonesia terbakar** (29 caption), satu take (README §1, DELIVERABLES; F-QA-07 ditutup 21 Des 2026). Take final direkam dari server lokal mode demo/fixture/sandbox (build main sama), URL publik tampil di penutup — jangan menulis "direkam dari URL publik". Jika video diganti, perbarui angka `151 detik` di CTA, footer, dan dialog.
 5. **Proposal:** `docs/BELA-Proposal-Teknis.pdf` 6 halaman (DELIVERABLES). Jika berubah, perbarui `6 halaman`.
 6. **Uptime:** `Demo publik direncanakan hidup sampai 19 Jan 2027` — sesuai target README §7, belum klaim selesai.
 7. **Repo belum publik:** jangan menautkan PDF/video ke GitHub; sajikan lewat `/landing/...` (lihat CONCEPT §9).

@@ -1,6 +1,6 @@
 # Laporan Evaluasi Ekstraksi Bukti — 10 Kasus Uji Sintetis
 
-> **Sprint 2 · G3 (2 Jan 2027)** · Pemilik: **BELA AI** · Disusun: 19 Des 2026 · Diperbarui: 20 Des 2026 pasca-remediasi (main `2d40b79`; hitungan tes ekstraksi disinkronkan ke **44/44**, suite repo 222/222, L3-12). Parser deterministik diperkuat (DANA, nominal, pemilik rekening, multi-akun, tanggal, bukti teks) dan tanggal acuan `BELA_REFERENCE_DATE` ditafsirkan di zona Asia/Jakarta (`src/lib/extraction/time.ts`); hasil evaluasi 10 kasus tetap 10/10.
+> **Sprint 2 · G3 (2 Jan 2027)** · Pemilik: **BELA AI** · Disusun: 19 Des 2026 · Diperbarui: 21 Des 2026 pasca-remediasi + video final + fix mirror Postgres (main `a979175`; hitungan tes ekstraksi **44/44**, suite repo 223/223, L3-12). Parser deterministik diperkuat (DANA, nominal, pemilik rekening, multi-akun, tanggal, bukti teks) dan tanggal acuan `BELA_REFERENCE_DATE` ditafsirkan di zona Asia/Jakarta (`src/lib/extraction/time.ts`); hasil evaluasi 10 kasus tetap 10/10.
 > Acuan: [SPRINT-2.md](SPRINT-2.md), [EXTRACTION-CONTRACT.md](EXTRACTION-CONTRACT.md) v1.0, [SPRINT-1.md](SPRINT-1.md), [README.md](../README.md)
 >
 > **SEMUA DATA SINTETIS** — seluruh nama, nomor rekening, nomor telepon, email, toko, dan transaksi di laporan ini fiktif dan berlabel sintetis. Tidak ada data pribadi asli.
@@ -417,7 +417,7 @@ Hasil saat laporan ini disusun:
   - `extraction.test.ts` — 10 fixture end-to-end + `validateReportDraft`, merge/konflik, `recomputeReportDraft`, penolakan fixture non-sintetis, mode fixture tanpa jaringan, adapter live via server HTTP lokal (sukses, HTTP 500 + retry 1× + fallback OCR, endpoint tidak diset, mode auto).
   - `evaluate.test.ts` — mengunci metrik laporan ini (10/10 kasus, 0 field salah/terlewat, 3/3 anti-jebakan, cap fallback, konflik, ask-back).
 - `validateReportDraft` → `{ ok: true }` untuk 10/10 kasus; `npx eslint src/lib/extraction` bersih; typecheck modul ekstraksi (tsc scoped pada `src/lib/extraction/**`) exit 0. Catatan historis: saat laporan awal disusun, `npx tsc --noEmit` seluruh repo masih memuat error WIP Frontend `src/app/page.tsx` (`./ui/IncidentRoom` belum ada); kondisi repo terkini dicatat di `docs/QA-STATUS.md`.
-- `npm test` di root repo menjalankan seluruh `src/**/*.test.ts` termasuk tes ekstraksi; per 20 Des 2026 suite repo **222/222** lulus (uji regresi sintetis, bukan klaim bebas bug/100%).
+- `npm test` di root repo menjalankan seluruh `src/**/*.test.ts` termasuk tes ekstraksi; per 21 Des 2026 suite repo **223/223** lulus (uji regresi sintetis, bukan klaim bebas bug/100%).
 
 ---
 

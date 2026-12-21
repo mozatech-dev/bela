@@ -45,7 +45,7 @@ Dijalankan di `/opt/data/orca/workspaces/bela/landing`:
 
 - **25/25 file** di `public/landing/**` mengembalikan **200**: 13 aset brand (sesuai daftar LOGO-CONCEPT; handoff menyebut 12), 8 screenshot WebP, `bela-demo-720p.mp4`, `bela-demo-poster.webp`, `BELA-Proposal-Teknis.pdf`, `og-cover.png`. Rincian byte/tipe/status: `/tmp/bela-landing-qa/json/assets.json`, `/tmp/bela-landing-qa/logs/assets.txt`.
 - Validasi isi:
-  - `bela-demo-720p.mp4`: H.264, **1280×720, 110.000 dtk**, 2.569.441 B, **tanpa stream audio**.
+  - `bela-demo-720p.mp4`: H.264 yuv420p, **1280×720, 151.367 dtk (2:31)**, 5.159.459 B, faststart, **tanpa stream audio**, takarir Bahasa Indonesia terbakar (29 caption). **Catatan 21 Des 2026:** angka disinkronkan dengan aset final (sebelumnya 110.000 dtk / 2.569.441 B); pengukuran jaringan/dialog di laporan ini dilakukan 20 Des 2026 pada aset lama — perilaku pemuatan (`preload="none"`, 0 request MP4 saat initial) tidak diubah kode.
   - `bela-demo-poster.webp`: WebP **1280×720**, 8.628 B.
   - `BELA-Proposal-Teknis.pdf`: PDF 1.4, **6 halaman**, 134.289 B.
   - `og-cover.png`: PNG **1200×630**, 121.103 B.
@@ -104,10 +104,10 @@ Diuji di **1440×900 dan 390×844** (klik dan keyboard):
 - Rail visual `aria-hidden="true"` (duplikat); status aksesibel ada di `aria-current="step"` pada daftar langkah `<ol>`.
 
 ### 5.3 Dialog video
-- Trigger hero, footer, dan CTA akhir membuka dialog yang sama-sama berfungsi; fokus awal masuk ke tombol `Tutup dialog video`; `aria-labelledby` menunjuk judul `Demo BELA · alur lengkap dalam 110 detik`; role `dialog`; AX tree Chrome: `modal: true`.
+- Trigger hero, footer, dan CTA akhir membuka dialog yang sama-sama berfungsi; fokus awal masuk ke tombol `Tutup dialog video`; `aria-labelledby` menunjuk judul `Demo BELA · alur lengkap dalam 151 detik`; role `dialog`; AX tree Chrome: `modal: true` (judul diperbarui 21 Des 2026 mengikuti kode `VideoDialogButton.tsx`; pengukuran dialog 20 Des 2026).
 - Tutup via **Esc**, **klik backdrop**, dan **tombol Tutup** semuanya menutup dialog, menghapus `<video>`, dan **mengembalikan fokus ke tombol pemicu masing-masing** (hero dan footer diuji).
 - Trap fokus: Tab hanya berputar di kontrol dialog (Chromium headless sesekali melaporkan `activeElement=BODY` di antara siklus kontrol video, tetapi tidak pernah mencapai kontrol halaman di belakang; kontrol latar tidak dapat difokus/diklik). Tidak ada autoplay.
-- Isi dialog (caption, 4 poin ringkasan `<ol>`, catatan tanpa audio) cocok dengan COPY §13.
+- Isi dialog (caption, 4 poin ringkasan `<ol>`, catatan `Video dengan takarir Bahasa Indonesia (tanpa audio). Semua data sintetis.`) mengikuti COPY §13. **Catatan drift 21 Des 2026:** caption dan dua poin pertama ringkasan di `VideoDialogButton.tsx`/`src/lib/landing/content.ts` masih berbunyi versi lama ("di deployment publik", "empat bukti sintetis", "satu pertanyaan balik") dan perlu disinkronkan Landing Engineer agar sesuai take final 151 dtk; tidak diubah QA karena di luar batch dokumen.
 
 ### 5.4 FAQ, skip link, keyboard
 - FAQ native `<details>`: 7 item, awalnya tertutup; klik dan Enter pada `summary` membuka jawaban; tinggi `summary` 56,6 px desktop, 56,6–105,9 px di 390/320 (≥48 px).

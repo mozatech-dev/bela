@@ -44,8 +44,8 @@ Kami, tim **Tim BELA · Tech League 2026**, dengan ini menyatakan secara jujur p
 
 | No. | Nama alat/model | Versi/akses | Penggunaan utama | Bagian karya yang dibantu | Pemeriksaan manusia |
 |---:|---|---|---|---|---|
-| 1 | Orca bots (Vibe coder, BELA Backend, BELA Frontend, BELA AI, BELA QA) di Claude Code | Des 2026 | Koordinasi, penulisan kode, fixture, tes, dokumen, poster, QA | `src/`, `db/`, `fixtures/`, `tests/`, `scripts/`, `docs/`, `poster/` | Seluruh keluaran diperiksa dan dijalankan ulang oleh tim/pemilik; suite 222/222 tes regresi sintetis, smoke & acceptance publik, review manusia |
-| 2 | Playwright Chromium headless (otomasi non-AI) | 161.x | Tangkapan layar dan rekaman demo dari deployment publik | `docs/assets/`, verifikasi visual | Hasil diperiksa manual (0 console error, cek keterlacakan status UI) |
+| 1 | Orca bots (Vibe coder, BELA Backend, BELA Frontend, BELA AI, BELA QA) di Claude Code | Des 2026 | Koordinasi, penulisan kode, fixture, tes, dokumen, poster, QA | `src/`, `db/`, `fixtures/`, `tests/`, `scripts/`, `docs/`, `poster/` | Seluruh keluaran diperiksa dan dijalankan ulang oleh tim/pemilik; suite 223/223 tes regresi sintetis, smoke & acceptance publik, review manusia |
+| 2 | Playwright Chromium headless (otomasi non-AI) | 161.x | Tangkapan layar dari deployment publik; rekaman video demo final 21 Des 2026 dari server lokal mode demo/fixture/sandbox (build main yang sama; URL publik tampil di penutup) | `docs/assets/`, `docs/qa-evidence/video/`, verifikasi visual | Hasil diperiksa manual (0 console error, cek keterlacakan status UI; 31 frame + 29 takarir ditinjau) |
 
 *Catatan tim:* Pengembangan BELA menggunakan agen AI (bot Orca di Claude Code) sebagai alat bantu penulisan kode, dokumen, poster, dan skrip pengujian di bawah koordinasi dan review manusia. Semua keluaran AI diperiksa, diuji, dan disunting; keputusan arsitektur, keamanan, etika, dan konten final tetap berada di tangan manusia. Tambahkan alat lain bila anggota memakainya; jangan menyembunyikan alat yang dipakai.
 

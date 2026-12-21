@@ -1,8 +1,8 @@
 # BELA — agen tanggap darurat penipuan belanja online
 
-> **ARSIP — SUPERSEDED oleh [`README.md`](../README.md) (20 Des 2026; tidak diperbarui pasca-remediasi `main` `2d40b79`).** Dokumen ini adalah draf finalisasi Sprint 2 yang sudah disalin ke README.md dan tidak lagi menjadi rujukan status. Isinya masih memuat data lama (mis. atribusi OJK untuk Rp104,3 T, klaim 10/10 latihan tanpa kaveat, video belum ada, status tes lama); gunakan `README.md`, `docs/QA-STATUS.md`, `docs/MEMO-ADDENDUM.md`, dan `docs/ARCHITECTURE.md`.
+> **ARSIP — SUPERSEDED oleh [`README.md`](../README.md) (20 Des 2026; tidak diperbarui pasca-remediasi/video final `main` `a979175`).** Dokumen ini adalah draf finalisasi Sprint 2 yang sudah disalin ke README.md dan tidak lagi menjadi rujukan status. Isinya masih memuat data lama (mis. atribusi OJK untuk Rp104,3 T, klaim 10/10 latihan tanpa kaveat, status video/tes lama); gunakan `README.md`, `docs/QA-STATUS.md`, `docs/MEMO-ADDENDUM.md`, dan `docs/ARCHITECTURE.md`.
 
-> **README final (9 bagian)** — disiapkan BELA QA untuk diterapkan ke `README.md` setelah disetujui Vibe coder. **Tim BELA · Tech League 2026**. Sisa yang belum final hanya nama/NIM anggota, tanda tangan surat, berkas video final, dan file `LICENSE` (disetujui MIT).
+> **README final (9 bagian)** — disiapkan BELA QA untuk diterapkan ke `README.md` setelah disetujui Vibe coder. **Tim BELA · Tech League 2026**. Sisa yang belum final hanya nama/NIM anggota, tanda tangan surat, dan file `LICENSE` (disetujui MIT); video final 151 dtk sudah tersedia (F-QA-07 ditutup 21 Des 2026).
 >
 > Proyek ini untuk **Tech League 2026 — Software Development**. Deadline submit: **6 Jan 2027, 23:59 WIB** (target unggah 5 Jan, submit sebelum 6 Jan 15.00 WIB).
 
@@ -13,7 +13,7 @@ BELA membantu korban penipuan belanja online mengubah bukti yang berserak (scree
 **Satu ruang insiden. Enam langkah agen. Satu tombol manusia.**
 
 - **Deployment publik (tanpa login, live 20 Des 2026):** https://web-production-25e004d4.up.railway.app
-- **Video demo (90–180 detik, satu take, 720p+):** skrip siap di [`docs/VIDEO-SCRIPT.md`](docs/VIDEO-SCRIPT.md); berkas video final diisi setelah direkam
+- **Video demo final (151 detik, satu take, 720p, tanpa audio + takarir Indonesia):** [`assets/BELA-demo-720p.mp4`](assets/BELA-demo-720p.mp4); skrip [`VIDEO-SCRIPT.md`](VIDEO-SCRIPT.md); bukti `qa-evidence/video/report.json` (detail di `README.md` — arsip ini tidak diperbarui)
 - **Proposal teknis (≤ 10 halaman):** sumber final [`docs/PROPOSAL.md`](docs/PROPOSAL.md); PDF final disiapkan saat unggah
 - **Poster 4:5 + QR:** [`poster/bela-poster-4x5.png`](poster/bela-poster-4x5.png) (1080×1350) & [`poster/bela-poster-4x5.pdf`](poster/bela-poster-4x5.pdf); QR mengarah ke URL publik
 - **Catatan status:** semua data demo **sintetis dan berlabel**; tidak ada data pribadi asli.

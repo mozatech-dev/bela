@@ -1,6 +1,6 @@
 # BELA — Arsitektur Sistem (ARCHITECTURE)
 
-> Versi: 0.3 — diperbarui 20 Des 2026 oleh BELA QA pasca-remediasi audit Wave 1/2/2A/2B/Frontend (main `2d40b79`); sinkron dengan implementasi nyata (J-10, L04-*, SEC-*, L16-*, L10-*, L11-*). Pemilik: BELA Backend
+> Versi: 0.4 — diperbarui 21 Des 2026 oleh BELA QA pasca-remediasi, video final, dan fix mirror Postgres (main `a979175`); sinkron dengan implementasi nyata (J-10, L04-*, SEC-*, L16-*, L10-*, L11-*). Pemilik: BELA Backend
 > Pasangan dokumen: [SPEC.md](SPEC.md) (produk), [SPRINT-0.md](SPRINT-0.md) (gate & pembagian).
 > Semua nama, nomor rekening, domain, dan data di contoh **sintetis**.
 
@@ -238,6 +238,7 @@ Migrasi: `0001_init.sql`, `0002_sprint1.sql`, `0003_audit_fixes.sql`, `0004_audi
 - `approvals` Gerbang 2 yang aktif = `revoked_at IS NULL` terbaru; menambah `approvals` baru (koreksi) mencabut yang lama dalam transaksi yang sama.
 - Retensi (kebijakan yang dipilih): insiden dengan `expires_at < now()` dihapus beserta prefix storage (bukti + dokumen) dan seluruh baris terkait per insiden — **termasuk `audit_events` (cascade/delete), `outbox_messages`, dan `tool_cache`**; tidak ada metadata audit yang ditinggalkan (L04-02). Pemicu: penjadwal in-process (`src/instrumentation.ts` → `retention-scheduler.ts`, sweep pertama ~250 ms lalu tiap 15 menit; `BELA_RETENTION_DISABLED`/`BELA_RETENTION_INTERVAL_MS`), cek lazy pada `GET` insiden kedaluwarsa, dan `npm run worker` opsional.
 - `saveIncident` update-only (tidak me-resurrect baris terhapus); semua mutasi insiden diserialkan per insiden via `withIncidentLock` (mutex in-process + advisory lock Postgres / lock file demo).
+- **Mirror Postgres (L04-03b):** ID yang hanya unik di dalam satu insiden (`ev_01`, `q_01`) dipetakan ke UUID ter-scope per insiden lewat `scopedUuid(incidentId, kind, id)` sebelum ditulis ke kolom UUID global; `facts.evidence_id` memakai mapping yang sama untuk evidence. Tanpa scope ini, unggahan fixture berulang antar-insiden dapat memicu pelanggaran PRIMARY KEY / UNIQUE `(incident_id, sha256)`; diuji regresi `L04-03b` di `wave2b.test.ts`.
 - Indeks: `incidents(status, expires_at)`, `evidence(incident_id)`, `facts(incident_id, path)`, `tool_calls(incident_id, created_at)`, `audit_events(incident_id, created_at)`, `laporan(account_number)`, `laporan(phone)`, `agent_runs(status)`.
 
 Contoh baris sintetis (`db/seed/laporan_demo.sql`): bank `BCA`, rekening `88300000429`, `report_count = 3`, sumber `synthetic_demo_db`, catatan `SINTETIS — hanya untuk demo`.
@@ -338,7 +339,7 @@ Aturan & batas saat ini (jujur):
 - **Unggah (SEC-06/L04-07):** validasi MIME/ekstensi/ukuran (maks 10 MB/berkas, body multipart 25 MB, 20 bukti total per kasus termasuk KTP) dan nama berkas; **magic bytes** JPEG/PNG/WebP/PDF/teks dicocokkan dengan MIME klien (mismatch 415); duplikat SHA-256 dicek sebelum kuota sehingga tidak memakan kuota; duplikat dicatat di audit `evidence.duplicate` dan respons.
 - **Data minimization & consent:** hanya field yang perlu masuk berkas; KTP **tidak menyimpan byte mentah** — hanya metadata/hash + pratinjau SVG `feGaussianBlur` generik di layar review/pratinjau (SEC-06), dan tidak otomatis ikut ke dokumen/PDF/lampiran. Checkbox consent sebelum unggah.
 - **Retensi 24 jam:** `expires_at = created_at + interval '24 hours'`; penghapusan dilakukan oleh penjadwal in-process yang aktif saat server start (`src/instrumentation.ts` → `retention-scheduler.ts`, sweep pertama ~250 ms lalu tiap 15 menit), cek lazy saat `GET` insiden kedaluwarsa, dan `npm run worker` opsional; menghapus prefix storage + baris terkait termasuk audit, `outbox_messages`, `tool_cache` (L04-02). Tombol Hapus sekarang menjalankan delete yang sama seketika. Tidak ada lifecycle bucket karena bukan object storage.
-- **Rahasia & log:** semua kunci di env (`.env.example` hanya nama variabel + placeholder); tidak ada secret di repo/CI; log terstruktur (`src/lib/logging/logger.ts`) diredaksi + scrub kredensial/URL dan dipotong; error 500 tidak mengembalikan detail di produksi.
+- **Rahasia & log:** semua kunci di env (`.env.example` hanya nama variabel + placeholder); tidak ada secret di repo/CI; log terstruktur (`src/lib/logging/logger.ts`) diredaksi + scrub kredensial/URL dan dipotong; error Postgres menyertakan `errorCode`/`errorConstraint`/`errorDetail` yang sudah disanitasi (`sanitizeErrorMessage`); error 500 tidak mengembalikan detail di produksi.
 - **Anti-penyalahgunaan:** rate limit in-memory create 10/jam per IP + upload 60/jam per sesi/IP + umum 300/menit per sesi/IP (lihat §7), `APP_BASE_URL` origin check untuk mutasi, `readJson` menolak content-type non-JSON (CSRF), cookie `SameSite=Lax; HttpOnly; Secure` di produksi, verifikasi owner sesi di setiap route, `smtp.send` hanya ke alamat demo/terkonfigurasi saat mode sandbox, tidak ada auto-submit.
 - **Integritas persetujuan:** hash dokumen + snapshot fakta disimpan di `approvals`; `smtp.send`/unduhan final memverifikasi ulang hash berkas aktual.
 - **Tool eksternal:** hanya data yang diperlukan dikirim (domain/URL ke RDAP/Web Risk; gambar ke provider vision dengan kebijakan tanpa pelatihan); mode fixture tersedia agar demo tidak bergantung internet.
@@ -381,7 +382,7 @@ Aturan & batas saat ini (jujur):
 
 | Risiko | Mitigasi |
 |---|---|
-| API eksternal (RDAP/Web Risk/vision) gagal saat demo | Mode `fixture`/cache + timeout + fallback parser; label sumber; 10 fixture sintetis + skenario F1–F3; video cadangan (berkas 110 dtk saat ini perlu direkam ulang; lihat `docs/FINAL-DEMO-RUNBOOK.md`) |
+| API eksternal (RDAP/Web Risk/vision) gagal saat demo | Mode `fixture`/cache + timeout + fallback parser; label sumber; 10 fixture sintetis + skenario F1–F3; video cadangan final 151,367 dtk dengan takarir Indonesia (F-QA-07 ditutup; lihat `docs/FINAL-DEMO-RUNBOOK.md`) |
 | LLM salah baca screenshot | Confidence per field, parser deterministik untuk nominal/rekening/tanggal, konflik ditandai, Gerbang 1 wajib |
 | Dokumen keluar tanpa persetujuan | Guard state machine + cek approval di `smtp.send`/unduh final + hash cocok + test (0 dokumen tanpa Setujui) |
 | Persetujuan basi setelah koreksi | Persetujuan terikat hash snapshot; edit → `approval.revoked` → `menunggu` (review) |
@@ -399,7 +400,7 @@ Aturan & batas saat ini (jujur):
 - Migrasi & seed siap (`db/`), koneksi `pg`, adapter storage lokal.
 - Implementasi 7 tool + mode fixture; registry tervalidasi zod.
 - Orkestrator 6 langkah (`runAgent` sinkron) + API route §7 + UI integration (Frontend); worker retensi terpisah.
-- Test unit status machine, guard approval (`smtp.send` tanpa approval ditolak), tool fixture, alur end-to-end fixture; per 20 Des 2026 suite **222 tes regresi sintetis** lulus (bukan klaim bebas bug/100%); 10 putaran penuh T01–T10 dijadwalkan sebelum 4 Jan 2027 (bersama QA).
+- Test unit status machine, guard approval (`smtp.send` tanpa approval ditolak), tool fixture, alur end-to-end fixture; per 21 Des 2026 suite **223 tes regresi sintetis** lulus (bukan klaim bebas bug/100%); 10 putaran penuh T01–T10 dijadwalkan sebelum 4 Jan 2027 (bersama QA).
 - Deploy publik tanpa login + smoke test + uptime monitor (G2 · 28 Des).
 
 ---

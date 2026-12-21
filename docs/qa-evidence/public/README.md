@@ -2,7 +2,7 @@
 
 URL: https://web-production-25e004d4.up.railway.app (Railway, Postgres + volume `/data`, mode fixture/sandbox, tanpa login).
 
-**Catatan remediasi:** seluruh file JSON di bawah diambil pada putaran publik 20 Des 2026 **sebelum** merge remediasi Wave 1/2/2A/2B/Frontend ke `main` `2d40b79`. Setelah merge, QA memverifikasi lokal (`npm test` 222/222, smoke standard/askback lokal 15/15 ×2, dry-run demo 5/5) dan read-only URL publik (`/api/health` 200, `/api/health?deep=1` 200 `db/storage ok`, `/` 200); Vibe coder melaporkan smoke standard live 15/15. Bukti JSON untuk putaran publik pasca-remediasi belum ditambahkan.
+**Catatan remediasi:** seluruh file JSON di bawah diambil pada putaran publik 20 Des 2026 **sebelum** merge remediasi Wave 1/2/2A/2B/Frontend ke `main` `2d40b79`. Setelah merge remediasi dan Wave 3b (main `a979175`), QA memverifikasi lokal (`npm test` **223/223**, smoke standard/askback lokal 15/15 ×2, dry-run demo 5/5) dan read-only URL publik (`/api/health` 200, `/api/health?deep=1` 200 `db/storage ok`, `/` 200); Vibe coder melaporkan smoke standard live 15/15, dan deploy kode pasca-fix mirror Postgres/logging `5e9b4295…` SUCCESS dengan `tests/qa-api-scenarios.mjs` live **6/6 PASS**. Bukti JSON untuk putaran publik pasca-remediasi belum ditambahkan; bukti video final ada di `../video/`.
 
 **Status bukti kanonik (per 20 Des 2026):**
 

@@ -1,8 +1,8 @@
 # Skrip Video Demo BELA — 90–180 Detik, Satu Take, 720p+
 
-**Deliverable resmi #5.** Target durasi skrip revisi: **150 detik** (aman di rentang resmi 90–180 detik). Rekaman layar **satu take tanpa potongan**; resolusi minimal **1280×720**, 30 fps. Data yang ditampilkan **100% sintetis berlabel SINTETIS**; email hanya ke mode sandbox/alamat demo.
+**Deliverable resmi #5.** Target durasi skrip: **150 detik** (rentang resmi 90–180 detik); **durasi final 151,367 detik (2:31)**. Rekaman layar **satu take tanpa potongan**; resolusi minimal **1280×720**, 30 fps. Data yang ditampilkan **100% sintetis berlabel SINTETIS**; email hanya ke mode sandbox/alamat demo.
 
-> **Status berkas saat ini (jujur, QA 20 Des 2026):** berkas `docs/assets/BELA-demo-720p.mp4` yang ada berdurasi 110 detik, 1280×720, satu take, tanpa audio, tetapi direkam dengan daftar 4 bukti lama dan **±12 detik terakhirnya menampilkan halaman "Laporan tidak ditemukan atau tautan sudah kedaluwarsa"**; klik **Setujui** dan **Kirim ke bank** belum terlihat. Berkas itu **tidak boleh** diklaim sebagai rekaman final yang lengkap. Skrip di bawah sudah dikoreksi memakai set fixture konsisten yang diverifikasi dry-run; **rekaman ulang satu take diperlukan sebelum submit** (aset video tidak diubah oleh perbaikan dokumen ini).
+> **Status berkas final (jujur, QA 21 Des 2026 — F-QA-07 ditutup, J-09 terjawab):** `docs/assets/BELA-demo-720p.mp4` dan `public/landing/bela-demo-720p.mp4` identik — **151,367 detik (2:31), 1280×720, 30 fps, H.264 yuv420p, faststart, 5.159.459 byte (~5,0 MB)**, sha256 `820683669269648c31df11c04cd796a390d8e96f2f8db206e07117fa2d3f16e4`; **satu take tanpa potongan**; **tanpa audio** dengan **takarir Bahasa Indonesia terbakar (burned-in)** — 29 caption di `docs/qa-evidence/video/captions.ass` + `.srt`, 31 frame bukti `frame-*.jpg`, laporan `docs/qa-evidence/video/report.json`. Alur UI lengkap: landing → mulai + consent → unggah tepat 2 file `sintetis-03-chat.png` + `sintetis-03-bukti-transfer.png` → 2 ask-back identitas (`Rina Kartika`, `0812-0000-0001`) → review 3 DRAF → koreksi 1 field Gerbang 1 → pratinjau DRAF → kunci sebelum Setujui → dialog Setujui ("Belum ada yang dikirim") → status `disetujui` → dialog Kirim → status `terkirim` + message ID → layar hasil/follow-up → penutup landing dengan URL publik `https://web-production-25e004d4.up.railway.app` + tagline + disclaimer; **tidak ada halaman error/kedaluwarsa di akhir**. **Kejujuran rekaman:** take final direkam pada **server lokal mode demo/fixture/sandbox** (`baseUrl http://127.0.0.1:4011`, `recordedAt 2026-12-21T00:41:07Z`, insiden sintetis `47cee10e-2494-42b8-a1d8-e2c07297f53d`) memakai build main yang sama — **bukan direkam langsung dari URL publik**. URL publik tampil di penutup; skrip perekam `scripts/record-demo.mjs` mendukung `BASE_URL` untuk merekam ulang ke URL publik (default live). Jangan mengubah berkas `.mp4`.
 
 ## Daftar bukti skrip (satu set konsisten — jangan dicampur)
 
@@ -26,7 +26,7 @@ Output lulus 20 Des 2026 (lokal, mode fixture/sandbox): 2 bukti → `menunggu/me
 - [ ] Deployment publik (atau lokal mode demo yang sama) terbuka tanpa login di browser bersih; zoom 100%; layar 1280×720 atau 1920×1080.
 - [ ] Dua file fixture di atas tersedia di folder unduhan; pastikan nama file tidak diubah.
 - [ ] Mode tool `fixture`, mode delivery `sandbox`; alamat email demo terkendali; inbox/outbox demo bisa ditampilkan (tanpa PII asli).
-- [ ] Rekam layar 1280×720/30fps atau lebih; timer terlihat; notifikasi browser dimatikan; tab lain ditutup. Video final boleh tanpa audio selama caption/subtitle atau penjelasan lisan saat presentasi tersedia; jangan mengklaim ada audio bila tidak ada.
+- [ ] Rekam layar 1280×720/30fps atau lebih; timer terlihat; notifikasi browser dimatikan; tab lain ditutup. Take final **tanpa audio** dengan **takarir Bahasa Indonesia terbakar** (29 caption); jangan mengklaim ada audio/voice-over.
 - [ ] Latihan minimal 2 kali dengan stopwatch; total harus masuk 90–180 detik. Jika ada gangguan di tengah take, **ulang dari awal** — jangan menyambung/potong.
 - [ ] Pastikan teks di layar tidak memuat klaim terlarang dan data yang tampil sintetis.
 
@@ -48,6 +48,8 @@ Output lulus 20 Des 2026 (lokal, mode fixture/sandbox): 2 bukti → `menunggu/me
 **Total target: 150 detik** — aman di rentang 90–180 detik. Jika perlu dipangkas, kurangi jeda di detik 56–70 dan 140–150, bukan detik Gerbang 1/2.
 
 ## Yang wajib terlihat di rekaman
+
+> Take final 21 Des 2026 sudah diverifikasi lewat `docs/qa-evidence/video/report.json` + 31 frame; daftar ini dipertahankan untuk rekaman ulang via `BASE_URL`.
 
 - [ ] URL publik terbuka **tanpa login**; tidak ada halaman akun.
 - [ ] Consent eksplisit dicentang sebelum unggah.
@@ -74,7 +76,6 @@ Output lulus 20 Des 2026 (lokal, mode fixture/sandbox): 2 bukti → `menunggu/me
 
 ## Setelah rekaman
 
-- Cek durasi file final 90–180 detik; resolusi ≥ 720p; satu take tanpa cut/transisi.
-- Tonton ulang dengan daftar "wajib terlihat" dan "jangan diucapkan"; pastikan ±12 detik terakhir bukan halaman error; catat deviasi.
-- Simpan file master + unggah ke kanal yang diminta; isi tautan video di `docs/README-FINAL-DRAFT.md` / `README.md`; perbarui status di `docs/DELIVERABLES.md`.
-- Simpan bukti (tanggal rekam, URL, commit, durasi, resolusi) di `docs/QA-STATUS.md`.
+- [x] Durasi final 151,367 dtk (dalam rentang 90–180 dtk); 1280×720; 30 fps; satu take tanpa cut/transisi; H.264 yuv420p + faststart; 5.159.459 B; sha256 `82068366…f16e4`; tanpa halaman error (diverifikasi 21 Des 2026).
+- [x] Bukti tersimpan: `docs/qa-evidence/video/report.json`, `captions.ass`/`.srt` (29 caption terbakar), 31 `frame-*.jpg`; diperbarui di `README.md`, `docs/DELIVERABLES.md`, `docs/QA-STATUS.md`, `docs/assets/README.md`.
+- [ ] Unggah berkas final ke kanal resmi (owner-bound) dan catat tautannya; bila merekam ulang ke URL publik, jalankan `scripts/record-demo.mjs` dengan `BASE_URL` dan perbarui bukti.
