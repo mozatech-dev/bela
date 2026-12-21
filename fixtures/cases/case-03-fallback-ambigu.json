@@ -1,6 +1,6 @@
 {
   "sintetis": true,
-  "label": "SINTETIS — data buatan untuk uji, bukan data asli",
+  "label": "SINTETIS: data buatan untuk uji, bukan data asli",
   "catatan": "Fallback/ambigu: vision simulasi gagal pada bukti transfer -> fallback ocr_text (conf <= 0,70); nominal '1,5jt'; 'kemarin'; rekening pengirim vs penerima; biaya admin & saldo diabaikan.",
   "caseId": "case_sintetis_03",
   "createdAt": "2026-12-19T09:00:00+07:00",

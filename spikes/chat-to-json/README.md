@@ -1,4 +1,4 @@
-# Spike `chat-to-json` — Screenshot Chat → JSON Laporan
+# Spike `chat-to-json`: Screenshot Chat → JSON Laporan
 
 Spike Sprint 0 (G1 · 21 Des 2026) milik BELA AI. Membuktikan kontrak [`docs/EXTRACTION-CONTRACT.md`](../../docs/EXTRACTION-CONTRACT.md): bukti sintetis → teks terlihat → parser deterministik → `ReportDraft` v1.0 yang tervalidasi JSON Schema.
 
@@ -10,7 +10,7 @@ Spike Sprint 0 (G1 · 21 Des 2026) milik BELA AI. Membuktikan kontrak [`docs/EXT
 |---|---|
 | `extract.py` | CLI + perakit `ReportDraft` (field, confidence, timeline, `missingFields`, `openQuestions`, `kelengkapan`). |
 | `parsers.py` | Parser deterministik: nominal, rekening/bank/pemilik, tanggal/waktu, metode, penjual/platform, URL, telepon, nomor referensi. Murni stdlib. |
-| `mock_vision.py` | Provider mock (labeled) — mengembalikan baris dari fixture atau error simulasi. |
+| `mock_vision.py` | Provider mock (labeled), mengembalikan baris dari fixture atau error simulasi. |
 | `schema/laporan.schema.json` | JSON Schema Draft 2020-12 untuk JSON laporan. |
 | `test_spike.py` | 30 unit test parser + 3 fixture end-to-end + fallback + kegagalan total + validasi schema. |
 | `tools/make_screenshots.py` | Menggambar screenshot sintetis (ilustrasi) ke `fixtures/screenshots/`. |
@@ -34,7 +34,7 @@ python3 -m unittest discover -s spikes/chat-to-json -p 'test_*.py' -v
 python3 spikes/chat-to-json/tools/make_screenshots.py
 ```
 
-Tidak butuh paket eksternal selain Python 3 dan `jsonschema` (opsional; bila tidak ada, tes schema dilewati — di mesin ini `jsonschema` 4.26 terpasang dan schema divalidasi). `tools/make_screenshots.py` butuh Pillow.
+Tidak butuh paket eksternal selain Python 3 dan `jsonschema` (opsional; bila tidak ada, tes schema dilewati, di mesin ini `jsonschema` 4.26 terpasang dan schema divalidasi). `tools/make_screenshots.py` butuh Pillow.
 
 ## Bukti output (dijalankan 19 Des 2026)
 
@@ -79,7 +79,7 @@ Detail hasil lengkap ada di:
 
 **Di-mock / belum teruji:**
 - Vision asli (LLM/OCR pada gambar) belum dipanggil; `mock_vision.lines` adalah transkrip sintetis.
-- PNG di `fixtures/screenshots/` tidak dibaca pikselnya oleh pipeline — hanya ilustrasi untuk review/demo.
+- PNG di `fixtures/screenshots/` tidak dibaca pikselnya oleh pipeline, hanya ilustrasi untuk review/demo.
 - Parser mutasi dan multi-rekening tujuan belum diuji khusus.
 - Semua identitas fiktif (`sintetis: true`).
 

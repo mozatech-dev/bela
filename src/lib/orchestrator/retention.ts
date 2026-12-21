@@ -1,5 +1,5 @@
 /**
- * BELA — retensi 24 jam: hapus insiden kedaluwarsa beserta object storage,
+ * BELA: retensi 24 jam: hapus insiden kedaluwarsa beserta object storage,
  * outbox email, dan cache tool terkait (L04-02). Juga membersihkan cache tool
  * kedaluwarsa secara global tanpa membutuhkan akses insiden.
  */

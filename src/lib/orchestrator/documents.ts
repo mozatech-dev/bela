@@ -1,5 +1,5 @@
 /**
- * BELA — helper dokumen orkestrator: route plan deterministik, snapshot
+ * BELA: helper dokumen orkestrator: route plan deterministik, snapshot
  * PDF, hash snapshot, dan subjek/body email default (sintetis).
  */
 
@@ -56,7 +56,7 @@ export function buildRoutePlan(report: ReportDraft): RoutePlanItem[] {
     const masked = maskRekening(account);
     items.push({
       docType: "form_iasc",
-      judul: `Form IASC — Rekening ${bank} ${masked}`,
+      judul: `Form IASC, Rekening ${bank} ${masked}`,
       rekeningTujuan: `${bank} ${masked}`,
       deepLinkIasc: IASC_LINK,
       selected: true,
@@ -70,7 +70,7 @@ export function buildRoutePlan(report: ReportDraft): RoutePlanItem[] {
     seenBanks.add(key);
     items.push({
       docType: "surat_bank",
-      judul: `Surat Pengaduan Bank — ${bank}`,
+      judul: `Surat Pengaduan Bank, ${bank}`,
       rekeningTujuan: bank,
       selected: true,
     });
@@ -186,7 +186,7 @@ export function shortIncidentId(id: string): string {
 }
 
 export function buildDefaultSubject(record: IncidentRecord): string {
-  return `Pengaduan penipuan belanja online — Insiden ${shortIncidentId(record.id)}`;
+  return `Pengaduan penipuan belanja online, Insiden ${shortIncidentId(record.id)}`;
 }
 
 export function buildDefaultEmailBody(

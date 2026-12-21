@@ -1,5 +1,5 @@
 /**
- * BELA — tool `smtp.send`.
+ * BELA: tool `smtp.send`.
  *
  * Penjaga keras (di server, bukan UI):
  * 1. insiden berstatus `disetujui` (kecuali replay idempoten yang sudah sukses),

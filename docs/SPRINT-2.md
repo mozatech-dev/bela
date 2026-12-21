@@ -1,4 +1,4 @@
-# Sprint 2 — Bukti & deliverable (mulai setelah alur inti jalan → G3 · 2 Jan 2027)
+# Sprint 2, Bukti & deliverable (mulai setelah alur inti jalan → G3 · 2 Jan 2027)
 
 Gerbang **G3 · 2 Jan**: semua deliverable resmi versi pertama sudah ada.
 
@@ -28,7 +28,7 @@ Acuan: [README.md](../README.md), memo di [docs/BELA_Memo_Keputusan_Tim.pdf](BEL
 
 ## Aturan koordinasi
 
-- Repo kerja `/opt/data/bela`; jangan commit ke `main` — Vibe coder yang commit.
+- Repo kerja `/opt/data/bela`; jangan commit ke `main`: Vibe coder yang commit.
 - `package.json`, `package-lock.json`, konfigurasi deploy, `.env.example`, CI milik **BELA Backend**.
 - Jangan menaruh secret, token, kredensial, atau data pribadi asli di repo. Semua data demo sintetis berlabel.
 - Jangan mengklaim deliverable selesai bila belum ada file/URL/bukti nyata; catat status di `docs/DELIVERABLES.md`.

@@ -1,5 +1,5 @@
 /**
- * BELA — status insiden dan penjaga transisi (Sprint 0, selaras SPEC/ARCHITECTURE).
+ * BELA: status insiden dan penjaga transisi (Sprint 0, selaras SPEC/ARCHITECTURE).
  *
  * Semantik empat status:
  *   - menunggu  : agen tidak berjalan; sistem menunggu tindakan manusia

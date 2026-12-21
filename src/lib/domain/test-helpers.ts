@@ -1,5 +1,5 @@
 /**
- * BELA — helper fixture sintetis untuk unit test backend (bukan kode produksi).
+ * BELA: helper fixture sintetis untuk unit test backend (bukan kode produksi).
  */
 
 import path from "node:path";
@@ -72,7 +72,7 @@ export function makeTestReport(
     caseId: "case_sintetis_01",
     createdAt: "2026-12-19T09:00:00+07:00",
     sintetis: true,
-    label: "SINTETIS — data buatan untuk uji, bukan data asli",
+    label: "SINTETIS: data buatan untuk uji, bukan data asli",
     incidentStatus: "menunggu",
     extraction: makeTestExtraction(),
     evidence: [
@@ -162,20 +162,20 @@ export function makeTestSnapshot(
     routePlan: [
       {
         docType: "form_iasc",
-        judul: "Form IASC — Rekening BCA 5271••••392",
+        judul: "Form IASC, Rekening BCA 5271••••392",
         rekeningTujuan: "BCA 5271048392 a.n Budi Santoso",
         deepLinkIasc: "https://iasc.ojk.go.id",
         selected: true,
       },
       {
         docType: "surat_bank",
-        judul: "Surat Pengaduan Bank — BCA",
+        judul: "Surat Pengaduan Bank, BCA",
         rekeningTujuan: "BCA 5271048392 a.n Budi Santoso",
         selected: true,
       },
       {
         docType: "aduan_cekrekening",
-        judul: "Aduan CekRekening — Rekening BCA 5271••••392",
+        judul: "Aduan CekRekening, Rekening BCA 5271••••392",
         rekeningTujuan: "BCA 5271048392 a.n Budi Santoso",
         selected: true,
       },
@@ -217,7 +217,7 @@ export function makeTestDocument(
   return {
     id: "doc_test_1",
     docType: "form_iasc",
-    judul: "Form IASC — Rekening BCA 5271••••392",
+    judul: "Form IASC, Rekening BCA 5271••••392",
     rekeningTujuan: "BCA 5271048392",
     version: 1,
     watermark: "FINAL",

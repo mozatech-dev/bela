@@ -1,5 +1,5 @@
 /**
- * BELA — tool `laporan.search`.
+ * BELA: tool `laporan.search`.
  *
  * Mencari riwayat laporan sintetis (rekening exact digit / telepon
  * ternormalisasi) lewat `repo.searchLaporan`. Tidak pernah melempar untuk

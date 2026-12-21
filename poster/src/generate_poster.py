@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-BELA — generator poster 4:5 (1080×1350 px) versi Sprint 2.
+BELA: generator poster 4:5 (1080×1350 px) versi Sprint 2.
 
 Sumber acuan: docs/POSTER-CONCEPT.md, docs/DESIGN.md, docs/Poster_4x5_Brief.pdf.
 Gambar dibuat sebagai vektor/layout di kanvas 2x (2160×2700) lalu diperkecil
@@ -10,7 +10,7 @@ ke 1080×1350 (LANCZOS) agar teks & garis halus. Ekspor PNG sRGB + PDF (embed
 Catatan kejujuran versi 1:
 - Bila `screenshot` di config menunjuk file yang ada (mis. tangkapan layar asli
   `docs/assets/review-desktop.png` dari deployment publik), poster memotong crop
-  itu sebagai visual utama dengan keterangan "Tangkapan layar asli — layar review
+  itu sebagai visual utama dengan keterangan "Tangkapan layar asli, layar review
   BELA (deployment publik) · data demo sintetis". Bila tidak ada, generator
   memakai ilustrasi vektor berlabel jujur "Ilustrasi layar review · data demo
   sintetis".
@@ -41,7 +41,7 @@ FONT_DIR = POSTER_DIR / "fonts"
 W, H = 1080, 1350
 S = 2  # supersample factor
 
-# Token warna — docs/DESIGN.md §1
+# Token warna, docs/DESIGN.md §1
 BG = "#F7F6F3"
 SURFACE = "#FFFFFF"
 INK = "#1A1D21"
@@ -704,7 +704,7 @@ def make_ktp_mock(w: int, h: int) -> Image.Image:
 
 
 def draw_review_preview(p: Poster, x0: float, y0: float, w: float, h: float) -> None:
-    """Ilustrasi layar review BELA (R6) — data demo sintetis."""
+    """Ilustrasi layar review BELA (R6), data demo sintetis."""
     # Panel luar (latar halaman) + bayangan halus
     p.shadow(x0, y0, w, h, 8)
     p.rrect(x0, y0, w, h, 8, fill=BG, outline=LINE, width=1)
@@ -808,7 +808,7 @@ def draw_review_preview(p: Poster, x0: float, y0: float, w: float, h: float) -> 
     p.rrect(lx + 10, ktp_top + 10, 88, 52, 4, outline=LINE, width=1)
     tx = lx + 110
     p.icon("eye-off", tx, ktp_top + 12, 13, INK2, stroke=1.75)
-    p.text(tx + 18, ktp_top + 11, "KTP diblur — hanya field yang perlu masuk berkas", "semibold", 10.5, INK)
+    p.text(tx + 18, ktp_top + 11, "KTP diblur, hanya field yang perlu masuk berkas", "semibold", 10.5, INK)
     p.text(
         tx,
         ktp_top + 30,
@@ -928,7 +928,7 @@ def draw_visual_and_footer(p: Poster, y_visual: float, cfg: dict) -> None:
         p.text(lx, uy, ul, "medium", 14, PRIMARY, anchor="rt")
         uy += 18
     if placeholder:
-        p.text(lx, uy + 6, "QR placeholder —", "medium", 12.5, WARNING, anchor="rt")
+        p.text(lx, uy + 6, "QR placeholder -", "medium", 12.5, WARNING, anchor="rt")
         p.text(lx, uy + 22, "URL publik menyusul", "medium", 12.5, WARNING, anchor="rt")
 
     # Footer kiri
@@ -963,7 +963,7 @@ def build_png(cfg: dict, out_png: Path) -> Image.Image:
     fd = ImageDraw.Draw(final)
     fnt = ImageFont.truetype(str(FONT_DIR / FONT_FILES["medium"]), 13)
     if shot_used:
-        caption = "Tangkapan layar asli — layar review BELA (deployment publik) · data demo sintetis"
+        caption = "Tangkapan layar asli, layar review BELA (deployment publik) · data demo sintetis"
     else:
         caption = "Ilustrasi layar review · data demo sintetis"
     fd.text((72, y_visual + vh + 6), caption, font=fnt, fill=hex_to_rgb(MUTED))
@@ -981,9 +981,9 @@ def build_pdf(img_2x: Image.Image, out_pdf: Path) -> None:
     # halaman 360×450 pt (rasio 4:5; 127×158.75 mm) dengan gambar 2160×2700
     page_w, page_h = 360, 450
     c = pdfcanvas.Canvas(str(out_pdf), pagesize=(page_w, page_h))
-    c.setTitle("BELA — Poster 4:5")
+    c.setTitle("BELA: Poster 4:5")
     c.setAuthor("Tim BELA · Tech League 2026")
-    c.setSubject("Poster BELA 4:5 1080×1350 — final")
+    c.setSubject("Poster BELA 4:5 1080×1350, final")
     tmp_png = out_pdf.with_suffix(".2x.png")
     img_2x.save(tmp_png, format="PNG")
     try:

@@ -1,4 +1,4 @@
-/* HeroMotion — "Meja bukti → berkas siap" (ilustrasi hidup, satu kali putar 2,9 dtk).
+/* HeroMotion, "Meja bukti → berkas siap" (ilustrasi hidup, satu kali putar 2,9 dtk).
    Prinsip: hanya transform/opacity (kecuali warna tombol simulasi), tanpa bounce,
    state default = state akhir statis (untuk reduced-motion / tanpa JS).
    Semua ukuran memakai cqw agar skala mulus dari 358px sampai 600px. */

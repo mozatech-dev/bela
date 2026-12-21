@@ -1,5 +1,5 @@
 /**
- * BELA — aturan Gerbang 1 & Gerbang 2 (UX-FLOW §4, §10.5; EXTRAKSI §4).
+ * BELA: aturan Gerbang 1 & Gerbang 2 (UX-FLOW §4, §10.5; EXTRAKSI §4).
  *
  * Gerbang 1 lulus = kelengkapan.siapGerbang1:
  *   - tidak ada field wajib belum_ada / konflik
@@ -151,7 +151,7 @@ export function evaluasiGerbang1({
       path: r.path,
       label: r.label,
       alasan: "rendah",
-      detail: `${r.label} berkeyakinan rendah — perlu dikonfirmasi atau dikoreksi`,
+      detail: `${r.label} berkeyakinan rendah, perlu dikonfirmasi atau dikoreksi`,
     });
   }
   if (pertanyaanTinggiTerbuka > 0) {
@@ -175,7 +175,7 @@ export function evaluasiGerbang1({
   const lulus = serverSiap !== false && serverLulus !== false && blockers.length === 0;
   const totalFieldWajib = REQUIRED_PATHS.length;
 
-  const teksProgres = `Gerbang 1 · Validasi fakta — ${fieldSelesai} dari ${totalFieldWajib} field wajib siap; ${pertanyaanTinggiTerbuka} pertanyaan tinggi terbuka`;
+  const teksProgres = `Gerbang 1 · Validasi fakta, ${fieldSelesai} dari ${totalFieldWajib} field wajib siap; ${pertanyaanTinggiTerbuka} pertanyaan tinggi terbuka`;
 
   let teksBantuan: string;
   if (lulus) {
@@ -212,14 +212,14 @@ export function evaluasiDokumenSiap(docs: DokumenUI[]): KesiapanDokumen {
       siap: false,
       dokumenSiap: 0,
       dokumenTotal: 0,
-      alasan: ["Dokumen belum dibuat — tunggu agen selesai merakit dokumen."],
+      alasan: ["Dokumen belum dibuat, tunggu agen selesai merakit dokumen."],
     };
   }
   const alasan: string[] = [];
   let siapCount = 0;
   for (const d of docs) {
     if (d.error) {
-      alasan.push(`${d.judul || "Dokumen"} gagal dirakit — coba rakit ulang.`);
+      alasan.push(`${d.judul || "Dokumen"} gagal dirakit, coba rakit ulang.`);
       continue;
     }
     if (d.status === "usang") {

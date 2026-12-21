@@ -61,7 +61,7 @@ def render(path: Path, title: str, lines: list[str], kind: str) -> None:
 
     # banner SINTETIS
     d.rectangle([0, 0, W, 46], fill="#991B1B")
-    d.text((pad, 13), "SINTETIS — BUKAN DATA ASLI", font=f_small, fill="#FFFFFF")
+    d.text((pad, 13), "SINTETIS: BUKAN DATA ASLI", font=f_small, fill="#FFFFFF")
     d.text((W - 250, 13), "BELA · fixture uji", font=f_small, fill="#FECACA")
 
     # header

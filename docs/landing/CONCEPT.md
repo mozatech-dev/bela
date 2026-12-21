@@ -1,4 +1,4 @@
-# CONCEPT — Arah Kreatif Landing BELA
+# CONCEPT, Arah Kreatif Landing BELA
 
 > **Pembaruan rute 21 Des 2026:** landing sekarang dirilis di **`/`** (`src/app/page.tsx`, CSS `src/app/landing.css`, font `src/app/fonts/`), ruang insiden di **`/ruang-insiden`** (`src/app/ruang-insiden/{page,layout}.tsx`), `/landing` → `/` redirect permanen 308 exact-path, `/demo` → `/ruang-insiden` (308). Aset publik tetap di `public/landing/...`. Header CTA tetap `Buka demo live`; hero primer `Mulai buat laporan` → `/ruang-insiden`; sekunder `Tonton video`; semua tautan aplikasi mengarah ke `/ruang-insiden`. Bagian 13 diperbarui sesuai keputusan owner.
 
@@ -10,18 +10,18 @@
 
 ## 1. Keputusan utama (ringkas)
 
-- **Nama arah kreatif:** **MEJA PERIKSA** — landing page yang tunduk pada aturan produknya sendiri.
+- **Nama arah kreatif:** **MEJA PERIKSA**: landing page yang tunduk pada aturan produknya sendiri.
 - **Big idea:** **Berkas yang menunggu satu tanda tangan.**
-- **Headline (H1):** **Bukti jadi berkas.** — sama dengan poster 4:5, dengan titik akhir berwarna `--primary #0B5563` sebagai tanda tangan visual.
+- **Headline (H1):** **Bukti jadi berkas.**: sama dengan poster 4:5, dengan titik akhir berwarna `--primary #0B5563` sebagai tanda tangan visual.
 - **Kalimat produk:** *Satu ruang insiden. Enam langkah agen. Satu tombol manusia.*
 - **Subhead:** BELA mengubah screenshot chat, bukti transfer, dan mutasi yang berserakan menjadi tiga dokumen siap kirim. Agen bekerja sampai gerbang terakhir, lalu berhenti. Anda yang memeriksa. Anda yang mengirim.
-- **Ide interaktif hero:** **Gerbang 2 hidup di hero** — pengunjung menekan `Setujui` pada satu lembar berkas ber-watermark `DRAF — BELUM DISETUJUI`, menyaksikan stempel berubah menjadi `FINAL` tanpa ada yang terkirim, lalu menekan aksi eksplisit kedua `Kirim ke bank`. Aturan produk ("0 dokumen keluar tanpa Setujui; Setujui tidak mengirim") dialami, bukan dijelaskan.
+- **Ide interaktif hero:** **Gerbang 2 hidup di hero**: pengunjung menekan `Setujui` pada satu lembar berkas ber-watermark `DRAF: BELUM DISETUJUI`, menyaksikan stempel berubah menjadi `FINAL` tanpa ada yang terkirim, lalu menekan aksi eksplisit kedua `Kirim ke bank`. Aturan produk ("0 dokumen keluar tanpa Setujui; Setujui tidak mengirim") dialami, bukan dijelaskan.
 - **Gagasan visual:** **Meja kertas tenang.** Kertas hangat `--bg #F7F6F3`, permukaan putih, tinta `--ink #1A1D21`, satu aksen teal `--primary #0B5563`, garis rambut 1px `--line #E3E0DA`, stempel watermark, dan angka tabular. Tipografi editorial besar (Plus Jakarta Sans 700, clamp 44–104px) dengan grid 12 kolom asimetris 7/5. Tanpa ilustrasi, tanpa 3D, tanpa foto stok, tanpa gradien, tanpa glassmorphism, tanpa emoji. Selain **logo brand (§4.7)**, satu-satunya "gambar" adalah tangkapan layar asli produk dan artefak tipografis produk itu sendiri (lembar dokumen, stempel, chip status, timeline).
-- **Logo (BELA Brand Designer, Arah B — Monogram B. Berkas; revisi 21 Des 2026 Pilihan 1 owner):** lockup aktif **`BELA.`** = monogram `B` putih di dalam **ubin teal membulat** (bentuk yang sama dengan favicon) + wordmark Plus Jakarta Sans Bold ter-outline (tracking -0,02em) + **titik akhir teal** yang sama dengan titik H1 "Bukti jadi berkas." (diperbesar ke Ø 0,233X); varian putih (ubin putih, `B` teal) untuk pita teal. Lockup lama `B + BELA.` tanpa ubin dipertahankan sebagai arsip cetak/brand sheet. Aset final di `public/landing/brand/`; aturan pakai §4.7.
+- **Logo (BELA Brand Designer, Arah B, Monogram B. Berkas; revisi 21 Des 2026 Pilihan 1 owner):** lockup aktif **`BELA.`** = monogram `B` putih di dalam **ubin teal membulat** (bentuk yang sama dengan favicon) + wordmark Plus Jakarta Sans Bold ter-outline (tracking -0,02em) + **titik akhir teal** yang sama dengan titik H1 "Bukti jadi berkas." (diperbesar ke Ø 0,233X); varian putih (ubin putih, `B` teal) untuk pita teal. Lockup lama `B + BELA.` tanpa ubin dipertahankan sebagai arsip cetak/brand sheet. Aset final di `public/landing/brand/`; aturan pakai §4.7.
 - **Alur scroll = state machine produk:** halaman bergerak dari `menunggu` (hero) → `memeriksa` (enam langkah, rail status sticky) → `menunggu persetujuan Anda` (pita penuh **Berhenti untuk manusia.**) → `disetujui` → `terkirim`. Empat status resmi, tidak ada status karangan.
 - **Alasan ini bukan landing SaaS generik:** tidak ada grid fitur berkartu-kartu, tidak ada metrik karangan, tidak ada testimoni/logo palsu, tidak ada animasi teater. Halaman melakukan apa yang diklaim produk: berhenti dan menunggu manusia. CTA utama selalu menuju **produk nyata** (`/ruang-insiden`), CTA sekunder ke video dan proposal.
 
-Satu-satunya kalimat alternatif (opsional, bila owner ingin lebih emosional di H1; tetap dengan arah yang sama): **"Bukti Anda sudah cukup. Yang kurang cuma berkasnya."** — hanya boleh menggantikan subhead, bukan H1, karena H1 harus seragam dengan poster.
+Satu-satunya kalimat alternatif (opsional, bila owner ingin lebih emosional di H1; tetap dengan arah yang sama): **"Bukti Anda sudah cukup. Yang kurang cuma berkasnya."**: hanya boleh menggantikan subhead, bukan H1, karena H1 harus seragam dengan poster.
 
 ---
 
@@ -29,15 +29,15 @@ Satu-satunya kalimat alternatif (opsional, bila owner ingin lebih emosional di H
 
 **Untuk siapa:** korban penipuan belanja online (atau keluarga yang membantu) yang sudah punya bukti tetapi kewalahan merapikannya; sekaligus juri Tech League yang menilai kejujuran dan keutuhan produk.
 
-**Posisi satu kalimat:** BELA adalah agen tanggap darurat penipuan belanja online yang **mempercepat dan melengkapi laporan** — berkas siap kirim, Anda yang mengirim.
+**Posisi satu kalimat:** BELA adalah agen tanggap darurat penipuan belanja online yang **mempercepat dan melengkapi laporan**: berkas siap kirim, Anda yang mengirim.
 
 **Tiga bukti pembeda (dipakai konsisten di seluruh halaman):**
 
-1. **Enam langkah yang benar-benar berurutan dan bisa diaudit** — bukan chatbot; setiap langkah punya alat deterministik dan jejak.
-2. **Dua gerbang manusia yang mengikat di server** — `Setujui` mengunci berkas tetapi tidak mengirim; `Kirim ke bank` adalah aksi eksplisit kedua; 0 dokumen keluar tanpa Setujui; koreksi mencabut persetujuan.
-3. **Jujur soal batas** — draft untuk diperiksa, indikasi bukan putusan hukum, data demo sintetis, retensi 24 jam, tanpa auto-submit ke portal mana pun.
+1. **Enam langkah yang benar-benar berurutan dan bisa diaudit**: bukan chatbot; setiap langkah punya alat deterministik dan jejak.
+2. **Dua gerbang manusia yang mengikat di server**: `Setujui` mengunci berkas tetapi tidak mengirim; `Kirim ke bank` adalah aksi eksplisit kedua; 0 dokumen keluar tanpa Setujui; koreksi mencabut persetujuan.
+3. **Jujur soal batas**: draft untuk diperiksa, indikasi bukan putusan hukum, data demo sintetis, retensi 24 jam, tanpa auto-submit ke portal mana pun.
 
-**Yang tidak pernah dijanjikan (dilarang di seluruh copy — lihat COPY §17):** uang kembali/refund, tersambung ke IASC/OJK/bank, auto-submit, menggantikan kuasa hukum, "100% akurat", "dijamin", "resmi", akurasi lapangan dari 10/10 uji regresi sintetis.
+**Yang tidak pernah dijanjikan (dilarang di seluruh copy, lihat COPY §17):** uang kembali/refund, tersambung ke IASC/OJK/bank, auto-submit, menggantikan kuasa hukum, "100% akurat", "dijamin", "resmi", akurasi lapangan dari 10/10 uji regresi sintetis.
 
 **Nada emosional yang jujur:** tenang, tegas, empatik, tidak menggurui korban, tidak menakut-nakuti. Halaman tidak berteriak "SEGERA!!" dan tidak menghitung mundur. Ketegangan datang dari fakta (30–60 menit vs 12 jam) dan dari jeda dramatis saat agen **berhenti**.
 
@@ -57,7 +57,7 @@ Satu-satunya kalimat alternatif (opsional, bila owner ingin lebih emosional di H
 
 ---
 
-## 4. Arah visual — "Meja Periksa"
+## 4. Arah visual, "Meja Periksa"
 
 ### 4.1 Prinsip
 
@@ -89,11 +89,11 @@ Satu-satunya kalimat alternatif (opsional, bila owner ingin lebih emosional di H
 
 **Satu-satunya blok terang-terbalik:** pita **"Berhenti untuk manusia."** memakai latar `--primary #0B5563` penuh, teks `--surface` (8,42:1) dan `--primary-tint` (7,30:1). Focus ring di atas pita ini memakai outline `#FFFFFF` 2px + offset 2px. Tidak ada blok gelap lain di halaman.
 
-**Data graphic jendela emas:** bar 12 jam memakai `--line-strong`; segmen 30–60 menit memakai `--danger #B42318` dengan label teks di chip `--danger-tint` + `--danger` (5,75:1) dan caption — warna tidak pernah satu-satunya pembeda (ada label + pola diagonal 45° 2px pada segmen). Skalanya jujur: 12 jam = 100%; 30–60 menit = 4,2–8,3% lebar bar (dilebarkan visual minimum 8px dengan garis penunjuk ke label; caption menjelaskan "skala 12 jam, segmen jendela emas dilebarkan agar terbaca").
+**Data graphic jendela emas:** bar 12 jam memakai `--line-strong`; segmen 30–60 menit memakai `--danger #B42318` dengan label teks di chip `--danger-tint` + `--danger` (5,75:1) dan caption, warna tidak pernah satu-satunya pembeda (ada label + pola diagonal 45° 2px pada segmen). Skalanya jujur: 12 jam = 100%; 30–60 menit = 4,2–8,3% lebar bar (dilebarkan visual minimum 8px dengan garis penunjuk ke label; caption menjelaskan "skala 12 jam, segmen jendela emas dilebarkan agar terbaca").
 
 ### 4.3 Tipografi
 
-Satu keluarga: **Plus Jakarta Sans** (sudah dipakai produk & poster; `next/font`, subset latin, `display: swap`, bobot 400/500/600/700 — tanpa 300). Fallback `system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif`. Angka penting memakai `font-variant-numeric: tabular-nums`.
+Satu keluarga: **Plus Jakarta Sans** (sudah dipakai produk & poster; `next/font`, subset latin, `display: swap`, bobot 400/500/600/700, tanpa 300). Fallback `system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif`. Angka penting memakai `font-variant-numeric: tabular-nums`.
 
 | Peran | Ukuran / line-height | Bobot | Tracking | Warna | Catatan |
 |---|---|---|---|---|---|
@@ -106,11 +106,11 @@ Satu keluarga: **Plus Jakarta Sans** (sudah dipakai produk & poster; `next/font`
 | `small` | 14 / 22 | 400/500 | 0 | `--muted` | Footnote sumber, microcopy |
 | `eyebrow` | 12 / 18 | 600 | 0.08em, HURUF KAPITAL | `--primary` | Maks 4 kata |
 | `stat` | `clamp(2.25rem, 1.5rem + 3vw, 4.25rem)`; lh 1; tabular | 700 | -0.02em | `--ink` | "Rp104,3 T", "80%", "0", "< 5 menit" |
-| Logo BELA (aset SVG, bukan teks) | Nav 26px tinggi (desktop ≥768; lebar 118px) / 24px (ponsel; lebar 109px); footer 30px (lebar 136px); pita teal 30px | — (path ter-outline dari PJS Bold) | -0.02em (menyatu di outline) | primary: ubin `--primary` + `B` putih + wordmark `--ink` + titik `--primary`; pita teal: ubin putih + `B` teal + wordmark putih + titik `--primary-tint` | Lockup ubin `bela-logo-tile.svg` / `bela-logo-tile-white.svg` (revisi 21 Des 2026, Pilihan 1 owner); jangan ketik ulang wordmark sebagai teks CSS; rincian §4.7 |
+| Logo BELA (aset SVG, bukan teks) | Nav 26px tinggi (desktop ≥768; lebar 118px) / 24px (ponsel; lebar 109px); footer 30px (lebar 136px); pita teal 30px |, (path ter-outline dari PJS Bold) | -0.02em (menyatu di outline) | primary: ubin `--primary` + `B` putih + wordmark `--ink` + titik `--primary`; pita teal: ubin putih + `B` teal + wordmark putih + titik `--primary-tint` | Lockup ubin `bela-logo-tile.svg` / `bela-logo-tile-white.svg` (revisi 21 Des 2026, Pilihan 1 owner); jangan ketik ulang wordmark sebagai teks CSS; rincian §4.7 |
 | `ui` di demo | Mengikuti token DESIGN §2 (`body-strong` 16, `small` 14, `caption` 12) | 400–600 | 0 | token | Demo hero terasa seperti potongan UI produk |
 | `chip` | 12 / 18 | 500–600 | 0 | token status | Radius 4px |
 
-Aturan: tanpa huruf kapital semua untuk judul; huruf kapital hanya eyebrow dan singkatan (IASC, KTP, PDF). Tidak ada teks < 12px. Tanpa serif, tanpa font mono. Nama tool (`vision.extract`, `rdap.lookup`, dst.) ditulis dalam `small` 500 `--muted` dengan pemisah `·`, bukan monospace. Titik akhir H1 "Bukti jadi berkas." memakai bahasa visual yang sama dengan titik akhir logo (lingkaran penuh `--primary` di baseline) — pertahankan.
+Aturan: tanpa huruf kapital semua untuk judul; huruf kapital hanya eyebrow dan singkatan (IASC, KTP, PDF). Tidak ada teks < 12px. Tanpa serif, tanpa font mono. Nama tool (`vision.extract`, `rdap.lookup`, dst.) ditulis dalam `small` 500 `--muted` dengan pemisah `·`, bukan monospace. Titik akhir H1 "Bukti jadi berkas." memakai bahasa visual yang sama dengan titik akhir logo (lingkaran penuh `--primary` di baseline), pertahankan.
 
 ### 4.4 Grid, jarak, radius, elevasi
 
@@ -120,7 +120,7 @@ Aturan: tanpa huruf kapital semua untuk judul; huruf kapital hanya eyebrow dan s
 - **Aturan hero atas (koreksi owner 21 Des 2026):** jarak navbar→eyebrow **96px di desktop** (padding atas hero 72px + offset atas kolom teks 24px), **40px di ponsel**, 72px di tablet. Grid hero desktop memakai `align-items: start` (bukan `center`) supaya kolom teks tidak terdorong ke tengah oleh kartu `GateDemo` yang tinggi; eyebrow boleh 24px lebih rendah dari atas kartu kanan. Target: di laptop 1366×768 judul, dua CTA, tautan proposal, dan microcopy terlihat tanpa scroll; jangan mengembalikan padding 96px + `align-items: center` (gap navbar→eyebrow menjadi 216px).
 - **Skala jarak (kelipatan 4/8):** 4, 8, 12, 16, 20, 24, 32, 40, 48, 56, 64, 96, 128. Section padding-block: 64px ponsel, 96px tablet, 128px desktop; jarak eyebrow→H2 12px, H2→lead 16px, lead→konten 40px (desktop 48px), antar-langkah 72–96px.
 - **Radius:** chip 4px; tombol, input, kartu demo, lembar dokumen, bingkai figure 8px; dialog video 12px. Tidak ada pil untuk tombol. Tidak ada radius > 12px. Tidak ada kartu di dalam kartu.
-- **Elevasi:** garis 1px `--line` lebih dulu. Bayangan hanya untuk: dialog video (shadow DESIGN: `0 1px 2px rgba(26,29,33,.06), 0 8px 24px rgba(26,29,33,.08)`) dan nav yang menempel setelah scroll (cukup garis bawah 1px `--line` + latar `--surface`, tanpa bayangan). Kartu demo hero dan lembar dokumen: **tanpa bayangan** — kedalaman datang dari tumpukan lembar (`--surface` + 1px `--line` + offset 8px/16px).
+- **Elevasi:** garis 1px `--line` lebih dulu. Bayangan hanya untuk: dialog video (shadow DESIGN: `0 1px 2px rgba(26,29,33,.06), 0 8px 24px rgba(26,29,33,.08)`) dan nav yang menempel setelah scroll (cukup garis bawah 1px `--line` + latar `--surface`, tanpa bayangan). Kartu demo hero dan lembar dokumen: **tanpa bayangan**: kedalaman datang dari tumpukan lembar (`--surface` + 1px `--line` + offset 8px/16px).
 - **Hairline sebagai ritme:** setiap section dibuka oleh garis 1px `--line` selebar konten (bukan dekorasi melainkan pemisah dokumen, seperti garis pada formulir).
 
 ### 4.5 Treatment gambar, ilustrasi, tekstur
@@ -129,11 +129,11 @@ Aturan: tanpa huruf kapital semua untuk judul; huruf kapital hanya eyebrow dan s
 - **Logo brand (bukan ilustrasi, bukan ikon):** lockup `BELA.`, monogram `B.`, dan favicon dari `public/landing/brand/` (§4.7). Bidang rata satu warna per elemen; tanpa gradien, bayangan, glow, outline, tekstur, atau opacity. Logo tidak dibungkus bingkai/kartu/kapsul, tidak diputar/diregangkan, dan tidak dijadikan bagian ilustrasi.
 - **Gambar = tangkapan layar asli** dari deployment publik dengan fixture sintetis berlabel; disajikan datar: bingkai 1px `--line`, radius 8px, latar putih, tanpa kemiringan/tilt, tanpa overlay dekoratif, tanpa drop-shadow tebal. Rasio tetap (16:10 untuk crop layar, atau tinggi penuh untuk review) agar CLS nol.
 - **Artefak tipografis produk (boleh digambar dengan HTML/CSS, bukan gambar):**
-  - **Stempel watermark `DRAF — BELUM DISETUJUI`** — teks 600, `--ink-2`, huruf kapital, tracking 0.06em, bingkai 1px `--ink-2`, rotasi -4°, latar transparan; muncul di lembar demo hero dan di figure.
-  - **Lembar dokumen** — persegi `--surface`, garis 1px `--line`, header dokumen, baris meta dengan label `small` `--muted` dan nilai `body-strong`, garis form 1px `--line` sebagai isi abstrak.
-  - **KTP diblur** — hanya di tangkapan layar asli (blur ≥ 20px, tanpa kontrol membuka) dan sebagai blok redaksi solid `--line-strong` 1px bila perlu placeholder; selalu dengan label `EyeOff` "KTP diblur — hanya field yang perlu masuk berkas". Tidak pernah ada interaksi "membuka" KTP.
-  - **Jejak langkah** — garis vertikal 1px `--line-strong` dengan 6 node bulat 10px (isi `--bg`, active `--primary`).
-  - **Satuan angka** — `tabular-nums` untuk timer, nominal (`Rp18.500.000`), rekening termask (`8830••••429`), hash (`sha256 9f2c…c41e`), durasi (`03:12`).
+  - **Stempel watermark `DRAF: BELUM DISETUJUI`**: teks 600, `--ink-2`, huruf kapital, tracking 0.06em, bingkai 1px `--ink-2`, rotasi -4°, latar transparan; muncul di lembar demo hero dan di figure.
+  - **Lembar dokumen**: persegi `--surface`, garis 1px `--line`, header dokumen, baris meta dengan label `small` `--muted` dan nilai `body-strong`, garis form 1px `--line` sebagai isi abstrak.
+  - **KTP diblur**: hanya di tangkapan layar asli (blur ≥ 20px, tanpa kontrol membuka) dan sebagai blok redaksi solid `--line-strong` 1px bila perlu placeholder; selalu dengan label `EyeOff` "KTP diblur, hanya field yang perlu masuk berkas". Tidak pernah ada interaksi "membuka" KTP.
+  - **Jejak langkah**: garis vertikal 1px `--line-strong` dengan 6 node bulat 10px (isi `--bg`, active `--primary`).
+  - **Satuan angka**: `tabular-nums` untuk timer, nominal (`Rp18.500.000`), rekening termask (`8830••••429`), hash (`sha256 9f2c…c41e`), durasi (`03:12`).
 - **Tekstur:** tidak ada noise/grain/gradient mesh; "tekstur" datang dari kertas `--bg`, garis 1px, dan tipografi besar. Latar selalu rata.
 
 ### 4.6 Ikonografi
@@ -161,16 +161,16 @@ Hanya **Lucide** (`lucide-react`, impor per-ikon agar ter-tree-shake), `strokeWi
 
 ---
 
-### 4.7 Logo & identitas brand (Arah B — Monogram B. Berkas)
+### 4.7 Logo & identitas brand (Arah B, Monogram B. Berkas)
 
-Logo BELA dikerjakan **BELA Brand Designer** dan disetujui sebagai pengembangan langsung dari "Meja Periksa": monogram `B` dari dua bidang berkas bersudut formulir (grid 48, batang 10/48, sudut luar r 7/8) berpasangan dengan wordmark `BELA.` (Plus Jakarta Sans Bold di-outline, tracking -0,02em) dan **titik akhir teal** — elemen yang sama dengan titik akhir H1. Tanpa perisai, centang, kunci, gelembung chat, atau ikon Lucide di dalam logo. Sumber kebenaran bentuk & konstruksi: [`brand/LOGO-CONCEPT.md`](../../brand/LOGO-CONCEPT.md) §1–§9 + §10; Landing Engineer tidak mengubah bentuk/geometri, hanya memakai aset final.
+Logo BELA dikerjakan **BELA Brand Designer** dan disetujui sebagai pengembangan langsung dari "Meja Periksa": monogram `B` dari dua bidang berkas bersudut formulir (grid 48, batang 10/48, sudut luar r 7/8) berpasangan dengan wordmark `BELA.` (Plus Jakarta Sans Bold di-outline, tracking -0,02em) dan **titik akhir teal**: elemen yang sama dengan titik akhir H1. Tanpa perisai, centang, kunci, gelembung chat, atau ikon Lucide di dalam logo. Sumber kebenaran bentuk & konstruksi: [`brand/LOGO-CONCEPT.md`](../../brand/LOGO-CONCEPT.md) §1–§9 + §10; Landing Engineer tidak mengubah bentuk/geometri, hanya memakai aset final.
 
-> **Revisi 21 Des 2026 — Pilihan 1 owner (keberanian visual):** navbar, footer, dan pita teal kini memakai **lockup ubin**: monogram `B` putih di dalam ubin teal membulat (proporsi favicon, radius 9 pada tinggi 48) diikuti wordmark `BELA.` ink dan titik akhir teal yang diperbesar (`r 5.6` vs `4.51`; Ø 0,233X vs 0,188X) supaya terbaca di 24–26px. Ini menghapus kesan pengulangan "B BELA" (monogram polos mirip huruf B pertama) dan menyambungkan navbar langsung ke favicon. Pita teal memakai varian invers: ubin putih, `B` teal, wordmark putih, titik `--primary-tint`. Lockup lama (`bela-logo-primary.svg`, `bela-logo-white.svg`) tetap dipertahankan untuk arsip cetak/brand sheet; **jangan dipakai lagi di landing**.
+> **Revisi 21 Des 2026, Pilihan 1 owner (keberanian visual):** navbar, footer, dan pita teal kini memakai **lockup ubin**: monogram `B` putih di dalam ubin teal membulat (proporsi favicon, radius 9 pada tinggi 48) diikuti wordmark `BELA.` ink dan titik akhir teal yang diperbesar (`r 5.6` vs `4.51`; Ø 0,233X vs 0,188X) supaya terbaca di 24–26px. Ini menghapus kesan pengulangan "B BELA" (monogram polos mirip huruf B pertama) dan menyambungkan navbar langsung ke favicon. Pita teal memakai varian invers: ubin putih, `B` teal, wordmark putih, titik `--primary-tint`. Lockup lama (`bela-logo-primary.svg`, `bela-logo-white.svg`) tetap dipertahankan untuk arsip cetak/brand sheet; **jangan dipakai lagi di landing**.
 
 | Aset di `public/landing/brand/` | Isi | Pakai di landing |
 |---|---|---|
 | `bela-logo-tile.svg` | Lockup ubin: ubin `--primary` rx 9 + `B` putih (proporsi favicon) + wordmark `BELA.` ink + titik `--primary` diperbesar (r 5.6) | Nav (26px desktop ≥768, 24px ponsel; lebar 118/109px), footer (30px; lebar 136px) di kertas/permukaan |
-| `bela-logo-tile-white.svg` | Lockup ubin invers: ubin putih + `B` teal + wordmark `#FFFFFF` + titik `--primary-tint` | Pita teal **"Berhenti untuk manusia."** (30px, lebar 136px) — satu-satunya latar gelap |
+| `bela-logo-tile-white.svg` | Lockup ubin invers: ubin putih + `B` teal + wordmark `#FFFFFF` + titik `--primary-tint` | Pita teal **"Berhenti untuk manusia."** (30px, lebar 136px), satu-satunya latar gelap |
 | `bela-logo-primary.svg` / `bela-logo-white.svg` (lama) | Arsip lockup monogram `B.` + wordmark tanpa ubin | Brand sheet/cetak; tidak dipakai di landing sejak revisi 21 Des 2026 |
 | `bela-logo-teal.svg` | Lockup satu warna `--primary` | Opsional untuk konteks satu warna di kertas/putih; tidak dipakai di nav default |
 | `bela-logo-mono.svg` / `bela-logo-mono-white.svg` | Monokrom ink / putih | Cetak, lampiran, dokumen (di luar halaman) |
@@ -186,7 +186,7 @@ Logo BELA dikerjakan **BELA Brand Designer** dan disetujui sebagai pengembangan 
 - Clear space minimum **X/2 di semua sisi** (≈ 0,414 × tinggi lockup); padding 2 unit di dalam viewBox SVG bukan clear space.
 
 **Aturan pakai (ringkas dari LOGO-CONCEPT §6):**
-1. Wordmark sudah di-outline — **jangan diketik ulang** dengan teks CSS/font lain, jangan ubah bobot/tracking/bentuk.
+1. Wordmark sudah di-outline, **jangan diketik ulang** dengan teks CSS/font lain, jangan ubah bobot/tracking/bentuk.
 2. **Titik akhir tidak boleh diubah** (ukuran, posisi baseline, bentuk bulat, warna); jangan dipotong/dipindah ke dalam huruf.
 3. Tanpa efek: gradien, bayangan, glow, 3D, outline, tekstur, opacity; tanpa bingkai/kartu/kapsul; tanpa rotasi/regangan.
 4. Latar sah: varian primary/teal/mono di kertas/putih; varian putih hanya di pita teal/latar gelap (ink di atas teal 2,01:1 gagal; teal di atas teal 1:1 gagal).
@@ -202,22 +202,22 @@ Total **11 blok** + header/footer. Anchor: `#masalah`, `#cara-kerja`, `#dua-gerb
 
 | # | Section | Tujuan | Yang dilihat / terdengar / dirasakan | Komponen | Aset |
 |---|---|---|---|---|---|
-| 0 | **Nav** | Arahkan tanpa mengganggu; CTA selalu terjangkau | Dilihat: logo BELA `BELA.` (lockup 26px desktop / 24px ponsel) + 4 tautan + tombol primer. Didengar: —. Dirasakan: tenang, tidak ramai. | `LandingNav` (sticky; garis bawah muncul setelah 80px scroll) | `/landing/brand/bela-logo-tile.svg` (26/24px, §4.7) |
-| 1 | **Hero** | Menjawab "ini apa, untuk siapa, bedanya apa" dalam 5 detik; membuktikan aturan Setujui≠kirim | Dilihat: H1 104px "Bukti jadi berkas." (titik teal sama dengan logo), lead, 3 CTA, kartu **GerbangDemo** di kanan, strip 4 fakta. Didengar: —. Dirasakan: kendali ada di tangan pengunjung saat menekan Setujui. | `HeroSection`, `GateDemo` (client), `StatStrip` | Logo hanya di nav; tanpa gambar di hero (LCP teks) |
-| 2 | **Masalah (01)** | Menyajikan urgensi dengan angka bersumber; memutar arah dari "kurang informasi" ke "kurang alat" | Dilihat: Rp104,3 T, 80%, 3%, 12%, diagram garis waktu 12 jam dengan jendela emas 30–60 menit, kalimat pivot besar. Didengar: —. Dirasakan: sadar, tidak ditekan. | `ProblemSection`, `GoldenWindowScale` | Diagram HTML/SVG buatan (bukan gambar) |
-| 2b | **Interlude** | Napas + kalimat produk | Dilihat: tiga frasa besar "Satu ruang insiden. / Enam langkah agen. / Satu tombol manusia." Didengar: —. Dirasakan: jeda, ritme editorial. | `ProductStatement` | — |
-| 3 | **Cara kerja (02)** | Memperlihatkan enam langkah berurutan + di mana agen berhenti | Dilihat: rail sticky chip status `memeriksa` + 6 langkah bernomor dengan tag alat; berakhir pita teal **"Berhenti untuk manusia."** Didengar: — (tanpa suara). Dirasakan: proses terlihat, jujur, lalu lega saat berhenti. | `SixStepsSection`, `StepRail` (client, IntersectionObserver), `StopBand` | Crop tangkapan layar asli (opsional per langkah); `/landing/brand/bela-logo-tile-white.svg` (30px di pita teal) |
-| 4 | **Dua gerbang (03)** | Menegaskan Gerbang 1, Gerbang 2, Setujui ≠ kirim, Kirim ke bank eksplisit, 0 dokumen keluar | Dilihat: dua blok gerbang dengan figure beranotasi, strip alur 3 keadaan (Menunggu → Disetujui → Terkirim), angka besar "0". Didengar: —. Dirasakan: aman karena ada dua kunci. | `TwoGatesSection`, `GateFlowStrip`, `AnnotatedFigure` | `/landing/assets/03-review-field.webp` (830×1030) & `03-review-ktp.webp` (620×330) — crop asli dari capture final |
-| 5 | **Tiga dokumen (04)** | Menunjukkan bentuk nyata paket laporan | Dilihat: tiga lembar dokumen bertumpuk ringan (Form IASC, Surat pengaduan bank, Aduan CekRekening), masing-masing 3 poin isi + cakupan; catatan aturan multi-rekening. Didengar: —. Dirasakan: konkret, bisa dibayangkan dikirim. | `ThreeDocumentsSection`, `DocumentSheet` | Lembar dokumen HTML/CSS; crop final `/landing/assets/03-review-docs.webp` dipakai di ProductTour |
-| 6 | **Bukti produk (05)** | "Bukan mockup": tangkapan layar asli + catatan QA | Dilihat: 4–5 figure tangkapan layar asli (mulai, timeline, review desktop, review mobile, terkirim) + caption jujur + badge "Data sintetis". Didengar: —. Dirasakan: percaya karena bisa diverifikasi. | `ProductTour`, `FigureFrame` | `/landing/assets/01-mulai.webp`, `02-langkah.webp`, `03-review.webp`, `03-review-docs.webp`, `04-review-ponsel-atas.webp`, `05-terkirim.webp` (§12) |
-| 7 | **Privasi & etika (06)** | Menunjukkan janji data yang konkret dan daftar "tidak dilakukan" | Dilihat: dua kolom ledger "Yang BELA lakukan / Yang tidak BELA lakukan", 6+6 baris dengan ikon. Didengar: —. Dirasakan: aman, batas jelas. | `PrivacySection` | Ikon Lucide |
-| 8 | **FAQ (07)** | Menjawab keraguan terbesar dan klaim yang mudah disalahpahami | Dilihat: 7 pertanyaan native `<details>`; jawaban pertama pendek dan terus terang. Didengar: —. Dirasakan: dihormati, tidak diputar-putar. | `FaqSection` | — |
-| 9 | **CTA akhir** | Memberi satu langkah berikutnya yang jelas ke produk nyata | Dilihat: H2 besar "Bukti Anda sudah ada. Mari jadi berkas.", tombol `Mulai buat laporan`, tautan video & proposal, microcopy. Didengar: —. Dirasakan: siap mencoba. | `FinalCta` | — |
-| 10 | **Footer** | Penutup, atribusi, disclaimer, status demo | Dilihat: logo BELA `BELA.` 30px + tagline, 3 kolom tautan, bar disclaimer, lisensi ikon/font, catatan demo hidup s.d. 19 Jan 2027. Didengar: —. Dirasakan: tuntas. | `LandingFooter` | `/landing/brand/bela-logo-tile.svg` (30px, §4.7) |
+| 0 | **Nav** | Arahkan tanpa mengganggu; CTA selalu terjangkau | Dilihat: logo BELA `BELA.` (lockup 26px desktop / 24px ponsel) + 4 tautan + tombol primer. Didengar: -. Dirasakan: tenang, tidak ramai. | `LandingNav` (sticky; garis bawah muncul setelah 80px scroll) | `/landing/brand/bela-logo-tile.svg` (26/24px, §4.7) |
+| 1 | **Hero** | Menjawab "ini apa, untuk siapa, bedanya apa" dalam 5 detik; membuktikan aturan Setujui≠kirim | Dilihat: H1 104px "Bukti jadi berkas." (titik teal sama dengan logo), lead, 3 CTA, kartu **GerbangDemo** di kanan, strip 4 fakta. Didengar: -. Dirasakan: kendali ada di tangan pengunjung saat menekan Setujui. | `HeroSection`, `GateDemo` (client), `StatStrip` | Logo hanya di nav; tanpa gambar di hero (LCP teks) |
+| 2 | **Masalah (01)** | Menyajikan urgensi dengan angka bersumber; memutar arah dari "kurang informasi" ke "kurang alat" | Dilihat: Rp104,3 T, 80%, 3%, 12%, diagram garis waktu 12 jam dengan jendela emas 30–60 menit, kalimat pivot besar. Didengar: -. Dirasakan: sadar, tidak ditekan. | `ProblemSection`, `GoldenWindowScale` | Diagram HTML/SVG buatan (bukan gambar) |
+| 2b | **Interlude** | Napas + kalimat produk | Dilihat: tiga frasa besar "Satu ruang insiden. / Enam langkah agen. / Satu tombol manusia." Didengar: -. Dirasakan: jeda, ritme editorial. | `ProductStatement` |, |
+| 3 | **Cara kerja (02)** | Memperlihatkan enam langkah berurutan + di mana agen berhenti | Dilihat: rail sticky chip status `memeriksa` + 6 langkah bernomor dengan tag alat; berakhir pita teal **"Berhenti untuk manusia."** Didengar:, (tanpa suara). Dirasakan: proses terlihat, jujur, lalu lega saat berhenti. | `SixStepsSection`, `StepRail` (client, IntersectionObserver), `StopBand` | Crop tangkapan layar asli (opsional per langkah); `/landing/brand/bela-logo-tile-white.svg` (30px di pita teal) |
+| 4 | **Dua gerbang (03)** | Menegaskan Gerbang 1, Gerbang 2, Setujui ≠ kirim, Kirim ke bank eksplisit, 0 dokumen keluar | Dilihat: dua blok gerbang dengan figure beranotasi, strip alur 3 keadaan (Menunggu → Disetujui → Terkirim), angka besar "0". Didengar: -. Dirasakan: aman karena ada dua kunci. | `TwoGatesSection`, `GateFlowStrip`, `AnnotatedFigure` | `/landing/assets/03-review-field.webp` (830×1030) & `03-review-ktp.webp` (620×330), crop asli dari capture final |
+| 5 | **Tiga dokumen (04)** | Menunjukkan bentuk nyata paket laporan | Dilihat: tiga lembar dokumen bertumpuk ringan (Form IASC, Surat pengaduan bank, Aduan CekRekening), masing-masing 3 poin isi + cakupan; catatan aturan multi-rekening. Didengar: -. Dirasakan: konkret, bisa dibayangkan dikirim. | `ThreeDocumentsSection`, `DocumentSheet` | Lembar dokumen HTML/CSS; crop final `/landing/assets/03-review-docs.webp` dipakai di ProductTour |
+| 6 | **Bukti produk (05)** | "Bukan mockup": tangkapan layar asli + catatan QA | Dilihat: 4–5 figure tangkapan layar asli (mulai, timeline, review desktop, review mobile, terkirim) + caption jujur + badge "Data sintetis". Didengar: -. Dirasakan: percaya karena bisa diverifikasi. | `ProductTour`, `FigureFrame` | `/landing/assets/01-mulai.webp`, `02-langkah.webp`, `03-review.webp`, `03-review-docs.webp`, `04-review-ponsel-atas.webp`, `05-terkirim.webp` (§12) |
+| 7 | **Privasi & etika (06)** | Menunjukkan janji data yang konkret dan daftar "tidak dilakukan" | Dilihat: dua kolom ledger "Yang BELA lakukan / Yang tidak BELA lakukan", 6+6 baris dengan ikon. Didengar: -. Dirasakan: aman, batas jelas. | `PrivacySection` | Ikon Lucide |
+| 8 | **FAQ (07)** | Menjawab keraguan terbesar dan klaim yang mudah disalahpahami | Dilihat: 7 pertanyaan native `<details>`; jawaban pertama pendek dan terus terang. Didengar: -. Dirasakan: dihormati, tidak diputar-putar. | `FaqSection` |, |
+| 9 | **CTA akhir** | Memberi satu langkah berikutnya yang jelas ke produk nyata | Dilihat: H2 besar "Bukti Anda sudah ada. Mari jadi berkas.", tombol `Mulai buat laporan`, tautan video & proposal, microcopy. Didengar: -. Dirasakan: siap mencoba. | `FinalCta` |, |
+| 10 | **Footer** | Penutup, atribusi, disclaimer, status demo | Dilihat: logo BELA `BELA.` 30px + tagline, 3 kolom tautan, bar disclaimer, lisensi ikon/font, catatan demo hidup s.d. 19 Jan 2027. Didengar: -. Dirasakan: tuntas. | `LandingFooter` | `/landing/brand/bela-logo-tile.svg` (30px, §4.7) |
 
 **Tidak ada suara/audio di halaman.** Video demo final (151 detik, tanpa audio dengan takarir Bahasa Indonesia terbakar) hanya diputar lewat dialog setelah diklik; tidak ada autoplay.
 
-### 5.1 Wireframe teks — desktop (1440, 12 kolom, konten 1200)
+### 5.1 Wireframe teks, desktop (1440, 12 kolom, konten 1200)
 
 ```
 ┌─ NAV ────────────────────────────────────────────────────────────────────────────────┐
@@ -228,10 +228,10 @@ Total **11 blok** + header/footer. Anchor: `#masalah`, `#cara-kerja`, `#dua-gerb
 │ Bukti jadi berkas.                                     │ [Clock Menunggu persetujuan] │  │
 │                                                        │ Timer 03:12   Dokumen · 3 siap│  │
 │ BELA mengubah screenshot chat, bukti transfer, dan     │                              │  │
-│ mutasi yang berserakan menjadi tiga dokumen siap       │  ┌─ Form IASC — BCA 8830••••429│  │
+│ mutasi yang berserakan menjadi tiga dokumen siap       │  ┌─ Form IASC, BCA 8830••••429│  │
 │ kirim. Agen bekerja sampai gerbang terakhir, lalu      │  │ Rina W. · Rp18.500.000 ·     │  │
 │ berhenti. Anda yang memeriksa. Anda yang mengirim.     │  │ 14 Des 2026 19:42 · Budi S.  │  │
-│                                                        │  │      DRAF — BELUM DISETUJUI  │  │
+│                                                        │  │      DRAF: BELUM DISETUJUI  │  │
 │ [Mulai buat laporan →]  [▶ Tonton video]               │  └──────────────────────────────│  │
 │ [FileText Baca proposal teknis]                         │                              │  │
 │ Tanpa login. Data demo sintetis. Sesi terhapus         │ [ Setujui ]  (primer)        │  │
@@ -272,7 +272,7 @@ Total **11 blok** + header/footer. Anchor: `#masalah`, `#cara-kerja`, `#dua-gerb
 │ berkas. Mengirim       │  Gerbang 2 · Persetujuan kirim                                │
 │ adalah keputusan       │   [Menunggu] → [Setujui] → [Disetujui] → [Kirim ke bank] →    │
 │ kedua.                 │   [Terkirim]  (strip 3 keadaan, statis)                       │
-│                        │   0 — dokumen keluar tanpa Setujui.                           │
+│                        │   0, dokumen keluar tanpa Setujui.                           │
 ├─ 04 · TIGA DOKUMEN ──────────────────────────────────────────────────────────────────┤
 │ TIGA DOKUMEN UNTUK SATU INSIDEN.                                                      │
 │ ┌ Form IASC ────────┐  ┌ Surat pengaduan bank ┐  ┌ Aduan CekRekening ─┐              │
@@ -302,7 +302,7 @@ Total **11 blok** + header/footer. Anchor: `#masalah`, `#cara-kerja`, `#dua-gerb
 └──────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### 5.2 Wireframe teks — ponsel (390, 1 kolom, padding 20)
+### 5.2 Wireframe teks, ponsel (390, 1 kolom, padding 20)
 
 ```
 NAV:  BELA                               [Buka demo live]   (tanpa tautan anchor)
@@ -328,7 +328,7 @@ FOOTER: wordmark → 3 grup tautan bertumpuk (accordion tidak perlu) → disclai
 
 ---
 
-## 6. Hero interaktif — `<GateDemo />`
+## 6. Hero interaktif, `<GateDemo />`
 
 **Tujuan:** membuktikan dua aturan inti produk dalam 3 klik tanpa membuat pengunjung membuka tab baru: (a) `Setujui` tidak mengirim; (b) pengiriman adalah aksi eksplisit kedua; (c) sebelum Setujui, dokumen hanya draf ber-watermark.
 
@@ -340,7 +340,7 @@ FOOTER: wordmark → 3 grup tautan bertumpuk (accordion tidak perlu) → disclai
 
 | State | Chip status (ikon+teks+warna) | Timer | Lembar dokumen | Dokumen list | Aksi |
 |---|---|---|---|---|---|
-| `menunggu` (awal) | `Clock` "Menunggu persetujuan Anda" (`#7A5000` di `#FDF3DC`) | `03:12` statis + caption "berhenti saat 3 dokumen siap" | Judul `Form IASC — Rekening BCA 8830••••429`; 4 baris meta; stempel **`DRAF — BELUM DISETUJUI`**; teks "Belum ada yang dikirim." | "Dokumen · 3 siap": Form IASC — BCA 8830••••429; Surat pengaduan bank — BCA; Aduan CekRekening (ikon `FileText`) | **Primer:** `Setujui`. Helper: "Belum ada yang dikirim. Setelah disetujui, Anda masih perlu menekan Kirim ke bank." |
+| `menunggu` (awal) | `Clock` "Menunggu persetujuan Anda" (`#7A5000` di `#FDF3DC`) | `03:12` statis + caption "berhenti saat 3 dokumen siap" | Judul `Form IASC, Rekening BCA 8830••••429`; 4 baris meta; stempel **`DRAF: BELUM DISETUJUI`**; teks "Belum ada yang dikirim." | "Dokumen · 3 siap": Form IASC, BCA 8830••••429; Surat pengaduan bank, BCA; Aduan CekRekening (ikon `FileText`) | **Primer:** `Setujui`. Helper: "Belum ada yang dikirim. Setelah disetujui, Anda masih perlu menekan Kirim ke bank." |
 | `disetujui` | `ShieldCheck` "Disetujui · berkas terkunci" (`#0B5563` di `#E3F2EF`) | `03:12` (tetap) | Stempel `DRAF` keluar; stempel **`FINAL · berkas terkunci`** masuk (ikon `Lock`); baris `sha256 9f2c…c41e (contoh)`; teks "Berkas dikunci. **Belum ada yang dikirim.**" | Tetap, tiap baris diberi label "final" | **Primer:** `Kirim ke bank`. **Ghost:** `Batalkan persetujuan` (mengembalikan ke `menunggu` + watermark, meniru `approval.revoked`). Helper: "Ini aksi eksplisit kedua. Email ke bank baru terkirim setelah Anda menekan tombol ini." |
 | `terkirim` | `Send` "Terkirim" (`#1B6B3A` di `#E7F4EC`) | `03:12` + baris kecil "Total sampai terkirim: 04:05 (contoh)" | Stempel `FINAL`; teks "Email ke bank terkirim (simulasi). Pengingat follow-up dijadwalkan." | Tetap | **Ghost:** `RotateCw Ulangi simulasi` → `menunggu`. Tidak ada tombol primer. |
 
@@ -350,7 +350,7 @@ FOOTER: wordmark → 3 grup tautan bertumpuk (accordion tidak perlu) → disclai
 - Klik `Batalkan persetujuan` → kembali ke `menunggu` (watermark kembali); `aria-live`: *"Persetujuan dibatalkan. Dokumen kembali menjadi draf."* Fokus ke `Setujui`.
 - Klik `Ulangi simulasi` → kembali ke `menunggu`; fokus ke `Setujui`.
 - Tidak ada timer berjalan/berkedip; `03:12` adalah contoh tampilan statis dengan `role="timer"` + `aria-live="off"`, nama aksesibel "Contoh timer: 3 menit 12 detik, berhenti saat tiga dokumen siap". Tidak ada persentase progres.
-- **Tanpa JavaScript / gagal hidrasi:** tampilan state `menunggu` tetap terbaca lengkap (termasuk watermark dan tombol) tetapi seluruh kontrol berada dalam `<fieldset disabled>` sampai hidrasi selesai, dengan teks `role="note"` "Aktifkan JavaScript untuk mencoba simulasi ini, atau buka demo live." — jujur, bukan tombol mati tanpa alasan.
+- **Tanpa JavaScript / gagal hidrasi:** tampilan state `menunggu` tetap terbaca lengkap (termasuk watermark dan tombol) tetapi seluruh kontrol berada dalam `<fieldset disabled>` sampai hidrasi selesai, dengan teks `role="note"` "Aktifkan JavaScript untuk mencoba simulasi ini, atau buka demo live.", jujur, bukan tombol mati tanpa alasan.
 - **Implementasi aksesibilitas final:** section memakai `aria-labelledby` ke `h2.sr-only` "Simulasi Gerbang 2 dengan data sintetis: contoh alur Setujui dan Kirim ke bank."; eyebrow terlihat `aria-hidden="true"`; tombol aktif memakai `aria-describedby` ke teks bantuan state; lembar `role="group"` berlabel draf/final terkunci; pengumuman state lewat `role="status" aria-live="polite" aria-atomic="true"`.
 - **Reduced motion:** semua perubahan state instan (durasi 0ms), tanpa crossfade; konten tetap sama.
 - **Keyboard:** urutan Tab: `Setujui` → tautan `Mulai buat laporan` di kaki kartu (→ `/ruang-insiden`). Semua tombol `<button type="button">` asli dengan label kata kerja. Tidak ada drag/gesture.
@@ -378,15 +378,15 @@ FOOTER: wordmark → 3 grup tautan bertumpuk (accordion tidak perlu) → disclai
 | **F10 · FAQ** | Klik `<summary>` | `<details>` terbuka; ikon `Plus` berputar 45° | Rotasi 180ms; tinggi mengikuti native (tanpa animasi height JS) | Tanpa rotasi; buka/tutup instan |
 | **F11 · CTA & footer** | Masuk viewport | H2 besar, 3 CTA, footer | Fade 240ms | Langsung |
 
-**Mobile (390×844):** F0 jadi satu kolom (kartu demo setelah microcopy; tanpa stagger lebih dari 3 elemen); F4 tanpa rail sticky — 6 langkah bertumpuk sebagai timeline statis dengan rail 1px dan semua node terlihat (pengguna bisa membaca semuanya tanpa scroll-linked state); F5 pita teganggi 60vh dengan H2 32–40px; F7 dokumen bertumpuk rapat; F8 figure penuh lebar; tidak ada efek scroll-linked apa pun di ponsel selain reveal fade sekali.
+**Mobile (390×844):** F0 jadi satu kolom (kartu demo setelah microcopy; tanpa stagger lebih dari 3 elemen); F4 tanpa rail sticky, 6 langkah bertumpuk sebagai timeline statis dengan rail 1px dan semua node terlihat (pengguna bisa membaca semuanya tanpa scroll-linked state); F5 pita teganggi 60vh dengan H2 32–40px; F7 dokumen bertumpuk rapat; F8 figure penuh lebar; tidak ada efek scroll-linked apa pun di ponsel selain reveal fade sekali.
 
 ---
 
 ## 8. Tiga momen paling penting untuk Motion Engineer
 
-1. **Stempel watermark hero (F1, `<GateDemo />`).** Momen yang membawa seluruh tesis halaman: saat `Setujui` ditekan, `DRAF — BELUM DISETUJUI` keluar (320ms) dan `FINAL · berkas terkunci` masuk (240ms), chip status berubah, dan layar dengan jelas menyatakan "Belum ada yang dikirim." Jangan tambahkan confetti/glow/partikel. Detail teknis: hanya `opacity/transform`, fokus dipindah ke tombol `Kirim ke bank`, `aria-live` mengumumkan perubahan, state `menunggu` dirender di SSR.
+1. **Stempel watermark hero (F1, `<GateDemo />`).** Momen yang membawa seluruh tesis halaman: saat `Setujui` ditekan, `DRAF: BELUM DISETUJUI` keluar (320ms) dan `FINAL · berkas terkunci` masuk (240ms), chip status berubah, dan layar dengan jelas menyatakan "Belum ada yang dikirim." Jangan tambahkan confetti/glow/partikel. Detail teknis: hanya `opacity/transform`, fokus dipindah ke tombol `Kirim ke bank`, `aria-live` mengumumkan perubahan, state `menunggu` dirender di SSR.
 2. **Rail enam langkah (F4, `SixStepsSection`).** Sinkronisasi scroll→state produk: chip status sticky berubah dari `Langkah 1` sampai `Langkah 6` memakai label resmi UX-FLOW, node rail menyala `--primary` (180ms), tanpa progress persen. Gunakan `IntersectionObserver` (rootMargin `-45% 0px -45% 0px`) atau CSS scroll-driven animation dengan fallback; hentikan observer saat `prefers-reduced-motion` atau di bawah 1024px. Jangan pin section dengan JS; biarkan `position: sticky` alami. Node aktif harus bisa dipahami tanpa warna (label tebal + `aria-current="step"` di daftar langkah).
-3. **Pita "Berhenti untuk manusia." (F5, `StopBand`).** Transisi dari `memeriksa` ke `menunggu persetujuan Anda`: latar berganti penuh ke `--primary`, chip status `menunggu` muncul, teks putih, dan tidak ada animasi lain. Menurut kami momen ini paling "Awwwards" justru karena ia **berhenti**: satu-satunya gerakan adalah fade 240ms. Pastikan kontras (putih di `--primary` 8,42:1; `--primary-tint` di `--primary` 7,30:1) dan focus ring putih bila ada tautan di dalamnya. Logo putih `bela-logo-tile-white.svg` (30px, titik `--primary-tint`) diletakkan di kiri atas pita di atas eyebrow "Langkah 6" — statis, tanpa animasi, clear space X/2 (≈ 12,4px).
+3. **Pita "Berhenti untuk manusia." (F5, `StopBand`).** Transisi dari `memeriksa` ke `menunggu persetujuan Anda`: latar berganti penuh ke `--primary`, chip status `menunggu` muncul, teks putih, dan tidak ada animasi lain. Menurut kami momen ini paling "Awwwards" justru karena ia **berhenti**: satu-satunya gerakan adalah fade 240ms. Pastikan kontras (putih di `--primary` 8,42:1; `--primary-tint` di `--primary` 7,30:1) dan focus ring putih bila ada tautan di dalamnya. Logo putih `bela-logo-tile-white.svg` (30px, titik `--primary-tint`) diletakkan di kiri atas pita di atas eyebrow "Langkah 6", statis, tanpa animasi, clear space X/2 (≈ 12,4px).
 
 Cadangan bila waktu mepet: momen 1 dan 3 wajib; momen 2 boleh disederhanakan menjadi timeline statis 6 langkah (tetap lolos aksesibilitas dan tetap kuat).
 
@@ -394,14 +394,14 @@ Cadangan bila waktu mepet: momen 1 dan 3 wajib; momen 2 boleh disederhanakan men
 
 ## 9. Komponen yang perlu dibangun Landing Engineer
 
-Semua komponen baru — **lokasi final:** `src/app/page.tsx` (landing di route `/`, metadata + font lokal + `src/app/landing.css`), `src/app/ruang-insiden/{page,layout}.tsx` (ruang insiden), `src/components/landing/*` + `src/components/landing/motion/*`, `src/lib/landing/content.ts`, aset di `public/landing/*`. Patuhi token DESIGN §1–§6; jangan menambah dependensi animasi (cukup React + CSS + `IntersectionObserver`). `lucide-react` sudah ada; impor ikon satu per satu.
+Semua komponen baru, **lokasi final:** `src/app/page.tsx` (landing di route `/`, metadata + font lokal + `src/app/landing.css`), `src/app/ruang-insiden/{page,layout}.tsx` (ruang insiden), `src/components/landing/*` + `src/components/landing/motion/*`, `src/lib/landing/content.ts`, aset di `public/landing/*`. Patuhi token DESIGN §1–§6; jangan menambah dependensi animasi (cukup React + CSS + `IntersectionObserver`). `lucide-react` sudah ada; impor ikon satu per satu.
 
 **Nama implementasi final (pemetaan dari nama konsep):** `LandingShell` → wrapper `.lp` di `src/app/page.tsx`; `LandingNav` → `SiteHeader`; `HeroSection` → `Hero`; `GateDemo` → `motion/GateDemo`; `VideoDialog` → `VideoDialogButton`; `StatStrip` → `dl.lp-factstrip` di `Hero`; `GoldenWindowScale` → `figure.lp-golden` di `ProblemSection`; `SixStepsSection`/`StepRail` → `StepsSection` + `motion/StepsProgress`; `TwoGatesSection`/`GateFlowStrip` → `GatesSection`; `ThreeDocumentsSection`/`DocumentSheet` → `DocumentsSection`; `ProductTour` → `ProductTour`; `PrivacySection` → `PrivacySection`; `FaqSection` → `FaqSection`; `FinalCta` → `FinalCta`; `LandingFooter` → `SiteFooter`; `StatusChip`/`WatermarkStamp` → kelas CSS di dalam `GateDemo`/`GatesSection`/`StopBand`; `BrandLogo` → `<img>` langsung di `SiteHeader`, `SiteFooter`, `StopBand`.
 
 | Komponen | Tipe | Tanggung jawab & state | Catatan a11y |
 |---|---|---|---|
 | `LandingShell` | server | `<html lang="id">`, metadata judul/deskripsi/OG + favicon (`bela-favicon.svg` + PNG 32, apple-touch 512), skip link, `header`/`main`/`footer` | Satu `h1`; landmark; `scroll-behavior` mengikuti reduced-motion |
-| `LandingNav` | client kecil | Sticky; tautan anchor desktop; di <1024px hanya logo 24px + `Buka demo live`; garis bawah muncul setelah scroll > 80px. Logo: `<img src="/landing/brand/bela-logo-tile.svg" alt="BELA" width={118} height={26}>` di dalam tautan `.lp-brand` (26px ≥768, 24px ponsel) | `aria-label="Navigasi utama"`; tautan `.lp-brand` tetap `aria-label="BELA — kembali ke atas"`; tautan ≥44px di ponsel; `:focus-visible` 2px `--primary` offset 2px |
+| `LandingNav` | client kecil | Sticky; tautan anchor desktop; di <1024px hanya logo 24px + `Buka demo live`; garis bawah muncul setelah scroll > 80px. Logo: `<img src="/landing/brand/bela-logo-tile.svg" alt="BELA" width={118} height={26}>` di dalam tautan `.lp-brand` (26px ≥768, 24px ponsel) | `aria-label="Navigasi utama"`; tautan `.lp-brand` tetap `aria-label="BELA: kembali ke atas"`; tautan ≥44px di ponsel; `:focus-visible` 2px `--primary` offset 2px |
 | `HeroSection` | server | Grid 7/5, eyebrow, H1 (titik `--primary` dibungkus `<span aria-hidden>` agar pembaca layar membaca "Bukti jadi berkas."), lead, CTA, microcopy, `GateDemo`, `StatStrip` | CTA utama `<a href="/ruang-insiden">`; CTA video membuka `VideoDialog` |
 | `GateDemo` | client | State `'menunggu' \| 'disetujui' \| 'terkirim'`; tombol primer/ghost; `aria-live="polite"`; `role="timer"` statis; label simulasi | Lihat §6; `aria-describedby` helper; SSR state awal; disabled + alasan tanpa JS |
 | `VideoDialog` (`VideoDialogButton`) | client | `<dialog>` native dengan `showModal()`; `preload="none"`; elemen `<video controls poster="/landing/bela-demo-poster.webp">` baru dibuat saat dialog dibuka; fallback tautan unduh + `role="alert"`; ringkasan isi video 4 poin di bawah player | `aria-labelledby` ke judul, `aria-modal="true"` (sudah terpasang), pemicu `aria-haspopup="dialog"`, fokus awal di tombol `Tutup` (`aria-label="Tutup dialog video"`), `Esc`/tombol tutup/klik backdrop menutup dan fokus kembali ke pemicu; tidak autoplay |
@@ -413,7 +413,7 @@ Semua komponen baru — **lokasi final:** `src/app/page.tsx` (landing di route `
 | `StopBand` | server | Pita `--primary` full-bleed; logo putih `/landing/brand/bela-logo-tile-white.svg` 30px (statis); `h2`; chip `menunggu`; teks | Kontras terverifikasi (putih 8,42:1; tint 7,30:1); focus ring putih untuk tautan (bila ada) |
 | `TwoGatesSection` | server | Dua blok gerbang; `AnnotatedFigure` untuk screenshot review; `GateFlowStrip` 3 keadaan statis; angka besar `0` | Figure dengan alt deskriptif; callout sebagai daftar `<ol>` di DOM (bukan hanya label di atas gambar) |
 | `ThreeDocumentsSection` | server | Tiga `DocumentSheet`; baris aturan multi-rekening | Heading `h3` per dokumen; daftar isi `<ul>` |
-| `DocumentSheet` | server | Lembar `--surface` + garis 1px; header, cakupan (chip), 3 poin, footer; opsional crop gambar pratinjau | — |
+| `DocumentSheet` | server | Lembar `--surface` + garis 1px; header, cakupan (chip), 3 poin, footer; opsional crop gambar pratinjau |, |
 | `ProductTour` | server | Figure final: A `01-mulai.webp` + B `02-langkah.webp` (pasangan), C lebar `03-review.webp` + crop `03-review-docs.webp`, baris ponsel D `04-review-ponsel-atas.webp` + E `05-terkirim.webp`; tag "Data sintetis" di tiap caption (`figcaption` dengan lead-in tebal); tanpa lightbox | `alt` persis seperti COPY §14; `width`/`height` + `sizes` eksplisit; caption = `<figcaption>` |
 | `PrivacySection` | server | Dua daftar ledger 6+6 baris dengan ikon | Heading `h3` per kolom; ikon `aria-hidden` |
 | `FaqSection` | server | 7 `<details><summary>` native; ikon `Plus` | Keyboard native; `summary` ≥44px; teks jawaban selalu ada di DOM |
@@ -422,16 +422,16 @@ Semua komponen baru — **lokasi final:** `src/app/page.tsx` (landing di route `
 | `BrandLogo` | server | Perender tipis untuk SVG `/landing/brand/*`: `<img>` statis dengan `width`/`height` intrinsik, `alt="BELA"`, varian dipilih per latar (primary/white/teal/mono); bukan `next/image` untuk SVG, bukan teks CSS; tanpa animasi | `alt="BELA"` (atau `alt=""` hanya bila dekoratif di dalam konteks berlabel); tidak mengandalkan warna saja |
 | `StatusChip` | server | Chip 4 status resmi (ikon+teks+warna token) dipakai ulang di hero & pita | Ikon `aria-hidden`, teks selalu ada |
 | `WatermarkStamp` | server | Stempel DRAF/FINAL | Teks nyata (bukan gambar teks) |
-| `SectionHeader` | server | Eyebrow + H2 + lead seragam | — |
+| `SectionHeader` | server | Eyebrow + H2 + lead seragam |, |
 
 **Tautan & aset yang dipakai:**
 - CTA utama `Mulai buat laporan` (hero/CTA akhir/footer/produk/GateDemo) dan header `Buka demo live`: `/ruang-insiden` pada deployment yang sama (ruang insiden live, tanpa login). Jika landing dipreview di tempat lain, arahkan ke `https://web-production-25e004d4.up.railway.app/ruang-insiden`. Buka di tab yang sama; hero sekunder `Tonton video` membuka dialog video.
 - CTA video: `/landing/bela-demo-720p.mp4` (salin dari `docs/assets/BELA-demo-720p.mp4`, 151 dtk / 2:31, 720p, tanpa audio, takarir Indonesia terbakar) dengan poster frame `/landing/bela-demo-poster.webp`.
 - CTA proposal: `/landing/BELA-Proposal-Teknis.pdf` (salin dari `docs/BELA-Proposal-Teknis.pdf`, 9 halaman versi MTD owner).
 - OG image: `/landing/og-cover.png` (1200×630), alt sesuai COPY §0; canonical `/` (root), `robots: index, follow`.
-- Logo & favicon: `public/landing/brand/` — `bela-logo-tile.svg` (nav 26/24px, footer 30px), `bela-logo-tile-white.svg` (pita teal 30px), `bela-logo-teal.svg`, `bela-logo-mono.svg`, `bela-logo-mono-white.svg`, `bela-wordmark*.svg`, `bela-mark*.svg`, `bela-favicon.svg`, `bela-favicon-32.png`, `bela-favicon-512.png`, `bela-app-icon.svg` (total ±17,6 KB, tanpa dependensi baru; lihat §4.7).
+- Logo & favicon: `public/landing/brand/`: `bela-logo-tile.svg` (nav 26/24px, footer 30px), `bela-logo-tile-white.svg` (pita teal 30px), `bela-logo-teal.svg`, `bela-logo-mono.svg`, `bela-logo-mono-white.svg`, `bela-wordmark*.svg`, `bela-mark*.svg`, `bela-favicon.svg`, `bela-favicon-32.png`, `bela-favicon-512.png`, `bela-app-icon.svg` (total ±17,6 KB, tanpa dependensi baru; lihat §4.7).
 - Favicon: sudah dipasang lewat `metadata.icons` di `src/app/page.tsx` (`/landing/brand/bela-favicon.svg` + PNG 32, `apple-touch-icon` 512); `icon.svg` sementara sudah dihapus sehingga tidak ada dua ikon bersaing.
-- Catatan: repo GitHub sudah publik (https://github.com/mozatech-dev/bela, 21 Des 2026, CI hijau), tetapi jangan menautkan PDF/video ke GitHub — landing tetap menyajikan aset statis di `public/landing/`.
+- Catatan: repo GitHub sudah publik (https://github.com/mozatech-dev/bela, 21 Des 2026, CI hijau), tetapi jangan menautkan PDF/video ke GitHub, landing tetap menyajikan aset statis di `public/landing/`.
 
 ---
 
@@ -458,9 +458,9 @@ Semua komponen baru — **lokasi final:** `src/app/page.tsx` (landing di route `
 
 ## 11. Aksesibilitas & performa
 
-### 11.1 Aksesibilitas — target WCAG 2.2 AA (mengikuti DESIGN §8)
+### 11.1 Aksesibilitas, target WCAG 2.2 AA (mengikuti DESIGN §8)
 
-- **Struktur:** `<html lang="id">`; title deskriptif "BELA — Bukti jadi berkas. Agen tanggap darurat penipuan belanja online"; satu `h1`; urutan `h1 → h2 → h3` tanpa lompat; landmark `header`, `main`, `footer`, `nav aria-label`; skip link "Lewati ke konten utama".
+- **Struktur:** `<html lang="id">`; title deskriptif "BELA: Bukti jadi berkas. Agen tanggap darurat penipuan belanja online"; satu `h1`; urutan `h1 → h2 → h3` tanpa lompat; landmark `header`, `main`, `footer`, `nav aria-label`; skip link "Lewati ke konten utama".
 - **Kontras:** hanya token DESIGN §1 yang sudah terverifikasi (ink di bg 15,65:1; ink-2 di bg 8,82:1; muted di bg 5,93:1; primary di bg 7,79:1; putih di primary 8,42:1; chip status sesuai tabel DESIGN §1.3). Tidak ada teks dengan opacity < 100%. Segmen data diagram memakai label teks + pola, bukan warna saja.
 - **Fokus:** `:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }`; di atas pita teal dan tombol primer: outline `#FFFFFF` 2px + offset 2px. Jangan pernah `outline: none` tanpa pengganti. Urutan fokus = DOM.
 - **Hero demo:** semua kontrol `<button>` asli; perubahan status diumumkan `aria-live="polite"`; kartu diberi `aria-labelledby`; label simulasi terbaca; `role="timer"` `aria-live="off"`.
@@ -469,7 +469,7 @@ Semua komponen baru — **lokasi final:** `src/app/page.tsx` (landing di route `
 - **Keyboard:** alur Tab lengkap: skip → nav → CTA → tiap tombol demo → tautan-tautan → video dialog (fokus terperangkap, `Esc` menutup, fokus kembali) → FAQ `<summary>` → footer. Tanpa jebakan fokus.
 - **Zoom & teks:** 200% zoom dan 320px reflow tanpa kehilangan isi atau tombol; spasi teks (WCAG 1.4.12) tidak memotong konten.
 - **Dialog video:** `<dialog>` native dengan `showModal()` (peran dialog implisit, fokus terperangkap) + `aria-modal="true"` (sudah terpasang) + `aria-labelledby`; pemicu `aria-haspopup="dialog"`; fokus awal di tombol `Tutup` (`aria-label="Tutup dialog video"`); `Esc`/tombol tutup/klik backdrop menutup dan mengembalikan fokus ke pemicu; tombol `Tutup` ≥ 44px.
-- **Logo & favicon:** `<img>` lockup memakai `alt="BELA"`; tautan nav tetap `aria-label="BELA — kembali ke atas"`; varian putih di pita teal (putih 8,42:1; titik tint 7,30:1); favicon SVG + fallback PNG 32px; logo tidak dianimasikan, tidak diketik ulang sebagai teks, dan tidak mengandalkan warna saja.
+- **Logo & favicon:** `<img>` lockup memakai `alt="BELA"`; tautan nav tetap `aria-label="BELA: kembali ke atas"`; varian putih di pita teal (putih 8,42:1; titik tint 7,30:1); favicon SVG + fallback PNG 32px; logo tidak dianimasikan, tidak diketik ulang sebagai teks, dan tidak mengandalkan warna saja.
 - **Bahasa:** istilah awam dulu; nama alat hanya di tag kecil; tidak ada singkatan tanpa penjelasan (IASC, KTP, PDF, OJK adalah singkatan yang dikenal; oke).
 - **Uji wajib:** axe-core 0 pelanggaran critical/serious di 1440×900 & 390×844; keyboard-only; reduced-motion; 320px; zoom 200%.
 
@@ -479,7 +479,7 @@ Semua komponen baru — **lokasi final:** `src/app/page.tsx` (landing di route `
 - **LCP = teks H1** (tanpa gambar di hero). Font Plus Jakarta Sans via `next/font/local` dari `src/app/fonts/` (4 bobot: 400/500/600/700, `display: swap`, `preload: true`, fallback system-ui); tanpa request font eksternal.
 - **JS:** tanpa pustaka animasi; client components hanya `GateDemo`, `VideoDialogButton`, `StepsProgress` (observer), dan komponen `Reveal` (motion); sisanya Server Components. Impor ikon Lucide per-ikon (`import { Clock } from "lucide-react"`) agar tree-shaken. Anggaran JS tambahan route `/` ≤ 90 KB gzip (di luar runtime Next).
 - **Gambar:** aset final WebP di `public/landing/assets/` (8 file); dirender `next/image` dengan `sizes` dan `width`/`height` eksplisit (`unoptimized` pada aset statis final), `alt` sesuai COPY §14; tidak ada gambar di hero; og-cover.png hanya untuk metadata OG.
-- **Video:** `preload="none"`; elemen `<video>` baru dibuat saat dialog dibuka; file 151 dtk 720p ±5,0 MB (5.159.459 B) — salin apa adanya (sudah faststart), jangan autoplay/loop. Poster frame WebP ≤ 40 KB.
+- **Video:** `preload="none"`; elemen `<video>` baru dibuat saat dialog dibuka; file 151 dtk 720p ±5,0 MB (5.159.459 B), salin apa adanya (sudah faststart), jangan autoplay/loop. Poster frame WebP ≤ 40 KB.
 - **CSS:** CSS Modules/Tailwind sesuai setup repo (Landing Engineer mengikuti `src/app/globals.css` + token yang ada); tidak ada `backdrop-filter`, tidak ada `filter` berat, tidak ada animasi properti layout (`width/height/top/left`).
 - **Font display:** `font-display: swap`; ukur ulang CLS dengan fallback metrics Next (`adjustFontFallback`).
 - **Logo & favicon:** SVG lockup ±902 B (path ter-outline, tanpa request font), favicon SVG 371 B + PNG 32px 656 B + PNG 512px 9,8 KB; `width`/`height` eksplisit pada `<img>` logo mencegah CLS; logo nav/footer dimuat ringan tanpa `next/image`.
@@ -495,8 +495,13 @@ Semua komponen baru — **lokasi final:** `src/app/page.tsx` (landing di route `
 | `public/landing/assets/*` (final, WebP) | `01-mulai.webp` (1200×750), `02-langkah.webp` (1200×1042), `03-review.webp` (1200×1833), `03-review-docs.webp` (680×1780), `03-review-field.webp` (830×1030), `03-review-ktp.webp` (620×330), `04-review-ponsel-atas.webp` (780×2300), `05-terkirim.webp` (1200×1359) | `GatesSection` (field, ktp) & `ProductTour` (6 gambar lainnya); alt ada di COPY §14 |
 | `public/landing/og-cover.png` | OG image 1200×630 (kartu judul + tangkapan layar asli layar review) | `metadata.openGraph.images` / Twitter card (`src/app/page.tsx`) |
 | `public/landing/bela-demo-720p.mp4` + `bela-demo-poster.webp` | Video final 151 dtk (2:31), 720p, tanpa audio + takarir Indonesia terbakar, satu take + poster frame | `VideoDialogButton` |
+<<<<<<< HEAD
+| `public/landing/BELA-Proposal-Teknis.pdf` | Proposal teknis 6 halaman | Tautan CTA hero, CTA akhir, footer |
+| `public/landing/brand/*` (±17,6 KB) | Logo lockup primary/white/teal/mono, wordmark, mark, favicon SVG + PNG 32/512, app icon | Nav, footer, pita teal, favicon, rincian §4.7 |
+=======
 | `public/landing/BELA-Proposal-Teknis.pdf` | Proposal teknis 9 halaman (versi MTD owner) | Tautan CTA hero, CTA akhir, footer |
-| `public/landing/brand/*` (±17,6 KB) | Logo lockup primary/white/teal/mono, wordmark, mark, favicon SVG + PNG 32/512, app icon | Nav, footer, pita teal, favicon — rincian §4.7 |
+| `public/landing/brand/*` (±17,6 KB) | Logo lockup primary/white/teal/mono, wordmark, mark, favicon SVG + PNG 32/512, app icon | Nav, footer, pita teal, favicon, rincian §4.7 |
+>>>>>>> c409b0058ed11d6032a919d43588553a16fd1946
 | `docs/assets/review-desktop.png` (1440×4140, 1×) | Sumber mentah layar review R6 (fixture sintetis), KTP diblur, field confidence, tombol `Setujui` | Bahan crop capture final; tidak dipakai langsung di landing |
 | `docs/assets/review-mobile.png` (780×15408, DPR 2 → 390 CSS) | Sumber mentah layar review ponsel 390×844 penuh | Bahan crop atas final; tidak dipakai langsung |
 | `docs/assets/BELA-demo-720p.mp4`, `docs/BELA-Proposal-Teknis.pdf` | Sumber di repo | Disalin ke `public/landing/` |
@@ -507,11 +512,11 @@ Semua komponen baru — **lokasi final:** `src/app/page.tsx` (landing di route `
 Semua capture final sudah diambil dari **deployment publik** `https://web-production-25e004d4.up.railway.app` mengikuti alur `Coba dengan data demo sintetis` (tanpa data pribadi asli) dengan Playwright Chromium headless; aset akhir ada di `public/landing/assets/`. Protokol yang dipakai:
 
 1. **Siapkan:** viewport 1440×900, `deviceScaleFactor: 2`, tema terang, kurangi motion, tunggu `document.fonts.ready` + 500ms, sembunyikan kursor, blur fokus (`document.activeElement.blur()`), pastikan badge `Data sintetis` terlihat. Ponsel: 390×844 DPR 2.
-2. **A — Mulai/unggah (R0/R1):** halaman awal ruang insiden dengan judul "Mulai dari bukti yang Anda punya", 3 contoh bukti, dropzone, blok privasi → `public/landing/assets/01-mulai.webp` (1200×750).
-3. **B — Timeline berjalan (R2):** status `memeriksa` dengan timeline enam langkah dan temuan lawan transaksi → `public/landing/assets/02-langkah.webp` (1200×1042).
-4. **C — Review (R6):** layar review satu rekening tujuan / tiga dokumen draf, KTP diblur, field confidence, tombol `Setujui` → `03-review.webp` (1200×1833); crop detail: `03-review-field.webp` (830×1030), `03-review-ktp.webp` (620×330), `03-review-docs.webp` (680×1780). Semua crop dari piksel asli capture final (bukan reka ulang).
-5. **D — Ponsel (R6 mobile):** crop segmen atas (header + KTP + field laporan) → `04-review-ponsel-atas.webp` (780×2300); teks tidak dipotong di tengah kata.
-6. **E — Terkirim (R8):** setelah dialog `Setujui` dan dialog `Kirim ke bank` di mode sandbox selesai; layar hasil dengan status `terkirim`, unduhan, ringkasan 3 poin, follow-up → `05-terkirim.webp` (1200×1359). Penerima email hanya alamat demo/sandbox.
+2. **A, Mulai/unggah (R0/R1):** halaman awal ruang insiden dengan judul "Mulai dari bukti yang Anda punya", 3 contoh bukti, dropzone, blok privasi → `public/landing/assets/01-mulai.webp` (1200×750).
+3. **B, Timeline berjalan (R2):** status `memeriksa` dengan timeline enam langkah dan temuan lawan transaksi → `public/landing/assets/02-langkah.webp` (1200×1042).
+4. **C, Review (R6):** layar review satu rekening tujuan / tiga dokumen draf, KTP diblur, field confidence, tombol `Setujui` → `03-review.webp` (1200×1833); crop detail: `03-review-field.webp` (830×1030), `03-review-ktp.webp` (620×330), `03-review-docs.webp` (680×1780). Semua crop dari piksel asli capture final (bukan reka ulang).
+5. **D, Ponsel (R6 mobile):** crop segmen atas (header + KTP + field laporan) → `04-review-ponsel-atas.webp` (780×2300); teks tidak dipotong di tengah kata.
+6. **E, Terkirim (R8):** setelah dialog `Setujui` dan dialog `Kirim ke bank` di mode sandbox selesai; layar hasil dengan status `terkirim`, unduhan, ringkasan 3 poin, follow-up → `05-terkirim.webp` (1200×1359). Penerima email hanya alamat demo/sandbox.
 7. **OG cover:** `og-cover.png` (1200×630) dari kartu judul + tangkapan layar review asli; alt di COPY §0.
 8. **Verifikasi:** setiap file dicek bebas data pribadi asli, blur KTP terbaca, tidak ada teks terlarang/emoji/logo bank; dimensi & alt tercatat di COPY §8/§14; tanggal capture & URL tercatat di laporan PR/QA.
 
@@ -519,11 +524,11 @@ Semua capture final sudah diambil dari **deployment publik** `https://web-produc
 
 ## 13. Rute final (diperbarui 21 Des 2026): landing di `/`, ruang insiden di `/ruang-insiden`
 
-**Keputusan owner (21 Des 2026):** landing dipindahkan ke **`/`** agar root — yang dituju QR poster, juri, dan pemilih Juara Favorit — langsung menampilkan landing. Ruang insiden pindah ke **`/ruang-insiden`**; `/landing` tetap hidup sebagai redirect permanen 308 exact-path ke `/` (link lama tidak rusak, aset `/landing/...` tetap 200), dan `/demo` → `/ruang-insiden` (308).
+**Keputusan owner (21 Des 2026):** landing dipindahkan ke **`/`** agar root, yang dituju QR poster, juri, dan pemilih Juara Favorit, langsung menampilkan landing. Ruang insiden pindah ke **`/ruang-insiden`**; `/landing` tetap hidup sebagai redirect permanen 308 exact-path ke `/` (link lama tidak rusak, aset `/landing/...` tetap 200), dan `/demo` → `/ruang-insiden` (308).
 
-1. Root `/` = landing (`src/app/page.tsx`; CSS `src/app/landing.css`, font `src/app/fonts/`, metadata title/description/OG/canonical root, JSON-LD root). Ruang insiden di `/ruang-insiden` (`src/app/ruang-insiden/{page,layout}.tsx`, title `Ruang Insiden — BELA`, canonical sendiri, robots `noindex`).
+1. Root `/` = landing (`src/app/page.tsx`; CSS `src/app/landing.css`, font `src/app/fonts/`, metadata title/description/OG/canonical root, JSON-LD root). Ruang insiden di `/ruang-insiden` (`src/app/ruang-insiden/{page,layout}.tsx`, title `Ruang Insiden, BELA`, canonical sendiri, robots `noindex`).
 2. Semua CTA landing → `/ruang-insiden`: hero primer **`Mulai buat laporan`**, header `Buka demo live`, CTA akhir/produk/footer/GateDemo; hero sekunder **`Tonton video`** membuka dialog video.
-3. Redirect `next.config.ts`: `{ source: "/landing", destination: "/", permanent: true }` dan `{ source: "/demo", destination: "/ruang-insiden", permanent: true }` — exact-path, bukan prefix.
+3. Redirect `next.config.ts`: `{ source: "/landing", destination: "/", permanent: true }` dan `{ source: "/demo", destination: "/ruang-insiden", permanent: true }`: exact-path, bukan prefix.
 4. QR poster tetap mengarah ke `https://web-production-25e004d4.up.railway.app` (root) → kini mendarat di landing lalu satu klik `Mulai buat laporan` ke `/ruang-insiden`; poster tidak perlu dicetak ulang.
 5. Metadata: canonical/OG root `https://web-production-25e004d4.up.railway.app`; sitemap hanya `/`; robots Allow `/`, Disallow `/ruang-insiden`, `/api/`, `/*?id=`; tidak ada canonical `/landing` tersisa.
 6. Verifikasi perubahan rute: `docs/landing/QA-REPORT.md` §5.z, `docs/TEST-PLAN.md` §3f.
@@ -532,7 +537,7 @@ Semua capture final sudah diambil dari **deployment publik** `https://web-produc
 
 > Status per 21 Des 2026 (tindak lanjut audit juri/red-team: J-05, J-12/LEAD-02, L3-13). Semua butir di bawah sudah **DIPUTUSKAN**; asumsi lama yang bertentangan dihapus.
 
-1. **Sumber angka masalah — DIPUTUSKAN (J-05).** Atribusi mengikuti memo keputusan tim hlm. 1, 3, 8 dan sumber primer di bawah; bukan "OJK untuk kerugian nasional" dan bukan "memo keputusan tim" sebagai label sumber angka.
+1. **Sumber angka masalah, DIPUTUSKAN (J-05).** Atribusi mengikuti memo keputusan tim hlm. 1, 3, 8 dan sumber primer di bawah; bukan "OJK untuk kerugian nasional" dan bukan "memo keputusan tim" sebagai label sumber angka.
    - `Rp104,3 T` per tahun + kenaikan `112%` dari 2025 → **GASA, *State of Scams in Indonesia 2026*** (rilis 17 Nov 2026; diberitakan Bisnis.com 22 Nov 2026, Katadata Des 2026, Liputan6 17 Nov 2026). Label inline: `(GASA 2026)`.
    - `80%` korban baru melapor ke IASC setelah 12 jam → **IASC/OJK via Kontan, 17 Nov 2026**. Label inline: `(IASC/OJK via Kontan, 17 Nov 2026)`.
    - `3%` korban yang melapor ke otoritas → **GASA 2026** (memo hlm. 3: "3% korban lapor ke otoritas"; redaksi lama "pelapor yang akhirnya melapor" diperbaiki). Label inline: `(GASA 2026)`.
@@ -541,15 +546,20 @@ Semua capture final sudah diambil dari **deployment publik** `https://web-produc
    - `135 ribu laporan / Rp1,39 T` (rata-rata Rp10,27 juta) → **IASC per 31 Okt 2026 via Radar Banyumas, 14 Des 2026**; hanya bila angka ini ditampilkan (saat ini tidak dipakai di landing).
    - **Footnote final halaman (ganti teks lama di `ProblemSection.tsx`):** `Sumber: GASA State of Scams in Indonesia 2026 (rilis 17 Nov 2026; Bisnis.com, Katadata, Liputan6) untuk Rp104,3 T, 112%, 3%, dan 12%; IASC/OJK via Kontan (17 Nov 2026) untuk 80%; Satgas PASTI OJK via Kontan (17 Nov 2026) untuk 30–60 menit.`
    - Daftar sumber primer lengkap ada di COPY §3; jangan memakai atribusi OJK untuk `Rp104,3 T`/`112%` atau label "memo keputusan tim" sebagai sumber angka. Nama bank tetap hanya data sintetis termask (`BCA 8830••••429`) tanpa logo/klaim afiliasi.
-2. **Klaim QA 10/10 — DIPUTUSKAN (J-12/LEAD-02).** Landing tidak boleh menyiratkan 10 putaran penuh T01–T10 sudah dijalankan. Ganti catatan QA di `ProductTour.tsx` menjadi: `Catatan QA, 20 Des 2026: 10/10 kriteria cakupan T01–T10 terverifikasi lewat smoke/API/UI di URL publik; 10 putaran penuh dijadwalkan sebelum 4 Jan 2027. 0 dokumen keluar tanpa Setujui.` `0 dokumen keluar tanpa Setujui` tetap dipakai (lulus QA 20 Des 2026).
-3. **FAQ AI — DIPUTUSKAN (L3-13).** Jawaban final FAQ 6 (ganti `FAQS[5].answer` di `src/lib/landing/content.ts`; JSON-LD FAQ ikut otomatis): `Ya. Tapi jujur soal batasnya: di demo publik, screenshot dan dokumen dibaca dari transkrip sintetis (mode mock_vision), bukan model vision live. Adapter model vision sudah ada, tetapi belum diuji ke layanan produksi. Nominal, nomor rekening, dan tanggal diurai ulang oleh parser deterministik, dan setiap field tetap menampilkan sumber serta tingkat keyakinan untuk Anda periksa. Jangan unggah bukti asli ke demo.`
+2. **Klaim QA 10/10, DIPUTUSKAN (J-12/LEAD-02).** Landing tidak boleh menyiratkan 10 putaran penuh T01–T10 sudah dijalankan. Ganti catatan QA di `ProductTour.tsx` menjadi: `Catatan QA, 20 Des 2026: 10/10 kriteria cakupan T01–T10 terverifikasi lewat smoke/API/UI di URL publik; 10 putaran penuh dijadwalkan sebelum 4 Jan 2027. 0 dokumen keluar tanpa Setujui.` `0 dokumen keluar tanpa Setujui` tetap dipakai (lulus QA 20 Des 2026).
+3. **FAQ AI, DIPUTUSKAN (L3-13).** Jawaban final FAQ 6 (ganti `FAQS[5].answer` di `src/lib/landing/content.ts`; JSON-LD FAQ ikut otomatis): `Ya. Tapi jujur soal batasnya: di demo publik, screenshot dan dokumen dibaca dari transkrip sintetis (mode mock_vision), bukan model vision live. Adapter model vision sudah ada, tetapi belum diuji ke layanan produksi. Nominal, nomor rekening, dan tanggal diurai ulang oleh parser deterministik, dan setiap field tetap menampilkan sumber serta tingkat keyakinan untuk Anda periksa. Jangan unggah bukti asli ke demo.`
 4. **Timer & keyakinan adalah contoh tampilan.** `03:12` dan total `04:05` di GateDemo serta `Keyakinan 92% (Sedang)` di crop Gerbang 1 adalah contoh berlabel/sintetis, bukan statistik produk atau klaim waktu nyata.
 5. **`< 5 menit` adalah target produk**, bukan rata-rata terukur; selalu tulis "target < 5 menit dari unggah ke tiga dokumen siap".
-6. **Route & aset — FINAL (diperbarui 21 Des 2026).** Landing di `/` (`src/app/page.tsx`), ruang insiden di `/ruang-insiden`, redirect `/landing` → `/` dan `/demo` → `/ruang-insiden`, CTA utama ke `/ruang-insiden`, aset final tetap di `public/landing/` (lihat §9, §12, §13); komponen final dipetakan di §9.
+<<<<<<< HEAD
+6. **Route & aset, FINAL (diperbarui 21 Des 2026).** Landing di `/` (`src/app/page.tsx`), ruang insiden di `/ruang-insiden`, redirect `/landing` → `/` dan `/demo` → `/ruang-insiden`, CTA utama ke `/ruang-insiden`, aset final tetap di `public/landing/` (lihat §9, §12, §13); komponen final dipetakan di §9.
+7. **Static serving PDF/video.** Repo GitHub belum publik per 20 Des 2026; video & PDF disajikan dari `public/landing/`.
+=======
+6. **Route & aset, FINAL (diperbarui 21 Des 2026).** Landing di `/` (`src/app/page.tsx`), ruang insiden di `/ruang-insiden`, redirect `/landing` → `/` dan `/demo` → `/ruang-insiden`, CTA utama ke `/ruang-insiden`, aset final tetap di `public/landing/` (lihat §9, §12, §13); komponen final dipetakan di §9.
 7. **Static serving PDF/video.** Repo GitHub sudah publik (https://github.com/mozatech-dev/bela, 21 Des 2026); video & PDF tetap disajikan dari `public/landing/`.
+>>>>>>> c409b0058ed11d6032a919d43588553a16fd1946
 8. **Capture final.** Aset final di `public/landing/assets/` (01-mulai, 02-langkah, 03-review*, 04-review-ponsel-atas, 05-terkirim) dan `public/landing/og-cover.png`; `docs/assets/*` tetap sebagai sumber mentah. Protokol & pemetaan di §12.2.
 9. **Logo BELA.** Arah B (monogram `B.` Berkas + wordmark `BELA.` + titik akhir teal) disetujui; konstruksi & verifikasi di `brand/LOGO-CONCEPT.md`; aset final di `public/landing/brand/`; favicon dipasang lewat `metadata.icons` (`icon.svg` sementara sudah dihapus).
-10. **Daftar perubahan untuk Landing Engineer (J-05, J-12/LEAD-02, L3-13).** Art Director hanya mengubah `docs/landing/COPY.md` dan `docs/landing/CONCEPT.md`; Landing Engineer menerapkan string final di kode: (a) `src/lib/landing/content.ts` `STATS[0..4]` — text/source sesuai butir 1 (termasuk `korban yang melapor ke otoritas.` untuk 3%); (b) `src/lib/landing/content.ts` `FAQS[5].answer` — string butir 3; (c) `src/components/landing/ProblemSection.tsx` footnote — string butir 1; (d) `src/components/landing/ProductTour.tsx` catatan QA — string butir 2. Tabel lengkap lama → baru ada di COPY §19. Setelah itu jalankan build/QA dan grep atribusi OJK pada statistik, klaim 10/10 tanpa kaveat, serta `model vision` tanpa kaveat demo untuk memastikan tidak ada sisa klaim lama.
+10. **Daftar perubahan untuk Landing Engineer (J-05, J-12/LEAD-02, L3-13).** Art Director hanya mengubah `docs/landing/COPY.md` dan `docs/landing/CONCEPT.md`; Landing Engineer menerapkan string final di kode: (a) `src/lib/landing/content.ts` `STATS[0..4]`: text/source sesuai butir 1 (termasuk `korban yang melapor ke otoritas.` untuk 3%); (b) `src/lib/landing/content.ts` `FAQS[5].answer`: string butir 3; (c) `src/components/landing/ProblemSection.tsx` footnote, string butir 1; (d) `src/components/landing/ProductTour.tsx` catatan QA, string butir 2. Tabel lengkap lama → baru ada di COPY §19. Setelah itu jalankan build/QA dan grep atribusi OJK pada statistik, klaim 10/10 tanpa kaveat, serta `model vision` tanpa kaveat demo untuk memastikan tidak ada sisa klaim lama.
 
 ---
 
@@ -574,4 +584,4 @@ Semua capture final sudah diambil dari **deployment publik** `https://web-produc
 
 ## 16. Satu kalimat alternatif (opsional)
 
-Jika owner ingin satu kalimat yang lebih dekat ke dada korban untuk dipakai di luar H1 (mis. og:description atau spanduk CTA akhir): **"Bukti Anda sudah cukup. Yang kurang cuma berkasnya."** — tetap di bawah arah **Meja Periksa**; tidak mengganti H1 "Bukti jadi berkas." yang seragam dengan poster.
+Jika owner ingin satu kalimat yang lebih dekat ke dada korban untuk dipakai di luar H1 (mis. og:description atau spanduk CTA akhir): **"Bukti Anda sudah cukup. Yang kurang cuma berkasnya."**: tetap di bawah arah **Meja Periksa**; tidak mengganti H1 "Bukti jadi berkas." yang seragam dengan poster.

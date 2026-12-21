@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Spike chat-to-json BELA — selaras dengan ReportDraft di docs/SPEC.md §8.
+"""Spike chat-to-json BELA: selaras dengan ReportDraft di docs/SPEC.md §8.
 
 Alur:
   fixture (bukti sintetis)
@@ -129,7 +129,7 @@ def _idr(value: int) -> str:
 
 def build_report(fixture: dict[str, Any]) -> dict[str, Any]:
     if fixture.get("sintetis") is not True:
-        raise ValueError("Fixture harus berlabel sintetis: true — jangan jalankan data asli lewat mock.")
+        raise ValueError("Fixture harus berlabel sintetis: true, jangan jalankan data asli lewat mock.")
 
     inp = fixture["input"]
     reference_date = parsers.parse_reference_date(inp.get("referenceDate") or inp.get("reference_date"))
@@ -167,7 +167,7 @@ def build_report(fixture: dict[str, Any]) -> dict[str, Any]:
                 "extractionMode": ev_mode, "ok": True, "lineCount": len(result["lines"]),
             })
         else:
-            errors.append(f"{ev_id}: vision gagal — {result['error']}")
+            errors.append(f"{ev_id}: vision gagal, {result['error']}")
             ocr_text = ev.get("ocr_text")
             fb_lines = [x for x in (ocr_text or []) if str(x).strip()]
             if fb_lines:
@@ -218,7 +218,7 @@ def build_report(fixture: dict[str, Any]) -> dict[str, Any]:
         "caseId": case_id,
         "createdAt": created_at,
         "sintetis": True,
-        "label": "SINTETIS — data buatan untuk uji, bukan data asli",
+        "label": "SINTETIS: data buatan untuk uji, bukan data asli",
         "incidentStatus": "menunggu",
         "extraction": {
             "mode": mode,

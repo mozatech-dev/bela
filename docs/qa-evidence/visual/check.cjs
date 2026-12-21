@@ -90,7 +90,7 @@ function forbiddenCheck(text, where) {
   assert(ktpResp.status() === 200 && /feGaussianBlur/i.test(ktpSvg), 'preview KTP bukan SVG blur');
   const showSharpBtns = await page.locator('button:visible').filter({ hasText: /tampilkan|lihat asli|unblur/i }).allTextContents();
   assert(showSharpBtns.length === 0, `ada kontrol menampilkan KTP tajam: ${JSON.stringify(showSharpBtns)}`);
-  const ktpText = await page.locator('text=KTP diblur — hanya field yang perlu masuk berkas').count();
+  const ktpText = await page.locator('text=KTP diblur, hanya field yang perlu masuk berkas').count();
   assert(ktpText > 0, 'label KTP diblur tidak terlihat');
   // button Setujui enabled
   const setujuBtn = page.locator('button:visible').filter({ hasText: /^Setujui$/ }).first();

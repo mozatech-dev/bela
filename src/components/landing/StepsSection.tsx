@@ -25,7 +25,7 @@ export default function StepsSection({
             </h2>
             <p className="lp-lead lp-lead-soft">
               Setiap langkah menjalankan alatnya sendiri dan meninggalkan catatan. Tidak ada
-              yang dilompati — termasuk berhenti.
+              yang dilompati, termasuk berhenti.
             </p>
 
             {children ?? <StepsProgress steps={STEP_SUMMARY} />}

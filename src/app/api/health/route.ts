@@ -6,7 +6,7 @@ import { logError } from "@/lib/logging/logger";
 import { getStorage } from "@/lib/storage";
 import type { ObjectStorage } from "@/lib/storage/storage";
 
-// BELA — liveness cepat (default) + readiness dalam (`?deep=1`, L11-3).
+// BELA: liveness cepat (default) + readiness dalam (`?deep=1`, L11-3).
 export const dynamic = "force-dynamic";
 
 const SERVICE_VERSION = "0.1.0";

@@ -1,5 +1,5 @@
 /**
- * BELA — helper HTTP API: cookie sesi HttpOnly, auth pemilik, error mapping,
+ * BELA: helper HTTP API: cookie sesi HttpOnly, auth pemilik, error mapping,
  * parsing JSON/zod, dan rate limit in-memory sederhana.
  */
 

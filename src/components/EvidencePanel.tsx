@@ -137,7 +137,7 @@ function EvidenceCard({
         {isKtp ? (
           <div className="ktp-label">
             <EyeOff size={14} aria-hidden="true" />
-            <span>KTP diblur — hanya field yang perlu masuk berkas</span>
+            <span>KTP diblur, hanya field yang perlu masuk berkas</span>
           </div>
         ) : null}
 
@@ -201,7 +201,7 @@ function EvidenceCard({
               <ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>
                 {relatedRows.map((r) => (
                   <li key={r.path}>
-                    <strong>{r.label}</strong> — {labelSumber(r.field.source)}
+                    <strong>{r.label}</strong>, {labelSumber(r.field.source)}
                     {r.field.raw ? (
                       <>
                         {" "}

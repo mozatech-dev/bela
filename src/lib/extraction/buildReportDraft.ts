@@ -1,5 +1,5 @@
 /**
- * BELA — penyusun & merge `ReportDraft` v1.0 dari hasil `extractEvidence`.
+ * BELA: penyusun & merge `ReportDraft` v1.0 dari hasil `extractEvidence`.
  *
  * Fungsi publik:
  *   - `buildReportDraft(input)`: jalankan ekstraksi (bila output belum ada),
@@ -51,7 +51,7 @@ import {
 } from "./extractEvidence";
 import { formatIdr, parseLinks, parsePhones, normalizeLine } from "./parsers";
 
-export const DEFAULT_LABEL = "SINTETIS — data buatan untuk uji, bukan data asli";
+export const DEFAULT_LABEL = "SINTETIS: data buatan untuk uji, bukan data asli";
 
 export interface ReportEvidenceInput {
   input: VisionExtractInput;

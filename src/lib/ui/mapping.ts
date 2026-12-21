@@ -1,5 +1,5 @@
 /**
- * BELA — pemetaan ReportDraft v1.0 ke baris field UI (UX-FLOW §10.2–§10.3,
+ * BELA: pemetaan ReportDraft v1.0 ke baris field UI (UX-FLOW §10.2–§10.3,
  * EXTRACTION-CONTRACT §3.5–§3.6).
  *
  * Aturan mengikat:
@@ -404,7 +404,7 @@ export function optionFieldLabel(path: string, tipe: FieldTipe, option: FieldOpt
 
 /** Format nilai field untuk tampilan (termask untuk rekening/telepon). */
 export function formatNilaiField(path: string, tipe: FieldTipe, value: unknown): string {
-  if (value === null || value === undefined) return "—";
+  if (value === null || value === undefined) return "-";
   switch (tipe) {
     case "nominal":
       return typeof value === "number" ? formatRupiah(value) : formatRupiah(Number(value));

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * BELA — perekam video demo final (deliverable #5).
+ * BELA: perekam video demo final (deliverable #5).
  *
  * Merekam SATU take alur UI penuh dari landing di root `/` (klik "Mulai buat laporan"
  * ke `/ruang-insiden`) sampai layar Terkirim dan kembali ke landing, memakai Playwright (Chromium + recordVideo).
@@ -8,7 +8,7 @@
  * (+faststart), membakar caption Indonesia (ASS), menyalin ke public/landing,
  * mengekstrak frame verifikasi, dan menulis report.json.
  *
- * Syarat data: 100% sintetis — Rina Kartika / 0812-0000-0001, dua fixture
+ * Syarat data: 100% sintetis, Rina Kartika / 0812-0000-0001, dua fixture
  * case-03 (sintetis-03-chat.png + sintetis-03-bukti-transfer.png).
  *
  * Pemakaian:
@@ -267,7 +267,7 @@ async function main() {
     await page.goto(`${BASE_URL}/`, { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.getByRole("heading", { name: "Bukti jadi berkas", exact: false }).first().waitFor({ timeout: 30000 });
     await page.waitForTimeout(700);
-    caption("BELA — agen tanggap darurat penipuan belanja online. Tanpa login; semua data demo sintetis.");
+    caption("BELA: agen tanggap darurat penipuan belanja online. Tanpa login; semua data demo sintetis.");
     await page.waitForTimeout(4300);
     markFrame("01-landing-hero");
     await page.locator(".lp-statement").scrollIntoViewIfNeeded();
@@ -425,7 +425,7 @@ async function main() {
     // ------------------------------------------------------------------
     const docCards = page.locator(".doc-card");
     assert((await docCards.count()) >= 3, "kartu dokumen kurang dari 3");
-    caption("Tiga dokumen siap: Form IASC, surat pengaduan bank, dan aduan CekRekening — semua masih DRAF.");
+    caption("Tiga dokumen siap: Form IASC, surat pengaduan bank, dan aduan CekRekening, semua masih DRAF.");
     for (let i = 0; i < 3; i++) {
       await docCards.nth(i).evaluate((el) => el.scrollIntoView({ block: "start" }));
       await page.waitForTimeout(1400);
@@ -433,9 +433,9 @@ async function main() {
       if (i === 1) markFrame("10b-docs-bank");
       if (i === 2) markFrame("10c-docs-cekrekening");
       const t = await docCards.nth(i).innerText();
-      assert(/DRAF — BELUM DISETUJUI/.test(t), `watermark DRAF tidak ada di kartu ${i}`);
+      assert(/DRAF: BELUM DISETUJUI/.test(t), `watermark DRAF tidak ada di kartu ${i}`);
     }
-    caption("Setiap draf ber-watermark DRAF — BELUM DISETUJUI, ringkasan tiga poin, dan tombol Salin ke WhatsApp.");
+    caption("Setiap draf ber-watermark DRAF: BELUM DISETUJUI, ringkasan tiga poin, dan tombol Salin ke WhatsApp.");
     await page.waitForTimeout(2200);
     const previewHref = await page
       .locator(".doc-card a", { hasText: "Pratinjau" })
@@ -536,7 +536,7 @@ async function main() {
     await page.waitForTimeout(900);
     markFrame("16c-terkirim-dokumen");
     await page.waitForTimeout(2600);
-    caption("Tiga dokumen final dapat diunduh atau disalin ke WhatsApp — berkas siap kirim, Anda yang mengirim.");
+    caption("Tiga dokumen final dapat diunduh atau disalin ke WhatsApp, berkas siap kirim, Anda yang mengirim.");
     await page.waitForTimeout(2600);
     await page.locator("#dokumen-anda-title").locator("..").locator("article.doc-card").first().evaluate((el) => el.scrollIntoView({ block: "end" }));
     await page.waitForTimeout(1400);
@@ -558,7 +558,7 @@ async function main() {
     await page.getByRole("heading", { name: "Bukti jadi berkas", exact: false }).first().waitFor({ timeout: 30000 });
     await page.waitForTimeout(1000);
     await page.evaluate(() => window.scrollTo(0, 0));
-    caption("BELA mempercepat dan melengkapi laporan — berkas siap kirim, Anda yang mengirim.");
+    caption("BELA mempercepat dan melengkapi laporan, berkas siap kirim, Anda yang mengirim.");
     await page.waitForTimeout(2800);
     markFrame("17-final-hero");
     await page.locator(".lp-statement").scrollIntoViewIfNeeded();

@@ -1,4 +1,4 @@
-"""Parser deterministik BELA — nominal, nomor rekening, tanggal/waktu, dan field pendukung.
+"""Parser deterministik BELA: nominal, nomor rekening, tanggal/waktu, dan field pendukung.
 
 Prinsip:
 - Tidak ada nilai yang diarang tanpa teks bukti (`raw` selalu kutipan baris).
@@ -121,7 +121,7 @@ def _parse_amount_token(num: str, suffix: str | None) -> dict[str, Any]:
     if suffix:
         s = suffix.lower()
         if "." in num and "," in num:
-            # 1.500,5jt — format Indonesia: titik ribuan, koma desimal
+            # 1.500,5jt, format Indonesia: titik ribuan, koma desimal
             if not re.fullmatch(r"\d{1,3}(?:\.\d{3})+,\d+", num):
                 return {"ok": False, "ambiguous": True, "reason": f"angka tidak dikenali: {num}{s}"}
             val = float(num.replace(".", "").replace(",", "."))

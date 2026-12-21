@@ -31,7 +31,7 @@ const failures = [];
 const checks = [];
 function assert(cond, name, detail) {
   checks.push({ name, ok: !!cond, detail: detail === undefined ? undefined : detail });
-  if (!cond) failures.push(`${name}${detail !== undefined ? ` — ${JSON.stringify(detail)}` : ""}`);
+  if (!cond) failures.push(`${name}${detail !== undefined ? `: ${JSON.stringify(detail)}` : ""}`);
 }
 
 function gzipSize(file) {
@@ -93,7 +93,7 @@ async function main() {
       const card = page.locator('[data-harness="gatedemo"] section');
       const cardBox = await card.boundingBox();
       const state0 = await card.evaluate((el) => {
-        const draft = [...el.querySelectorAll("span")].find((s) => s.textContent.trim() === "DRAF — BELUM DISETUJUI");
+        const draft = [...el.querySelectorAll("span")].find((s) => s.textContent.trim() === "DRAF: BELUM DISETUJUI");
         const final = [...el.querySelectorAll("span")].find((s) => s.textContent.includes("FINAL · Berkas terkunci"));
         const cs = (n) => (n ? getComputedStyle(n) : null);
         const timer = el.querySelector('[role="timer"]');
@@ -161,7 +161,7 @@ async function main() {
       await page.getByRole("button", { name: "Setujui", exact: true }).click();
       await page.waitForTimeout(120);
       const state1 = await card.evaluate((el) => {
-        const draft = [...el.querySelectorAll("span")].find((s) => s.textContent.trim() === "DRAF — BELUM DISETUJUI");
+        const draft = [...el.querySelectorAll("span")].find((s) => s.textContent.trim() === "DRAF: BELUM DISETUJUI");
         const final = [...el.querySelectorAll("span")].find((s) => s.textContent.includes("FINAL · Berkas terkunci"));
         const active = document.activeElement;
         return {
@@ -229,7 +229,7 @@ async function main() {
       );
       await page.waitForTimeout(700);
       const stampAfter = await card.evaluate((el) => {
-        const draft = [...el.querySelectorAll("span")].find((s) => s.textContent.trim() === "DRAF — BELUM DISETUJUI");
+        const draft = [...el.querySelectorAll("span")].find((s) => s.textContent.trim() === "DRAF: BELUM DISETUJUI");
         const final = [...el.querySelectorAll("span")].find((s) => s.textContent.includes("FINAL · Berkas terkunci"));
         return { d: getComputedStyle(draft).opacity, f: getComputedStyle(final).opacity };
       });
@@ -276,7 +276,7 @@ async function main() {
         chip: el.textContent.includes("Menunggu persetujuan Anda"),
         focusText: document.activeElement?.textContent?.trim(),
         live: el.querySelector('[role="status"]').textContent,
-        draftOpacity: getComputedStyle([...el.querySelectorAll("span")].find((s) => s.textContent.trim() === "DRAF — BELUM DISETUJUI")).opacity,
+        draftOpacity: getComputedStyle([...el.querySelectorAll("span")].find((s) => s.textContent.trim() === "DRAF: BELUM DISETUJUI")).opacity,
         stampOff: getComputedStyle([...el.querySelectorAll("span")].find((s) => s.textContent.includes("FINAL · Berkas terkunci"))).opacity,
       }));
       assert(state3.chip && state3.focusText === "Setujui", "Ulangi simulasi → menunggu, fokus ke Setujui", state3);
@@ -295,7 +295,7 @@ async function main() {
         chip: el.textContent.includes("Menunggu persetujuan Anda"),
         focusText: document.activeElement?.textContent?.trim(),
         live: el.querySelector('[role="status"]').textContent,
-        draftAria: [...el.querySelectorAll("span")].find((s) => s.textContent.trim() === "DRAF — BELUM DISETUJUI").getAttribute("aria-hidden"),
+        draftAria: [...el.querySelectorAll("span")].find((s) => s.textContent.trim() === "DRAF: BELUM DISETUJUI").getAttribute("aria-hidden"),
         finalAria: [...el.querySelectorAll("span")].find((s) => s.textContent.includes("FINAL · Berkas terkunci")).getAttribute("aria-hidden"),
         sheetLabel: el.querySelector('[role="group"]').getAttribute("aria-label"),
       }));
@@ -378,7 +378,7 @@ async function main() {
         const el = document.querySelector('[data-harness="gatedemo"] section');
         const btn = el.querySelector("button");
         const sheet = el.querySelector('[role="group"]');
-        const stamp = [...el.querySelectorAll("span")].find((s) => s.textContent.trim() === "DRAF — BELUM DISETUJUI");
+        const stamp = [...el.querySelectorAll("span")].find((s) => s.textContent.trim() === "DRAF: BELUM DISETUJUI");
         const r = el.getBoundingClientRect();
         return {
           sw: document.documentElement.scrollWidth,
@@ -425,7 +425,7 @@ async function main() {
       const r320 = await p320.evaluate(() => {
         const el = document.querySelector('[data-harness="gatedemo"] section');
         const sheet = el.querySelector('[role="group"]');
-        const stamp = [...el.querySelectorAll("span")].find((s) => s.textContent.trim() === "DRAF — BELUM DISETUJUI");
+        const stamp = [...el.querySelectorAll("span")].find((s) => s.textContent.trim() === "DRAF: BELUM DISETUJUI");
         const sr = stamp.getBoundingClientRect();
         const hr = sheet.getBoundingClientRect();
         return {
@@ -455,7 +455,7 @@ async function main() {
       await page.waitForSelector('[data-harness="gatedemo"] fieldset:not([disabled])', { state: 'attached', timeout: 5000 });
       const rm = await page.evaluate(() => {
         const el = document.querySelector('[data-harness="gatedemo"] section');
-        const draft = [...el.querySelectorAll("span")].find((s) => s.textContent.trim() === "DRAF — BELUM DISETUJUI");
+        const draft = [...el.querySelectorAll("span")].find((s) => s.textContent.trim() === "DRAF: BELUM DISETUJUI");
         const final = [...el.querySelectorAll("span")].find((s) => s.textContent.includes("FINAL · Berkas terkunci"));
         const chip = el.querySelector("span");
         return {
@@ -471,7 +471,7 @@ async function main() {
       await page.getByRole("button", { name: "Setujui", exact: true }).click();
       const immediate = await page.evaluate(() => {
         const el = document.querySelector('[data-harness="gatedemo"] section');
-        const draft = [...el.querySelectorAll("span")].find((s) => s.textContent.trim() === "DRAF — BELUM DISETUJUI");
+        const draft = [...el.querySelectorAll("span")].find((s) => s.textContent.trim() === "DRAF: BELUM DISETUJUI");
         const final = [...el.querySelectorAll("span")].find((s) => s.textContent.includes("FINAL · Berkas terkunci"));
         return { d: getComputedStyle(draft).opacity, f: getComputedStyle(final).opacity };
       });
@@ -725,7 +725,7 @@ async function main() {
       const ssrHtml = fs.readFileSync(path.join(ROOT, "spikes/landing-motion/react-preview/ssr.html"), "utf8");
       const nojs = {
         hasWaiting: ssrHtml.includes("Menunggu persetujuan Anda"),
-        hasDraft: ssrHtml.includes("DRAF — BELUM DISETUJUI"),
+        hasDraft: ssrHtml.includes("DRAF: BELUM DISETUJUI"),
         hasSetujui: />Setujui<\/button>/.test(ssrHtml),
         fieldsetDisabled: /<fieldset[^>]*disabled/.test(ssrHtml),
         buttonsDisabled: (ssrHtml.match(/<button[^>]*>/g) || []).every((b) => /disabled/.test(b)),
@@ -847,7 +847,7 @@ async function main() {
     for (const f of failures) console.log(" - " + f);
     process.exitCode = 1;
   } else {
-    console.log("OK — semua pemeriksaan lulus");
+    console.log("OK, semua pemeriksaan lulus");
   }
 }
 

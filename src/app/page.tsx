@@ -45,10 +45,10 @@ const jakarta = localFont({
   fallback: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "Arial", "sans-serif"],
 });
 
-const title = "BELA — Bukti jadi berkas. Agen tanggap darurat penipuan belanja online";
+const title = "BELA: Bukti jadi berkas. Agen tanggap darurat penipuan belanja online";
 const description =
   "Unggah bukti penipuan belanja online. Agen BELA merakit tiga dokumen siap kirim, lalu berhenti. Anda periksa, Anda setujui, Anda kirim.";
-const ogTitle = "BELA — Bukti jadi berkas.";
+const ogTitle = "BELA: Bukti jadi berkas.";
 const ogDescription =
   "Enam langkah agen. Dua gerbang manusia. Tidak ada dokumen keluar sebelum Anda menekan Setujui.";
 
@@ -118,7 +118,7 @@ const jsonLd = {
       "@type": "WebPage",
       "@id": `${SITE_URL}/#webpage`,
       url: `${SITE_URL}/`,
-      name: "BELA — Bukti jadi berkas.",
+      name: "BELA: Bukti jadi berkas.",
       description:
         "Unggah bukti penipuan belanja online. Agen BELA merakit tiga dokumen siap kirim, lalu berhenti. Anda periksa, Anda setujui, Anda kirim.",
       inLanguage: "id-ID",

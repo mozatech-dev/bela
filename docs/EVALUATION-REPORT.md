@@ -1,9 +1,9 @@
-# Laporan Evaluasi Ekstraksi Bukti — 10 Kasus Uji Sintetis
+# Laporan Evaluasi Ekstraksi Bukti, 10 Kasus Uji Sintetis
 
 > **Sprint 2 · G3 (2 Jan 2027)** · Pemilik: **BELA AI** · Disusun: 19 Des 2026 · Diperbarui: 21 Des 2026 pasca-remediasi + video final + fix mirror Postgres (main `a979175`; hitungan tes ekstraksi **44/44**, suite repo 223/223, L3-12). Parser deterministik diperkuat (DANA, nominal, pemilik rekening, multi-akun, tanggal, bukti teks) dan tanggal acuan `BELA_REFERENCE_DATE` ditafsirkan di zona Asia/Jakarta (`src/lib/extraction/time.ts`); hasil evaluasi 10 kasus tetap 10/10.
 > Acuan: [SPRINT-2.md](SPRINT-2.md), [EXTRACTION-CONTRACT.md](EXTRACTION-CONTRACT.md) v1.0, [SPRINT-1.md](SPRINT-1.md), [README.md](../README.md)
 >
-> **SEMUA DATA SINTETIS** — seluruh nama, nomor rekening, nomor telepon, email, toko, dan transaksi di laporan ini fiktif dan berlabel sintetis. Tidak ada data pribadi asli.
+> **SEMUA DATA SINTETIS**: seluruh nama, nomor rekening, nomor telepon, email, toko, dan transaksi di laporan ini fiktif dan berlabel sintetis. Tidak ada data pribadi asli.
 
 ---
 
@@ -28,7 +28,7 @@ Evaluasi deterministik atas **10 kasus uji sintetis** di [`fixtures/cases/`](../
 | Warning / error jujur | 10 warning · 2 error (kegagalan vision disimulasikan pada kasus 3 dan 7) |
 | Event `timeline` dibentuk | 18 event pada 9 kasus terbaca (kasus tidak terbaca: 0 event) |
 
-**Inti temuan:** pada set regresi sintetis ini, pipeline mengekstrak field yang diharapkan tanpa field salah atau field wajib terlewat, tidak mengarang nilai saat bukti kurang (6 field wajib `null` + 8 pertanyaan pada kasus 2), tidak memilih otomatis saat konflik (kasus 6), membatasi confidence fallback pada ≤0,70 (kasus 3), dan menandai bukti tidak terbaca secara jujur (kasus 7). Angka ini adalah **hasil uji regresi sintetis**, bukan klaim akurasi umum di data lapangan — lihat §6 Keterbatasan.
+**Inti temuan:** pada set regresi sintetis ini, pipeline mengekstrak field yang diharapkan tanpa field salah atau field wajib terlewat, tidak mengarang nilai saat bukti kurang (6 field wajib `null` + 8 pertanyaan pada kasus 2), tidak memilih otomatis saat konflik (kasus 6), membatasi confidence fallback pada ≤0,70 (kasus 3), dan menandai bukti tidak terbaca secara jujur (kasus 7). Angka ini adalah **hasil uji regresi sintetis**, bukan klaim akurasi umum di data lapangan, lihat §6 Keterbatasan.
 
 ---
 
@@ -36,7 +36,7 @@ Evaluasi deterministik atas **10 kasus uji sintetis** di [`fixtures/cases/`](../
 
 ### 2.1 Data uji
 
-- 10 file di [`fixtures/cases/`](../fixtures/cases/) (daftar & ekspektasi di [`fixtures/cases/README.md`](../fixtures/cases/README.md)), semuanya `"sintetis": true` dan berlabel "SINTETIS — data buatan untuk uji, bukan data asli".
+- 10 file di [`fixtures/cases/`](../fixtures/cases/) (daftar & ekspektasi di [`fixtures/cases/README.md`](../fixtures/cases/README.md)), semuanya `"sintetis": true` dan berlabel "SINTETIS: data buatan untuk uji, bukan data asli".
 - Cakupan: lengkap (01), bukti kurang (02), fallback/ambigu (03), mutasi (04), multi-rekening tujuan (05), konflik antar-bukti (06), tidak terbaca (07), tanggal relatif (08), ewallet (09; aturan QRIS diuji di parser unit test), field wajib kosong (10).
 - Setiap fixture mendefinisikan `konteks_pelapor` (isian formulir, `user_input`), `evidence[]` (`mock_vision.lines` / `ocr_text`), dan `harapan` (nilai per path, field kosong, konflik, `missingFields`, pertanyaan prioritas tinggi, mode, source, batas confidence, anti-jebakan).
 
@@ -56,7 +56,7 @@ Kode yang dievaluasi sama dengan kode yang dipakai adapter `vision.extract` dan 
   - **salah**: nilai non-null berbeda dari ekspektasi (false positive / salah isi).
   - **kosong (benar)**: nilai `null` sesuai ekspektasi (memang tidak ada di bukti, atau dikosongkan karena konflik).
   - **terlewat**: nilai `null` padahal ekspektasi non-null (false negative).
-- **Confidence**: pita kontrak — Tinggi ≥0,85 · Sedang 0,70–0,84 · Rendah <0,70. Field kosong berconfidence 0 dan tidak dihitung dalam pita. `user_input` (formulir) 0,95; ekstraksi otomatis maksimum 0,98; fallback OCR maksimum 0,70.
+- **Confidence**: pita kontrak, Tinggi ≥0,85 · Sedang 0,70–0,84 · Rendah <0,70. Field kosong berconfidence 0 dan tidak dihitung dalam pita. `user_input` (formulir) 0,95; ekstraksi otomatis maksimum 0,98; fallback OCR maksimum 0,70.
 - **Kelulusan kasus**: `validateReportDraft` ok; status ekstraksi dan `siapGerbang1` sesuai; `mode`/`modesUsed` sesuai bila diekspektasikan; `missingFields` dan pertanyaan prioritas tinggi sama dengan ekspektasi; field konflik + `options` sesuai; semua pemeriksaan field `benar`/`kosong (benar)`; semua anti-jebakan lulus; cap confidence fallback dipatuhi.
 - **Skrip evaluasi**: [`src/lib/extraction/evaluate.ts`](../src/lib/extraction/evaluate.ts) + CLI [`evaluation-cli.ts`](../src/lib/extraction/evaluation-cli.ts); metrik dikunci oleh tes [`evaluate.test.ts`](../src/lib/extraction/evaluate.test.ts).
 
@@ -93,7 +93,7 @@ Tiga field wajib berconfidence Rendah semuanya memicu ask-back `priority: "tingg
 | Error tercatat | 2 (kegagalan vision disimulasikan pada kasus 3 dan 7) |
 | Warning tercatat | 10 (fallback, tanggal relatif, rekening pengirim diabaikan, metode transfer diasumsikan, nominal penawaran) |
 | Konflik | 1 kasus, 1 field (`incident.lossAmount`, opsi `[1700000, 1500000]`, pertanyaan `q_01` membawa opsi) |
-| Ask-back | 5 kasus · 18 pertanyaan `tinggi` · 0 `sedang` — rincian: kasus 2 (8), 6 (1), 7 (7), 8 (1), 10 (1) |
+| Ask-back | 5 kasus · 18 pertanyaan `tinggi` · 0 `sedang`: rincian: kasus 2 (8), 6 (1), 7 (7), 8 (1), 10 (1) |
 | Siap Gerbang 1 | 5 ya · 5 tidak |
 | Timeline | 18 event (2 event pada tiap kasus terbaca; 0 pada kasus tidak terbaca) |
 
@@ -109,12 +109,12 @@ Tiga field wajib berconfidence Rendah semuanya memicu ask-back `priority: "tingg
 | 4 | `case-04-mutasi.json` | lengkap | ya | 13/0/0 | 9/0/0 | 0/0 | mock_vision | anti-jebakan lolos, semua sesuai ekspektasi |
 | 5 | `case-05-multi-rekening.json` | lengkap | ya | 12/0/0 | 9/0/0 | 0/0 | mock_vision | semua sesuai ekspektasi |
 | 6 | `case-06-konflik-antar-bukti.json` | sebagian | tidak | 11/0/1 | 8/0/1 | 1/0 | mock_vision | konflik lossAmount + options, semua sesuai ekspektasi |
-| 7 | `case-07-tidak-terbaca.json` | gagal | tidak | 3/0/7 | 2/7/0 | 7/0 | — | ada error vision (jujur), unreadable, semua sesuai ekspektasi |
+| 7 | `case-07-tidak-terbaca.json` | gagal | tidak | 3/0/7 | 2/7/0 | 7/0 |, | ada error vision (jujur), unreadable, semua sesuai ekspektasi |
 | 8 | `case-08-tanggal-relatif.json` | lengkap | tidak | 12/0/0 | 9/0/0 | 1/0 | mock_vision | ask-back confidence rendah, semua sesuai ekspektasi |
 | 9 | `case-09-ewallet.json` | lengkap | ya | 13/0/0 | 9/0/0 | 0/0 | mock_vision | semua sesuai ekspektasi |
 | 10 | `case-10-field-wajib-kosong.json` | sebagian | tidak | 11/0/1 | 8/1/0 | 1/0 | mock_vision | semua sesuai ekspektasi |
 
-Keterangan kolom **Field benar/salah/kosong**: `kosong` berarti nilai `null` **sesuai ekspektasi** (field memang tidak ada di bukti atau dikosongkan karena konflik) — bukan field terlewat. Semua kasus: salah = 0 dan terlewat = 0.
+Keterangan kolom **Field benar/salah/kosong**: `kosong` berarti nilai `null` **sesuai ekspektasi** (field memang tidak ada di bukti atau dikosongkan karena konflik), bukan field terlewat. Semua kasus: salah = 0 dan terlewat = 0.
 
 ---
 
@@ -122,7 +122,7 @@ Keterangan kolom **Field benar/salah/kosong**: `kosong` berarti nilai `null` **s
 
 Setiap tabel memuat 9 path field wajib. Field opsional/array yang dievaluasi dicantumkan di bawah tabel. Nilai yang memuat data pribadi **fiktif/sintetis**.
 
-### 1. `case-01-lengkap.json` — `case_sintetis_01`
+### 1. `case-01-lengkap.json`: `case_sintetis_01`
 
 Lengkap: screenshot chat berisi penjual, bank, rekening, pemilik, nominal, tanggal, waktu.
 
@@ -146,7 +146,7 @@ Lengkap: screenshot chat berisi penjual, bank, rekening, pemilik, nominal, tangg
 
 Field opsional/array yang dievaluasi: `victim.email` benar (conf 0,95); `counterparty.platform` benar (conf 0,75); `incident.channel` benar (conf 0,75); `incident.bankTargets` benar (conf 0,94).
 
-### 2. `case-02-bukti-kurang.json` — `case_sintetis_02`
+### 2. `case-02-bukti-kurang.json`: `case_sintetis_02`
 
 Bukti kurang: hanya chat singkat; tidak ada bank/rekening/pemilik/metode; nominal hanya harga ('2jt aja'); tanggal relatif 'kemarin'.
 
@@ -163,16 +163,16 @@ Bukti kurang: hanya chat singkat; tidak ada bank/rekening/pemilik/metode; nomina
 | `counterparty.sellerName` | Toko Sinar Jaya | Toko Sinar Jaya | benar | 0,72 (Sedang) | `screenshot_chat` | tidak |
 | `incident.lossAmount` | 2000000 | 2000000 | benar | 0,55 (Rendah) | `screenshot_chat` | ya (tinggi) |
 | `incident.occurredAt` | 2026-12-18 | 2026-12-18 | benar | 0,60 (Rendah) | `screenshot_chat` | ya (tinggi) |
-| `victim.name` | null | null | kosong (benar) | — | — | ya (tinggi) |
-| `victim.phone` | null | null | kosong (benar) | — | — | ya (tinggi) |
-| `incident.bankTargets[0].bank` | null | null | kosong (benar) | — | — | ya (tinggi) |
-| `incident.bankTargets[0].accountNumber` | null | null | kosong (benar) | — | — | ya (tinggi) |
-| `incident.bankTargets[0].accountHolder` | null | null | kosong (benar) | — | — | ya (tinggi) |
-| `incident.paymentMethod` | null | null | kosong (benar) | — | — | ya (tinggi) |
+| `victim.name` | null | null | kosong (benar) |, |, | ya (tinggi) |
+| `victim.phone` | null | null | kosong (benar) |, |, | ya (tinggi) |
+| `incident.bankTargets[0].bank` | null | null | kosong (benar) |, |, | ya (tinggi) |
+| `incident.bankTargets[0].accountNumber` | null | null | kosong (benar) |, |, | ya (tinggi) |
+| `incident.bankTargets[0].accountHolder` | null | null | kosong (benar) |, |, | ya (tinggi) |
+| `incident.paymentMethod` | null | null | kosong (benar) |, |, | ya (tinggi) |
 
 Field opsional/array yang dievaluasi: `counterparty.platform` benar (conf 0,75); `incident.channel` benar (conf 0,75); `victim.email` kosong (benar).
 
-### 3. `case-03-fallback-ambigu.json` — `case_sintetis_03`
+### 3. `case-03-fallback-ambigu.json`: `case_sintetis_03`
 
 Fallback/ambigu: vision simulasi gagal pada bukti transfer -> fallback ocr_text (conf <= 0,70); nominal '1,5jt'; 'kemarin'; rekening pengirim vs penerima; biaya admin & saldo diabaikan.
 
@@ -184,7 +184,7 @@ Fallback/ambigu: vision simulasi gagal pada bukti transfer -> fallback ocr_text 
 
 - **Warning:** `tanggal: tanggal relatif 'kemarin' diselesaikan terhadap referenceDate 2026-12-19`; `ev_02: memakai fallback deterministik dari ocr_text; confidence dibatasi 0,70`; `rekening pengirim/pribadi diabaikan sebagai tujuan: 8801122334`; `metode: metode transfer bank diasumsikan dari kata 'transfer' tanpa nama bank`.
 
-- **Error (jujur):** `ev_02: vision gagal — vision_timeout (simulasi kegagalan provider)`.
+- **Error (jujur):** `ev_02: vision gagal, vision_timeout (simulasi kegagalan provider)`.
 
 - **Ask-back:** tidak ada.
 
@@ -202,7 +202,7 @@ Fallback/ambigu: vision simulasi gagal pada bukti transfer -> fallback ocr_text 
 
 Field opsional/array yang dievaluasi: `victim.email` benar (conf 0,95); `counterparty.platform` benar (conf 0,75); `incident.channel` benar (conf 0,75); `incident.referenceNumber` benar (conf 0,85); `incident.bankTargets` benar (conf 0,94).
 
-### 4. `case-04-mutasi.json` — `case_sintetis_04`
+### 4. `case-04-mutasi.json`: `case_sintetis_04`
 
 Mutasi: baris debit dipakai, kredit/biaya/saldo diabaikan; tanggal/waktu & rekening tujuan dari mutasi.
 
@@ -228,7 +228,7 @@ Mutasi: baris debit dipakai, kredit/biaya/saldo diabaikan; tanggal/waktu & reken
 
 Field opsional/array yang dievaluasi: `victim.email` benar (conf 0,95); `counterparty.platform` benar (conf 0,75); `incident.channel` benar (conf 0,75); `incident.bankTargets` benar (conf 0,94).
 
-### 5. `case-05-multi-rekening.json` — `case_sintetis_05`
+### 5. `case-05-multi-rekening.json`: `case_sintetis_05`
 
 Multi-rekening tujuan: dua rekening berbeda dari chat + satu bukti transfer; bankTargets berisi dua entri unik.
 
@@ -254,7 +254,7 @@ Multi-rekening tujuan: dua rekening berbeda dari chat + satu bukti transfer; ban
 
 Field opsional/array yang dievaluasi: `victim.email` benar (conf 0,95); `incident.channel` benar (conf 0,75); `incident.bankTargets` benar (conf 0,94).
 
-### 6. `case-06-konflik-antar-bukti.json` — `case_sintetis_06`
+### 6. `case-06-konflik-antar-bukti.json`: `case_sintetis_06`
 
 Konflik antar-bukti: chat menyebut 1,5jt, bukti transfer menulis Rp1.700.000 -> konflik + options, bukan pilih otomatis.
 
@@ -278,21 +278,21 @@ Konflik antar-bukti: chat menyebut 1,5jt, bukti transfer menulis Rp1.700.000 -> 
 | `incident.bankTargets[0].bank` | BCA | BCA | benar | 0,94 (Tinggi) | `screenshot_chat` | tidak |
 | `incident.bankTargets[0].accountNumber` | 5271048392 | 5271048392 | benar | 0,94 (Tinggi) | `screenshot_chat` | tidak |
 | `incident.bankTargets[0].accountHolder` | Budi Santoso | Budi Santoso | benar | 0,94 (Tinggi) | `screenshot_chat` | tidak |
-| `incident.lossAmount` | null | null | kosong (benar) | — | — | ya (tinggi) |
+| `incident.lossAmount` | null | null | kosong (benar) |, |, | ya (tinggi) |
 
 Field opsional/array yang dievaluasi: `victim.email` benar (conf 0,95); `incident.channel` benar (conf 0,75); `incident.bankTargets` benar (conf 0,94).
 
-### 7. `case-07-tidak-terbaca.json` — `case_sintetis_07`
+### 7. `case-07-tidak-terbaca.json`: `case_sintetis_07`
 
 Tidak terbaca: vision gagal dan tidak ada ocr_text -> unreadable true, mode gagal, semua field bukti null + pertanyaan.
 
-- **Status ekstraksi:** `gagal` · **Mode:** `gagal` (—) · **Siap Gerbang 1:** tidak · **Kelengkapan wajib:** 2/9 terisi, 7 kosong, 0 konflik (22,22%).
+- **Status ekstraksi:** `gagal` · **Mode:** `gagal` (-) · **Siap Gerbang 1:** tidak · **Kelengkapan wajib:** 2/9 terisi, 7 kosong, 0 konflik (22,22%).
 
 - **Bukti:** `ev_01` (screenshot_chat, mode `gagal`, 0 baris, 0 field, unreadable).
 
 - **Warning:** `ev_01: tidak ada ocr_text untuk fallback; bukti ditandai tidak terbaca`.
 
-- **Error (jujur):** `ev_01: vision gagal — gambar buram / tidak terbaca (simulasi)`.
+- **Error (jujur):** `ev_01: vision gagal, gambar buram / tidak terbaca (simulasi)`.
 
 - **Ask-back:** `q_01` `counterparty.sellerName` (tinggi: tidak ditemukan di bukti); `q_02` `incident.occurredAt` (tinggi: tidak ditemukan di bukti); `q_03` `incident.lossAmount` (tinggi: tidak ditemukan di bukti); `q_04` `incident.paymentMethod` (tinggi: tidak ditemukan di bukti); `q_05` `incident.bankTargets[0].bank` (tinggi: tidak ditemukan di bukti); `q_06` `incident.bankTargets[0].accountNumber` (tinggi: tidak ditemukan di bukti); `q_07` `incident.bankTargets[0].accountHolder` (tinggi: tidak ditemukan di bukti).
 
@@ -300,17 +300,17 @@ Tidak terbaca: vision gagal dan tidak ada ocr_text -> unreadable true, mode gaga
 |---|---|---|---|---|---|---|
 | `victim.name` | Rina Kartika | Rina Kartika | benar | 0,95 (Tinggi) | `user_input` | tidak |
 | `victim.phone` | 0812-0000-0001 | 0812-0000-0001 | benar | 0,95 (Tinggi) | `user_input` | tidak |
-| `counterparty.sellerName` | null | null | kosong (benar) | — | — | ya (tinggi) |
-| `incident.occurredAt` | null | null | kosong (benar) | — | — | ya (tinggi) |
-| `incident.lossAmount` | null | null | kosong (benar) | — | — | ya (tinggi) |
-| `incident.paymentMethod` | null | null | kosong (benar) | — | — | ya (tinggi) |
-| `incident.bankTargets[0].bank` | null | null | kosong (benar) | — | — | ya (tinggi) |
-| `incident.bankTargets[0].accountNumber` | null | null | kosong (benar) | — | — | ya (tinggi) |
-| `incident.bankTargets[0].accountHolder` | null | null | kosong (benar) | — | — | ya (tinggi) |
+| `counterparty.sellerName` | null | null | kosong (benar) |, |, | ya (tinggi) |
+| `incident.occurredAt` | null | null | kosong (benar) |, |, | ya (tinggi) |
+| `incident.lossAmount` | null | null | kosong (benar) |, |, | ya (tinggi) |
+| `incident.paymentMethod` | null | null | kosong (benar) |, |, | ya (tinggi) |
+| `incident.bankTargets[0].bank` | null | null | kosong (benar) |, |, | ya (tinggi) |
+| `incident.bankTargets[0].accountNumber` | null | null | kosong (benar) |, |, | ya (tinggi) |
+| `incident.bankTargets[0].accountHolder` | null | null | kosong (benar) |, |, | ya (tinggi) |
 
 Field opsional/array yang dievaluasi: `victim.email` benar (conf 0,95).
 
-### 8. `case-08-tanggal-relatif.json` — `case_sintetis_08`
+### 8. `case-08-tanggal-relatif.json`: `case_sintetis_08`
 
 Tanggal relatif: 'kemarin' diselesaikan terhadap referenceDate 2026-12-19 -> 2026-12-18 (conf 0,60), memicu ask-back.
 
@@ -336,7 +336,7 @@ Tanggal relatif: 'kemarin' diselesaikan terhadap referenceDate 2026-12-19 -> 202
 
 Field opsional/array yang dievaluasi: `victim.email` benar (conf 0,95); `incident.channel` benar (conf 0,75); `incident.bankTargets` benar (conf 0,94).
 
-### 9. `case-09-ewallet.json` — `case_sintetis_09`
+### 9. `case-09-ewallet.json`: `case_sintetis_09`
 
 E-wallet: transfer DANA ke nomor e-wallet (bukan rekening bank); metode ewallet; bankTargets menyimpan nomor e-wallet. Aturan QRIS diuji di parser unit test.
 
@@ -360,7 +360,7 @@ E-wallet: transfer DANA ke nomor e-wallet (bukan rekening bank); metode ewallet;
 
 Field opsional/array yang dievaluasi: `victim.email` benar (conf 0,95); `counterparty.platform` benar (conf 0,75); `incident.channel` benar (conf 0,75); `incident.bankTargets` benar (conf 0,85).
 
-### 10. `case-10-field-wajib-kosong.json` — `case_sintetis_10`
+### 10. `case-10-field-wajib-kosong.json`: `case_sintetis_10`
 
 Field wajib kosong: bukti transfer tanpa nama pemilik rekening (a.n) -> bankTargets.accountHolder null + pertanyaan spesifik.
 
@@ -380,7 +380,7 @@ Field wajib kosong: bukti transfer tanpa nama pemilik rekening (a.n) -> bankTarg
 | `incident.paymentMethod` | transfer_bank | transfer_bank | benar | 0,88 (Tinggi) | `bukti_transfer` | tidak |
 | `incident.bankTargets[0].bank` | BCA | BCA | benar | 0,90 (Tinggi) | `bukti_transfer` | tidak |
 | `incident.bankTargets[0].accountNumber` | 5271048392 | 5271048392 | benar | 0,90 (Tinggi) | `bukti_transfer` | tidak |
-| `incident.bankTargets[0].accountHolder` | null | null | kosong (benar) | — | — | ya (tinggi) |
+| `incident.bankTargets[0].accountHolder` | null | null | kosong (benar) |, |, | ya (tinggi) |
 
 Field opsional/array yang dievaluasi: `victim.email` benar (conf 0,95); `incident.channel` benar (conf 0,75); `incident.bankTargets` benar (conf 0,90).
 
@@ -388,7 +388,7 @@ Field opsional/array yang dievaluasi: `victim.email` benar (conf 0,95); `inciden
 
 ## 6. Keterbatasan dan ancaman validitas (jujur)
 
-1. **Provider vision di-mock.** Sepuluh fixture memakai `mock_vision.lines` — transkrip teks sintetis — bukan OCR/LLM vision asli atas piksel gambar. Yang teruji adalah kontrak, parser deterministik, aturan confidence, konflik, fallback, ask-back, timeline, dan validasi `ReportDraft`. Akurasi vision nyata pada screenshot buram/miring/bahasa campur **belum diukur**.
+1. **Provider vision di-mock.** Sepuluh fixture memakai `mock_vision.lines`: transkrip teks sintetis, bukan OCR/LLM vision asli atas piksel gambar. Yang teruji adalah kontrak, parser deterministik, aturan confidence, konflik, fallback, ask-back, timeline, dan validasi `ReportDraft`. Akurasi vision nyata pada screenshot buram/miring/bahasa campur **belum diukur**.
 2. **Adapter live ada tetapi belum diuji ke provider produksi.** `BELA_VISION_MODE=live|auto` + `BELA_VISION_ENDPOINT` diuji terhadap server HTTP lokal di [`extraction.test.ts`](../src/lib/extraction/extraction.test.ts): sukses 200 (`vision_llm`), HTTP 500 dengan retry 1× lalu fallback `ocr_text` (≤0,70), endpoint tidak diset → unreadable jujur, dan mode `auto` jatuh ke fixture mock berlabel + warning. Prompt live ada di [`prompt.ts`](../src/lib/extraction/prompt.ts), belum divalidasi dengan model vision sungguhan.
 3. **Risiko overfitting set uji.** 10 kasus dan ekspektasinya disusun oleh penulis yang sama dengan parser. Meski fixture dirancang menantang (nominal `1,5jt`/`2jt aja`, `kemarin`, saldo/biaya/admin, rekening pengirim vs penerima, dua rekening tujuan, konflik chat vs bukti, e-wallet, tanpa `a.n`, bukti tidak terbaca), hasil **10/10 bukan estimasi akurasi populasi**. Set ini adalah **uji regresi**; diperlukan uji tambahan dengan sampel nyata/anonim atau set buta dari QA sebelum mengklaim akurasi lapangan.
 4. **Cakupan format.** Parser deterministik dirancang untuk bahasa Indonesia/Inggris pada teks yang terbaca. Mutasi diuji sebagai teks terstruktur (bukan PDF/gambar pindai), QRIS diuji di unit test parser (bukan fixture end-to-end), dan e-wallet diuji untuk DANA. Format bank/ewallet lain, nominal dengan pemisah tidak lazim, atau OCR berkualitas rendah dapat menurunkan hasil.
@@ -413,9 +413,9 @@ npx tsx --test src/lib/extraction/*.test.ts
 Hasil saat laporan ini disusun:
 
 - `npx tsx --test src/lib/extraction/*.test.ts` → **44 tes lulus, 0 gagal** (diukur 20 Des 2026 pada main `2d40b79`; sebelumnya tertulis 31/30):
-  - `parsers.test.ts` — aturan parser deterministik (nominal, rekening/bank/pemilik, tanggal/waktu, mutasi debit vs kredit, e-wallet, QRIS, metode, telepon, referensi, pita confidence).
-  - `extraction.test.ts` — 10 fixture end-to-end + `validateReportDraft`, merge/konflik, `recomputeReportDraft`, penolakan fixture non-sintetis, mode fixture tanpa jaringan, adapter live via server HTTP lokal (sukses, HTTP 500 + retry 1× + fallback OCR, endpoint tidak diset, mode auto).
-  - `evaluate.test.ts` — mengunci metrik laporan ini (10/10 kasus, 0 field salah/terlewat, 3/3 anti-jebakan, cap fallback, konflik, ask-back).
+  - `parsers.test.ts`: aturan parser deterministik (nominal, rekening/bank/pemilik, tanggal/waktu, mutasi debit vs kredit, e-wallet, QRIS, metode, telepon, referensi, pita confidence).
+  - `extraction.test.ts`: 10 fixture end-to-end + `validateReportDraft`, merge/konflik, `recomputeReportDraft`, penolakan fixture non-sintetis, mode fixture tanpa jaringan, adapter live via server HTTP lokal (sukses, HTTP 500 + retry 1× + fallback OCR, endpoint tidak diset, mode auto).
+  - `evaluate.test.ts`: mengunci metrik laporan ini (10/10 kasus, 0 field salah/terlewat, 3/3 anti-jebakan, cap fallback, konflik, ask-back).
 - `validateReportDraft` → `{ ok: true }` untuk 10/10 kasus; `npx eslint src/lib/extraction` bersih; typecheck modul ekstraksi (tsc scoped pada `src/lib/extraction/**`) exit 0. Catatan historis: saat laporan awal disusun, `npx tsc --noEmit` seluruh repo masih memuat error WIP Frontend `src/app/page.tsx` (`./ui/IncidentRoom` belum ada); kondisi repo terkini dicatat di `docs/QA-STATUS.md`.
 - `npm test` di root repo menjalankan seluruh `src/**/*.test.ts` termasuk tes ekstraksi; per 21 Des 2026 suite repo **223/223** lulus (uji regresi sintetis, bukan klaim bebas bug/100%).
 
@@ -425,14 +425,14 @@ Hasil saat laporan ini disusun:
 
 ### 8.1 Untuk Proposal Teknis (paragraf ringkas, ±150 kata)
 
-> BELA mengubah bukti penipuan belanja online yang berserak menjadi field laporan yang dapat diperiksa manusia. Pipeline ekstraksi memakai parser deterministik untuk nominal rupiah, nomor rekening/e-wallet, bank, tanggal/waktu, dan metode pembayaran; bacaan vision dibatasi pada teks yang terlihat, dan setiap nilai membawa sumber, kutipan bukti, serta skor confidence. Nilai yang tidak ditemukan selalu `null` — tidak pernah placeholder — dan field wajib yang kosong, berkonflik, atau berconfidence di bawah 0,70 memicu pertanyaan spesifik alih-alih tebakan. Konflik antar-bukti disajikan sebagai opsi untuk dipilih manusia. Bila bacaan vision gagal, jalur fallback deterministik dipakai dengan confidence dibatasi 0,70, atau bukti ditandai tidak terbaca. Pada 10 kasus uji sintetis, seluruh ekspektasi terpenuhi: 107 field benar, 0 salah, 0 field wajib terlewat; 3 dari 3 anti-jebakan lolos; 18 pertanyaan ask-back dan 1 konflik tidak dipilih otomatis. Evaluasi ini memakai transkrip mock vision; provider live belum diuji ke layanan produksi, sehingga klaim dibatasi pada kontrak, parser, dan perilaku fallback yang teruji.
+> BELA mengubah bukti penipuan belanja online yang berserak menjadi field laporan yang dapat diperiksa manusia. Pipeline ekstraksi memakai parser deterministik untuk nominal rupiah, nomor rekening/e-wallet, bank, tanggal/waktu, dan metode pembayaran; bacaan vision dibatasi pada teks yang terlihat, dan setiap nilai membawa sumber, kutipan bukti, serta skor confidence. Nilai yang tidak ditemukan selalu `null`: tidak pernah placeholder, dan field wajib yang kosong, berkonflik, atau berconfidence di bawah 0,70 memicu pertanyaan spesifik alih-alih tebakan. Konflik antar-bukti disajikan sebagai opsi untuk dipilih manusia. Bila bacaan vision gagal, jalur fallback deterministik dipakai dengan confidence dibatasi 0,70, atau bukti ditandai tidak terbaca. Pada 10 kasus uji sintetis, seluruh ekspektasi terpenuhi: 107 field benar, 0 salah, 0 field wajib terlewat; 3 dari 3 anti-jebakan lolos; 18 pertanyaan ask-back dan 1 konflik tidak dipilih otomatis. Evaluasi ini memakai transkrip mock vision; provider live belum diuji ke layanan produksi, sehingga klaim dibatasi pada kontrak, parser, dan perilaku fallback yang teruji.
 
 ### 8.2 Untuk README (dapat ditempel di bagian fitur/cara kerja)
 
 ```markdown
 ### Ekstraksi bukti & evaluasi
 
-- Kode: `src/lib/extraction/**` (TypeScript) — `extractEvidence` untuk tool `vision.extract`, `buildReportDraft` dan `recomputeReportDraft` untuk menyusun/menghitung ulang `ReportDraft` v1.0 (timeline, `missingFields`, `openQuestions`, `kelengkapan`).
+- Kode: `src/lib/extraction/**` (TypeScript), `extractEvidence` untuk tool `vision.extract`, `buildReportDraft` dan `recomputeReportDraft` untuk menyusun/menghitung ulang `ReportDraft` v1.0 (timeline, `missingFields`, `openQuestions`, `kelengkapan`).
 - Parser deterministik untuk nominal rupiah, nomor rekening/e-wallet, bank, tanggal/waktu (termasuk tanggal relatif + `referenceDate`), mutasi (debit vs kredit), dan metode pembayaran. Nilai kosong selalu `null`; field wajib `< 0,70` memicu ask-back; konflik antar-bukti tidak dipilih otomatis.
 - 10 kasus uji sintetis di `fixtures/cases/**`; laporan evaluasi lengkap: [`docs/EVALUATION-REPORT.md`](EVALUATION-REPORT.md).
 - Ringkasan hasil: 10/10 kasus lulus ekspektasi, 107 field benar / 0 salah / 0 field wajib terlewat, 3/3 anti-jebakan lolos, 18 pertanyaan ask-back prioritas tinggi, 1 konflik dengan opsi, fallback OCR dibatasi ≤ 0,70, bukti tidak terbaca ditandai jujur, `validateReportDraft` 10/10 `ok`.

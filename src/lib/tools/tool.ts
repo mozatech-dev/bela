@@ -1,5 +1,5 @@
 /**
- * BELA — tipe implementasi tool internal registry.
+ * BELA: tipe implementasi tool internal registry.
  */
 
 import type { ZodType } from "zod";

@@ -1,5 +1,5 @@
 /**
- * BELA — normalisasi respons API /api/incidents/:id ke view-model UI.
+ * BELA: normalisasi respons API /api/incidents/:id ke view-model UI.
  * Toleran terhadap amplop `{ incident, report, ... }` maupun bentuk flat
  * `Insiden` (UX-FLOW §10.4), serta alias snake_case yang lazim.
  *
@@ -746,7 +746,7 @@ function normalisasiTemuan(input: unknown): TemuanLawanTransaksi | null {
       sumber: pickStr(lapRaw, ["sumber", "source"]) ?? "laporan.search",
       catatan:
         pickStr(lapRaw, ["catatan", "note", "disclaimer"]) ??
-        "Basis data laporan sintetis — temuan adalah indikasi, bukan putusan hukum.",
+        "Basis data laporan sintetis, temuan adalah indikasi, bukan putusan hukum.",
       ...(pickStr(lapRaw, ["modeUsed", "mode_used", "mode"])
         ? { modeUsed: pickStr(lapRaw, ["modeUsed", "mode_used", "mode"])! }
         : {}),
@@ -852,7 +852,7 @@ const DOCTYPE_VALID = new Set(["form_iasc", "surat_bank", "aduan_cekrekening", "
 
 function labelDocDefault(docType: string, rekening: string | null): string {
   if (docType === "form_iasc") {
-    return rekening ? `Form IASC — Rekening ${rekening}` : "Form IASC";
+    return rekening ? `Form IASC, Rekening ${rekening}` : "Form IASC";
   }
   if (docType === "surat_bank") return "Surat pengaduan bank";
   if (docType === "aduan_cekrekening") return "Aduan CekRekening";

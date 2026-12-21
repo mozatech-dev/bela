@@ -1,4 +1,4 @@
-# COPY — Copy Final Landing BELA (Bahasa Indonesia)
+# COPY, Copy Final Landing BELA (Bahasa Indonesia)
 
 > **Pembaruan rute 21 Des 2026:** landing kini di **`/`** (bukan `/landing`); ruang insiden di **`/ruang-insiden`**; `/landing` → `/` redirect permanen 308 exact-path (aset `/landing/...` tetap 200); `/demo` → `/ruang-insiden`. Semua CTA ke aplikasi di bawah mengarah ke **`/ruang-insiden`**. Header CTA tetap `Buka demo live`; hero primer `Mulai buat laporan`; sekunder `Tonton video`.
 
@@ -14,20 +14,20 @@
 
 ## 0. Meta & SEO
 
-- **`<title>`:** `BELA — Bukti jadi berkas. Agen tanggap darurat penipuan belanja online`
+- **`<title>`:** `BELA: Bukti jadi berkas. Agen tanggap darurat penipuan belanja online`
 - **`meta description` (135 karakter):** `Unggah bukti penipuan belanja online. Agen BELA merakit tiga dokumen siap kirim, lalu berhenti. Anda periksa, Anda setujui, Anda kirim.`
-- **OG title:** `BELA — Bukti jadi berkas.`
+- **OG title:** `BELA: Bukti jadi berkas.`
 - **OG description:** `Enam langkah agen. Dua gerbang manusia. Tidak ada dokumen keluar sebelum Anda menekan Setujui.`
 - **OG image:** `/landing/og-cover.png` (1200×630, tangkapan layar asli layar review + kartu judul).
 - **OG image alt:** `Kartu BELA bertuliskan "Bukti jadi berkas." dengan tangkapan layar asli layar review BELA dan data demo sintetis.`
 - **Theme color:** `#F7F6F3`
-- **Favicon:** `bela-favicon.svg` (ubin teal `#0B5563`, huruf `B` putih tanpa titik) + fallback `bela-favicon-32.png`; `apple-touch-icon` `bela-favicon-512.png` — semua di `public/landing/brand/`. Favicon memuat gambar, bukan teks copy.
+- **Favicon:** `bela-favicon.svg` (ubin teal `#0B5563`, huruf `B` putih tanpa titik) + fallback `bela-favicon-32.png`; `apple-touch-icon` `bela-favicon-512.png`: semua di `public/landing/brand/`. Favicon memuat gambar, bukan teks copy.
 
 ---
 
 ## 1. Navigasi (header)
 
-- **Logo:** lockup `BELA.` — `/landing/brand/bela-logo-primary.svg`, `alt="BELA"`, tinggi 26px desktop (≥768; lebar 106px) / 24px ponsel (lebar 98px); tautan ke `#atas`, `aria-label="BELA — kembali ke atas"`. Wordmark di dalam logo adalah path ter-outline: jangan diketik ulang sebagai teks.
+- **Logo:** lockup `BELA.`: `/landing/brand/bela-logo-primary.svg`, `alt="BELA"`, tinggi 26px desktop (≥768; lebar 106px) / 24px ponsel (lebar 98px); tautan ke `#atas`, `aria-label="BELA: kembali ke atas"`. Wordmark di dalam logo adalah path ter-outline: jangan diketik ulang sebagai teks.
 - **Tautan (desktop ≥1024):** `Cara kerja` · `Dua gerbang` · `Tiga dokumen` · `Privasi`
 - **CTA (semua ukuran):** `Buka demo live` (ikon `ArrowRight`, tujuan `/ruang-insiden`)
 - **Skip link:** `Lewati ke konten utama`
@@ -44,7 +44,7 @@
 - **Eyebrow:** `Agen tanggap darurat penipuan belanja online`
 - **H1:** `Bukti jadi berkas.`
   - Implementasi: titik akhir `"."` dalam `<span class="text-primary" aria-hidden="true">.</span>`; aksesibel: "Bukti jadi berkas" (pembaca layar tidak perlu membaca titik).
-  - Varian ponsel: boleh pecah baris setelah "jadi" — `Bukti jadi` / `berkas.`
+  - Varian ponsel: boleh pecah baris setelah "jadi", `Bukti jadi` / `berkas.`
 - **Lead (`p.lead`):** `BELA mengubah screenshot chat, bukti transfer, dan mutasi yang berserakan menjadi tiga dokumen siap kirim. Agen bekerja sampai gerbang terakhir, lalu berhenti. Anda yang memeriksa. Anda yang mengirim.`
 - **CTA primer:** `Mulai buat laporan` (ikon `ArrowRight`, href `/ruang-insiden`)
 - **CTA sekunder:** `Tonton video` (ikon `Play`, membuka dialog video; durasi 151 detik ada di judul dialog)
@@ -60,36 +60,36 @@
 | `3` | `dokumen siap kirim: Form IASC, surat bank, aduan CekRekening` |
 | `< 5 menit` | `target dari unggah ke tiga dokumen siap` |
 
-### 2.1 Kartu hero — `<GateDemo />` (simulasi Gerbang 2)
+### 2.1 Kartu hero, `<GateDemo />` (simulasi Gerbang 2)
 
 **Label & heading kartu**
 
-- **Eyebrow kartu (terlihat):** `Simulasi Gerbang 2 · data sintetis` — `aria-hidden="true"` karena heading `h2.sr-only` di bawah sudah membawa konteks yang sama.
+- **Eyebrow kartu (terlihat):** `Simulasi Gerbang 2 · data sintetis`: `aria-hidden="true"` karena heading `h2.sr-only` di bawah sudah membawa konteks yang sama.
 - **Heading tersembunyi (`h2.sr-only`, dirujuk `aria-labelledby` section):** `Simulasi Gerbang 2 dengan data sintetis: contoh alur Setujui dan Kirim ke bank.`
 
-**State 1 — `menunggu` (awal, tampil di SSR)**
+**State 1, `menunggu` (awal, tampil di SSR)**
 
 - **Chip status:** `Menunggu persetujuan Anda` (ikon `Clock`, `#7A5000` di `#FDF3DC`)
 - **Timer:** `03:12` (ikon `Timer`, `role="timer"`, `aria-live="off"`, `aria-label="Contoh timer: 3 menit 12 detik. Berhenti saat tiga dokumen siap."`)
 - **Caption timer:** `Contoh timer · berhenti saat 3 dokumen siap`
 - **Header daftar dokumen:** `Dokumen · 3 siap`
 - **Item dokumen (ikon `FileText`, dalam `<ul aria-label="Contoh daftar tiga dokumen">`):**
-  1. `Form IASC — Rekening BCA 8830••••429`
-  2. `Surat pengaduan bank — BCA`
+  1. `Form IASC, Rekening BCA 8830••••429`
+  2. `Surat pengaduan bank, BCA`
   3. `Aduan CekRekening`
 - **Lembar dokumen (`role="group"`, `aria-label="Contoh dokumen Form IASC berstatus draf"`; saat `disetujui`/`terkirim` berubah menjadi `aria-label="Contoh dokumen Form IASC berstatus final terkunci"`):**
-  - **Judul:** `Form IASC — Rekening BCA 8830••••429`
+  - **Judul:** `Form IASC, Rekening BCA 8830••••429`
   - **Baris meta:**
-    - `Pelapor` — `Rina W. (sintetis)`
-    - `Nominal` — `Rp18.500.000`
-    - `Waktu` — `14 Des 2026 · 19:42 WIB`
-    - `Rekening tujuan` — `BCA 8830••••429 · Budi S. (sintetis)`
-  - **Stempel watermark:** `DRAF — BELUM DISETUJUI`
+    - `Pelapor`: `Rina W. (sintetis)`
+    - `Nominal`: `Rp18.500.000`
+    - `Waktu`: `14 Des 2026 · 19:42 WIB`
+    - `Rekening tujuan`: `BCA 8830••••429 · Budi S. (sintetis)`
+  - **Stempel watermark:** `DRAF: BELUM DISETUJUI`
   - **Status di bawah stempel:** `Belum ada yang dikirim.`
 - **Tombol primer:** `Setujui`
 - **Teks bantuan (`aria-describedby`):** `Belum ada yang dikirim. Setelah disetujui, Anda masih perlu menekan Kirim ke bank.`
 
-**State 2 — `disetujui` (setelah `Setujui` ditekan)**
+**State 2, `disetujui` (setelah `Setujui` ditekan)**
 
 - **Chip status:** `Disetujui · berkas terkunci` (ikon `ShieldCheck`, `#0B5563` di `#E3F2EF`)
 - **Timer:** tetap `03:12` (caption: `Contoh timer · berhenti saat 3 dokumen siap`)
@@ -101,7 +101,7 @@
 - **Tombol ghost:** `Batalkan persetujuan`
 - **Teks bantuan:** `Ini aksi eksplisit kedua. Email ke bank baru terkirim setelah Anda menekan tombol ini.`
 
-**State 3 — `terkirim` (setelah `Kirim ke bank` ditekan)**
+**State 3, `terkirim` (setelah `Kirim ke bank` ditekan)**
 
 - **Chip status:** `Terkirim` (ikon `Send`, `#1B6B3A` di `#E7F4EC`)
 - **Timer:** `03:12`; **baris sekunder:** `Contoh total sampai terkirim: 04:05`
@@ -149,7 +149,7 @@
 
 - **Label segmen:** `Jendela emas · 30–60 menit`
 - **Label ujung kanan:** `12 jam`
-- **`figcaption`:** `Garis waktu 12 jam sejak transfer. Jendela emas 30–60 menit ada di bagian paling awal — segmennya diperlebar agar terbaca, skalanya tetap 12 jam.`
+- **`figcaption`:** `Garis waktu 12 jam sejak transfer. Jendela emas 30–60 menit ada di bagian paling awal, segmennya diperlebar agar terbaca, skalanya tetap 12 jam.`
 - **Baris pembanding (di bawah figure, bukan di skala yang sama):** `Target BELA: < 5 menit dari unggah bukti ke tiga dokumen siap. Ini waktu merapikan berkas, bukan waktu Anda melapor ke bank.`
 
 **Kalimat pivot (H3 atau `p` besar, `body-strong`):**
@@ -162,14 +162,14 @@
 
 **Daftar sumber primer (ringkas; rincian lengkap di memo keputusan tim hlm. 8):**
 
-1. **Global Anti-Scam Alliance (GASA), *State of Scams in Indonesia 2026*** — rilis 17 Nov 2026; diberitakan Bisnis.com (22 Nov 2026), Katadata (Des 2026), dan Liputan6 (17 Nov 2026). Dipakai untuk: `Rp104,3 T` per tahun, kenaikan `112%` dari 2025, `3%` korban melapor ke otoritas, dan `12%` pelapor yang akhirnya menerima uang kembali.
-2. **Kontan, "IASC Terima 741.545 Laporan Scam, 80% Korban Lapor Setelah 12 Jam", 17 Nov 2026 (data IASC/OJK)** — dipakai untuk: `80%` korban baru melapor ke IASC setelah 12 jam.
-3. **Kepala Sekretariat Satgas PASTI OJK, kutipan dalam Kontan, 17 Nov 2026** ("Penipuan itu setengah jam, satu jam sudah ke mana-mana.") — dipakai untuk: jendela emas `30–60 menit`.
-4. **Radar Banyumas, "Penipuan Transaksi Jual Beli Online Meningkat Pesat, Duduki Peringkat Pertama", 14 Des 2026 (data IASC per 31 Okt 2026)** — hanya bila angka `135 ribu laporan` / `Rp1,39 T` (rata-rata Rp10,27 juta) ditampilkan; angka ini **tidak** tampil di landing saat ini.
+1. **Global Anti-Scam Alliance (GASA), *State of Scams in Indonesia 2026***: rilis 17 Nov 2026; diberitakan Bisnis.com (22 Nov 2026), Katadata (Des 2026), dan Liputan6 (17 Nov 2026). Dipakai untuk: `Rp104,3 T` per tahun, kenaikan `112%` dari 2025, `3%` korban melapor ke otoritas, dan `12%` pelapor yang akhirnya menerima uang kembali.
+2. **Kontan, "IASC Terima 741.545 Laporan Scam, 80% Korban Lapor Setelah 12 Jam", 17 Nov 2026 (data IASC/OJK)**: dipakai untuk: `80%` korban baru melapor ke IASC setelah 12 jam.
+3. **Kepala Sekretariat Satgas PASTI OJK, kutipan dalam Kontan, 17 Nov 2026** ("Penipuan itu setengah jam, satu jam sudah ke mana-mana."), dipakai untuk: jendela emas `30–60 menit`.
+4. **Radar Banyumas, "Penipuan Transaksi Jual Beli Online Meningkat Pesat, Duduki Peringkat Pertama", 14 Des 2026 (data IASC per 31 Okt 2026)**: hanya bila angka `135 ribu laporan` / `Rp1,39 T` (rata-rata Rp10,27 juta) ditampilkan; angka ini **tidak** tampil di landing saat ini.
 
 ---
 
-## 4. Interlude — kalimat produk
+## 4. Interlude, kalimat produk
 
 - `Satu ruang insiden.`
 - `Enam langkah agen.`
@@ -179,11 +179,11 @@
 
 ---
 
-## 5. 02 · Cara kerja — enam langkah
+## 5. 02 · Cara kerja, enam langkah
 
 - **Eyebrow:** `Cara kerja`
 - **H2:** `Enam langkah. Berurutan. Bisa dibaca di jejak audit.`
-- **Lead:** `Setiap langkah menjalankan alatnya sendiri dan meninggalkan catatan. Tidak ada yang dilompati — termasuk berhenti.`
+- **Lead:** `Setiap langkah menjalankan alatnya sendiri dan meninggalkan catatan. Tidak ada yang dilompati, termasuk berhenti.`
 
 **Rail status sticky (desktop ≥1024):**
 
@@ -202,7 +202,7 @@
 
 - **Nomor:** `01` · **Ikon:** `Upload`
 - **Judul (`h3`):** `Kumpulkan bukti`
-- **Isi:** `Anda mengunggah screenshot chat, bukti transfer, mutasi, atau tautan. Agen membaca field-nya dengan tingkat keyakinan. Nominal, nomor rekening, dan tanggal diurai ulang oleh parser deterministik — bukan disalin mentah, bukan ditebak.`
+- **Isi:** `Anda mengunggah screenshot chat, bukti transfer, mutasi, atau tautan. Agen membaca field-nya dengan tingkat keyakinan. Nominal, nomor rekening, dan tanggal diurai ulang oleh parser deterministik, bukan disalin mentah, bukan ditebak.`
 - **Tag alat:** `vision.extract · parser deterministik`
 - **Caption figure (opsional, bila crop dipasang):** `Kartu bukti dan baris field: nilai, sumber, tingkat keyakinan.`
 
@@ -210,7 +210,7 @@
 
 - **Nomor:** `02` · **Ikon:** `ListChecks`
 - **Judul:** `Susun kronologi`
-- **Isi:** `Fakta disusun ke urutan kejadian. Field yang kosong ditandai; dua bukti yang bertabrakan tidak dipilih diam-diam. Kalau ada data wajib yang kurang, agen bertanya spesifik — maksimal tiga pertanyaan sekaligus.`
+- **Isi:** `Fakta disusun ke urutan kejadian. Field yang kosong ditandai; dua bukti yang bertabrakan tidak dipilih diam-diam. Kalau ada data wajib yang kurang, agen bertanya spesifik, maksimal tiga pertanyaan sekaligus.`
 - **Tag alat:** `parser · kontrak laporan v1.0`
 
 ### Langkah 03
@@ -224,14 +224,14 @@
 
 - **Nomor:** `04` · **Ikon:** `Route`
 - **Judul:** `Pilih jalur laporan`
-- **Isi:** `Form IASC untuk setiap rekening tujuan unik, surat pengaduan untuk setiap bank tujuan, dan aduan CekRekening. Tautan ke formulir IASC dan kanal CekRekening disertakan untuk Anda kirim sendiri — BELA tidak mengisi portal mana pun secara otomatis.`
+- **Isi:** `Form IASC untuk setiap rekening tujuan unik, surat pengaduan untuk setiap bank tujuan, dan aduan CekRekening. Tautan ke formulir IASC dan kanal CekRekening disertakan untuk Anda kirim sendiri, BELA tidak mengisi portal mana pun secara otomatis.`
 - **Tag alat:** `aturan jalur deterministik`
 
 ### Langkah 05
 
 - **Nomor:** `05` · **Ikon:** `FileText`
 - **Judul:** `Rakit dokumen`
-- **Isi:** `Template Bahasa Indonesia awam, PDF ber-watermark DRAF — BELUM DISETUJUI, ringkasan tiga poin per dokumen, dan teks siap salin ke WhatsApp. Setiap versi punya hash sendiri.`
+- **Isi:** `Template Bahasa Indonesia awam, PDF ber-watermark DRAF: BELUM DISETUJUI, ringkasan tiga poin per dokumen, dan teks siap salin ke WhatsApp. Setiap versi punya hash sendiri.`
 - **Tag alat:** `pdf.render`
 
 ### Langkah 06
@@ -245,7 +245,7 @@
 
 - **Eyebrow:** `Langkah 6`
 - **H2:** `Berhenti untuk manusia.` (titik akhir `--primary-tint`; aksesibel "Berhenti untuk manusia")
-- **Isi:** `Di titik ini agen selesai. Timer berhenti saat tiga dokumen siap. Belum ada satu pun yang dikirim — dan tidak akan, sampai Anda memeriksa lalu menekan Setujui.`
+- **Isi:** `Di titik ini agen selesai. Timer berhenti saat tiga dokumen siap. Belum ada satu pun yang dikirim, dan tidak akan, sampai Anda memeriksa lalu menekan Setujui.`
 - **Chip status:** `Menunggu persetujuan Anda` (ikon `Clock`)
 - **Logo di pita (statis, tanpa copy tambahan):** `/landing/brand/bela-logo-white.svg`, `alt="BELA"`, tinggi 30px, di kiri atas pita di atas eyebrow.
 
@@ -263,8 +263,8 @@
 - **Judul (`h3`):** `Anda memeriksa setiap fakta sebelum berkas dianggap siap.`
 - **Isi:** `Setiap field tampil dengan nilai, sumber bukti, dan tingkat keyakinan: Tinggi (≥ 85%), Sedang (70–84%), Rendah (< 70%). Semua field bisa dikoreksi. Setiap koreksi merender ulang dokumen dan tercatat di jejak audit. Field berkeyakinan rendah atau berkonflik wajib Anda selesaikan sebelum lanjut.`
 - **Callout beranotasi (urut `01–03`):**
-  1. `Keyakinan 92% · Sedang — perlu dicek, dan tetap bisa dikoreksi.`
-  2. `KTP diblur — hanya field yang perlu masuk berkas.`
+  1. `Keyakinan 92% · Sedang, perlu dicek, dan tetap bisa dikoreksi.`
+  2. `KTP diblur, hanya field yang perlu masuk berkas.`
   3. `Setelah koreksi tersimpan, dokumen dirakit ulang. Versi lama ditandai usang.`
 - **Alt figure:** lihat §14 (Alt C-field / C-ktp).
 
@@ -278,15 +278,15 @@
 | Urutan | Chip status | Teks pendamping | Tombol yang ditampilkan (visual, non-interaktif di landing) |
 |---|---|---|---|
 | 1 | `Menunggu persetujuan Anda` | `Di sini agen berhenti.` | `Setujui` |
-| → | — | `Anda menekan Setujui` | — |
+| → |, | `Anda menekan Setujui` |, |
 | 2 | `Disetujui · berkas terkunci` | `Belum ada yang dikirim.` | `Kirim ke bank` |
-| → | — | `Anda menekan Kirim ke bank` | — |
-| 3 | `Terkirim` | `Email ke bank terkirim, follow-up dijadwalkan.` | — |
+| → |, | `Anda menekan Kirim ke bank` |, |
+| 3 | `Terkirim` | `Email ke bank terkirim, follow-up dijadwalkan.` |, |
 
 - **Blok angka besar:**
   - Angka: `0`
   - Judul: `dokumen keluar tanpa Setujui.`
-  - Teks: `Sebelum Gerbang 2 lulus, unduhan final dan email ke bank ditolak server. Yang bisa dilihat hanya pratinjau ber-watermark DRAF — BELUM DISETUJUI.`
+  - Teks: `Sebelum Gerbang 2 lulus, unduhan final dan email ke bank ditolak server. Yang bisa dilihat hanya pratinjau ber-watermark DRAF: BELUM DISETUJUI.`
 
 **Varian ponsel:** strip alur disusun vertikal (keadaan 1 → panah ke bawah "Anda menekan Setujui" → keadaan 2 → panah "Anda menekan Kirim ke bank" → keadaan 3); callout Gerbang 1 di bawah figure sebagai `<ol>`.
 
@@ -332,7 +332,7 @@
 
 - `Di dalam setiap dokumen: ringkasan 3 poin · tombol Salin ke WhatsApp · nomor versi dan hash · footer "draft untuk diperiksa".`
 - `Dua rekening tujuan? Form IASC dibuat dua, satu per rekening. Dua bank tujuan? Surat pengaduan dibuat dua, satu per bank.`
-- **Caption watermark (bila crop pratinjau dipasang):** `Pratinjau sebelum Setujui selalu ber-watermark DRAF — BELUM DISETUJUI.`
+- **Caption watermark (bila crop pratinjau dipasang):** `Pratinjau sebelum Setujui selalu ber-watermark DRAF: BELUM DISETUJUI.`
 
 ---
 
@@ -345,11 +345,11 @@
 
 | Figure | Caption (lead-in tebal + teks; `Data sintetis` tag di awal caption) | Sumber final |
 |---|---|---|
-| **A — Mulai & unggah** | **Mulai dan unggah.** `Mulai dari bukti yang Anda punya. Consent dicentang sendiri, lalu unggah screenshot chat, bukti transfer, atau mutasi. Tombol Coba dengan data demo sintetis tersedia tanpa login.` | `/landing/assets/01-mulai.webp` (1200×750) |
-| **B — Enam langkah** | **Enam langkah.** `Enam langkah berjalan di satu timeline. Status berubah dari memeriksa menjadi menunggu saat agen butuh jawaban atau sudah selesai.` | `/landing/assets/02-langkah.webp` (1200×1042) |
-| **C — Layar review** | **Layar review.** `Gerbang 1 dan Gerbang 2 di layar yang sama. Field menampilkan keyakinan dan sumber; KTP diblur; dokumen ber-watermark DRAF menunggu Setujui. Contoh ini memakai satu rekening tujuan: tiga dokumen draf — Form IASC, surat pengaduan bank, dan aduan CekRekening.` | `/landing/assets/03-review.webp` (1200×1833) + crop `/landing/assets/03-review-docs.webp` (680×1780) |
-| **D — Ponsel** | **Ponsel 390×844.** `Tampilan ponsel 390×844: satu kolom, tombol Setujui menempel di bawah, dengan alasan tertulis saat belum aktif.` | `/landing/assets/04-review-ponsel-atas.webp` (780×2300) |
-| **E — Terkirim** | **Terkirim.** `Setelah Setujui lalu Kirim ke bank: dokumen final, ringkasan tiga poin siap salin, dan pengingat follow-up terjadwal.` | `/landing/assets/05-terkirim.webp` (1200×1359) |
+| **A, Mulai & unggah** | **Mulai dan unggah.** `Mulai dari bukti yang Anda punya. Consent dicentang sendiri, lalu unggah screenshot chat, bukti transfer, atau mutasi. Tombol Coba dengan data demo sintetis tersedia tanpa login.` | `/landing/assets/01-mulai.webp` (1200×750) |
+| **B, Enam langkah** | **Enam langkah.** `Enam langkah berjalan di satu timeline. Status berubah dari memeriksa menjadi menunggu saat agen butuh jawaban atau sudah selesai.` | `/landing/assets/02-langkah.webp` (1200×1042) |
+| **C, Layar review** | **Layar review.** `Gerbang 1 dan Gerbang 2 di layar yang sama. Field menampilkan keyakinan dan sumber; KTP diblur; dokumen ber-watermark DRAF menunggu Setujui. Contoh ini memakai satu rekening tujuan: tiga dokumen draf, Form IASC, surat pengaduan bank, dan aduan CekRekening.` | `/landing/assets/03-review.webp` (1200×1833) + crop `/landing/assets/03-review-docs.webp` (680×1780) |
+| **D, Ponsel** | **Ponsel 390×844.** `Tampilan ponsel 390×844: satu kolom, tombol Setujui menempel di bawah, dengan alasan tertulis saat belum aktif.` | `/landing/assets/04-review-ponsel-atas.webp` (780×2300) |
+| **E, Terkirim** | **Terkirim.** `Setelah Setujui lalu Kirim ke bank: dokumen final, ringkasan tiga poin siap salin, dan pengingat follow-up terjadwal.` | `/landing/assets/05-terkirim.webp` (1200×1359) |
 
 - **Crop Gerbang 1 (section Dua gerbang, bukan di ProductTour):** `/landing/assets/03-review-field.webp` (830×1030) dan `/landing/assets/03-review-ktp.webp` (620×330). Caption figure: `Data sintetis` + `Baris field dengan keyakinan dan chip sumber bukti; di bawahnya pratinjau KTP diblur dengan labelnya.`
 - **Catatan QA (`small`):** `Catatan QA, 20 Des 2026: 10/10 kriteria cakupan T01–T10 terverifikasi lewat smoke/API/UI di URL publik; 10 putaran penuh dijadwalkan sebelum 4 Jan 2027. 0 dokumen keluar tanpa Setujui.`
@@ -366,7 +366,7 @@
 - **H2:** `Data Anda tinggal 24 jam. Sesudah itu, tidak ada.`
 - **Lead:** `Bukti penipuan berisi hal paling pribadi: nama, nomor rekening, potongan KTP. BELA dirancang menyimpan sesedikit mungkin, sesingkat mungkin.`
 
-### Kolom kiri — `Yang BELA lakukan` (ikon `CircleCheck` per baris, `--primary`)
+### Kolom kiri, `Yang BELA lakukan` (ikon `CircleCheck` per baris, `--primary`)
 
 1. `Consent eksplisit sebelum unggah pertama. Kotaknya tidak tercentang secara default.`
 2. `Bukti disimpan di ruang privat dan hanya dipakai untuk merakit laporan Anda.`
@@ -375,7 +375,7 @@
 5. `Tanpa login. Tanpa data pribadi di tautan maupun log.`
 6. `Demo publik memakai data sintetis berlabel. Tidak ada data pribadi asli.`
 
-### Kolom kanan — `Yang tidak BELA lakukan` (ikon `Minus` per baris, `--muted`)
+### Kolom kanan, `Yang tidak BELA lakukan` (ikon `Minus` per baris, `--muted`)
 
 1. `Tidak mengirim atau mengisi formulir otomatis ke IASC, CekRekening, atau portal mana pun.`
 2. `Tidak mengirim email ke bank tanpa Setujui, lalu tanpa Kirim ke bank.`
@@ -388,7 +388,7 @@
 
 `Setelah 24 jam, bukti dan data insiden dihapus otomatis. Jejak audit yang tersisa hanya metadata tanpa gambar atau bukti mentah. Dokumen yang sudah Anda unduh tetap milik Anda.`
 
-**Varian ponsel:** dua daftar bertumpuk — `Yang BELA lakukan` dulu, lalu `Yang tidak BELA lakukan`.
+**Varian ponsel:** dua daftar bertumpuk, `Yang BELA lakukan` dulu, lalu `Yang tidak BELA lakukan`.
 
 ---
 
@@ -407,7 +407,7 @@ Gunakan `<details><summary>` native. Ikon `Plus` di kanan `summary` (berputar 45
 `Tidak. BELA tidak tersambung ke IASC, OJK, atau bank mana pun dan tidak mengisi portal mana pun secara otomatis. Berkas disiapkan siap kirim; tautan ke formulir IASC dan kanal CekRekening disertakan untuk Anda kirim sendiri.`
 
 **3. `Apakah dokumen langsung terkirim dari BELA?`**
-`Tidak. Sebelum Anda menekan Setujui, yang ada hanya draf ber-watermark DRAF — BELUM DISETUJUI. Setujui mengunci berkas; pengiriman ke email bank tetap aksi kedua yang eksplisit, yaitu Kirim ke bank.`
+`Tidak. Sebelum Anda menekan Setujui, yang ada hanya draf ber-watermark DRAF: BELUM DISETUJUI. Setujui mengunci berkas; pengiriman ke email bank tetap aksi kedua yang eksplisit, yaitu Kirim ke bank.`
 
 **4. `Apakah BELA memberi nasihat hukum?`**
 `Tidak. Semua keluaran adalah draft untuk diperiksa sebelum lapor. BELA bukan pengganti kuasa hukum dan tidak memberi nasihat hukum.`
@@ -437,7 +437,7 @@ Gunakan `<details><summary>` native. Ikon `Plus` di kanan `summary` (berputar 45
 
 ## 12. Footer
 
-- **Logo:** lockup `BELA.` — `/landing/brand/bela-logo-primary.svg`, `alt="BELA"`, tinggi 30px (lebar 123px), `loading="lazy"`, margin-bottom ≥ 14px (clear space X/2)
+- **Logo:** lockup `BELA.`: `/landing/brand/bela-logo-primary.svg`, `alt="BELA"`, tinggi 30px (lebar 123px), `loading="lazy"`, margin-bottom ≥ 14px (clear space X/2)
 - **Tagline di bawah logo:** `Agen tanggap darurat penipuan belanja online`
 
 **Kolom `Produk`**
@@ -459,7 +459,7 @@ Gunakan `<details><summary>` native. Ikon `Plus` di kanan `summary` (berputar 45
 - `Font: Plus Jakarta Sans (OFL)`
 
 **Bar disclaimer (lebar penuh, `body-strong` / `--ink-2`):**
-`Semua dokumen adalah draft untuk diperiksa sebelum lapor. BELA mempercepat dan melengkapi laporan — berkas siap kirim, Anda yang mengirim. Tidak ada janji hasil.`
+`Semua dokumen adalah draft untuk diperiksa sebelum lapor. BELA mempercepat dan melengkapi laporan, berkas siap kirim, Anda yang mengirim. Tidak ada janji hasil.`
 
 **Baris data (`small`, `--muted`):**
 `Data demo sintetis berlabel. Tidak ada data pribadi asli. Demo publik direncanakan hidup sampai 19 Jan 2027.`
@@ -487,23 +487,23 @@ Gunakan `<details><summary>` native. Ikon `Plus` di kanan `summary` (berputar 45
 
 ## 14. Alt text & label aksesibilitas
 
-**Alt gambar (disinkronkan dengan implementasi final — persis sama dengan atribut `alt` di kode)**
+**Alt gambar (disinkronkan dengan implementasi final, persis sama dengan atribut `alt` di kode)**
 
-- **Gerbang 1 — field** (`GatesSection.tsx`, `/landing/assets/03-review-field.webp`): `Potongan layar review: baris field dengan keyakinan 92% Sedang dan sumber bukti Teks chat · 18 Des 2026 13:10.`
-- **Gerbang 1 — KTP** (`GatesSection.tsx`, `/landing/assets/03-review-ktp.webp`): `Potongan layar review: pratinjau KTP diblur dengan label KTP diblur — hanya field yang perlu masuk berkas.`
-- **A — Mulai & unggah** (`ProductTour.tsx`, `01-mulai.webp`): `Tangkapan layar halaman mulai BELA: judul "Mulai dari bukti yang Anda punya", tiga contoh bukti, area unggah, dan blok privasi.`
-- **B — Enam langkah** (`ProductTour.tsx`, `02-langkah.webp`): `Tangkapan layar ruang insiden BELA saat agen bekerja: timeline enam langkah dengan status memeriksa.`
-- **C — Layar review** (`ProductTour.tsx`, `03-review.webp`): `Tangkapan layar layar review BELA di desktop: panel data laporan dengan tingkat keyakinan, bukti KTP yang diblur, dan tombol Setujui.`
-- **C-docs — Panel dokumen** (`ProductTour.tsx`, `03-review-docs.webp`): `Potongan layar review: panel dokumen dengan ringkasan tiga poin, tautan pratinjau, dan tombol Salin ke WhatsApp, berlabel Draft siap unggah — belum dikirim.`
-- **D — Ponsel** (`ProductTour.tsx`, `04-review-ponsel-atas.webp`): `Tangkapan layar tampilan ponsel 390×844 layar review BELA: satu kolom, blok KTP diblur, dan field laporan.`
-- **E — Terkirim** (`ProductTour.tsx`, `05-terkirim.webp`): `Tangkapan layar layar terkirim BELA: status Terkirim, dokumen final siap unduh, ringkasan tiga poin, dan jadwal follow-up.`
+- **Gerbang 1, field** (`GatesSection.tsx`, `/landing/assets/03-review-field.webp`): `Potongan layar review: baris field dengan keyakinan 92% Sedang dan sumber bukti Teks chat · 18 Des 2026 13:10.`
+- **Gerbang 1, KTP** (`GatesSection.tsx`, `/landing/assets/03-review-ktp.webp`): `Potongan layar review: pratinjau KTP diblur dengan label KTP diblur, hanya field yang perlu masuk berkas.`
+- **A, Mulai & unggah** (`ProductTour.tsx`, `01-mulai.webp`): `Tangkapan layar halaman mulai BELA: judul "Mulai dari bukti yang Anda punya", tiga contoh bukti, area unggah, dan blok privasi.`
+- **B, Enam langkah** (`ProductTour.tsx`, `02-langkah.webp`): `Tangkapan layar ruang insiden BELA saat agen bekerja: timeline enam langkah dengan status memeriksa.`
+- **C, Layar review** (`ProductTour.tsx`, `03-review.webp`): `Tangkapan layar layar review BELA di desktop: panel data laporan dengan tingkat keyakinan, bukti KTP yang diblur, dan tombol Setujui.`
+- **C-docs, Panel dokumen** (`ProductTour.tsx`, `03-review-docs.webp`): `Potongan layar review: panel dokumen dengan ringkasan tiga poin, tautan pratinjau, dan tombol Salin ke WhatsApp, berlabel Draft siap unggah, belum dikirim.`
+- **D, Ponsel** (`ProductTour.tsx`, `04-review-ponsel-atas.webp`): `Tangkapan layar tampilan ponsel 390×844 layar review BELA: satu kolom, blok KTP diblur, dan field laporan.`
+- **E, Terkirim** (`ProductTour.tsx`, `05-terkirim.webp`): `Tangkapan layar layar terkirim BELA: status Terkirim, dokumen final siap unduh, ringkasan tiga poin, dan jadwal follow-up.`
 - **Logo** (nav, footer, pita): `alt="BELA"` (lihat label ARIA di bawah). Favicon tidak butuh teks alternatif.
-- Catatan QA: kedelapan alt di atas sudah deskriptif dan sesuai isi gambar — tidak ada usulan perubahan ke kode.
+- Catatan QA: kedelapan alt di atas sudah deskriptif dan sesuai isi gambar, tidak ada usulan perubahan ke kode.
 
 **Alt/ARIA diagram**
 
 - **Golden window** (`ProblemSection.tsx`, `role="img"` pada track): `Diagram garis waktu 12 jam sejak transfer. Segmen jendela emas 30–60 menit ditandai di bagian paling awal dan diperlebar agar terbaca; bagian lain mewakili sisa waktu hingga 12 jam.` (Label visual "Jendela emas · 30–60 menit" dan "12 jam" memakai `aria-hidden="true"`; caption di bawah figure terbaca.)
-- **Strip alur Gerbang 2** (`GatesSection.tsx`): `<ol aria-label="Alur tiga keadaan Gerbang 2">`; isi tiap keadaan (chip status, teks pendamping, tombol visual) dan label panah ("Anda menekan Setujui", "Anda menekan Kirim ke bank") adalah teks nyata di DOM — bukan alt gambar.
+- **Strip alur Gerbang 2** (`GatesSection.tsx`): `<ol aria-label="Alur tiga keadaan Gerbang 2">`; isi tiap keadaan (chip status, teks pendamping, tombol visual) dan label panah ("Anda menekan Setujui", "Anda menekan Kirim ke bank") adalah teks nyata di DOM, bukan alt gambar.
 
 **Label ARIA / `sr-only` (implementasi final)**
 
@@ -520,7 +520,7 @@ Gunakan `<details><summary>` native. Ikon `Plus` di kanan `summary` (berputar 45
 
 ---
 
-## 15. Varian mobile (ringkas — teks yang berubah/tersembunyi)
+## 15. Varian mobile (ringkas, teks yang berubah/tersembunyi)
 
 | Tempat | Desktop | Ponsel (≤ 767px) |
 |---|---|---|
@@ -575,12 +575,12 @@ Catatan: angka di tabel adalah **anggaran maksimum**, bukan hasil ukur. Jika per
 
 **Tidak boleh muncul sebagai klaim (regex QA repo `tests/qa-static.test.mjs` + DESIGN §7.2 / RUBRIC-AUDIT §4):**
 
-- Klaim uang kembali / "mengembalikan uang" / "uang kembali" / "refund" / "dana dipulihkan" — satu-satunya kemunculan yang diizinkan: kalimat penyangkalan `bukan mengembalikan uang` di FAQ 1 (dahului kata "bukan").
+- Klaim uang kembali / "mengembalikan uang" / "uang kembali" / "refund" / "dana dipulihkan", satu-satunya kemunculan yang diizinkan: kalimat penyangkalan `bukan mengembalikan uang` di FAQ 1 (dahului kata "bukan").
 - Klaim koneksi: "tersambung ke IASC" (hanya boleh dengan "tidak " tepat sebelumnya, seperti FAQ 2), "terintegrasi dengan IASC".
-- "menggantikan kuasa hukum" — jangan ditulis sama sekali; pakai `bukan pengganti kuasa hukum`.
-- `auto-submit` / `auto submit` — jangan ditulis di UI; pakai "pengisian otomatis" / "mengisi portal secara otomatis".
+- "menggantikan kuasa hukum", jangan ditulis sama sekali; pakai `bukan pengganti kuasa hukum`.
+- `auto-submit` / `auto submit`: jangan ditulis di UI; pakai "pengisian otomatis" / "mengisi portal secara otomatis".
 - `100% akurat` / `100% berhasil`, "dijamin", "pasti kembali", "pasti deteksi", "tanpa kesalahan".
-- Kata "resmi" untuk menggambarkan BELA, dokumen, atau afiliasi — tulis `kanal CekRekening`, `formulir IASC`, `prosedur bank`.
+- Kata "resmi" untuk menggambarkan BELA, dokumen, atau afiliasi, tulis `kanal CekRekening`, `formulir IASC`, `prosedur bank`.
 - Buzzword: "AI-powered", "revolusi", "seamless", "next-gen", "game-changer", "supercharge", "solver cerdas".
 - Emoji, huruf kapital semua untuk judul/teriakan, tanda seru beruntun, lorem ipsum, angka tanpa sumber, testimoni/logo palsu, persentase progres buatan.
 - Klaim QA: jangan menulis klaim 10/10 latihan lulus tanpa kaveat sampai 10 putaran penuh dijalankan dan buktinya tersimpan; gunakan `10/10 kriteria cakupan T01–T10 terverifikasi lewat smoke/API/UI di URL publik; 10 putaran penuh dijadwalkan sebelum 4 Jan 2027` (J-12/LEAD-02).
@@ -600,38 +600,38 @@ Catatan: angka di tabel adalah **anggaran maksimum**, bukan hasil ukur. Jika per
 
 ## 18. Sumber & hal yang perlu dikonfirmasi sebelum tayang
 
-1. **Sumber angka masalah — DIPUTUSKAN (audit J-05, 21 Des 2026):** `Rp104,3 T` dan kenaikan `112%` → GASA *State of Scams in Indonesia 2026* (rilis 17 Nov 2026; Bisnis.com/Katadata/Liputan6) — **bukan OJK**; `80%` korban baru melapor ke IASC setelah 12 jam → IASC/OJK via Kontan, 17 Nov 2026; `3%` korban melapor ke otoritas dan `12%` pelapor yang akhirnya menerima uang kembali → GASA 2026 (memo hlm. 3/8); `30–60 menit` jendela emas → kutipan Kepala Sekretariat Satgas PASTI OJK via Kontan, 17 Nov 2026; `135 ribu laporan / Rp1,39 T` bila ditampilkan → IASC per 31 Okt 2026 via Radar Banyumas, 14 Des 2026 (tidak dipakai di landing saat ini). Daftar sumber primer ringkas ada di §3. Atribusi lama (OJK untuk kerugian nasional dan "memo keputusan tim" sebagai sumber angka) dihapus.
-2. **Angka produk & klaim QA (audit J-12/LEAD-02):** `< 5 menit` selalu disebut sebagai **target** ("target dari unggah ke tiga dokumen siap"). Klaim QA di landing memakai rumusan akurat: `10/10 kriteria cakupan T01–T10 terverifikasi lewat smoke/API/UI di URL publik; 10 putaran penuh dijadwalkan sebelum 4 Jan 2027` — jangan menulis klaim 10/10 latihan lulus tanpa kaveat sampai 10 putaran penuh dijalankan dan buktinya tersimpan. `0 dokumen keluar tanpa Setujui` tetap dipakai (lulus QA 20 Des 2026).
+1. **Sumber angka masalah, DIPUTUSKAN (audit J-05, 21 Des 2026):** `Rp104,3 T` dan kenaikan `112%` → GASA *State of Scams in Indonesia 2026* (rilis 17 Nov 2026; Bisnis.com/Katadata/Liputan6), **bukan OJK**; `80%` korban baru melapor ke IASC setelah 12 jam → IASC/OJK via Kontan, 17 Nov 2026; `3%` korban melapor ke otoritas dan `12%` pelapor yang akhirnya menerima uang kembali → GASA 2026 (memo hlm. 3/8); `30–60 menit` jendela emas → kutipan Kepala Sekretariat Satgas PASTI OJK via Kontan, 17 Nov 2026; `135 ribu laporan / Rp1,39 T` bila ditampilkan → IASC per 31 Okt 2026 via Radar Banyumas, 14 Des 2026 (tidak dipakai di landing saat ini). Daftar sumber primer ringkas ada di §3. Atribusi lama (OJK untuk kerugian nasional dan "memo keputusan tim" sebagai sumber angka) dihapus.
+2. **Angka produk & klaim QA (audit J-12/LEAD-02):** `< 5 menit` selalu disebut sebagai **target** ("target dari unggah ke tiga dokumen siap"). Klaim QA di landing memakai rumusan akurat: `10/10 kriteria cakupan T01–T10 terverifikasi lewat smoke/API/UI di URL publik; 10 putaran penuh dijadwalkan sebelum 4 Jan 2027`: jangan menulis klaim 10/10 latihan lulus tanpa kaveat sampai 10 putaran penuh dijalankan dan buktinya tersimpan. `0 dokumen keluar tanpa Setujui` tetap dipakai (lulus QA 20 Des 2026).
 3. **Contoh di GateDemo & figure Gerbang 1:** `03:12`, `04:05`, `sha256 9f2c…c41e`, `Rina W.`, `toko-style-id`, `Rp18.500.000`, `BCA 8830••••429`, `Budi S.`, serta keyakinan `92% (Sedang)` di crop field semuanya contoh/sintetis berlabel; timer dan keyakinan adalah tampilan contoh, bukan statistik produk.
-4. **Video:** `docs/assets/BELA-demo-720p.mp4` berdurasi **151,367 detik (2:31)**, 1280×720, 30 fps, tanpa audio dengan **takarir Bahasa Indonesia terbakar** (29 caption), satu take (README §1, DELIVERABLES; F-QA-07 ditutup 21 Des 2026). Take final direkam dari server lokal mode demo/fixture/sandbox (build main sama), URL publik tampil di penutup — jangan menulis "direkam dari URL publik". Jika video diganti, perbarui angka `151 detik` di CTA, footer, dan dialog.
+4. **Video:** `docs/assets/BELA-demo-720p.mp4` berdurasi **151,367 detik (2:31)**, 1280×720, 30 fps, tanpa audio dengan **takarir Bahasa Indonesia terbakar** (29 caption), satu take (README §1, DELIVERABLES; F-QA-07 ditutup 21 Des 2026). Take final direkam dari server lokal mode demo/fixture/sandbox (build main sama), URL publik tampil di penutup, jangan menulis "direkam dari URL publik". Jika video diganti, perbarui angka `151 detik` di CTA, footer, dan dialog.
 5. **Proposal:** `docs/BELA-Proposal-Teknis.pdf` 9 halaman versi MTD owner (DELIVERABLES). Jika berubah, perbarui `9 halaman`.
-6. **Uptime:** `Demo publik direncanakan hidup sampai 19 Jan 2027` — sesuai target README §7, belum klaim selesai.
+6. **Uptime:** `Demo publik direncanakan hidup sampai 19 Jan 2027`: sesuai target README §7, belum klaim selesai.
 7. **Repo sudah publik** (https://github.com/mozatech-dev/bela, 21 Des 2026, CI hijau): landing tetap menyajikan PDF/video lewat `/landing/...` (lihat CONCEPT §9).
 8. **Logo:** Arah B (`B.` Berkas + wordmark `BELA.` + titik akhir teal) oleh BELA Brand Designer sudah disetujui; aset final di `public/landing/brand/`, aturan pakai di CONCEPT §4.7. Copy tidak berubah karena logo tidak memuat teks selain nama `BELA`; jangan mengetik ulang wordmark sebagai teks.
 9. **Sinkronisasi pasca-QA final (20 Des 2026):** F-01 keyakinan contoh `92%`, caption Figure C satu rekening tujuan/tiga dokumen draf, label meta description `135 karakter`; F-02 OG image alt sesuai `layout.tsx`; F-03 alt gambar & diagram disamakan dengan `GatesSection.tsx`, `ProductTour.tsx`, `ProblemSection.tsx`; F-04/F-05 `aria-modal="true"` pada dialog video dan `<fieldset disabled>` + `aria-describedby` pada `GateDemo` sudah terverifikasi ada di kode final; catatan `aria-labelledby` versi lama sudah dihapus/diganti sesuai implementasi final.
-10. **FAQ AI — DIPUTUSKAN (audit L3-13, 21 Des 2026):** jawaban FAQ 6 diganti agar jujur soal demo publik (`mock_vision`/transkrip sintetis, adapter live belum diuji ke produksi). String final di §10 FAQ 6; Landing Engineer memperbarui `FAQS[5].answer` di `src/lib/landing/content.ts` (JSON-LD FAQ mengikuti otomatis).
+10. **FAQ AI, DIPUTUSKAN (audit L3-13, 21 Des 2026):** jawaban FAQ 6 diganti agar jujur soal demo publik (`mock_vision`/transkrip sintetis, adapter live belum diuji ke produksi). String final di §10 FAQ 6; Landing Engineer memperbarui `FAQS[5].answer` di `src/lib/landing/content.ts` (JSON-LD FAQ mengikuti otomatis).
 11. **String final untuk Landing Engineer:** tabel target file & string lama → baru ada di §19. Landing Engineer yang mengubah kode; Art Director tidak mengedit komponen/aset.
 
 
 ---
 
-## 19. Perubahan untuk Landing Engineer (audit 21 Des 2026 — J-05, J-12/LEAD-02, L3-13)
+## 19. Perubahan untuk Landing Engineer (audit 21 Des 2026, J-05, J-12/LEAD-02, L3-13)
 
 Art Director tidak mengedit kode/aset. Landing Engineer menerapkan string final berikut di komponen landing, lalu menjalankan ulang build + QA:
 
 | Target | String lama (di kode) | String final siap pakai |
 |---|---|---|
-| `src/lib/landing/content.ts` — `STATS[0]` | `value: "Rp104,3 T"`, `text: "kerugian penipuan digital nasional dalam setahun."`, `source: atribusi OJK (lama; ganti)` | `value: "Rp104,3 T"`; `text: "kerugian penipuan digital nasional dalam setahun, naik 112% dari 2025."`; `source: "(GASA 2026)"` |
-| `src/lib/landing/content.ts` — `STATS[1]` | `value: "80%"`, `text: "korban baru melapor ke IASC setelah 12 jam."`, `source: "(memo keputusan tim, 2026)"` | `value: "80%"`; `text: "korban baru melapor ke IASC setelah 12 jam."`; `source: "(IASC/OJK via Kontan, 17 Nov 2026)"` |
-| `src/lib/landing/content.ts` — `STATS[2]` | `value: "3%"`, `text: "pelapor yang akhirnya melapor ke otoritas."`, `source: "(memo keputusan tim, 2026)"` | `value: "3%"`; `text: "korban yang melapor ke otoritas."`; `source: "(GASA 2026)"` |
-| `src/lib/landing/content.ts` — `STATS[3]` | `value: "12%"`, `text: "pelapor yang akhirnya menerima uang kembali."`, `source: "(memo keputusan tim, 2026)"` | `value: "12%"`; `text: "pelapor yang akhirnya menerima uang kembali."`; `source: "(GASA 2026)"` |
-| `src/lib/landing/content.ts` — `STATS[4]` | `value: "30–60 menit"`, `text: "jendela emas: waktu uang berpindah setelah transfer."`, `source: "(memo keputusan tim, 2026)"` | `value: "30–60 menit"`; `text: "jendela emas: waktu uang berpindah setelah transfer."`; `source: "(Satgas PASTI OJK via Kontan, 17 Nov 2026)"` |
-| `src/components/landing/ProblemSection.tsx` — footnote | Footnote lama: sumber OJK untuk kerugian nasional; angka lain merujuk memo keputusan tim BELA dan README. | `Sumber: GASA State of Scams in Indonesia 2026 (rilis 17 Nov 2026; Bisnis.com, Katadata, Liputan6) untuk Rp104,3 T, 112%, 3%, dan 12%; IASC/OJK via Kontan (17 Nov 2026) untuk 80%; Satgas PASTI OJK via Kontan (17 Nov 2026) untuk 30–60 menit.` |
-| `src/components/landing/ProductTour.tsx` — catatan QA | Catatan QA lama (`ProductTour.tsx:136`): klaim 10/10 lulus di URL publik tanpa kaveat 10 putaran penuh. | `Catatan QA, 20 Des 2026: 10/10 kriteria cakupan T01–T10 terverifikasi lewat smoke/API/UI di URL publik; 10 putaran penuh dijadwalkan sebelum 4 Jan 2027. 0 dokumen keluar tanpa Setujui.` |
-| `src/lib/landing/content.ts` — `FAQS[5].answer` (FAQ "Apakah BELA memakai AI? Jujur saja.") | `Ya. Agen membaca screenshot dan dokumen dengan model vision, lalu nominal, nomor rekening, dan tanggal diurai ulang oleh parser deterministik. Setiap field menampilkan sumber dan tingkat keyakinan untuk Anda periksa. Di demo publik, sebagian alat berjalan dengan data sintetis — jangan unggah bukti asli ke demo.` | `Ya. Tapi jujur soal batasnya: di demo publik, screenshot dan dokumen dibaca dari transkrip sintetis (mode mock_vision), bukan model vision live. Adapter model vision sudah ada, tetapi belum diuji ke layanan produksi. Nominal, nomor rekening, dan tanggal diurai ulang oleh parser deterministik, dan setiap field tetap menampilkan sumber serta tingkat keyakinan untuk Anda periksa. Jangan unggah bukti asli ke demo.` |
+| `src/lib/landing/content.ts`: `STATS[0]` | `value: "Rp104,3 T"`, `text: "kerugian penipuan digital nasional dalam setahun."`, `source: atribusi OJK (lama; ganti)` | `value: "Rp104,3 T"`; `text: "kerugian penipuan digital nasional dalam setahun, naik 112% dari 2025."`; `source: "(GASA 2026)"` |
+| `src/lib/landing/content.ts`: `STATS[1]` | `value: "80%"`, `text: "korban baru melapor ke IASC setelah 12 jam."`, `source: "(memo keputusan tim, 2026)"` | `value: "80%"`; `text: "korban baru melapor ke IASC setelah 12 jam."`; `source: "(IASC/OJK via Kontan, 17 Nov 2026)"` |
+| `src/lib/landing/content.ts`: `STATS[2]` | `value: "3%"`, `text: "pelapor yang akhirnya melapor ke otoritas."`, `source: "(memo keputusan tim, 2026)"` | `value: "3%"`; `text: "korban yang melapor ke otoritas."`; `source: "(GASA 2026)"` |
+| `src/lib/landing/content.ts`: `STATS[3]` | `value: "12%"`, `text: "pelapor yang akhirnya menerima uang kembali."`, `source: "(memo keputusan tim, 2026)"` | `value: "12%"`; `text: "pelapor yang akhirnya menerima uang kembali."`; `source: "(GASA 2026)"` |
+| `src/lib/landing/content.ts`: `STATS[4]` | `value: "30–60 menit"`, `text: "jendela emas: waktu uang berpindah setelah transfer."`, `source: "(memo keputusan tim, 2026)"` | `value: "30–60 menit"`; `text: "jendela emas: waktu uang berpindah setelah transfer."`; `source: "(Satgas PASTI OJK via Kontan, 17 Nov 2026)"` |
+| `src/components/landing/ProblemSection.tsx`: footnote | Footnote lama: sumber OJK untuk kerugian nasional; angka lain merujuk memo keputusan tim BELA dan README. | `Sumber: GASA State of Scams in Indonesia 2026 (rilis 17 Nov 2026; Bisnis.com, Katadata, Liputan6) untuk Rp104,3 T, 112%, 3%, dan 12%; IASC/OJK via Kontan (17 Nov 2026) untuk 80%; Satgas PASTI OJK via Kontan (17 Nov 2026) untuk 30–60 menit.` |
+| `src/components/landing/ProductTour.tsx`: catatan QA | Catatan QA lama (`ProductTour.tsx:136`): klaim 10/10 lulus di URL publik tanpa kaveat 10 putaran penuh. | `Catatan QA, 20 Des 2026: 10/10 kriteria cakupan T01–T10 terverifikasi lewat smoke/API/UI di URL publik; 10 putaran penuh dijadwalkan sebelum 4 Jan 2027. 0 dokumen keluar tanpa Setujui.` |
+| `src/lib/landing/content.ts`: `FAQS[5].answer` (FAQ "Apakah BELA memakai AI? Jujur saja.") | `Ya. Agen membaca screenshot dan dokumen dengan model vision, lalu nominal, nomor rekening, dan tanggal diurai ulang oleh parser deterministik. Setiap field menampilkan sumber dan tingkat keyakinan untuk Anda periksa. Di demo publik, sebagian alat berjalan dengan data sintetis, jangan unggah bukti asli ke demo.` | `Ya. Tapi jujur soal batasnya: di demo publik, screenshot dan dokumen dibaca dari transkrip sintetis (mode mock_vision), bukan model vision live. Adapter model vision sudah ada, tetapi belum diuji ke layanan produksi. Nominal, nomor rekening, dan tanggal diurai ulang oleh parser deterministik, dan setiap field tetap menampilkan sumber serta tingkat keyakinan untuk Anda periksa. Jangan unggah bukti asli ke demo.` |
 
 Catatan implementasi:
 - `STATS` dirender di `ProblemSection.tsx` sebagai `<dt>{stat.text} <span>{stat.source}</span></dt>`; pastikan tanda kurung sumber tetap tampil dan `tabular-nums` tidak berubah.
-- `FAQS` juga menjadi sumber `JSON_LD_FAQ` di `src/app/page.tsx`; setelah `FAQS[5].answer` diubah, JSON-LD FAQ ikut otomatis — cek output halaman tetap sinkron.
+- `FAQS` juga menjadi sumber `JSON_LD_FAQ` di `src/app/page.tsx`; setelah `FAQS[5].answer` diubah, JSON-LD FAQ ikut otomatis, cek output halaman tetap sinkron.
 - Setelah perubahan, jalankan ulang `npm run lint`, `npm run build`, QA statis, dan grep sumber: tidak boleh ada atribusi OJK untuk `Rp104,3 T`/`112%`, tidak boleh ada klaim 10/10 lulus tanpa kaveat 10 putaran penuh, dan tidak boleh ada `model vision` tanpa kaveat demo.
 - Teks privasi/FAQ lain yang menyebut `IASC, OJK, atau bank` (klaim tidak terhubung) tidak perlu diubah.

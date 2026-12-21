@@ -5,7 +5,7 @@ export default function SiteHeader() {
   return (
     <header className="lp-header">
       <div className="lp-container lp-header-inner">
-        <a className="lp-brand" href="#atas" aria-label="BELA — kembali ke atas">
+        <a className="lp-brand" href="#atas" aria-label="BELA: kembali ke atas">
           <img
             className="lp-brand-logo"
             src="/landing/brand/bela-logo-tile.svg"

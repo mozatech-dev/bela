@@ -1,5 +1,5 @@
 /**
- * BELA — antarmuka repository backend.
+ * BELA: antarmuka repository backend.
  *
  * Implementasi:
  * - demo-repository.ts  : store JSON lokal (default, deterministik, tanpa DB)
@@ -90,7 +90,7 @@ export const DEFAULT_LAPORAN_SEED: readonly LaporanSeedRow[] = [
     categories: ["penipuan_belanja_online", "transfer_rekening"],
     source: "synthetic_demo_db",
     isSynthetic: true,
-    note: "SINTETIS/DEMO — rekening palsu untuk demo pencarian laporan",
+    note: "SINTETIS/DEMO, rekening palsu untuk demo pencarian laporan",
   },
   {
     id: "lap_demo_02",
@@ -104,7 +104,7 @@ export const DEFAULT_LAPORAN_SEED: readonly LaporanSeedRow[] = [
     categories: ["penipuan_belanja_online"],
     source: "synthetic_demo_db",
     isSynthetic: true,
-    note: "SINTETIS/DEMO — rekening palsu untuk demo pencarian laporan",
+    note: "SINTETIS/DEMO, rekening palsu untuk demo pencarian laporan",
   },
   {
     id: "lap_demo_03",
@@ -118,7 +118,7 @@ export const DEFAULT_LAPORAN_SEED: readonly LaporanSeedRow[] = [
     categories: ["penipuan_belanja_online", "barang_tidak_dikirim"],
     source: "synthetic_demo_db",
     isSynthetic: true,
-    note: "SINTETIS/DEMO — rekening palsu untuk demo pencarian laporan",
+    note: "SINTETIS/DEMO, rekening palsu untuk demo pencarian laporan",
   },
   {
     id: "lap_demo_04",
@@ -132,7 +132,7 @@ export const DEFAULT_LAPORAN_SEED: readonly LaporanSeedRow[] = [
     categories: ["penipuan_belanja_online"],
     source: "synthetic_demo_db",
     isSynthetic: true,
-    note: "SINTETIS/DEMO — rekening palsu untuk demo pencarian laporan",
+    note: "SINTETIS/DEMO, rekening palsu untuk demo pencarian laporan",
   },
   {
     id: "lap_demo_05",
@@ -146,7 +146,7 @@ export const DEFAULT_LAPORAN_SEED: readonly LaporanSeedRow[] = [
     categories: ["penipuan_belanja_online", "transfer_rekening"],
     source: "synthetic_demo_db",
     isSynthetic: true,
-    note: "SINTETIS/DEMO — rekening palsu untuk demo pencarian laporan",
+    note: "SINTETIS/DEMO, rekening palsu untuk demo pencarian laporan",
   },
   {
     id: "lap_demo_06",
@@ -160,7 +160,7 @@ export const DEFAULT_LAPORAN_SEED: readonly LaporanSeedRow[] = [
     categories: ["penipuan_belanja_online", "kontak_pelaku"],
     source: "synthetic_demo_db",
     isSynthetic: true,
-    note: "SINTETIS/DEMO — nomor telepon palsu untuk demo pencarian laporan",
+    note: "SINTETIS/DEMO, nomor telepon palsu untuk demo pencarian laporan",
   },
 ];
 

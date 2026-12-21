@@ -1,5 +1,5 @@
 /**
- * BELA — tool `rdap.lookup`.
+ * BELA: tool `rdap.lookup`.
  *
  * - fixture: hanya domain uji sintetis `toko-style-id.shop` yang punya data
  *   deterministik (umur 2 hari). Domain lain -> `not_configured` (umur tidak

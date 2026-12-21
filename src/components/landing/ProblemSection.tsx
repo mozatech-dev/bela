@@ -43,7 +43,7 @@ export default function ProblemSection() {
               </div>
               <figcaption className="lp-figcaption">
                 Garis waktu 12 jam sejak transfer. Jendela emas 30–60 menit ada di bagian
-                paling awal — segmennya diperlebar agar terbaca, skalanya tetap 12 jam.
+                paling awal, segmennya diperlebar agar terbaca, skalanya tetap 12 jam.
               </figcaption>
             </figure>
 

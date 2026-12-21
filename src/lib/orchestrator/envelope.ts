@@ -1,5 +1,5 @@
 /**
- * BELA — pembentuk amplop respons `Insiden` (docs/UX-FLOW.md §10.4) + field
+ * BELA: pembentuk amplop respons `Insiden` (docs/UX-FLOW.md §10.4) + field
  * ekstra `fakta` untuk QA/klien.
  *
  * Murni/deterministik terhadap record + config; tidak melakukan I/O.

@@ -1,5 +1,5 @@
 /**
- * BELA — kontrak JSON laporan `ReportDraft` v1.0.
+ * BELA: kontrak JSON laporan `ReportDraft` v1.0.
  *
  * Sumber kebenaran: docs/EXTRACTION-CONTRACT.md (BELA AI, v1.0) dan JSON
  * Schema `spikes/chat-to-json/schema/laporan.schema.json`. Semua contoh dan

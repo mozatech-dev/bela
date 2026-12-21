@@ -32,7 +32,7 @@ export function subStatusText(inc: InsidenUI): string {
     if (inc.subStatus === "menunggu_jawaban" || pendingQ > 0) {
       return "Menunggu jawaban Anda";
     }
-    if (inc.subStatus === "terhenti") return "Terhenti — perlu dicoba lagi";
+    if (inc.subStatus === "terhenti") return "Terhenti, perlu dicoba lagi";
     if (inc.subStatus === "menunggu_persetujuan") return "Menunggu persetujuan Anda";
     const docsReady =
       inc.dokumen.length > 0 &&
@@ -100,7 +100,7 @@ export default function RoomHeader({
     <header className="room-header">
       <div className="room-header-inner">
         <div className="header-left">
-          <Link className="wordmark" href="/" aria-label="BELA — kembali ke landing">BELA</Link>
+          <Link className="wordmark" href="/" aria-label="BELA: kembali ke landing">BELA</Link>
           {insiden ? (
             <>
               <span className="incident-id">Insiden #{insiden.id}</span>

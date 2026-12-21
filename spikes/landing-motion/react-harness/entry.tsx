@@ -46,11 +46,11 @@ function Harness() {
         <section className="lp-section" aria-label="Uji reveal">
           <div className="lp-container">
             <Reveal as="div" className="harness-reveal">
-              Reveal 1 — hanya opacity + translateY, sekali jalan.
+              Reveal 1, hanya opacity + translateY, sekali jalan.
             </Reveal>
             <div className="harness-spacer" aria-hidden="true" />
             <Reveal as="div" delay={80} className="harness-reveal">
-              Reveal 2 — dipicu setelah masuk viewport.
+              Reveal 2, dipicu setelah masuk viewport.
             </Reveal>
           </div>
         </section>

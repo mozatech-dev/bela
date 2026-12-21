@@ -121,7 +121,7 @@ export default function UploadPanel({
           perbaruiTask(task.id, {
             status: "duplikat",
             error:
-              "Duplikat — tidak ditambahkan. Berkas ini sama dengan yang sudah diunggah.",
+              "Duplikat, tidak ditambahkan. Berkas ini sama dengan yang sudah diunggah.",
           });
           await onUploaded();
           return false;
@@ -140,7 +140,7 @@ export default function UploadPanel({
           perbaruiTask(task.id, {
             status: "duplikat",
             error:
-              "Duplikat — tidak ditambahkan. Berkas ini sama dengan yang sudah diunggah.",
+              "Duplikat, tidak ditambahkan. Berkas ini sama dengan yang sudah diunggah.",
           });
           return false;
         }

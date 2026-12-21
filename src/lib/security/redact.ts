@@ -1,5 +1,5 @@
 /**
- * BELA — redaksi PII/teks mentah untuk jejak audit & toolCalls (L04-04/J-07,
+ * BELA: redaksi PII/teks mentah untuk jejak audit & toolCalls (L04-04/J-07,
  * SEC-10). Modul murni tanpa I/O; dipakai saat menulis audit/toolCall dan
  * sekali lagi saat mengekspor /audit untuk melindungi data lama.
  */

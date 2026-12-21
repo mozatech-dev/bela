@@ -1,5 +1,5 @@
 /**
- * BELA — turunan timer dari timestamp server (UX-FLOW §7).
+ * BELA: turunan timer dari timestamp server (UX-FLOW §7).
  * Timer utama: unggah pertama -> tiga dokumen siap. Tidak pernah reset oleh
  * refresh karena hanya membaca timestamp server.
  */

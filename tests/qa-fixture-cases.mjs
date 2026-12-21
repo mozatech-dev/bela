@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * BELA — verifikasi F-QA-01: semua fixture case-04..10 dapat dipilih lewat
+ * BELA: verifikasi F-QA-01: semua fixture case-04..10 dapat dipilih lewat
  * upload default (basename file unik), termasuk F3 multi-rekening tanpa
  * override BELA_FIXTURE_CASES_DIR.
  *
@@ -277,7 +277,7 @@ for (const num of CASES) {
     await testCase(num);
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
-    console.error(`FAIL case-${num} — ${message}`);
+    console.error(`FAIL case-${num}, ${message}`);
     failures.push({ case: `case-${num}`, message });
     results.push({ case: `case-${num}`, status: "FAIL", error: message });
   }

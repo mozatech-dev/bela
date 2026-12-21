@@ -1,5 +1,5 @@
 /**
- * BELA — `extractEvidence(input)` : adapter tool `vision.extract`.
+ * BELA: `extractEvidence(input)` : adapter tool `vision.extract`.
  *
  * Kontrak: `VisionExtractInput` -> `VisionExtractOutput` (src/lib/contracts/tools.ts)
  * dan docs/EXTRACTION-CONTRACT.md v1.0.
@@ -193,7 +193,7 @@ function runFixture(input: VisionExtractInput, match: FixtureMatch): ExtractionO
       ok: false,
       error: errMsg,
     };
-    const errors = [`${input.evidenceId}: vision gagal — ${errMsg}`];
+    const errors = [`${input.evidenceId}: vision gagal, ${errMsg}`];
     if (ocr.length > 0) {
       return buildFromLines({
         input,
@@ -396,7 +396,7 @@ export async function extractEvidence(input: VisionExtractInput): Promise<Extrac
           },
         ]
       : liveAttempts;
-  const liveErrors = [`${input.evidenceId}: vision live gagal — ${liveError}`];
+  const liveErrors = [`${input.evidenceId}: vision live gagal, ${liveError}`];
   const match = resolveFixtureEvidence(input);
 
   if (modeEnv === "auto" && match) {

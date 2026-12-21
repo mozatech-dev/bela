@@ -1,5 +1,5 @@
 /**
- * BELA — registry & executor tool terpadu.
+ * BELA: registry & executor tool terpadu.
  *
  * `executeTool` tidak pernah melempar: selalu mengembalikan hasil terstruktur
  * `{ ok: true, output, modeUsed, cached, durationMs }` atau

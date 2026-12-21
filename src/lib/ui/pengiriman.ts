@@ -1,5 +1,5 @@
 /**
- * BELA — helper status pengiriman di UI (L16-04).
+ * BELA: helper status pengiriman di UI (L16-04).
  *
  * Busy state pengiriman diturunkan dari state server (`status`, `subStatus`,
  * `pengiriman.status`), bukan hanya state lokal, sehingga refresh di tengah

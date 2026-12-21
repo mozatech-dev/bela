@@ -18,7 +18,7 @@ jobs:
     env:
       NODE_ENV: test
       NEXT_TELEMETRY_DISABLED: "1"
-      # Placeholder saja — tidak ada secret asli di CI Sprint 0.
+      # Placeholder saja, tidak ada secret asli di CI Sprint 0.
       DATABASE_URL: postgresql://bela:bela@localhost:5432/bela
       NODE_OPTIONS: --max-old-space-size=1024
     steps:

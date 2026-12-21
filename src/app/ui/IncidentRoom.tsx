@@ -1230,7 +1230,7 @@ export default function IncidentRoom() {
       </main>
 
       <footer className={`site-footer${tampilReview ? " has-actionbar" : ""}`}>
-        BELA — draft untuk diperiksa sebelum lapor. Berkas siap kirim, Anda yang mengirim.{" "}
+        BELA: draft untuk diperiksa sebelum lapor. Berkas siap kirim, Anda yang mengirim.{" "}
         <Link href="/">Kembali ke landing BELA</Link>
       </footer>
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * BELA — skenario API QA (F1/F2/F3 + KTP + edge), pelengkap scripts/smoke.mjs.
+ * BELA: skenario API QA (F1/F2/F3 + KTP + edge), pelengkap scripts/smoke.mjs.
  * Node stdlib saja. Jalankan:
  *   node tests/qa-api-scenarios.mjs --base-url http://127.0.0.1:3499
  *   node tests/qa-api-scenarios.mjs --base-url http://127.0.0.1:3499 --report /tmp/qa.json
@@ -80,12 +80,12 @@ async function step(id, name, fn) {
   try {
     const detail = await fn();
     results.push({ id, name, status: "PASS", ms: Date.now() - t, detail: detail ?? null });
-    console.log(`PASS ${id} · ${name}${detail ? ` — ${short(detail, 350)}` : ""}`);
+    console.log(`PASS ${id} · ${name}${detail ? `: ${short(detail, 350)}` : ""}`);
     return detail;
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     results.push({ id, name, status: "FAIL", ms: Date.now() - t, error: msg });
-    console.error(`FAIL ${id} · ${name} — ${msg}`);
+    console.error(`FAIL ${id} · ${name}, ${msg}`);
     throw e;
   }
 }

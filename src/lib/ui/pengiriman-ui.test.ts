@@ -22,7 +22,7 @@ test("L16-04: setelah refresh saat sedang mengirim, tombol Kirim/Batalkan nonakt
       {
         id: "doc_1",
         docType: "form_iasc",
-        judul: "Form IASC — Rekening BCA 5271••••392",
+        judul: "Form IASC, Rekening BCA 5271••••392",
         status: "final",
         watermark: "FINAL",
         version: 1,

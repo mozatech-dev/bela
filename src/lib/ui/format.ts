@@ -1,5 +1,5 @@
 /**
- * BELA — format angka, tanggal, rekening, durasi, dan timer (Bahasa Indonesia).
+ * BELA: format angka, tanggal, rekening, durasi, dan timer (Bahasa Indonesia).
  * Tidak bergantung pada locale mesin agar keluaran deterministik di server & browser.
  */
 
@@ -26,7 +26,7 @@ function pad2(n: number): string {
 
 /** Format rupiah bulat: 18500000 -> "Rp18.500.000". */
 export function formatRupiah(value: number | null | undefined): string {
-  if (value === null || value === undefined || !Number.isFinite(value)) return "—";
+  if (value === null || value === undefined || !Number.isFinite(value)) return "-";
   const rounded = Math.round(value);
   const sign = rounded < 0 ? "-" : "";
   const digits = String(Math.abs(rounded)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -79,14 +79,14 @@ function parseWibParts(iso: string | null | undefined): WibParts | null {
 /** "14 Des 2026" */
 export function formatTanggal(iso: string | null | undefined): string {
   const p = parseWibParts(iso);
-  if (!p) return iso ? String(iso) : "—";
+  if (!p) return iso ? String(iso) : "-";
   return `${p.day} ${BULAN_ID[p.month - 1]} ${p.year}`;
 }
 
 /** "14 Des 2026 · 19:42 WIB" (atau tanggal saja bila jam tidak ada). */
 export function formatTanggalWaktu(iso: string | null | undefined): string {
   const p = parseWibParts(iso);
-  if (!p) return iso ? String(iso) : "—";
+  if (!p) return iso ? String(iso) : "-";
   const tanggal = `${p.day} ${BULAN_ID[p.month - 1]} ${p.year}`;
   if (!p.hasTime || p.hour === null || p.minute === null) return tanggal;
   return `${tanggal} · ${pad2(p.hour)}:${pad2(p.minute)} WIB`;
@@ -95,7 +95,7 @@ export function formatTanggalWaktu(iso: string | null | undefined): string {
 /** "14 Des 2026 19:42" (untuk chip sumber, tanpa WIB). */
 export function formatTanggalWaktuPendek(iso: string | null | undefined): string {
   const p = parseWibParts(iso);
-  if (!p) return iso ? String(iso) : "—";
+  if (!p) return iso ? String(iso) : "-";
   const tanggal = `${p.day} ${BULAN_ID[p.month - 1]} ${p.year}`;
   if (!p.hasTime || p.hour === null || p.minute === null) return tanggal;
   return `${tanggal} ${pad2(p.hour)}:${pad2(p.minute)}`;
@@ -104,21 +104,21 @@ export function formatTanggalWaktuPendek(iso: string | null | undefined): string
 /** "19:42 WIB" */
 export function formatJamWib(iso: string | null | undefined): string {
   const p = parseWibParts(iso);
-  if (!p || !p.hasTime || p.hour === null || p.minute === null) return "—";
+  if (!p || !p.hasTime || p.hour === null || p.minute === null) return "-";
   return `${pad2(p.hour)}:${pad2(p.minute)} WIB`;
 }
 
 /** "19:42" */
 export function formatJam(iso: string | null | undefined): string {
   const p = parseWibParts(iso);
-  if (!p || !p.hasTime || p.hour === null || p.minute === null) return "—";
+  if (!p || !p.hasTime || p.hour === null || p.minute === null) return "-";
   return `${pad2(p.hour)}:${pad2(p.minute)}`;
 }
 
 /** "20 Des 2026 pukul 10:42 WIB" */
 export function formatTanggalPukul(iso: string | null | undefined): string {
   const p = parseWibParts(iso);
-  if (!p) return "—";
+  if (!p) return "-";
   const tanggal = `${p.day} ${BULAN_ID[p.month - 1]} ${p.year}`;
   if (!p.hasTime || p.hour === null || p.minute === null) return tanggal;
   return `${tanggal} pukul ${pad2(p.hour)}:${pad2(p.minute)} WIB`;
@@ -165,7 +165,7 @@ export function formatTimer(ms: number | null | undefined): string {
 
 /** Durasi langkah ringkas: "0:12" / "1:02:03". */
 export function formatDurasi(ms: number | null | undefined): string {
-  if (ms === null || ms === undefined || !Number.isFinite(ms) || ms < 0) return "—";
+  if (ms === null || ms === undefined || !Number.isFinite(ms) || ms < 0) return "-";
   const total = Math.floor(ms / 1000);
   const h = Math.floor(total / 3600);
   const m = Math.floor((total % 3600) / 60);
@@ -185,9 +185,9 @@ export function formatUkuran(byte: number | null | undefined): string {
 
 /** "8830••••429" */
 export function maskRekening(nomor: string | null | undefined): string {
-  if (!nomor) return "—";
+  if (!nomor) return "-";
   const digits = String(nomor).replace(/\D/g, "");
-  if (!digits) return "—";
+  if (!digits) return "-";
   if (digits.length <= 4) return "••••";
   if (digits.length <= 7) {
     return `${digits.slice(0, 2)}${"•".repeat(4)}${digits.slice(-2)}`;
@@ -197,7 +197,7 @@ export function maskRekening(nomor: string | null | undefined): string {
 
 /** "0812••••0001" (tampilan; nomor lengkap hanya di input edit). */
 export function maskTelepon(nomor: string | null | undefined): string {
-  if (!nomor) return "—";
+  if (!nomor) return "-";
   const digits = String(nomor).replace(/\D/g, "");
   if (digits.length < 8) return String(nomor);
   return `${digits.slice(0, 4)}••••${digits.slice(-4)}`;
@@ -210,7 +210,7 @@ export function persenKeyakinan(confidence: number | null | undefined): number {
 
 /** Sisa waktu auto-hapus 24 jam (dipakai hanya di teks info, bukan hitung mundur). */
 export function formatDurasiPanjang(ms: number | null | undefined): string {
-  if (ms === null || ms === undefined || !Number.isFinite(ms) || ms < 0) return "—";
+  if (ms === null || ms === undefined || !Number.isFinite(ms) || ms < 0) return "-";
   const total = Math.floor(ms / 1000);
   const h = Math.floor(total / 3600);
   const m = Math.floor((total % 3600) / 60);

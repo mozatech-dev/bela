@@ -1,5 +1,5 @@
 /**
- * BELA — parser deterministik ekstraksi bukti (TypeScript, stdlib murni).
+ * BELA: parser deterministik ekstraksi bukti (TypeScript, stdlib murni).
  *
  * Port dari spikes/chat-to-json/parsers.py mengikuti docs/EXTRACTION-CONTRACT.md
  * v1.0. Tidak ada panggilan jaringan/LLM di file ini.

@@ -1,6 +1,6 @@
 # Fixture Sintetis BELA
 
-> **SEMUA DATA DI SINI SINTETIS** — nama, nomor rekening, nomor telepon, email, toko, dan transaksi adalah buatan untuk pengujian. Bukan data pribadi atau transaksi asli. Setiap file JSON memiliki `"sintetis": true` dan spike menolak menjalankan fixture yang tidak berlabel sintetis.
+> **SEMUA DATA DI SINI SINTETIS**: nama, nomor rekening, nomor telepon, email, toko, dan transaksi adalah buatan untuk pengujian. Bukan data pribadi atau transaksi asli. Setiap file JSON memiliki `"sintetis": true` dan spike menolak menjalankan fixture yang tidak berlabel sintetis.
 
 > **Sprint 1:** set kanonik 10 kasus uji untuk modul TypeScript ada di [`fixtures/cases/`](cases/) (lihat [`cases/README.md`](cases/README.md)). Folder ini mempertahankan 3 fixture + screenshot untuk spike Sprint 0.
 
@@ -14,9 +14,9 @@ Tiga kasus uji untuk kontrak [`docs/EXTRACTION-CONTRACT.md`](../docs/EXTRACTION-
 
 ## Isi tiap fixture
 
-- `sintetis: true` dan `label` — penanda wajib.
-- `input` — masukan sintetis: `caseId`, `createdAt`, `referenceDate` (untuk tanggal relatif), `konteks_pelapor` (isian formulir, `user_input`), `evidence[]` berisi `evidence_id`, `sumber`, `file`, `uploadedAt`, `mock_vision` (`{status: "ok", lines: [...]}` atau `{status: "error", error: "..."}`), dan `ocr_text` sebagai jalur fallback.
-- `harapan` — hasil yang harus cocok dengan output spike (dipakai `test_spike.py`): status, `siap_gerbang_1`, nilai per path, field yang harus kosong, daftar pertanyaan prioritas tinggi.
+- `sintetis: true` dan `label`: penanda wajib.
+- `input`: masukan sintetis: `caseId`, `createdAt`, `referenceDate` (untuk tanggal relatif), `konteks_pelapor` (isian formulir, `user_input`), `evidence[]` berisi `evidence_id`, `sumber`, `file`, `uploadedAt`, `mock_vision` (`{status: "ok", lines: [...]}` atau `{status: "error", error: "..."}`), dan `ocr_text` sebagai jalur fallback.
+- `harapan`: hasil yang harus cocok dengan output spike (dipakai `test_spike.py`): status, `siap_gerbang_1`, nilai per path, field yang harus kosong, daftar pertanyaan prioritas tinggi.
 
 Catatan: `mock_vision.lines` adalah **transkrip tiruan** yang dibaca provider mock. PNG di `fixtures/screenshots/` adalah ilustrasi sintetis yang digambar oleh [`spikes/chat-to-json/tools/make_screenshots.py`](../spikes/chat-to-json/tools/make_screenshots.py); mock vision tidak membaca piksel PNG dan tidak ada OCR/LLM asli yang dipanggil pada spike ini.
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://bela.example/schema/laporan.schema.json",
-  "title": "BELA — JSON Laporan (ReportDraft) v1.0",
+  "title": "BELA: JSON Laporan (ReportDraft) v1.0",
   "description": "Kontrak JSON laporan hasil ekstraksi bukti, selaras dengan ReportDraft docs/SPEC.md §8. Semua fixture berlabel sintetis.",
   "type": "object",
   "additionalProperties": false,

@@ -67,7 +67,7 @@ test("R02: landing di root memakai metadata canonical/OG root dan ruang insiden 
   assert.doesNotMatch(landing, /canonical:\s*"\/landing"/);
   assert.doesNotMatch(landing, /url:\s*"\/landing"/);
   const room = readSrc("../../app/ruang-insiden/layout.tsx");
-  assert.match(room, /title = "Ruang Insiden — BELA"/);
+  assert.match(room, /title = "Ruang Insiden, BELA"/);
   assert.match(room, /canonical:\s*"\/ruang-insiden"/);
 });
 

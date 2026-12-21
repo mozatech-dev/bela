@@ -1,5 +1,5 @@
 /**
- * BELA — pemilihan field per bukti dari baris teks (vision/OCR).
+ * BELA: pemilihan field per bukti dari baris teks (vision/OCR).
  *
  * Mengubah baris terlihat menjadi `VisionExtractedField[]` sesuai kontrak
  * ReportDraft v1.0. Satu bukti bisa menghasilkan beberapa field; konflik
@@ -450,7 +450,7 @@ export function extractFieldsFromLines(
       const host = new URL(l.value).hostname.toLowerCase().replace(/^www\./, "");
       if (host && !domains.includes(host)) domains.push(host);
     } catch {
-      // URL tidak valid untuk `new URL` — tetap masuk urls, domain dilewati
+      // URL tidak valid untuk `new URL`: tetap masuk urls, domain dilewati
     }
   }
   const phones: string[] = [];

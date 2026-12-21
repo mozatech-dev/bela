@@ -1,4 +1,4 @@
--- BELA — migrasi perbaikan audit P1 (L02-01, L04-02).
+-- BELA: migrasi perbaikan audit P1 (L02-01, L04-02).
 -- Menghubungkan outbox + cache tool ke insiden agar retensi/penghapusan
 -- membersihkan data turunan, dan menegakkan idempotensi outbox per approval.
 -- Idempoten; aman dijalankan ulang. Semua data sintetis; tidak ada secret.

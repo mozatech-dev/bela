@@ -22,7 +22,7 @@ export default function StopBand() {
         </h2>
         <p className="lp-stopband-body">
           Di titik ini agen selesai. Timer berhenti saat tiga dokumen siap. Belum ada satu pun
-          yang dikirim — dan tidak akan, sampai Anda memeriksa lalu menekan Setujui.
+          yang dikirim, dan tidak akan, sampai Anda memeriksa lalu menekan Setujui.
         </p>
         <p className="lp-stopband-chip">
           <Clock size={14} strokeWidth={2} aria-hidden="true" />

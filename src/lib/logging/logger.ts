@@ -1,5 +1,5 @@
 /**
- * BELA — log terstruktur tanpa PII/secret. Semua field disanitasi dengan
+ * BELA: log terstruktur tanpa PII/secret. Semua field disanitasi dengan
  * redaktur audit; pesan error dipotong dan dibersihkan dari URL kredensial.
  */
 

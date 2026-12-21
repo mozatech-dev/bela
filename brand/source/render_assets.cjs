@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* eslint-disable @typescript-eslint/no-require-imports, @typescript-eslint/no-unused-vars */
 /**
- * BELA — render PNG favicon/app icon dan brand sheet dengan Playwright Chromium.
+ * BELA: render PNG favicon/app icon dan brand sheet dengan Playwright Chromium.
  *
  *   PLAYWRIGHT_BROWSERS_PATH=/opt/data/.local/pw-browsers node brand/source/render_assets.cjs
  *

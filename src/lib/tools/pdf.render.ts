@@ -1,5 +1,5 @@
 /**
- * BELA — tool `pdf.render`.
+ * BELA: tool `pdf.render`.
  *
  * Render dokumen DRAFT/FINAL menjadi PDF valid memakai `pdf-lib` (font standar
  * Helvetica, tanpa Chromium/headless), simpan ke object storage, hitung SHA-256,

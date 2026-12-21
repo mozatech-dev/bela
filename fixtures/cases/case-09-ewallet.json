@@ -1,6 +1,6 @@
 {
   "sintetis": true,
-  "label": "SINTETIS — data buatan untuk uji, bukan data asli",
+  "label": "SINTETIS: data buatan untuk uji, bukan data asli",
   "catatan": "E-wallet: transfer DANA ke nomor e-wallet (bukan rekening bank); metode ewallet; bankTargets menyimpan nomor e-wallet. Aturan QRIS diuji di parser unit test.",
   "caseId": "case_sintetis_09",
   "createdAt": "2026-12-19T09:00:00+07:00",

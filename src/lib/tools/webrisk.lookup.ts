@@ -1,5 +1,5 @@
 /**
- * BELA — tool `webrisk.lookup`.
+ * BELA: tool `webrisk.lookup`.
  *
  * Mode fixture (deterministik, tanpa jaringan):
  * - host `toko-style-id.shop` (atau subdomainnya) -> verdict "suspicious"

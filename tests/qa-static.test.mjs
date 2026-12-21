@@ -1,4 +1,4 @@
-// BELA Sprint 1 — audit statis QA (Node stdlib test runner).
+// BELA Sprint 1, audit statis QA (Node stdlib test runner).
 // Jalankan: node --test tests/qa-static.test.mjs
 // Tes ini tidak menggantikan smoke API; ia menjaga aturan repo yang bisa dicek statis.
 import { test } from "node:test";

@@ -111,11 +111,11 @@ function durasiBerjalan(ev: EventAgen | undefined, nowMs: number): number | null
 function teksGerbang(insiden: InsidenUI): string {
   if (insiden.status === "disetujui") {
     const jam = formatJamWib(insiden.gerbang.gerbang2.pada);
-    return jam !== "—" ? `Disetujui ${jam}` : "Disetujui";
+    return jam !== "-" ? `Disetujui ${jam}` : "Disetujui";
   }
   if (insiden.status === "terkirim") {
     const jam = formatJamWib(insiden.pengiriman.dikirimPada);
-    return jam !== "—" ? `Terkirim ${jam}` : "Terkirim";
+    return jam !== "-" ? `Terkirim ${jam}` : "Terkirim";
   }
   if (insiden.status === "menunggu") {
     const adaPertanyaan = insiden.pertanyaan.some((q) => q.status === "terbuka");
@@ -263,7 +263,7 @@ export default function TimelineAgen({ insiden, nowMs }: TimelineAgenProps) {
                         </span>
                         <span>
                           <strong>{ev.judul}</strong>
-                          {ev.ringkasan ? ` — ${ev.ringkasan}` : ""}
+                          {ev.ringkasan ? `: ${ev.ringkasan}` : ""}
                           {ev.jenis === "tanya" || ev.jenis === "jawab" ? (
                             <span className="caption muted"> · {labelStatus(ev.status)}</span>
                           ) : null}

@@ -1,6 +1,6 @@
 {
   "sintetis": true,
-  "label": "SINTETIS — data buatan untuk uji, bukan data asli",
+  "label": "SINTETIS: data buatan untuk uji, bukan data asli",
   "catatan": "Kasus 2: bukti kurang. Hanya screenshot chat tanpa bukti transfer: tidak ada bank, nomor rekening, nama pemilik, metode, dan tanggal eksplisit; nominal hanya disebut sebagai harga ('2jt aja'). Pipeline harus bertanya, bukan mengarang.",
   "input": {
     "caseId": "case_sintetis_02",

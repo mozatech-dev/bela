@@ -1,4 +1,4 @@
-/* GoldenWindow — scroll storytelling "Jendela emas 30–60 menit".
+/* GoldenWindow, scroll storytelling "Jendela emas 30–60 menit".
    Native sticky + scrub via satu CSS variable --p (0..1) yang diperbarui rAF-throttled
    saat section terlihat (IntersectionObserver). Tanpa scroll-jacking, tanpa loop saat idle.
    Skala sumbu: 0–5 menit = 30% lebar (diperbesar agar langkah agen terbaca), 5–60 = 70%. */

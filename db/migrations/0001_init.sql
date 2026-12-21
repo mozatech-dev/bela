@@ -1,4 +1,4 @@
--- BELA — skema awal Postgres 15+ (Sprint 0, selaras docs/ARCHITECTURE.md §5
+-- BELA: skema awal Postgres 15+ (Sprint 0, selaras docs/ARCHITECTURE.md §5
 -- dan ReportDraft v1.0 docs/EXTRACTION-CONTRACT.md).
 -- Jalankan: psql "$DATABASE_URL" -f db/migrations/0001_init.sql
 -- Idempoten: aman dijalankan ulang (CREATE ... IF NOT EXISTS, trigger di-drop
@@ -320,7 +320,7 @@ CREATE TABLE IF NOT EXISTS audit_events (
 CREATE INDEX IF NOT EXISTS audit_events_incident_created_idx
   ON audit_events (incident_id, created_at DESC);
 
--- Basis data riwayat laporan rekening/telepon — KHUSUS DATA SINTETIS/DEMO.
+-- Basis data riwayat laporan rekening/telepon, KHUSUS DATA SINTETIS/DEMO.
 -- Bukan data asli lembaga mana pun dan tidak boleh diisi PII/data asli.
 CREATE TABLE IF NOT EXISTS laporan (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -335,7 +335,7 @@ CREATE TABLE IF NOT EXISTS laporan (
   categories text[] NOT NULL DEFAULT '{}'::text[],
   source text NOT NULL DEFAULT 'synthetic_demo_db',
   is_synthetic boolean NOT NULL DEFAULT true CHECK (is_synthetic = true),
-  note text NOT NULL DEFAULT 'SINTETIS/DEMO — data palsu untuk demo, bukan laporan asli',
+  note text NOT NULL DEFAULT 'SINTETIS/DEMO, data palsu untuk demo, bukan laporan asli',
   created_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT laporan_kind_fields_chk
     CHECK (

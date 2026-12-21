@@ -1,6 +1,6 @@
 {
   "sintetis": true,
-  "label": "SINTETIS — data buatan untuk uji, bukan data asli",
+  "label": "SINTETIS: data buatan untuk uji, bukan data asli",
   "catatan": "Tidak terbaca: vision gagal dan tidak ada ocr_text -> unreadable true, mode gagal, semua field bukti null + pertanyaan.",
   "caseId": "case_sintetis_07",
   "createdAt": "2026-12-19T09:00:00+07:00",

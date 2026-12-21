@@ -1,4 +1,4 @@
--- BELA — migrasi Sprint 1: state agregat insiden, kolom timer/sub_status,
+-- BELA: migrasi Sprint 1: state agregat insiden, kolom timer/sub_status,
 -- dan tabel outbox email demo.
 -- Jalankan setelah 0001_init.sql:
 --   psql "$DATABASE_URL" -f db/migrations/0002_sprint1.sql

@@ -92,8 +92,8 @@ import { Reveal } from "@/components/landing/motion";
 
 ## Verifikasi
 
-- `npx tsc --noEmit` — lulus.
-- `npx eslint src/components/landing/motion/*.tsx src/components/landing/motion/*.ts` — 0 error, 0 warning.
+- `npx tsc --noEmit`: lulus.
+- `npx eslint src/components/landing/motion/*.tsx src/components/landing/motion/*.ts`: 0 error, 0 warning.
 - Playwright Chromium (`/opt/data/.local/pw`, executable Chromium lokal):
   `node spikes/landing-motion/test-react.cjs` → **98/98 pemeriksaan lulus**
   (3 state + fokus + aria-live + keyboard + SSR tanpa JS + reduced-motion +

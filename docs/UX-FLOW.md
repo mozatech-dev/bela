@@ -1,4 +1,4 @@
-# UX-FLOW — Alur Ruang Insiden BELA
+# UX-FLOW, Alur Ruang Insiden BELA
 
 Sprint 0 · Gerbang G1 · 21 Des 2026 · Pemilik: **BELA Frontend** · Review: Vibe coder sebelum dikunci di G1.
 
@@ -50,12 +50,12 @@ Semua data contoh di dokumen ini **sintetis**.
  jawaban Anda   + Coba lagi                 │
     │ jawab         │ coba lagi              ▼
     └──────► memeriksa ◄────┘        LAYAR REVIEW
-                                    GERBANG 1 — validasi fakta
+                                    GERBANG 1, validasi fakta
                                     (edit field, confidence, sumber)
                                              │ Gerbang 1 lulus (siapGerbang1
                                              │ + tidak ada pertanyaan tinggi)
                                              ▼
-                                    GERBANG 2 — tombol [ Setujui ]
+                                    GERBANG 2, tombol [ Setujui ]
                                     dialog konfirmasi isi yang dikunci
                                              │
                                              ▼
@@ -77,7 +77,7 @@ Semua data contoh di dokumen ini **sintetis**.
 
 | # | Tahap | Layar | Status | Timer | Yang dilakukan korban | Yang dilakukan agen | Keluar ke luar sistem? |
 |---|---|---|---|---|---|---|---|
-| 1 | Buka | Mulai / ruang kosong | `menunggu` · menunggu bukti | Belum mulai | Beri consent, unggah bukti (screenshot chat, bukti transfer, mutasi, tautan) | — | Tidak |
+| 1 | Buka | Mulai / ruang kosong | `menunggu` · menunggu bukti | Belum mulai | Beri consent, unggah bukti (screenshot chat, bukti transfer, mutasi, tautan) |, | Tidak |
 | 2 | Proses | Ruang insiden | `memeriksa` | Berjalan | Melihat timeline, boleh menambah bukti | 6 langkah berurutan, tool tercatat di timeline | Tidak |
 | 3 | Tanya | Kartu pertanyaan | `menunggu` · menunggu jawaban | Berjalan (jujur, tercatat di rincian) | Menjawab pilihan/teks/angka/tanggal atau unggah berkas | Berhenti, menunggu jawaban, lalu melanjutkan | Tidak |
 | 4 | Review | Layar review (Gerbang 1) | `menunggu` · menunggu persetujuan | **Berhenti** saat 3 dokumen siap | Memeriksa tiap field, mengoreksi, mengonfirmasi field confidence rendah | Merender ulang dokumen setelah koreksi | Tidak |
@@ -93,7 +93,7 @@ Status resmi hanya empat. Error, loading, dan "sedang mengirim" **bukan status k
 
 | Status | Arti | Sub-label yang tampil di UI | Ikon Lucide | Yang boleh dilakukan | Yang tidak boleh |
 |---|---|---|---|---|---|
-| `menunggu` | Agen tidak sedang berjalan; sistem menunggu tindakan manusia | `Menunggu bukti` · `Menunggu jawaban Anda` · `Menunggu persetujuan Anda` · `Terhenti — perlu dicoba lagi` | `Clock` | Tambah bukti, jawab pertanyaan, edit field di review, Setujui, Coba lagi | Kirim; status tidak bisa melompat ke `terkirim` |
+| `menunggu` | Agen tidak sedang berjalan; sistem menunggu tindakan manusia | `Menunggu bukti` · `Menunggu jawaban Anda` · `Menunggu persetujuan Anda` · `Terhenti, perlu dicoba lagi` | `Clock` | Tambah bukti, jawab pertanyaan, edit field di review, Setujui, Coba lagi | Kirim; status tidak bisa melompat ke `terkirim` |
 | `memeriksa` | Agen sedang menjalankan langkah (run aktif) | `Langkah 3 dari 6 · Memeriksa lawan transaksi` | `LoaderCircle` (statis bila reduced-motion) | Menambah bukti (diantrikan), melihat timeline | Setujui; kirim; edit field final |
 | `disetujui` | Gerbang 2 lulus: korban menekan **Setujui**; berkas terkunci | `Siap dikirim` · `Sedang mengirim…` | `ShieldCheck` | **Kirim ke bank** (aksi eksplisit), unduh 3 dokumen, salin teks, buka tautan IASC, batalkan persetujuan selama belum terkirim | Edit field tanpa membatalkan persetujuan; langsung dianggap `terkirim` |
 | `terkirim` | `smtp.send` sukses; final | `Terkirim` | `Send` (atau `CircleCheck` di layar hasil) | Unduh dokumen, lihat jejak, hapus insiden | Edit, kirim ulang, batal |
@@ -130,13 +130,13 @@ Label status selalu **ikon + teks**, tidak pernah warna saja (WCAG 1.4.1).
 | `menunggu` (menunggu jawaban) | `memeriksa` | Korban mengirim jawaban | Jawaban tidak kosong (kecuali "Lewati dulu") | Event `jawab` tercatat; agen lanjut dari langkah terhenti |
 | `memeriksa` | `menunggu` (menunggu persetujuan) | 6 langkah selesai dan 3 dokumen berstatus `siap` | Tidak ada field wajib yang kosong tanpa penanda; minimal 3 dokumen untuk kasus standar | Timer **berhenti**; event `berhenti_untuk_manusia` tercatat |
 | `memeriksa` | `menunggu` (terhenti) | Satu tool/langkah gagal | Error tercatat apa adanya | Banner error + tombol `Coba lagi`; tidak ada hasil palsu |
-| `menunggu` (terhenti) | `memeriksa` | Korban menekan `Coba lagi` | — | Percobaan ke-*n* tercatat; timer tetap jalan |
+| `menunggu` (terhenti) | `memeriksa` | Korban menekan `Coba lagi` |, | Percobaan ke-*n* tercatat; timer tetap jalan |
 | `menunggu` (menunggu persetujuan) | `disetujui` | Korban menekan **Setujui** di dialog konfirmasi | **Gerbang 1 lulus** (`kelengkapan.siapGerbang1`): tidak ada field wajib `belum_ada`/`konflik`; semua field wajib < 70% dan `konflik` sudah dikonfirmasi/dikoreksi manusia; tidak ada pertanyaan prioritas `tinggi` terbuka. Field `belum_diverifikasi` berkeyakinan Tinggi/Sedang boleh tetap `perlu_dicek` dan tidak memblokir. Semua dokumen `siap` dan bukan `usang` | Status `disetujui`; field terkunci; hash + versi berkas, waktu, id sesi, isi persetujuan tercatat di audit |
 | `disetujui` | `menunggu` (menunggu persetujuan) | Korban memilih `Batalkan persetujuan` (hanya sebelum terkirim) | Belum ada pengiriman sukses | Kunci dilepas; pembatalan tercatat di audit; dokumen tetap ada |
 | `disetujui` | `terkirim` | Korban menekan **Kirim ke bank** lalu mengonfirmasi; `smtp.send` sukses | Sudah disetujui; belum pernah terkirim | `smtp.send` sukses → event `kirim`; `calendar.schedule` dijalankan; id pesan tercatat; layar hasil |
-| `disetujui` | `disetujui` | `smtp.send` gagal | — | Tetap `disetujui`; error jujur; tombol `Coba kirim lagi`; tidak ada klaim terkirim |
+| `disetujui` | `disetujui` | `smtp.send` gagal |, | Tetap `disetujui`; error jujur; tombol `Coba kirim lagi`; tidak ada klaim terkirim |
 | `disetujui` | `disetujui` | Setujui diklik dua kali / refresh | Idempoten | Hanya satu persetujuan tercatat; tidak ada kirim ganda |
-| `terkirim` | — | Terminal | — | Semua aksi kirim/ubah ditolak |
+| `terkirim` |, | Terminal |, | Semua aksi kirim/ubah ditolak |
 
 Guard yang tidak boleh dilanggar (diuji di `TEST-PLAN.md` E05, E06, E08):
 
@@ -149,12 +149,12 @@ Guard yang tidak boleh dilanggar (diuji di `TEST-PLAN.md` E05, E06, E08):
 
 ## 4. Dua gerbang manusia
 
-### 4.1 Gerbang 1 — Validasi fakta
+### 4.1 Gerbang 1, Validasi fakta
 
 **Tujuan:** korban melihat dan memegang kendali atas setiap fakta sebelum dokumen dianggap layak.
 
 - **Tempat:** layar review (wireframe R6).
-- **Yang terlihat per field:** label awam, nilai, **skor keyakinan** (`Tinggi` ≥ 85% · `Sedang` 70–84% · `Rendah` < 70% — angka dan label ditampilkan; ambang mengikuti `docs/EXTRACTION-CONTRACT.md` §3.5), chip **sumber** (bukti mana, mis. "Bukti transfer · 14/12/2026 19:42"), dan status verifikasi field.
+- **Yang terlihat per field:** label awam, nilai, **skor keyakinan** (`Tinggi` ≥ 85% · `Sedang` 70–84% · `Rendah` < 70%, angka dan label ditampilkan; ambang mengikuti `docs/EXTRACTION-CONTRACT.md` §3.5), chip **sumber** (bukti mana, mis. "Bukti transfer · 14/12/2026 19:42"), dan status verifikasi field.
 - **Status verifikasi field (label UI) dan pemetaannya dari kontrak** (`EXTRACTION-CONTRACT.md` §3.6; `verification` → `statusUI`): `belum_ada` → `belum_ada`; `belum_diverifikasi` (semua confidence, termasuk ≥ 85%) → `perlu_dicek`; `terkonfirmasi` → `terverifikasi` (hanya setelah manusia mengonfirmasi di Gerbang 1, nilai `1.0`); `dikoreksi` → `dikoreksi_manusia`; `konflik` → `konflik` (dua sumber berbeda, mis. nominal transfer vs mutasi). Label keyakinan `Tinggi`/`Sedang`/`Rendah` tetap ditampilkan terpisah dari status; badge **"Terbaca otomatis / parser deterministik"** boleh tampil sebagai badge terpisah untuk nilai hasil parser, tanpa mengubah status `perlu_dicek`. Pemetaan dilakukan di lapisan API/UI.
 - **Yang bisa dilakukan korban:** mengedit nilai apa pun secara inline (teks, nominal, rekening, bank, tanggal/waktu, nama penjual, telepon, kronologi ringkas); mengembalikan ke nilai ekstraksi; membuka bukti sumber dengan sorotan; mengonfirmasi field berkeyakinan rendah (`Ya, ini benar`); memilih nilai yang benar pada field `konflik` (kedua nilai ditampilkan berdampingan dengan sumbernya); menambah bukti; menghapus bukti yang salah unggah.
 - **Aturan lulus (selaras `kelengkapan.siapGerbang1`, `EXTRACTION-CONTRACT.md` §4):**
@@ -163,11 +163,11 @@ Guard yang tidak boleh dilanggar (diuji di `TEST-PLAN.md` E05, E06, E08):
   3. Setiap field wajib berkeyakinan `Rendah` (< 70%) atau `null`, serta setiap field `konflik`, sudah dikonfirmasi atau dikoreksi manusia secara eksplisit.
   4. Field wajib `belum_diverifikasi` berkeyakinan `Tinggi` (≥ 85%) atau `Sedang` (70–84%) **boleh tetap berstatus `perlu_dicek` dan tidak memblokir Gerbang 1**; nilainya layak dipakai sebagai kandidat dan tetap bisa dikoreksi kapan pun sebelum Setujui. Status `terverifikasi` hanya untuk field `terkonfirmasi` (`1.0`).
   5. Setiap koreksi memicu render ulang dokumen (`pdf.render`); dokumen lama ditandai `usang` sampai render selesai. Ada penanda "Dokumen diperbarui · 10:42" dan korban bisa melihat pratinjau versi terbaru.
-- **Pratinjau vs final:** sebelum **Setujui**, dokumen adalah pratinjau ber-watermark **`DRAF — BELUM DISETUJUI`**; unduhan hanya versi draf ber-watermark, dan tidak ada berkas final yang bisa dikirim. Setelah **Setujui**, sistem merender versi final dari snapshot yang disetujui dan tombol unduh/kirim final terbuka. Semua tombol yang memicu render ulang memakai label "Merakit ulang draf…".
-- **Penanda progres:** "Gerbang 1 · Validasi fakta — 7 dari 9 field wajib siap; 0 pertanyaan tinggi terbuka". Tombol **Setujui** nonaktif dengan teks bantuan yang menyebut field/pertanyaan yang tertinggal (bukan kunci tanpa alasan); field `perlu_dicek` berkeyakinan Tinggi/Sedang tidak dihitung sebagai penghalang.
+- **Pratinjau vs final:** sebelum **Setujui**, dokumen adalah pratinjau ber-watermark **`DRAF: BELUM DISETUJUI`**; unduhan hanya versi draf ber-watermark, dan tidak ada berkas final yang bisa dikirim. Setelah **Setujui**, sistem merender versi final dari snapshot yang disetujui dan tombol unduh/kirim final terbuka. Semua tombol yang memicu render ulang memakai label "Merakit ulang draf…".
+- **Penanda progres:** "Gerbang 1 · Validasi fakta, 7 dari 9 field wajib siap; 0 pertanyaan tinggi terbuka". Tombol **Setujui** nonaktif dengan teks bantuan yang menyebut field/pertanyaan yang tertinggal (bukan kunci tanpa alasan); field `perlu_dicek` berkeyakinan Tinggi/Sedang tidak dihitung sebagai penghalang.
 - **Field contoh (sintetis, mengikuti 9 field wajib `EXTRACTION-CONTRACT.md` §4):** nama pelapor (Rina W.), telepon pelapor (0812••••3456), nama penjual/akun (toko-style-id), tanggal & jam kejadian (`14 Des 2026 · 19:42 WIB`), nominal (`Rp18.500.000`), metode pembayaran (transfer bank), bank tujuan (`BCA`), nomor rekening tujuan (ditampilkan termask `8830••••429` di UI, lengkap hanya di dokumen), nama pemilik rekening (`Budi S.`); ditambah turunan kronologi singkat dan bukti transaksi yang terlampir.
 
-### 4.2 Gerbang 2 — Persetujuan kirim
+### 4.2 Gerbang 2, Persetujuan kirim
 
 **Tujuan:** tidak ada dokumen keluar sebelum korban sendiri menekan **Setujui**; dan menekan Setujui saja belum mengirim.
 
@@ -190,18 +190,18 @@ Detail wireframe ada di [`docs/WIREFRAME.md`](WIREFRAME.md) R6.
 - **Tujuan:** satu tempat untuk memeriksa fakta (Gerbang 1), melihat 3 dokumen, dan menyetujui (Gerbang 2).
 - **Urutan baca (hierarki):**
   1. Judul "Periksa berkas laporan" + status (`Menunggu persetujuan Anda`) + timer beku.
-  2. Panel data laporan per kelompok: **Terlapor & rekening tujuan**, **Transaksi**, **Bukti identitas (KTP diblur)**, **Kronologi singkat**, **Temuan pemeriksaan** (umur domain, hasil Web Risk, basis data laporan sintetis — dilabeli sebagai temuan, bukan putusan hukum).
-  3. Panel dokumen: 3 kartu dokumen, masing-masing dengan ringkasan 3 poin, jumlah halaman, pratinjau/unduh **draf ber-watermark `DRAF — BELUM DISETUJUI`**, tombol `Salin ke WhatsApp`; Form IASC ditampilkan **satu per rekening tujuan** (dua rekening → dua kartu). Unduhan/kirim versi **final** baru terbuka setelah **Setujui**.
+  2. Panel data laporan per kelompok: **Terlapor & rekening tujuan**, **Transaksi**, **Bukti identitas (KTP diblur)**, **Kronologi singkat**, **Temuan pemeriksaan** (umur domain, hasil Web Risk, basis data laporan sintetis, dilabeli sebagai temuan, bukan putusan hukum).
+  3. Panel dokumen: 3 kartu dokumen, masing-masing dengan ringkasan 3 poin, jumlah halaman, pratinjau/unduh **draf ber-watermark `DRAF: BELUM DISETUJUI`**, tombol `Salin ke WhatsApp`; Form IASC ditampilkan **satu per rekening tujuan** (dua rekening → dua kartu). Unduhan/kirim versi **final** baru terbuka setelah **Setujui**.
   4. Panel Gerbang 1 & Gerbang 2 (sticky di kanan pada desktop; action bar bawah pada ponsel).
   5. Jejak agen (6 langkah) terlipat di bawah.
-- **KTP diblur di layar review:** gambar KTP tidak pernah tampil tajam di UI; ditampilkan sebagai pratinjau terblur (blur server-side/derivatif ≥ 20px) dengan label `KTP diblur — hanya field yang perlu masuk berkas`, tanpa tombol "tampilkan". Field yang diekstrak (nama, NIK termask) tetap muncul sebagai baris field yang bisa dikoreksi. KTP tidak dilampirkan otomatis ke dokumen; hanya field yang diperlukan yang masuk berkas.
-- **Catatan kejujuran:** panel dokumen memakai label "Draft siap unggah — belum dikirim"; kalimat penutup "Semua dokumen adalah draft untuk diperiksa sebelum lapor." selalu terlihat sebelum dan sesudah Setujui.
+- **KTP diblur di layar review:** gambar KTP tidak pernah tampil tajam di UI; ditampilkan sebagai pratinjau terblur (blur server-side/derivatif ≥ 20px) dengan label `KTP diblur, hanya field yang perlu masuk berkas`, tanpa tombol "tampilkan". Field yang diekstrak (nama, NIK termask) tetap muncul sebagai baris field yang bisa dikoreksi. KTP tidak dilampirkan otomatis ke dokumen; hanya field yang diperlukan yang masuk berkas.
+- **Catatan kejujuran:** panel dokumen memakai label "Draft siap unggah, belum dikirim"; kalimat penutup "Semua dokumen adalah draft untuk diperiksa sebelum lapor." selalu terlihat sebelum dan sesudah Setujui.
 
 ---
 
 ## 6. Pertanyaan balik ke korban
 
-Agen bertanya saat data yang dibutuhkan tidak ada, buram, atau ambigu — **agen berhenti, tidak mengarang**.
+Agen bertanya saat data yang dibutuhkan tidak ada, buram, atau ambigu, **agen berhenti, tidak mengarang**.
 
 **Kapan dipicu:** nominal tidak terbaca; rekening tujuan kosong/ambigu; tanggal tidak ada; ada dua rekening tujuan (E07); bukti transfer tidak ada padahal chat menyebut transfer (F2); nama/kanal terlapor tidak jelas; bukti duplikat tetapi berbeda nominal. Selaras `docs/EXTRACTION-CONTRACT.md` §4: field wajib kosong, berkonflik, atau berkeyakinan < 70% memicu pertanyaan berprioritas `tinggi`; field opsional berkeyakinan < 70% berprioritas `sedang`.
 
@@ -245,7 +245,7 @@ Agen bertanya saat data yang dibutuhkan tidak ada, buram, atau ambigu — **agen
 
 ## 8. Kondisi kosong, loading, error, dan tepi
 
-Prinsip: setiap state menjawab tiga hal — **apa yang terjadi**, **apa yang aman/tidak terjadi**, **apa yang bisa dilakukan sekarang**.
+Prinsip: setiap state menjawab tiga hal, **apa yang terjadi**, **apa yang aman/tidak terjadi**, **apa yang bisa dilakukan sekarang**.
 
 ### 8.1 Kosong
 
@@ -279,7 +279,7 @@ Semua pesan error: **apa yang gagal · apakah ada data hilang · langkah berikut
 |---|---|---|---|---|
 | File tidak didukung / terlalu besar (E03) | "File {nama} tidak bisa dibaca. Format yang didukung: JPG, PNG, PDF, maks. 10 MB." | `Pilih file lain` | Tetap `menunggu` / `memeriksa` | File lain tidak terpengaruh; file gagal tidak tersimpan setengah jadi |
 | Unggah gagal jaringan | "Unggah {nama} terputus. Belum tersimpan di BELA." | `Coba unggah lagi` | Tetap | Bukti sebelumnya aman |
-| Batas 20 gambar per kasus | "Batas 20 gambar per kasus tercapai. Hapus satu bukti atau mulai insiden baru." | `Kelola bukti` | Tetap | — |
+| Batas 20 gambar per kasus | "Batas 20 gambar per kasus tercapai. Hapus satu bukti atau mulai insiden baru." | `Kelola bukti` | Tetap |, |
 | Duplikat (E04) | "Berkas ini sama dengan yang sudah diunggah." | `Lewati` (default) / `Tetap simpan sebagai bukti terpisah` | Tetap | Tidak menggandakan kronologi/dokumen |
 | `vision.extract` gagal total | "Kami belum bisa membaca bukti ini. Agen berhenti di Langkah 1." | `Coba lagi` / `Tambah bukti lain` | `menunggu` · terhenti | Bukti asli tersimpan |
 | RDAP / Web Risk / laporan gagal (E02) | Baris langkah 3 ditandai `Sebagian`: "Pemeriksaan umur domain tidak tersedia saat ini (RDAP timeout). Tidak ada hasil yang dikarang." | `Coba lagi` | Tetap `memeriksa` bila tool lain jalan; atau `menunggu`·terhenti bila run berhenti | Temuan lain tetap |
@@ -287,15 +287,15 @@ Semua pesan error: **apa yang gagal · apakah ada data hilang · langkah berikut
 | Simpan koreksi field gagal | "Perubahan belum tersimpan. Periksa koneksi lalu coba lagi." | `Coba lagi` (nilai input tidak hilang dari form) | Tetap | Nilai lama di server utuh |
 | `smtp.send` gagal (E08) | "Email ke bank belum terkirim: {alasan ringkas}. Berkas tetap tersimpan dan berstatus disetujui." | `Coba kirim lagi` | Tetap `disetujui` | Tidak ada klaim terkirim |
 | `calendar.schedule` gagal setelah terkirim | "Email terkirim, tetapi pengingat follow-up belum terjadwal." | `Coba jadwalkan ulang` | Tetap `terkirim` | Email sudah benar-benar terkirim |
-| Sesi habis / auto-hapus 24 jam | "Sesi ini sudah berakhir dan datanya sudah dihapus otomatis setelah 24 jam." | `Mulai insiden baru` | — | Sesuai kebijakan privasi; dokumen yang sudah diunduh milik korban |
-| Insiden tidak ditemukan (URL salah) | "Ruang insiden tidak ditemukan. Tautan mungkin sudah kedaluwarsa." | `Buka ruang insiden baru` | — | — |
-| Gangguan umum / 500 | "Ada gangguan di layar ini. Data insiden Anda tidak hilang." | `Muat ulang` | Tetap status terakhir | — |
+| Sesi habis / auto-hapus 24 jam | "Sesi ini sudah berakhir dan datanya sudah dihapus otomatis setelah 24 jam." | `Mulai insiden baru` |, | Sesuai kebijakan privasi; dokumen yang sudah diunduh milik korban |
+| Insiden tidak ditemukan (URL salah) | "Ruang insiden tidak ditemukan. Tautan mungkin sudah kedaluwarsa." | `Buka ruang insiden baru` |, |, |
+| Gangguan umum / 500 | "Ada gangguan di layar ini. Data insiden Anda tidak hilang." | `Muat ulang` | Tetap status terakhir |, |
 
 ### 8.4 Kasus tepi lain
 
 - **Dua rekening tujuan (E07):** agen memisahkan transaksi; Form IASC dibuat per rekening; layar review menampilkan pemilih rekening (tab/kartu) dan masing-masing dokumen menyatakan rekeningnya; tidak ada data tercampur.
 - **Refresh / koneksi putus (E09):** status terakhir dipulihkan dari server; tombol aksi kembali konsisten; tidak ada kirim dobel; jika run terputus, tampil state jujur `Terhenti` dengan `Coba lagi`.
-- **Layar kecil (E11):** 390×844 — satu kolom; action bar `Setujui` menempel di bawah dengan aman terhadap safe-area; target sentuh ≥ 44×44 px; tabel field menjadi daftar baris kartu.
+- **Layar kecil (E11):** 390×844, satu kolom; action bar `Setujui` menempel di bawah dengan aman terhadap safe-area; target sentuh ≥ 44×44 px; tabel field menjadi daftar baris kartu.
 - **Zoom 200% / teks besar:** tidak ada konten terpotong; action bar tidak menutupi field karena padding bawah konten.
 - **Tanpa login:** sesi diikat ke cookie/tautan sesi anonim; tidak ada halaman akun; korban bisa memakai `Hapus insiden sekarang` kapan pun (dengan dialog konfirmasi `Batal` / `Hapus`).
 
@@ -307,7 +307,7 @@ Semua pesan error: **apa yang gagal · apakah ada data hilang · langkah berikut
 |---|---|---|---|---|
 | **Korban (pemilik sesi)** | Pengguna deployment publik tanpa login, diidentifikasi oleh cookie/tautan sesi anonim | Hanya insiden miliknya: bukti, field, confidence, temuan, pertanyaan, dokumen, jejak audit, timer | Unggah/hapus bukti, jawab pertanyaan, koreksi field, Setujui, Kirim ke bank, unduh dokumen, salin ke WhatsApp, hapus insiden | Melihat insiden sesi lain; menekan Setujui tanpa Gerbang 1; mengedit setelah disetujui tanpa membatalkan |
 | **Agen (sistem)** | Orkestrator + 6 tool | Bukti yang diunggah sesi ini dan jawaban korban | Mengekstrak, memeriksa, bertanya, merakit dokumen, mengirim **hanya setelah** persetujuan + aksi eksplisit | Menekan Setujui; memilih jawaban; mengarang field kosong; mengirim sebelum `disetujui`; mengakses sesi lain |
-| **Bank (penerima email)** | Email bank pada jalur laporan | Hanya setelah `disetujui` + `Kirim ke bank`: surat pengaduan dan lampiran yang relevan (form IASC/dokumen sesuai jalur) | — | Menerima apa pun sebelum Setujui; menerima gambar KTP penuh (hanya field yang perlu) |
+| **Bank (penerima email)** | Email bank pada jalur laporan | Hanya setelah `disetujui` + `Kirim ke bank`: surat pengaduan dan lampiran yang relevan (form IASC/dokumen sesuai jalur) |, | Menerima apa pun sebelum Setujui; menerima gambar KTP penuh (hanya field yang perlu) |
 | **IASC / CekRekening** | Portal eksternal | Tidak menerima apa pun otomatis dari BELA | Korban membuka tautan resmi dan mengirim sendiri | Klaim atau mekanisme yang menyatakan BELA tersambung/auto-submit |
 | **Publik / juri** | Pengunjung URL publik tanpa login | Halaman mulai + mode demo dengan data sintetis berlabel "Data sintetis"; insiden demo tidak bercampur dengan sesi pengunjung lain | Mencoba alur sendiri | Melihat data sesi pengguna lain; data pribadi asli |
 | **Audit / jejak** | Bagian dari insiden | Urutan event agen, tool, waktu, error, pertanyaan/jawaban, persetujuan, percobaan kirim | Dibaca korban di timeline/riwayat | Diubah atau dihapus sebagian; ikut terhapus saat sesi auto-hapus 24 jam (fixture demo sintetis dikelola terpisah) |
@@ -322,7 +322,7 @@ Semua pesan error: **apa yang gagal · apakah ada data hilang · langkah berikut
 
 ---
 
-## 10. Kontrak Data UI (final — selaras `ReportDraft` v1.0)
+## 10. Kontrak Data UI (final, selaras `ReportDraft` v1.0)
 
 Status: **dikunci di G1 (21 Des 2026)**. Bentuk data laporan mengikuti sumber kebenaran [`docs/EXTRACTION-CONTRACT.md`](EXTRACTION-CONTRACT.md) **v1.0** (`ReportDraft`, JSON Schema `spikes/chat-to-json/schema/laporan.schema.json`, fixture sintetis). Amplop insiden (status, timer, gerbang, dokumen, pengiriman) mengikuti [`docs/SPEC.md`](SPEC.md) dan [`docs/ARCHITECTURE.md`](ARCHITECTURE.md). UI **tidak menyimpan salinan field laporan terpisah**: baris field, label awam, dan penanda tampilan diturunkan dari `laporan` (`ReportDraft`) + peta label di UI. Contoh nilai sintetis.
 
@@ -413,7 +413,7 @@ interface ReportDraft {
   caseId: string;                 // = Insiden.id
   createdAt: string | null;
   sintetis: true;
-  label: string;                  // "SINTETIS — data buatan untuk uji, bukan data asli"
+  label: string;                  // "SINTETIS: data buatan untuk uji, bukan data asli"
   incidentStatus: StatusInsiden;  // ekstraktor selalu 'menunggu'; transisi milik backend
   extraction: ReportExtraction;
   evidence: ReportEvidence[];
@@ -545,10 +545,10 @@ type StatusDokumen = 'belum_ada' | 'draft' | 'siap' | 'usang' | 'final'; // 'sia
 interface Dokumen {
   id: string;                     // documentId
   docType: DocType;
-  judul: string;                  // mis. "Form IASC — Rekening BCA 8830••••429"
+  judul: string;                  // mis. "Form IASC, Rekening BCA 8830••••429"
   rekeningTujuan?: string;        // untuk Form IASC per rekening
   status: StatusDokumen;
-  watermark: 'DRAFT' | 'FINAL';   // DRAFT sebelum Setujui: "DRAF — BELUM DISETUJUI"
+  watermark: 'DRAFT' | 'FINAL';   // DRAFT sebelum Setujui: "DRAF: BELUM DISETUJUI"
   version: number;
   storageKey: string | null;
   pratinjauUrl: string | null;    // selalu ber-watermark DRAFT sebelum Setujui
@@ -614,7 +614,7 @@ interface Insiden {
   id: string;                     // = laporan.caseId
   status: StatusInsiden;          // sinkron dengan laporan.incidentStatus
   subStatus: SubStatus | null;    // turunan, bukan status resmi
-  laporan: ReportDraft;           // §10.1 — sumber semua field
+  laporan: ReportDraft;           // §10.1, sumber semua field
   bukti: BuktiUI[];               // gabungan ReportEvidence + metadata unggah UI
   timelineAgen: EventAgen[];      // jejak 6 langkah + event (bukan kronologi kejadian)
   temuan: TemuanLawanTransaksi;
@@ -668,7 +668,7 @@ interface Insiden {
 
 ---
 
-## 12. Keputusan G1 — DISETUJUI
+## 12. Keputusan G1, DISETUJUI
 
 Status: **disetujui Vibe coder, 19 Des 2026**. Kelima butir di bawah berlaku sebagai acuan; perubahan berikutnya hanya lewat kesepakatan baru dan pembaruan dokumen ini.
 

@@ -27,12 +27,12 @@ export interface StartPanelProps {
 }
 
 const LANGKAH = [
-  "Kumpulkan bukti — screenshot chat, bukti transfer, mutasi, tautan.",
-  "Susun kronologi — tandai fakta yang belum ada, lalu tanyakan spesifik.",
-  "Periksa lawan transaksi — umur domain, tautan, riwayat laporan sintetis.",
-  "Pilih jalur laporan — Form IASC, surat bank, aduan CekRekening.",
-  "Rakit dokumen — tiga dokumen draf untuk Anda periksa.",
-  "Berhenti untuk manusia — Anda yang memeriksa dan menekan Setujui.",
+  "Kumpulkan bukti, screenshot chat, bukti transfer, mutasi, tautan.",
+  "Susun kronologi, tandai fakta yang belum ada, lalu tanyakan spesifik.",
+  "Periksa lawan transaksi, umur domain, tautan, riwayat laporan sintetis.",
+  "Pilih jalur laporan, Form IASC, surat bank, aduan CekRekening.",
+  "Rakit dokumen, tiga dokumen draf untuk Anda periksa.",
+  "Berhenti untuk manusia, Anda yang memeriksa dan menekan Setujui.",
 ];
 
 export default function StartPanel({
@@ -103,7 +103,7 @@ export default function StartPanel({
               </li>
               <li>
                 <IdCard size={20} aria-hidden="true" />
-                <span>KTP — hanya field yang perlu yang masuk berkas; gambarnya diblur</span>
+                <span>KTP, hanya field yang perlu yang masuk berkas; gambarnya diblur</span>
               </li>
             </ul>
             <p className="field-help">

@@ -1,5 +1,5 @@
 /**
- * BELA — ikon UI memakai `lucide-react` (L10-9). Re-export tipis agar impor
+ * BELA: ikon UI memakai `lucide-react` (L10-9). Re-export tipis agar impor
  * komponen yang sudah ada tetap sama; tidak ada lagi duplikasi path SVG lokal.
  */
 

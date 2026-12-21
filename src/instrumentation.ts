@@ -1,5 +1,5 @@
 /**
- * BELA — hook instrumentasi Next.js: menjalankan penjadwal retensi 24 jam
+ * BELA: hook instrumentasi Next.js: menjalankan penjadwal retensi 24 jam
  * in-process saat server produksi (`npm start`/Railway) mulai, tanpa
  * memblokir request atau memerlukan service worker terpisah. Aman saat build
  * dan test (runtime nodejs, fase build dilewati, timer unref).

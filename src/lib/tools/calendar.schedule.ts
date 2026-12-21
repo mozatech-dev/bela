@@ -1,5 +1,5 @@
 /**
- * BELA — tool `calendar.schedule`.
+ * BELA: tool `calendar.schedule`.
  *
  * Membuat tindak lanjut terjadwal dan berkas `.ics` lokal di object storage.
  * Guard: insiden wajib ada di konteks, berstatus `disetujui` atau `terkirim`,
@@ -60,7 +60,7 @@ export function buildIcs(input: BuildIcsInput): string {
   if (input.note && input.note.trim()) {
     descParts.push(input.note.trim());
   }
-  descParts.push("Data sintetis/demo — jangan masukkan PII asli.");
+  descParts.push("Data sintetis/demo, jangan masukkan PII asli.");
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",

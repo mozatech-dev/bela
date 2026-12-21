@@ -1,4 +1,4 @@
-# BELA — basis data (Sprint 0)
+# BELA: basis data (Sprint 0)
 
 Skema Postgres 15+ ada di `migrations/0001_init.sql` dan data demo sintetis di
 `seed/laporan_demo.sql`. Build/test aplikasi **tidak** memerlukan Postgres hidup.
@@ -40,10 +40,10 @@ psql "$DATABASE_URL" -f db/migrations/0002_sprint1.sql
 
 Isi migrasi:
 
-- `incidents.state jsonb NOT NULL DEFAULT '{}'::jsonb` — menyimpan agregat
+- `incidents.state jsonb NOT NULL DEFAULT '{}'::jsonb`: menyimpan agregat
   `IncidentRecord` lengkap (sumber kebenaran aplikasi) plus kolom
   `sub_status`, `timer_started_at`, `timer_stopped_at`.
-- `followups.ics_storage_key text` — kunci object storage berkas `.ics`.
+- `followups.ics_storage_key text`: kunci object storage berkas `.ics`.
 - Tabel `outbox_messages` (`id`, `incident_id`, `approval_id`, `to_addresses`,
   `subject`, `body_text`, `attachments jsonb`, `message_id UNIQUE`,
   `created_at`) untuk mode pengiriman sandbox/outbox demo.

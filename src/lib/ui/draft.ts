@@ -1,5 +1,5 @@
 /**
- * BELA — ReportDraft kosong (sebelum ekstraksi) untuk fallback UI yang jujur.
+ * BELA: ReportDraft kosong (sebelum ekstraksi) untuk fallback UI yang jujur.
  * Bentuk mengikuti kontrak ReportDraft v1.0; semua nilai null, bukan string kosong.
  */
 
@@ -24,7 +24,7 @@ export function buatDraftKosong(caseId: string, createdAt: string | null = null)
     caseId,
     createdAt,
     sintetis: true,
-    label: "SINTETIS — data buatan untuk uji, bukan data asli",
+    label: "SINTETIS: data buatan untuk uji, bukan data asli",
     incidentStatus: "menunggu",
     extraction: {
       mode: "gagal",

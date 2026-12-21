@@ -81,7 +81,7 @@ test("normalisasi bentuk flat Insiden (UX-FLOW §10.4)", () => {
       {
         id: "doc_1",
         docType: "form_iasc",
-        judul: "Form IASC — Rekening BCA 8830••••429",
+        judul: "Form IASC, Rekening BCA 8830••••429",
         rekeningTujuan: "BCA 8830••••429",
         status: "siap",
         watermark: "DRAFT",

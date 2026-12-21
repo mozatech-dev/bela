@@ -1,5 +1,5 @@
 /**
- * BELA — object storage lokal berbasis filesystem di bawah rootDir.
+ * BELA: object storage lokal berbasis filesystem di bawah rootDir.
  *
  * - Kunci dinormalkan ketat; `..`, path absolut, NUL, dan backslash ditolak.
  * - Direktori dibuat malas saat `put`; tidak ada I/O saat konstruksi/import.

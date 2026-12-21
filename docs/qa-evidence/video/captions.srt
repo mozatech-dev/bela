@@ -1,6 +1,6 @@
 1
 00:00:02,780 --> 00:00:08,010
-BELA — agen tanggap darurat penipuan belanja online. Tanpa login; semua data demo sintetis.
+BELA: agen tanggap darurat penipuan belanja online. Tanpa login; semua data demo sintetis.
 
 2
 00:00:08,010 --> 00:00:12,370
@@ -60,11 +60,11 @@ Tersimpan: Rp1.510.000, keyakinan Tinggi, status Anda koreksi. Gerbang 1 lulus.
 
 16
 00:01:06,360 --> 00:01:10,600
-Tiga dokumen siap: Form IASC, surat pengaduan bank, dan aduan CekRekening — semua masih DRAF.
+Tiga dokumen siap: Form IASC, surat pengaduan bank, dan aduan CekRekening, semua masih DRAF.
 
 17
 00:01:10,600 --> 00:01:12,800
-Setiap draf ber-watermark DRAF — BELUM DISETUJUI, ringkasan tiga poin, dan tombol Salin ke WhatsApp.
+Setiap draf ber-watermark DRAF: BELUM DISETUJUI, ringkasan tiga poin, dan tombol Salin ke WhatsApp.
 
 18
 00:01:12,800 --> 00:01:23,310
@@ -96,11 +96,11 @@ Pengingat follow-up terjadwal. Formulir IASC dibuka dan dikirim sendiri lewat ta
 
 25
 00:01:57,560 --> 00:02:07,120
-Tiga dokumen final dapat diunduh atau disalin ke WhatsApp — berkas siap kirim, Anda yang mengirim.
+Tiga dokumen final dapat diunduh atau disalin ke WhatsApp, berkas siap kirim, Anda yang mengirim.
 
 26
 00:02:07,120 --> 00:02:10,760
-BELA mempercepat dan melengkapi laporan — berkas siap kirim, Anda yang mengirim.
+BELA mempercepat dan melengkapi laporan, berkas siap kirim, Anda yang mengirim.
 
 27
 00:02:10,760 --> 00:02:13,980

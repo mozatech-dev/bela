@@ -28,7 +28,7 @@ export default function GatesSection() {
               <p className="lp-zero-title">dokumen keluar tanpa Setujui.</p>
               <p className="lp-zero-body">
                 Sebelum Gerbang 2 lulus, unduhan final dan email ke bank ditolak server. Yang
-                bisa dilihat hanya pratinjau ber-watermark DRAF — BELUM DISETUJUI.
+                bisa dilihat hanya pratinjau ber-watermark DRAF: BELUM DISETUJUI.
               </p>
             </div>
           </div>
@@ -63,7 +63,7 @@ export default function GatesSection() {
                 <div className="lp-shot-frame lp-gate1-ktp">
                   <Image
                     src="/landing/assets/03-review-ktp.webp"
-                    alt="Potongan layar review: pratinjau KTP diblur dengan label KTP diblur — hanya field yang perlu masuk berkas."
+                    alt="Potongan layar review: pratinjau KTP diblur dengan label KTP diblur, hanya field yang perlu masuk berkas."
                     width={620}
                     height={330}
                     sizes="(min-width: 1024px) 420px, 100vw"
@@ -139,7 +139,7 @@ export default function GatesSection() {
                 </ol>
                 <figcaption className="lp-sr">
                   Alur tiga keadaan: Menunggu persetujuan Anda, lalu Anda menekan Setujui
-                  menjadi Disetujui dan berkas terkunci — belum ada yang dikirim; lalu Anda
+                  menjadi Disetujui dan berkas terkunci, belum ada yang dikirim; lalu Anda
                   menekan Kirim ke bank menjadi Terkirim.
                 </figcaption>
               </figure>

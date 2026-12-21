@@ -1,5 +1,5 @@
 /**
- * BELA — util kanonikalisasi JSON untuk key cache tool deterministik.
+ * BELA: util kanonikalisasi JSON untuk key cache tool deterministik.
  */
 
 export function canonicalJson(value: unknown): string {

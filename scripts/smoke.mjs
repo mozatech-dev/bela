@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * BELA Sprint 1 — smoke test API end-to-end (SPEC.md §14 / G2).
+ * BELA Sprint 1, smoke test API end-to-end (SPEC.md §14 / G2).
  * Node stdlib saja (fetch, FormData, Blob, fs, crypto).
  *
  * Pemakaian:
@@ -308,12 +308,12 @@ async function main() {
     try {
       const detail = await fn();
       checks.push({ id, name, status: "PASS", ms: Date.now() - s0, detail: detail ?? null });
-      console.log(`PASS ${id} · ${name}${detail ? ` — ${short(detail, 300)}` : ""}`);
+      console.log(`PASS ${id} · ${name}${detail ? `: ${short(detail, 300)}` : ""}`);
       return detail;
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       checks.push({ id, name, status: "FAIL", ms: Date.now() - s0, error: message });
-      console.error(`FAIL ${id} · ${name} — ${message}`);
+      console.error(`FAIL ${id} · ${name}, ${message}`);
       throw Object.assign(new Error(message), { checkId: id });
     }
   }

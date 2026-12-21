@@ -1,4 +1,4 @@
--- BELA — migrasi Wave 2A (L04-06): mirror ternormalisasi aman untuk update
+-- BELA: migrasi Wave 2A (L04-06): mirror ternormalisasi aman untuk update
 -- incremental/append-only. Idempoten; aman dijalankan ulang.
 --  - audit_events mendapat event_id unik per insiden (append-only, ON CONFLICT
 --    DO NOTHING mencegah duplikasi saat save berikutnya).

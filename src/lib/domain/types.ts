@@ -1,5 +1,5 @@
 /**
- * BELA — tipe domain agregat insiden (persisted) yang selaras dengan
+ * BELA: tipe domain agregat insiden (persisted) yang selaras dengan
  * docs/UX-FLOW.md §10.4 dan §10.1 serta src/lib/contracts/report.ts (v1.0).
  *
  * Semua data demo bersifat sintetis. Modul ini murni tipe + helper audit tanpa

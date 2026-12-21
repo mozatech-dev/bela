@@ -19,8 +19,8 @@ type FocusTarget = "primary" | "repeat";
 const hydrateSubscribe = () => () => {};
 
 const DOC_ITEMS = [
-  "Form IASC — Rekening BCA 8830••••429",
-  "Surat pengaduan bank — BCA",
+  "Form IASC, Rekening BCA 8830••••429",
+  "Surat pengaduan bank, BCA",
   "Aduan CekRekening",
 ] as const;
 
@@ -222,7 +222,7 @@ export default function GateDemo({
 
       <div className={styles.sheet} role="group" aria-label={sheetLabel}>
         <p className={styles.sheetTitle}>
-          Form IASC — Rekening BCA 8830••••429
+          Form IASC, Rekening BCA 8830••••429
         </p>
         <dl className={styles.meta}>
           {META_ROWS.map((row) => (
@@ -249,7 +249,7 @@ export default function GateDemo({
             }`}
             aria-hidden={!isDraft}
           >
-            DRAF — BELUM DISETUJUI
+            DRAF: BELUM DISETUJUI
           </span>
           <span
             className={`${styles.stamp} ${styles.stampFinal} ${

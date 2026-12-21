@@ -70,12 +70,12 @@
       g2Btn.classList.toggle('btnPrimary', done);
       g2Btn.classList.toggle('btnSecondary', !done);
       if (g2Val) {
-        g2Val.textContent = done ? 'DRAF — BELUM DISETUJUI' : 'FINAL · terkunci pada hash';
+        g2Val.textContent = done ? 'DRAF: BELUM DISETUJUI' : 'FINAL · terkunci pada hash';
       }
       if (g2Note) {
         g2Note.textContent = done
           ? 'Belum ada yang dikirim. Menekan Setujui hanya mengunci berkas final.'
-          : 'Disetujui dan dikunci. Belum ada yang dikirim — Anda masih perlu menekan Kirim ke bank.';
+          : 'Disetujui dan dikunci. Belum ada yang dikirim, Anda masih perlu menekan Kirim ke bank.';
       }
     });
   }

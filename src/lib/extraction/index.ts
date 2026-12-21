@@ -1,5 +1,5 @@
 /**
- * BELA — API publik modul ekstraksi bukti (`src/lib/extraction`).
+ * BELA: API publik modul ekstraksi bukti (`src/lib/extraction`).
  *
  * Untuk Backend (tool `vision.extract` + penyusun ReportDraft):
  *   - `extractEvidence(input: VisionExtractInput): Promise<ExtractionOutput>`

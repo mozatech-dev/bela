@@ -1,5 +1,5 @@
 /**
- * BELA — hardening unggahan (L04-07): batas body multipart saat dibaca dan
+ * BELA: hardening unggahan (L04-07): batas body multipart saat dibaca dan
  * sniff magic bytes JPEG/PNG/WebP/PDF. Tanpa dependency baru.
  */
 

@@ -1,6 +1,6 @@
 {
   "sintetis": true,
-  "label": "SINTETIS — data buatan untuk uji, bukan data asli",
+  "label": "SINTETIS: data buatan untuk uji, bukan data asli",
   "catatan": "Mutasi: baris debit dipakai, kredit/biaya/saldo diabaikan; tanggal/waktu & rekening tujuan dari mutasi.",
   "caseId": "case_sintetis_04",
   "createdAt": "2026-12-19T09:00:00+07:00",

@@ -1,5 +1,5 @@
 /**
- * BELA — akses repository singleton berdasarkan konfigurasi.
+ * BELA: akses repository singleton berdasarkan konfigurasi.
  *
  * - Default: driver `demo` (file JSON lokal di dataDir).
  * - `postgres` dipakai hanya jika BELA_REPO_DRIVER=postgres DAN DATABASE_URL

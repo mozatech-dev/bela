@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * BELA — dry-run skrip demo (L16-01).
+ * BELA: dry-run skrip demo (L16-01).
  *
  * Membuktikan bahwa daftar bukti yang ditulis di docs/VIDEO-SCRIPT.md dan
  * docs/G1-DEMO-SCRIPT.md benar-benar berakhir di layar review:
@@ -51,7 +51,7 @@ const REPORT = arg("report", null);
 const POLL_MS = Number(arg("poll", "250"));
 const TIMEOUT_MS = Number(arg("timeout", "60000"));
 const HELP = process.argv.includes("--help") || process.argv.includes("-h");
-const USAGE = `BELA — dry-run skrip demo (case-03: 2 file sintetis).
+const USAGE = `BELA: dry-run skrip demo (case-03: 2 file sintetis).
 
 Pemakaian:
   node scripts/verify-demo-script.mjs --base-url <URL> [--report <path>] [--poll <ms>] [--timeout <ms>]
@@ -142,7 +142,7 @@ async function main() {
     try {
       const detail = await fn();
       checks.push({ id, name, status: "PASS", detail: detail ?? null });
-      console.log(`PASS ${id} · ${name}${detail ? ` — ${short(detail, 320)}` : ""}`);
+      console.log(`PASS ${id} · ${name}${detail ? `: ${short(detail, 320)}` : ""}`);
       return detail;
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
@@ -195,7 +195,7 @@ async function main() {
           // Ask-back identitas pelapor boleh dijawab; pertanyaan lain (mis.
           // konflik nominal) berarti daftar bukti skrip tidak konsisten.
           for (const q of pending) {
-            expect(ALLOWED_ASK_FIELDS.has(q.field), `ask-back tak terduga (indikasi konflik/field hilang): ${q.field} — ${q.question}`);
+            expect(ALLOWED_ASK_FIELDS.has(q.field), `ask-back tak terduga (indikasi konflik/field hilang): ${q.field}, ${q.question}`);
             expect(!Array.isArray(q.options) || q.options.length === 0, `pertanyaan konflik tidak boleh muncul: ${q.field}`);
             askback.push({ id: q.id, field: q.field, question: q.question, answer: SYNTHETIC_ANSWERS[q.field] });
           }

@@ -1,5 +1,5 @@
 /**
- * BELA — validasi ringan & pembersihan data pelapor opsional (LEAD-03).
+ * BELA: validasi ringan & pembersihan data pelapor opsional (LEAD-03).
  * Semua field opsional; kosong selalu valid dan tidak dikirim ke API.
  */
 

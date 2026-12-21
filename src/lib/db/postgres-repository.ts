@@ -1,5 +1,5 @@
 /**
- * BELA — repository Postgres (pg Pool) untuk produksi/demo dengan DB.
+ * BELA: repository Postgres (pg Pool) untuk produksi/demo dengan DB.
  *
  * Build-safe: modul ini TIDAK membuat koneksi saat import; Pool dibuat malas
  * pada pemanggilan method pertama. Agregat insiden disimpan lengkap di

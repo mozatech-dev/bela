@@ -1,6 +1,6 @@
 {
   "sintetis": true,
-  "label": "SINTETIS — data buatan untuk uji, bukan data asli",
+  "label": "SINTETIS: data buatan untuk uji, bukan data asli",
   "catatan": "Kasus 3: chat + bukti transfer dengan beberapa jebakan: nominal '1,5jt' singkat, tanggal relatif 'kemarin', rekening pengirim vs penerima, biaya admin & saldo yang bukan nominal transfer, dan vision simulasi gagal pada bukti transfer sehingga fallback deterministik ke ocr_text dipakai.",
   "input": {
     "caseId": "case_sintetis_03",

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * BELA — runner migrasi Postgres idempoten + seed laporan sintetis.
+ * BELA: runner migrasi Postgres idempoten + seed laporan sintetis.
  *
  * - Mode demo (BELA_STORE/BELA_REPO_DRIVER=demo, default): cetak
  *   "lewati migrasi: mode demo" dan exit 0 (tidak menyentuh Postgres walau

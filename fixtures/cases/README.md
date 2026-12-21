@@ -1,14 +1,14 @@
-# `fixtures/cases` — 10 Kasus Uji Sintetis (Sprint 1)
+# `fixtures/cases`: 10 Kasus Uji Sintetis (Sprint 1)
 
-> **SEMUA DATA SINTETIS** — nama, nomor rekening, nomor telepon, email, toko, dan transaksi fiktif. Setiap file memiliki `"sintetis": true` dan label "SINTETIS — data buatan untuk uji, bukan data asli". Fixture dengan `sintetis !== true` ditolak/diabaikan modul ekstraksi.
+> **SEMUA DATA SINTETIS**: nama, nomor rekening, nomor telepon, email, toko, dan transaksi fiktif. Setiap file memiliki `"sintetis": true` dan label "SINTETIS: data buatan untuk uji, bukan data asli". Fixture dengan `sintetis !== true` ditolak/diabaikan modul ekstraksi.
 
 Format flat (dipakai `src/lib/extraction/fixtures.ts`):
 
-- `caseId`, `createdAt`, `referenceDate`, `konteks_pelapor` (`nama`, `telepon`, `email` — isian formulir, `user_input`).
+- `caseId`, `createdAt`, `referenceDate`, `konteks_pelapor` (`nama`, `telepon`, `email`: isian formulir, `user_input`).
 - `evidence[]`: `evidence_id`, `sumber` (`screenshot_chat|bukti_transfer|mutasi|tautan`), `storageKey` (`fixture://<caseId>/<evidenceId>`), `mimeType`, `sha256` (nilai sintetis `synthetic-sha256-...`), `file`, `uploadedAt`, `mock_vision` (`{status:"ok", lines:[...]}` atau `{status:"error", error:"..."}`), `ocr_text` (jalur fallback deterministik).
 - `harapan`: ekspektasi yang diuji `src/lib/extraction/extraction.test.ts` (nilai per path, field kosong/konflik, `missingFields`, pertanyaan prioritas tinggi, mode, source, confidence maksimum, warning/error).
 
-`mock_vision.lines` adalah **transkrip tiruan** yang dibaca provider mock — bukan OCR/LLM atas piksel gambar. Tidak ada API vision asli yang dipanggil di fixture.
+`mock_vision.lines` adalah **transkrip tiruan** yang dibaca provider mock, bukan OCR/LLM atas piksel gambar. Tidak ada API vision asli yang dipanggil di fixture.
 
 ## Daftar kasus
 

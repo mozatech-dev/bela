@@ -1,5 +1,5 @@
 /**
- * BELA — operasi domain orkestrator Sprint 1: buat insiden, unggah bukti,
+ * BELA: operasi domain orkestrator Sprint 1: buat insiden, unggah bukti,
  * jalankan agen 6 langkah, ask-back, Gerbang 1/2, render dokumen, kirim.
  */
 

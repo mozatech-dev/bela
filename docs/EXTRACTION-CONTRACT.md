@@ -1,8 +1,8 @@
-# BELA — Kontrak Ekstraksi Bukti & JSON Laporan
+# BELA: Kontrak Ekstraksi Bukti & JSON Laporan
 
 > Versi: **1.0** · Sprint 0 (G1, 21 Des 2026) · Pemilik: **BELA AI**
 > Acuan: [README.md](../README.md), [SPRINT-0.md](SPRINT-0.md), [SPEC.md](SPEC.md) §8, [ARCHITECTURE.md](ARCHITECTURE.md)
-> Semua contoh, fixture, nama, nomor rekening, email, dan transaksi di dokumen ini **SINTETIS** — bukan data asli.
+> Semua contoh, fixture, nama, nomor rekening, email, dan transaksi di dokumen ini **SINTETIS**: bukan data asli.
 
 Dokumen ini mengikat untuk **bentuk field, tipe, sumber, confidence, status verifikasi, aturan parser deterministik, fallback, dan perilaku saat bukti kurang**. Bentuk utamanya mengikuti `ReportDraft` yang diasumsikan BELA Backend di `docs/SPEC.md` §8, dengan perluasan yang ditandai jelas di §7 dan JSON Schema di [`spikes/chat-to-json/schema/laporan.schema.json`](../spikes/chat-to-json/schema/laporan.schema.json).
 
@@ -15,7 +15,7 @@ Dokumen ini mengikat untuk **bentuk field, tipe, sumber, confidence, status veri
 3. **Tidak ada field fakta yang dikarang.** Ekstraktor tidak memakai `agent_inference` untuk field fakta. Setiap nilai non-null wajib punya `raw` (kutipan teks bukti) dan `evidenceId`/`evidenceIds`.
 4. **Sumber field:** `screenshot_chat | bukti_transfer | mutasi | user_input | null`. `user_input` untuk isian formulir pelapor/Gerbang 1; agen tidak menebak.
 5. **Status verifikasi:** `belum_ada | belum_diverifikasi | terkonfirmasi | dikoreksi | konflik`. Keluaran ekstraktor hanya memakai `belum_ada`, `belum_diverifikasi`, dan `konflik`; `terkonfirmasi`/`dikoreksi` ditulis backend dari Gerbang 1.
-6. **Ambang confidence:** `>= 0.85` layak dipakai (tetap bisa dikoreksi); `0.70–0.84` disorot di Gerbang 1; `< 0.70` atau `null` **tidak boleh** menjadi fakta final tanpa konfirmasi manusia — untuk field wajib memicu ask-back (`openQuestions` prioritas `tinggi`).
+6. **Ambang confidence:** `>= 0.85` layak dipakai (tetap bisa dikoreksi); `0.70–0.84` disorot di Gerbang 1; `< 0.70` atau `null` **tidak boleh** menjadi fakta final tanpa konfirmasi manusia, untuk field wajib memicu ask-back (`openQuestions` prioritas `tinggi`).
 7. **Field wajib = 9 path** (lihat §4): `victim.name`, `victim.phone`, `counterparty.sellerName`, `incident.occurredAt`, `incident.lossAmount`, `incident.paymentMethod`, `incident.bankTargets[0].bank`, `incident.bankTargets[0].accountNumber`, `incident.bankTargets[0].accountHolder`. `victim.email` opsional.
 8. **Bentuk `timeline`:** array `{ at, label, detail, source, evidenceId, confidence }`, `at` berupa ISO-8601 atau `null`; diurutkan naik berdasarkan `at`, kejadian tanpa waktu di akhir. Timeline hanya diturunkan dari field yang sudah diekstrak, tidak menambah fakta baru (lihat §5).
 9. **Parser deterministik adalah sumber kebenaran field angka/rekening/tanggal.** LLM vision memasok teks/bacaan; parser yang menormalkan nilai. Bila LLM dan parser berbeda, parser menang dan perbedaan dicatat `konflik` untuk manusia (sesuai SPEC §4).
@@ -47,12 +47,12 @@ Contoh lengkap: [`spikes/chat-to-json/output/case-01-lengkap.json`](../spikes/ch
 | `caseId` | `string` | ya | ID insiden dari backend (di fixture: `case_sintetis_01`). |
 | `createdAt` | `string \| null` | ya | ISO-8601; diisi backend saat membuat `ReportDraft`; fixture menyediakan nilai sintetis. |
 | `sintetis` | `true` | ya | Penanda fixture/data uji. |
-| `label` | `string` | ya | Label "SINTETIS — data buatan untuk uji, bukan data asli". |
+| `label` | `string` | ya | Label "SINTETIS: data buatan untuk uji, bukan data asli". |
 | `incidentStatus` | `"menunggu" \| "memeriksa" \| "disetujui" \| "terkirim"` | ya | Ekstraktor selalu mengeluarkan `"menunggu"`; transisi milik backend. |
 | `extraction` | objek | ya | Metadata ekstraksi: `mode`, `modesUsed`, `tool`, `providerLabel`, `status`, `attempts`, `errors`, `warnings` (§8). |
 | `evidence` | array | ya | Kartu bukti: `{ id, kind, fileName, uploadedAt, extractionMode, ok, lineCount }`. `kind`: `screenshot_chat \| bukti_transfer \| mutasi \| tautan`. |
-| `victim` | objek | ya | `name`, `phone`, `email` — masing-masing `ExtractedField<string>`. |
-| `incident` | objek | ya | `occurredAt`, `channel`, `modus`, `lossAmount`, `paymentMethod`, `referenceNumber`, `bankTargets` — masing-masing `ExtractedField`. |
+| `victim` | objek | ya | `name`, `phone`, `email`: masing-masing `ExtractedField<string>`. |
+| `incident` | objek | ya | `occurredAt`, `channel`, `modus`, `lossAmount`, `paymentMethod`, `referenceNumber`, `bankTargets`: masing-masing `ExtractedField`. |
 | `counterparty` | objek | ya | `sellerName`, `platform` (`ExtractedField<string>`); `domains`, `urls`, `phones` (`string[]`, tanpa confidence per item). |
 | `timeline` | array | ya | Lihat §5. |
 | `missingFields` | `string[]` | ya | Path field wajib yang `value`-nya `null` (termasuk yang berstatus `konflik`). |
@@ -116,7 +116,7 @@ Perluasan dari asumsi awal backend: `raw`, `evidenceIds`, `warning`, `note`, `op
 
 - Field yang tidak ditemukan: `value: null`, `raw: null`, `confidence: 0.0`, `source: null`, `evidenceId: null`, `evidenceIds: []`, `verification: "belum_ada"`.
 - **Dilarang** memakai `""`, `"-"`, `"TBD"`, `"tidak diketahui"` sebagai nilai pengganti. String kosong tidak pernah menjadi nilai field.
-- Array (`domains`, `urls`, `phones`, `timeline`, `missingFields`, `openQuestions`) memakai `[]` bila tidak ada item — itu daftar kosong yang sah, bukan nilai field yang hilang.
+- Array (`domains`, `urls`, `phones`, `timeline`, `missingFields`, `openQuestions`) memakai `[]` bila tidak ada item, itu daftar kosong yang sah, bukan nilai field yang hilang.
 - `options` hanya ada saat `verification: "konflik"`.
 
 ### 3.5 Semantik confidence (final)
@@ -141,7 +141,7 @@ Kontrak ini memakai **status dan ambang operasional**; `docs/UX-FLOW.md` memakai
 | Status kontrak v1.0 | Label UI (`UX-FLOW`) | Catatan |
 |---|---|---|
 | `belum_ada` | `belum_ada` | Nilai `null`. |
-| `belum_diverifikasi` | `perlu_dicek` | Termasuk hasil parser deterministik (confidence ≥ 0,85) — belum ada yang otomatis `terverifikasi` sebelum Gerbang 1. UI boleh menampilkan badge "parser deterministik" terpisah. |
+| `belum_diverifikasi` | `perlu_dicek` | Termasuk hasil parser deterministik (confidence ≥ 0,85), belum ada yang otomatis `terverifikasi` sebelum Gerbang 1. UI boleh menampilkan badge "parser deterministik" terpisah. |
 | `terkonfirmasi` | `terverifikasi` | Ditulis backend setelah korban mengonfirmasi di Gerbang 1. |
 | `dikoreksi` | `dikoreksi_manusia` | Ditulis backend setelah koreksi di Gerbang 1. |
 | `konflik` | `konflik` | Nilai `null` + `options` sampai manusia memilih. |
@@ -226,7 +226,7 @@ Implementasi referensi: [`spikes/chat-to-json/parsers.py`](../spikes/chat-to-jso
 | `2k` | `2000` | 0,70 | sufiks `k` = ×1.000 |
 | `2jt aja` (konteks harga) | `2000000` | ≤ 0,55 | konteks `penawaran`; memicu pertanyaan verifikasi |
 
-3. **Ambigu — jangan menebak:** koma tanpa sufiks (`Rp 1,500`) atau titik tunggal non-lazim (`1.5jt`) tidak menghasilkan nilai; masuk daftar ambigu dan memicu pertanyaan. `1.500.000` valid karena berpola ribuan 3 digit.
+3. **Ambigu, jangan menebak:** koma tanpa sufiks (`Rp 1,500`) atau titik tunggal non-lazim (`1.5jt`) tidak menghasilkan nilai; masuk daftar ambigu dan memicu pertanyaan. `1.500.000` valid karena berpola ribuan 3 digit.
 4. **Konteks yang dikecualikan:** baris dengan `saldo`, `sisa`, `biaya admin`/`biaya`/`admin`/`fee`, `kembalian`, `limit`, `diskon` diabaikan bila tidak ada kata transaksi (`transfer`, `kirim`, `bayar`, `nominal`, `jumlah`, `total`, `debit`, `keluar`). **Mutasi:** baris `Debit`/`keluar` dianggap transaksi keluar (nominal kerugian); baris `Kredit`/`masuk`/`pemasukan`/`diterima` dikecualikan.
 5. **Konteks penawaran:** baris dengan `harga`, `aja/saja`, `nego`, `ongkos` tanpa kata transaksi → `confidence` ≤ 0,55 + warning; nilai tetap kandidat tapi wajib ditanya.
 6. **Pemilihan:** kandidat dikelompokkan per nilai. Satu nilai unik → ambil confidence tertinggi. Beberapa nilai → utamakan konteks `transaksi`; bila tetap >1 nilai berbeda → `verification: "konflik"`, `value: null`, `options`.
@@ -248,7 +248,7 @@ Format yang dikenali:
 - ISO: `YYYY-MM-DD`.
 - Numerik Indonesia `DD/MM/YYYY`, `DD-MM-YYYY`, `DD.MM.YYYY`; tahun 2 digit → `20xx` (rentang valid 1990–2100). Bila hari > 12 → tegas `DD/MM` (conf 0,95). Bila kedua angka ≤ 12 → diasumsikan `DD/MM` (conf 0,75, warning "urutan DD/MM diasumsikan"). Bila angka pertama ≤ 12 dan kedua > 12 → dianggap `MM/DD` dengan conf 0,55 + warning.
 - Nama bulan Indonesia/Inggris: `18 Desember 2026`, `18 Des 2026`, `18 Dec 2026`, `19 Agustus 2026`, dst. (conf 0,95).
-- Relatif: `hari ini`, `kemarin`, `tadi pagi/siang/sore/malam`, `N hari lalu` — **wajib** `referenceDate` (YYYY-MM-DD) dari backend; hasil conf 0,60 + warning. Tanpa `referenceDate` → ambigu, tidak dipaksakan.
+- Relatif: `hari ini`, `kemarin`, `tadi pagi/siang/sore/malam`, `N hari lalu`: **wajib** `referenceDate` (YYYY-MM-DD) dari backend; hasil conf 0,60 + warning. Tanpa `referenceDate` → ambigu, tidak dipaksakan.
 - Tanggal di masa depan relatif `referenceDate` → conf diturunkan ≤ 0,30 + warning.
 - **Waktu:** `HH:MM` / `HH.MM` hanya diparse bila ada konteks waktu (`pukul`, `jam`, `WIB`, `WITA`, `WIT`); validasi 0–23 / 0–59; zona waktu default `WIB` (`+07:00`). Tanpa konteks waktu tidak diparse (menghindari rasio/versi).
 - **Pemilihan:** tanggal eksplisit mengalahkan tanggal relatif; dua tanggal eksplisit berbeda → `konflik` + `options`; tanggal relatif berbeda dari eksplisit dicatat di `warnings`. Bila tanggal dan waktu sama-sama ada, digabung di `occurredAt` (`YYYY-MM-DDTHH:MM:00+07:00`), confidence = minimum keduanya, `evidenceIds` gabungan. Waktu yang bertabrakan tidak dimasukkan (warning).
@@ -301,7 +301,7 @@ Urutan yang dikontrakkan untuk tool `vision.extract`:
    - `extraction.warnings` mencatat fallback;
    - `extraction.attempts` mencatat kegagalan vision (`ok: false`, `error`).
 3. **Bila tidak ada OCR mentah:** bukti ditandai gagal (`extractionMode: "gagal"`, `ok: false`); error masuk `extraction.errors`; field tidak diisi; JSON tetap valid dengan field `null` + `openQuestions`; `extraction.status: "gagal"` bila tidak ada bukti yang bisa diproses; `extraction.mode: "gagal"`.
-4. **Mode yang dilaporkan:** `vision_llm` (provider asli), `mock_vision` (spike — membaca transkrip fixture, bukan piksel), `fallback_deterministic`, `gagal`. `modesUsed` mencantumkan semua mode yang benar-benar dipakai; `providerLabel` menjelaskan provider.
+4. **Mode yang dilaporkan:** `vision_llm` (provider asli), `mock_vision` (spike, membaca transkrip fixture, bukan piksel), `fallback_deterministic`, `gagal`. `modesUsed` mencantumkan semua mode yang benar-benar dipakai; `providerLabel` menjelaskan provider.
 5. **Tidak ada karangan pengganti:** tidak ada nilai default, tidak ada tebakan dari kemiripan, tidak ada pemanggilan jaringan diam-diam. Status ekstraksi `lengkap` hanya berarti semua field wajib punya nilai (tetap `belum_diverifikasi`), bukan bahwa dokumen boleh terbit.
 
 | Kondisi | `extraction.mode` | `extraction.status` | Field | Pertanyaan |
@@ -349,7 +349,7 @@ Status: **30 tes lulus** (parser nominal/rekening/tanggal/waktu/telepon, 3 fixtu
 - Screenshot sintetis digambar ke `fixtures/screenshots/` sebagai ilustrasi.
 
 **Di-mock / belum teruji:**
-- **Tidak ada panggilan LLM vision/OCR asli** pada spike ini (tidak ada kunci API). `mock_vision.py` membaca `mock_vision.lines` dari fixture JSON — bukan membaca piksel PNG. PNG hanya ilustrasi; jangan diklaim sebagai bukti OCR.
+- **Tidak ada panggilan LLM vision/OCR asli** pada spike ini (tidak ada kunci API). `mock_vision.py` membaca `mock_vision.lines` dari fixture JSON, bukan membaca piksel PNG. PNG hanya ilustrasi; jangan diklaim sebagai bukti OCR.
 - `referenceDate` dan konteks pelapor disuplai fixture (mensimulasikan backend/formulir).
 - Parser mutasi (baris debit/kredit) dan multi-rekening tujuan dalam satu insiden baru sebagian dirancang; belum diuji dengan fixture khusus.
 - Prompt vision asli dan grounding terhadap keluaran model nyata menyusul di Sprint 1 saat provider tersedia.
@@ -358,6 +358,6 @@ Status: **30 tes lulus** (parser nominal/rekening/tanggal/waktu/telepon, 3 fixtu
 
 ## 11. Berkas terkait
 
-- Fixture: [`fixtures/`](../fixtures/) — [`README.md`](../fixtures/README.md), 3 kasus sintetis + 4 screenshot sintetis untuk spike Sprint 0; set kanonik Sprint 1 (10 kasus) ada di [`fixtures/cases/`](../fixtures/cases/) beserta [`README.md`](../fixtures/cases/README.md).
-- Spike: [`spikes/chat-to-json/`](../spikes/chat-to-json/) — [`README.md`](../spikes/chat-to-json/README.md), `extract.py`, `parsers.py`, `mock_vision.py`, `test_spike.py`, `schema/laporan.schema.json`, `output/`, `tools/make_screenshots.py`.
+- Fixture: [`fixtures/`](../fixtures/), [`README.md`](../fixtures/README.md), 3 kasus sintetis + 4 screenshot sintetis untuk spike Sprint 0; set kanonik Sprint 1 (10 kasus) ada di [`fixtures/cases/`](../fixtures/cases/) beserta [`README.md`](../fixtures/cases/README.md).
+- Spike: [`spikes/chat-to-json/`](../spikes/chat-to-json/), [`README.md`](../spikes/chat-to-json/README.md), `extract.py`, `parsers.py`, `mock_vision.py`, `test_spike.py`, `schema/laporan.schema.json`, `output/`, `tools/make_screenshots.py`.
 - Dokumen terkait: [SPEC.md](SPEC.md) §4, §8, §11; [ARCHITECTURE.md](ARCHITECTURE.md) §4–5; [UX-FLOW.md](UX-FLOW.md); [TEST-PLAN.md](TEST-PLAN.md).

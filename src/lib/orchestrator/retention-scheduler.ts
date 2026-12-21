@@ -1,5 +1,5 @@
 /**
- * BELA — penjadwal retensi in-process (untuk produksi `npm start`/Railway).
+ * BELA: penjadwal retensi in-process (untuk produksi `npm start`/Railway).
  *
  * Tidak membutuhkan proses/worker terpisah: `src/instrumentation.ts` memanggil
  * `startInProcessRetention()` saat server Next.js mulai. Sweep pertama

@@ -20,7 +20,7 @@ test("formatRupiah memakai titik ribuan tanpa spasi", () => {
   assert.equal(formatRupiah(18500000), "Rp18.500.000");
   assert.equal(formatRupiah(750000), "Rp750.000");
   assert.equal(formatRupiah(0), "Rp0");
-  assert.equal(formatRupiah(null), "—");
+  assert.equal(formatRupiah(null), "-");
 });
 
 test("parseRupiahInput menerima format Indonesia dan menolak sampah", () => {
@@ -62,14 +62,14 @@ test("format timer MM:SS dan H:MM:SS", () => {
   assert.equal(formatTimer(3661000), "1:01:01");
   assert.equal(formatTimer(-5), "00:00");
   assert.equal(formatDurasi(12000), "0:12");
-  assert.equal(formatDurasi(null), "—");
+  assert.equal(formatDurasi(null), "-");
 });
 
 test("masking rekening, telepon, ukuran, persen", () => {
   assert.equal(maskRekening("88300000429"), "8830••••429");
   assert.equal(maskRekening("5271048392"), "5271••••392");
   assert.equal(maskRekening("123"), "••••");
-  assert.equal(maskRekening(null), "—");
+  assert.equal(maskRekening(null), "-");
   assert.equal(maskTelepon("0812-0000-0001"), "0812••••0001");
   assert.equal(formatUkuran(420 * 1024), "420 KB");
   assert.equal(formatUkuran(1258291), "1,2 MB");

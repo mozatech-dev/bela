@@ -1,5 +1,5 @@
 /**
- * BELA — utilitas tanggal acuan dengan timezone eksplisit (L3-11).
+ * BELA: utilitas tanggal acuan dengan timezone eksplisit (L3-11).
  *
  * Default memakai Asia/Jakarta (WIB) agar tanggal acuan tidak bergantung pada
  * timezone host/server (mis. UTC di Railway). Env `BELA_REFERENCE_TIMEZONE`

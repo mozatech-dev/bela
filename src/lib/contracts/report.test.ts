@@ -61,7 +61,7 @@ function validDraft(): ReportDraft {
     caseId: "case_sintetis_01",
     createdAt: "2026-12-19T09:00:00+07:00",
     sintetis: true,
-    label: "SINTETIS — data buatan untuk uji, bukan data asli",
+    label: "SINTETIS: data buatan untuk uji, bukan data asli",
     incidentStatus: "menunggu",
     extraction: {
       mode: "mock_vision",

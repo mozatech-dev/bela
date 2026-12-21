@@ -1,10 +1,10 @@
-# QA REPORT — Landing Page BELA (`/landing` → kini `/`, `feat/landing`)
+# QA REPORT, Landing Page BELA (`/landing` → kini `/`, `feat/landing`)
 
 > **Catatan rute (21 Des 2026):** landing kini berada di root **`/`** dan ruang insiden di **`/ruang-insiden`** (main `47a5c64`; deploy Railway `da91388f-cde9-48be-9e16-3a857ea92945` SUCCESS 21 Des 2026 20:03 UTC; CI `50887029529` success); `/landing` → `/` redirect permanen 308 exact-path dan `/demo` → `/ruang-insiden` (308). Laporan §1–§5.y di bawah adalah baseline historis saat landing masih di `/landing` dan aplikasi di `/`; bukti verifikasi pemindahan rute ada di **§5.z**.
 
 - **Tanggal:** 20 Desember 2026
 - **Pelaksana:** BELA QA (independen)
-- **Worktree:** `/opt/data/orca/workspaces/bela/landing` — branch `feat/landing`, base `main` `952f63f`
+- **Worktree:** `/opt/data/orca/workspaces/bela/landing`: branch `feat/landing`, base `main` `952f63f`
 - **Server uji:** production build lokal `npx next start -H 127.0.0.1 -p 3117` (Next.js 16.5.3)
 - **Browser:** Playwright Chromium headless (`/opt/data/.local/pw`, `PLAYWRIGHT_BROWSERS_PATH=/opt/data/.local/pw-browsers`)
 - **Batasan dipatuhi:** tidak mengubah source code, `package.json`, aset, atau commit/checkout; tidak membaca `.env`; tidak menyentuh `/opt/data/bela` maupun deployment publik. Satu-satunya file yang ditulis di worktree adalah laporan ini.
@@ -29,15 +29,15 @@ Dijalankan di `/opt/data/orca/workspaces/bela/landing`:
 
 | Perintah | Hasil | Evidence |
 |---|---|---|
-| `npm run lint` | **exit 0** — 0 error, 3 warning `@next/next/no-img-element` (disengaja untuk SVG logo): `SiteFooter.tsx:10:13`, `SiteHeader.tsx:9:11`, `StopBand.tsx:7:9` | `/tmp/bela-landing-qa/logs/lint.txt` |
+| `npm run lint` | **exit 0**: 0 error, 3 warning `@next/next/no-img-element` (disengaja untuk SVG logo): `SiteFooter.tsx:10:13`, `SiteHeader.tsx:9:11`, `StopBand.tsx:7:9` | `/tmp/bela-landing-qa/logs/lint.txt` |
 | `npm run typecheck` | **exit 0** | `/tmp/bela-landing-qa/logs/typecheck.txt` |
-| `npm run build` | **exit 0** — `✓ Compiled successfully in 3.0s`; route `○ /` dan `○ /landing` keduanya static. 3 warning Turbopack berasal dari `src/lib/extraction/fixtures.ts:99` (kode main, bukan landing). | `/tmp/bela-landing-qa/logs/build.txt` |
-| `npm test` | **exit 0 — 141 tests, 141 pass, 0 fail**, 0 cancelled/skipped, durasi 3463 ms | `/tmp/bela-landing-qa/logs/test.txt` |
+| `npm run build` | **exit 0**: `✓ Compiled successfully in 3.0s`; route `○ /` dan `○ /landing` keduanya static. 3 warning Turbopack berasal dari `src/lib/extraction/fixtures.ts:99` (kode main, bukan landing). | `/tmp/bela-landing-qa/logs/build.txt` |
+| `npm test` | **exit 0, 141 tests, 141 pass, 0 fail**, 0 cancelled/skipped, durasi 3463 ms | `/tmp/bela-landing-qa/logs/test.txt` |
 
 ## 2. Server produksi lokal & route
 
 - `/landing` → **HTTP 200**, `text/html`, konten `lang="id"`, tidak ada redirect.
-- `/` → **HTTP 200 tanpa `Location`/redirect**; judul `BELA — Ruang insiden penipuan belanja online`; H1 `Mulai dari bukti yang Anda punya`; 0 console/page error. Route IncidentRoom utuh.
+- `/` → **HTTP 200 tanpa `Location`/redirect**; judul `BELA: Ruang insiden penipuan belanja online`; H1 `Mulai dari bukti yang Anda punya`; 0 console/page error. Route IncidentRoom utuh.
 - Semua tautan CTA "Buka demo live"/"Demo live" (6 tautan: header, hero, kaki GateDemo, CTA akhir, footer, dll.) memakai `href="/"`.
 - Semua anchor internal (`#cara-kerja`, `#dua-gerbang`, `#tiga-dokumen`, `#privasi`, `#faq`, `#atas`, `#konten-utama`) menunjuk target yang ada; section `#masalah`, `#bukti`, `#mulai` juga ada di DOM.
 - Log server bersih (tanpa error runtime): `/tmp/bela-landing-qa/logs/server.txt`.
@@ -47,9 +47,9 @@ Dijalankan di `/opt/data/orca/workspaces/bela/landing`:
 
 - **25/25 file** di `public/landing/**` mengembalikan **200**: 13 aset brand (sesuai daftar LOGO-CONCEPT; handoff menyebut 12), 8 screenshot WebP, `bela-demo-720p.mp4`, `bela-demo-poster.webp`, `BELA-Proposal-Teknis.pdf`, `og-cover.png`. Rincian byte/tipe/status: `/tmp/bela-landing-qa/json/assets.json`, `/tmp/bela-landing-qa/logs/assets.txt`.
 - Validasi isi:
-  - `bela-demo-720p.mp4`: H.264 yuv420p, **1280×720, 151.367 dtk (2:31)**, 5.159.459 B, faststart, **tanpa stream audio**, takarir Bahasa Indonesia terbakar (29 caption). **Catatan 21 Des 2026:** angka disinkronkan dengan aset final (sebelumnya 110.000 dtk / 2.569.441 B); pengukuran jaringan/dialog di laporan ini dilakukan 20 Des 2026 pada aset lama — perilaku pemuatan (`preload="none"`, 0 request MP4 saat initial) tidak diubah kode.
+  - `bela-demo-720p.mp4`: H.264 yuv420p, **1280×720, 151.367 dtk (2:31)**, 5.159.459 B, faststart, **tanpa stream audio**, takarir Bahasa Indonesia terbakar (29 caption). **Catatan 21 Des 2026:** angka disinkronkan dengan aset final (sebelumnya 110.000 dtk / 2.569.441 B); pengukuran jaringan/dialog di laporan ini dilakukan 20 Des 2026 pada aset lama, perilaku pemuatan (`preload="none"`, 0 request MP4 saat initial) tidak diubah kode.
   - `bela-demo-poster.webp`: WebP **1280×720**, 8.628 B.
-  - `BELA-Proposal-Teknis.pdf`: PDF 1.4, **6 halaman**, 134.289 B (historis 20 Des 2026; versi final kini 9 halaman MTD — lihat §5.z).
+  - `BELA-Proposal-Teknis.pdf`: PDF 1.4, **6 halaman**, 134.289 B (historis 20 Des 2026; versi final kini 9 halaman MTD, lihat §5.z).
   - `og-cover.png`: PNG **1200×630**, 121.103 B.
   - 8 screenshot WebP valid (RIFF/VP8), ukuran natural sesuai atribut `width/height`.
 - **Initial load (1440×900):** 16 request; **0 request `.mp4`**, **0 request `.pdf`**, **0 request eksternal**, **0 status ≥400**, **0 console/page error**, **0 request gagal**. Elemen `<video>` = **0** saat initial.
@@ -65,13 +65,13 @@ Dijalankan di `/opt/data/orca/workspaces/bela/landing`:
 - **FAQ:** 7 `<details><summary>` native; semua jawaban ada di DOM; urutan dan teks sesuai COPY §10.
 - **Privasi:** 6 butir "Yang BELA lakukan", 6 butir "Yang tidak BELA lakukan", dan catatan penutup cocok dengan COPY §9. **Footer** cocok dengan COPY §12 (4 kolom, disclaimer, baris data, copyright, tautan).
 - **Atribusi angka (persis):**
-  - `Rp104,3 T` — `kerugian penipuan digital nasional dalam setahun. (OJK, 2026)`
-  - `80%` — `korban baru melapor ke IASC setelah 12 jam. (memo keputusan tim, 2026)`
-  - `3%` — `pelapor yang akhirnya melapor ke otoritas. (memo keputusan tim, 2026)`
-  - `12%` — `pelapor yang akhirnya menerima uang kembali. (memo keputusan tim, 2026)`
-  - `30–60 menit` — `jendela emas: waktu uang berpindah setelah transfer. (memo keputusan tim, 2026)`
+  - `Rp104,3 T`: `kerugian penipuan digital nasional dalam setahun. (OJK, 2026)`
+  - `80%`: `korban baru melapor ke IASC setelah 12 jam. (memo keputusan tim, 2026)`
+  - `3%`: `pelapor yang akhirnya melapor ke otoritas. (memo keputusan tim, 2026)`
+  - `12%`: `pelapor yang akhirnya menerima uang kembali. (memo keputusan tim, 2026)`
+  - `30–60 menit`: `jendela emas: waktu uang berpindah setelah transfer. (memo keputusan tim, 2026)`
   - Footnote menyebut kenaikan `112%` serta angka 80%, 3%, 12%, dan jendela emas mengacu pada memo keputusan tim BELA dan README (sesuai COPY §3; 112% tidak tampil sebagai kartu angka).
-- **Metadata/SEO:** `<title>`, `meta description` (135 karakter; COPY menulis label "154 karakter" — string-nya sendiri sama persis), canonical `https://web-production-25e004d4.up.railway.app/landing`, OG title/desc/url/type/locale/site_name, Twitter card/title/desc/image, `theme-color #F7F6F3`, robots `index, follow` — semua sesuai COPY kecuali **OG image alt (F-02)**.
+- **Metadata/SEO:** `<title>`, `meta description` (135 karakter; COPY menulis label "154 karakter", string-nya sendiri sama persis), canonical `https://web-production-25e004d4.up.railway.app/landing`, OG title/desc/url/type/locale/site_name, Twitter card/title/desc/image, `theme-color #F7F6F3`, robots `index, follow`: semua sesuai COPY kecuali **OG image alt (F-02)**.
 - **Audit klaim terlarang** atas teks terender + sumber landing:
   - `mengembalikan uang`: hanya `bukan mengembalikan uang` (FAQ 1).
   - `tersambung ke IASC`: hanya `tidak tersambung ke IASC` (FAQ 2; Approved/Sent screen juga negasi).
@@ -80,7 +80,7 @@ Dijalankan di `/opt/data/orca/workspaces/bela/landing`:
   - `refund`, `dana dipulihkan`, `terintegrasi dengan IASC`, `menggantikan kuasa hukum`, `100% akurat`, `100% berhasil`, `dijamin`, `pasti kembali`, `tanpa kesalahan`, `auto-submit`/`auto submit`, buzzword (`AI-powered`, `revolusi`, `seamless`, `next-gen`, `game-changer`, `supercharge`, `solver cerdas`), `lorem`, `testimoni`: **0 kemunculan di teks landing**.
   - 0 emoji; tidak ada logo/institusi nyata, testimoni, atau angka tanpa sumber; label "_data sintetis_"/"sintetis" ada di GateDemo, semua figure, dan catatan footer.
   - Catatan: kata `resmi` ada di modul produk `src/lib/tools/document-text.ts` (bukan landing) dan tidak muncul di teks landing.
-- **Temuan copy:** F-01 (COPY drift 90/92% & 3/5 dokumen; implementasi cocok dengan screenshot `03-review-field.webp` = 92% dan `03-review.webp`/`03-review-docs.webp` = 1 rekening/3 dokumen), F-02 (OG alt), F-03 (alt figure). `COPY.md:497` juga menyebut label `aria-labelledby` versi pendek, sedangkan `COPY.md:65` dan implementasi memakai versi lengkap — dokumen internal COPY yang tidak konsisten.
+- **Temuan copy:** F-01 (COPY drift 90/92% & 3/5 dokumen; implementasi cocok dengan screenshot `03-review-field.webp` = 92% dan `03-review.webp`/`03-review-docs.webp` = 1 rekening/3 dokumen), F-02 (OG alt), F-03 (alt figure). `COPY.md:497` juga menyebut label `aria-labelledby` versi pendek, sedangkan `COPY.md:65` dan implementasi memakai versi lengkap, dokumen internal COPY yang tidak konsisten.
 - Evidence: `/tmp/bela-landing-qa/landing-text.txt`, `/tmp/bela-landing-qa/landing.html`, `/tmp/bela-landing-qa/json/functional.json` (`desktop.seo`, `desktop.gate`).
 
 ## 5. Fungsional
@@ -90,7 +90,7 @@ Diuji di **1440×900 dan 390×844** (klik dan keyboard):
 
 | Transisi | Hasil terverifikasi |
 |---|---|
-| Initial `menunggu` | Chip `Menunggu persetujuan Anda`; stamp `DRAF — BELUM DISETUJUI` terlihat; stamp FINAL & hash tersembunyi; status `Belum ada yang dikirim.`; tombol `Setujui`; helper persis COPY; `role="timer"` `03:12`, `aria-live="off"`, `aria-label` persis COPY; `role="group"` `aria-label="Contoh dokumen Form IASC berstatus draf"`. |
+| Initial `menunggu` | Chip `Menunggu persetujuan Anda`; stamp `DRAF: BELUM DISETUJUI` terlihat; stamp FINAL & hash tersembunyi; status `Belum ada yang dikirim.`; tombol `Setujui`; helper persis COPY; `role="timer"` `03:12`, `aria-live="off"`, `aria-label` persis COPY; `role="group"` `aria-label="Contoh dokumen Form IASC berstatus draf"`. |
 | Setujui → `disetujui` | Chip `Disetujui · berkas terkunci`; DRAF opacity 0/aria-hidden; `FINAL · Berkas terkunci` terlihat; hash `sha256 9f2c…c41e (contoh)` terlihat; label `final` pada 3 item; status `Berkas dikunci. Belum ada yang dikirim.`; tombol `Kirim ke bank` + `Batalkan persetujuan`; helper persis COPY; **fokus pindah ke `Kirim ke bank`**; live region `role="status"` `aria-live="polite"` `aria-atomic="true"` mengumumkan teks persis COPY. |
 | Batalkan persetujuan → `menunggu` | Kembali ke DRAF; FINAL/hash tersembunyi; tombol `Setujui`; **fokus kembali ke `Setujui`**; pengumuman `Persetujuan dibatalkan. Dokumen kembali menjadi draf ber-watermark.` |
 | Setujui → Kirim ke bank → `terkirim` | Chip `Terkirim`; status `Email ke bank terkirim (simulasi). Pengingat follow-up dijadwalkan.`; baris `Contoh total sampai terkirim: 04:05` terlihat; tetap FINAL; tombol `Ulangi simulasi`; **fokus pindah ke `Ulangi simulasi`**; pengumuman `Simulasi selesai. Status Terkirim. Pengingat follow-up dijadwalkan.` |
@@ -144,8 +144,8 @@ Hasil:
 |---|---:|---:|---:|---|
 | Desktop 1440×900 | **0** | **0** | 45 | 1 (`color-contrast` pada panah `↓` dekoratif `aria-hidden`, konten non-teks) |
 | Mobile 390×844 | **0** | **0** | 45 | 1 (sama) |
-| Dialog video terbuka | **0** | **0** | — | 2 (`color-contrast` note tertutup sebagian; `video-caption` pada `<video>`) |
-| GateDemo state `disetujui` | **0** | **0** | — | 1 (`color-contrast` elemen ter-overlap saat transisi/fokus) |
+| Dialog video terbuka | **0** | **0** |, | 2 (`color-contrast` note tertutup sebagian; `video-caption` pada `<video>`) |
+| GateDemo state `disetujui` | **0** | **0** |, | 1 (`color-contrast` elemen ter-overlap saat transisi/fokus) |
 
   JSON: `/tmp/bela-landing-qa/json/axe-desktop.json`, `axe-mobile.json`, `axe-dialog-open.json`, `axe-gate-approved.json`; ringkasan `/tmp/bela-landing-qa/logs/axe.txt`.
 - **Kontras token manual:** 246 text node terlihat dihitung terhadap latar efektif; **0 gagal** ambang WCAG AA (normal ≥4,5:1; large ≥3:1). Rasio terendah terukur **5,75:1** (`Jendela emas · 30–60 menit`, 12 px), 5,78:1 chip `Terkirim`, 5,93:1 `--muted` pada `--bg`. JSON: `/tmp/bela-landing-qa/json/contrast.json`.
@@ -156,8 +156,8 @@ Hasil:
 
 ## 8. SEO & performa
 
-- **SEO:** title `BELA — Bukti jadi berkas. Agen tanggap darurat penipuan belanja online`; description 135 karakter (string COPY sama; label "(154 karakter)" di COPY keliru hitung); canonical `https://web-production-25e004d4.up.railway.app/landing`; robots `index, follow`; OG `type=website`, `locale=id_ID`, title/description/url/site_name, image 1200×630 (`og-cover.png` → 200); Twitter `summary_large_image`; **JSON-LD valid** satu blok `@graph` berisi `WebPage`, `SoftwareApplication`, `FAQPage` dengan 7 `Question`/`Answer`.
-- **Metode LCP/CLS:** Playwright Chromium, context baru tanpa cache, `Network.setCacheDisabled`, `PerformanceObserver` (`largest-contentful-paint` buffered, `layout-shift` dengan filter `hadRecentInput`, `paint`, `longtask`) dipasang via `addInitScript` sebelum navigasi, tunggu 3 detik setelah `load`; ukuran transfer dari CDP `Network.loadingFinished` + `PerformanceResourceTiming` (encoded/gzip). Server lokal tanpa throttle jaringan/CPU — angka bukan pengganti Lighthouse lapangan.
+- **SEO:** title `BELA: Bukti jadi berkas. Agen tanggap darurat penipuan belanja online`; description 135 karakter (string COPY sama; label "(154 karakter)" di COPY keliru hitung); canonical `https://web-production-25e004d4.up.railway.app/landing`; robots `index, follow`; OG `type=website`, `locale=id_ID`, title/description/url/site_name, image 1200×630 (`og-cover.png` → 200); Twitter `summary_large_image`; **JSON-LD valid** satu blok `@graph` berisi `WebPage`, `SoftwareApplication`, `FAQPage` dengan 7 `Question`/`Answer`.
+- **Metode LCP/CLS:** Playwright Chromium, context baru tanpa cache, `Network.setCacheDisabled`, `PerformanceObserver` (`largest-contentful-paint` buffered, `layout-shift` dengan filter `hadRecentInput`, `paint`, `longtask`) dipasang via `addInitScript` sebelum navigasi, tunggu 3 detik setelah `load`; ukuran transfer dari CDP `Network.loadingFinished` + `PerformanceResourceTiming` (encoded/gzip). Server lokal tanpa throttle jaringan/CPU, angka bukan pengganti Lighthouse lapangan.
 
 | Metrik | Desktop 1440×900 | Mobile 390×844 |
 |---|---|---|
@@ -170,7 +170,7 @@ Hasil:
 | Font | Plus Jakarta Sans lokal, 4 bobot (400/500/600/700), `display: swap`, `document.fonts.status=loaded`, semua 4 loaded | sama |
 | Gambar | 1/11 termuat saat load tanpa scroll (logo header); 10 below-fold lazy | sama |
 
-- **JS budget:** total JS initial 153,6 KB gzip termasuk runtime React/Next; chunk aplikasi route landing 13,2 KB gzip — jauh di bawah anggaran tambahan ≤90 KB gzip.
+- **JS budget:** total JS initial 153,6 KB gzip termasuk runtime React/Next; chunk aplikasi route landing 13,2 KB gzip, jauh di bawah anggaran tambahan ≤90 KB gzip.
 - **Lighthouse:** tidak tersedia (`which lighthouse` → tidak ada) dan tidak dipasang sesuai instruksi tanpa instalasi berat; tidak ada skor Lighthouse yang diklaim.
 - Evidence: `/tmp/bela-landing-qa/json/perf-desktop.json`, `/tmp/bela-landing-qa/json/perf-mobile.json`, `/tmp/bela-landing-qa/logs/perf.txt`.
 
@@ -183,9 +183,9 @@ Hasil:
 
 ## 10. Risiko residual & catatan
 
-1. **Pengukuran performa lokal tanpa throttle** — LCP 164/144 ms dan transfer 433,6 KB adalah angka server lokal; performa di 4G/mid-tier nyata belum diukur (Lighthouse tidak tersedia). Komponen transfer terbesar adalah 4 bobot TTF Plus Jakarta Sans (~238 KB gzip / ~516 KB decoded); jika ingin lebih ramping di produksi, subset/woff2 dapat dipertimbangkan (bukan syarat lolos saat ini).
+1. **Pengukuran performa lokal tanpa throttle**: LCP 164/144 ms dan transfer 433,6 KB adalah angka server lokal; performa di 4G/mid-tier nyata belum diukur (Lighthouse tidak tersedia). Komponen transfer terbesar adalah 4 bobot TTF Plus Jakarta Sans (~238 KB gzip / ~516 KB decoded); jika ingin lebih ramping di produksi, subset/woff2 dapat dipertimbangkan (bukan syarat lolos saat ini).
 2. **CLS desktop 0,0060** berasal dari satu pergeseran hero 14 px pada ~178 ms (font swap/hydration); masih jauh di bawah 0,02 dan CLS mobile 0.
-3. **LCP mobile adalah paragraf lead, bukan H1** — karakteristik layout 390 px, bukan kesalahan fungsional; LCP tetap <2 dtk. Desktop LCP adalah teks H1 sesuai target.
+3. **LCP mobile adalah paragraf lead, bukan H1**: karakteristik layout 390 px, bukan kesalahan fungsional; LCP tetap <2 dtk. Desktop LCP adalah teks H1 sesuai target.
 4. **COPY drift (F-01/F-02/F-03)** perlu disinkronkan sebelum dokumen final dikumpulkan: rekomendasi perbarui COPY.md mengikuti screenshot final (92%, 1 rekening/3 dokumen, alt aktual) atau selaraskan `layout.tsx`/alt bila COPY yang dianggap final. Tidak ada klaim palsu di halaman.
 5. **`aria-modal` eksplisit (F-04)** tidak wajib untuk `<dialog>` native `showModal()` dan tidak menimbulkan pelanggaran axe; menambahkannya menyelaraskan dengan COPY §14.
 6. **Perilaku fokus native dialog** di Chromium headless sesekali melaporkan `BODY` di antara siklus kontrol `<video>` sebelum kembali ke tombol Tutup; kontrol latar tetap tidak dapat dijangkau. Disarankan spot-check Safari/Firefox saat UAT manual.
@@ -201,24 +201,24 @@ Hasil:
 
 Koreksi owner: di desktop lebar, `padding-top: 96px` + `align-items: center` pada grid hero membuat eyebrow turun ke y≈285px (gap navbar→eyebrow ±212px dari bawah navbar y=73px) karena kolom teks dipusatkan terhadap kartu `GateDemo` setinggi ±796px. Perbaikan di `src/app/landing/landing.css`: mobile `padding-top: 40px` (sebelumnya 48px); desktop `padding-top: 72px`, grid `align-items: start`, kolom teks `padding-top: 24px` → gap navbar→eyebrow **96px**; tablet tetap 72px. Diverifikasi dengan Playwright pada build lokal: 1920×959 & 1440×900 (eyebrow y=169, kartu y=145, CTA 595–643, microcopy 711–733), 1366×768 (semua teks + microcopy terlihat tanpa scroll), 1280×720 (dua CTA 585–633, tautan proposal 649–693; microcopy 701–723), 1024×768 (eyebrow 169, microcopy 697–719), 390×844 (eyebrow y=105, CTA 419–527, microcopy 595–639), 320×720 (tanpa overflow horizontal); 0 console error; focus/keyboard terlihat. Tidak ada elemen lain yang diubah.
 
-### 5.y Revisi logo navbar/footer/pita — lockup ubin teal (21 Des 2026)
+### 5.y Revisi logo navbar/footer/pita, lockup ubin teal (21 Des 2026)
 
-Koreksi owner atas lockup lama (`B` polos + `BELA.` terbaca "B BELA", terlalu hitam): Pilihan 1 diterapkan. `SiteHeader` dan `SiteFooter` memakai `bela-logo-tile.svg` (ubin teal rx 9 + `B` putih proporsi favicon + wordmark `BELA.` + titik akhir teal diperbesar r 5,6); `StopBand` memakai `bela-logo-tile-white.svg` (ubin putih + `B` teal + wordmark putih + titik tint). Dimensi: nav 26px/118px desktop, 24px/109px ponsel, footer & pita 30px/136px; header ≤359px memakai gap 12px. Diverifikasi Playwright build lokal: 320×720 (logo 109px + CTA 155px muat, tanpa overflow), 390×844, 768×900, 1440×900, 1920×959 — semua gambar termuat, 0 console error, header tetap 64/72px; screenshot header/footer/pita diperiksa visual; fokus `.lp-brand` tetap outline `--primary`. Favicon tidak diubah. Aturan brand dicatat di `brand/LOGO-CONCEPT.md` §10 dan `docs/landing/CONCEPT.md` §4.7.
+Koreksi owner atas lockup lama (`B` polos + `BELA.` terbaca "B BELA", terlalu hitam): Pilihan 1 diterapkan. `SiteHeader` dan `SiteFooter` memakai `bela-logo-tile.svg` (ubin teal rx 9 + `B` putih proporsi favicon + wordmark `BELA.` + titik akhir teal diperbesar r 5,6); `StopBand` memakai `bela-logo-tile-white.svg` (ubin putih + `B` teal + wordmark putih + titik tint). Dimensi: nav 26px/118px desktop, 24px/109px ponsel, footer & pita 30px/136px; header ≤359px memakai gap 12px. Diverifikasi Playwright build lokal: 320×720 (logo 109px + CTA 155px muat, tanpa overflow), 390×844, 768×900, 1440×900, 1920×959, semua gambar termuat, 0 console error, header tetap 64/72px; screenshot header/footer/pita diperiksa visual; fokus `.lp-brand` tetap outline `--primary`. Favicon tidak diubah. Aturan brand dicatat di `brand/LOGO-CONCEPT.md` §10 dan `docs/landing/CONCEPT.md` §4.7.
 
 
 ### 5.z Verifikasi perubahan rute landing ke root `/` (21 Des 2026)
 
 - **Lingkungan:** worktree `/opt/data/orca/workspaces/bela/route-landing`, branch `feat/landing-at-root` basis `5fb6490`, di-rebase ke main `47a5c64` di atas `43afe0f` sebelum deploy, Next.js 16.5.3, production build lokal `npx next start -H 127.0.0.1 -p 3216` mode demo/fixture/sandbox (`BELA_REFERENCE_DATE=2026-12-19`), Playwright Chromium headless (`/opt/data/.local/pw`, `/opt/data/.local/pw-browsers`). Tidak mengubah video/poster/audit; tidak commit/push.
-- **Perubahan rute:** `src/app/page.tsx` = landing (CSS `src/app/landing.css`, font `src/app/fonts/`, metadata title/description/OG/canonical root, JSON-LD `#webpage`/`#faq` root + `SoftwareApplication` `/ruang-insiden`); `src/app/ruang-insiden/{page,layout}.tsx` = ruang insiden (title `Ruang Insiden — BELA`, canonical `/ruang-insiden`, robots `noindex`, `<noscript>` dengan tautan `/`); `next.config.ts` redirect `{ source: "/landing", destination: "/", permanent: true }` + `{ source: "/demo", destination: "/ruang-insiden", permanent: true }` (exact-path); `robots.ts` Allow `/` + Disallow `/ruang-insiden`, `/api/`, `/*?id=`; `sitemap.ts` hanya `/`.
+- **Perubahan rute:** `src/app/page.tsx` = landing (CSS `src/app/landing.css`, font `src/app/fonts/`, metadata title/description/OG/canonical root, JSON-LD `#webpage`/`#faq` root + `SoftwareApplication` `/ruang-insiden`); `src/app/ruang-insiden/{page,layout}.tsx` = ruang insiden (title `Ruang Insiden, BELA`, canonical `/ruang-insiden`, robots `noindex`, `<noscript>` dengan tautan `/`); `next.config.ts` redirect `{ source: "/landing", destination: "/", permanent: true }` + `{ source: "/demo", destination: "/ruang-insiden", permanent: true }` (exact-path); `robots.ts` Allow `/` + Disallow `/ruang-insiden`, `/api/`, `/*?id=`; `sitemap.ts` hanya `/`.
 - **Build & tes:** `npm run lint` **0 error, 3 warning** (`no-img-element` di `SiteFooter.tsx:10`, `SiteHeader.tsx:9`, `StopBand.tsx:7`); `npm run typecheck` lulus; `npm test` **226/226** (ekstraksi 44/44, UI 79/79, statis 4/4; tambahan R01–R03: redirect config, metadata root/ruang insiden, CTA/`DEMO_URL`); `npm run build` lulus (`○ /`, `○ /ruang-insiden`; CSS landing hanya dimuat di `/`, ruang insiden hanya memuat `globals.css`).
 - **Status HTTP (curl, lokal):**
   - `GET /` → **200**, HTML memuat `Bukti jadi berkas.` dan CTA `Mulai buat laporan` → `/ruang-insiden` (7 tautan `href="/ruang-insiden"`, 0 `href="/landing"`); title landing, `meta description`, canonical `https://web-production-25e004d4.up.railway.app`, `og:url` root, OG image `/landing/og-cover.png`, `theme-color #F7F6F3`; JSON-LD root + `/ruang-insiden`.
   - `GET /landing` → **308** `location: /`; `GET /landing?x=1` → **308** `location: /?x=1`; `GET /landing/` → 308 `/landing` → 308 `/`.
-  - `GET /ruang-insiden` → **200**, memuat `Mulai dari bukti yang Anda punya`, title `Ruang Insiden — BELA`, canonical `https://web-production-25e004d4.up.railway.app/ruang-insiden`, form consent + identitas opsional + tombol `Mulai unggah` (disabled sebelum consent), logo + footer `Kembali ke landing BELA` → `/`.
+  - `GET /ruang-insiden` → **200**, memuat `Mulai dari bukti yang Anda punya`, title `Ruang Insiden, BELA`, canonical `https://web-production-25e004d4.up.railway.app/ruang-insiden`, form consent + identitas opsional + tombol `Mulai unggah` (disabled sebelum consent), logo + footer `Kembali ke landing BELA` → `/`.
   - `GET /demo` → **308** `location: /ruang-insiden`.
   - Aset: `/landing/brand/bela-logo-tile.svg` 200, `/landing/brand/bela-logo-tile-white.svg` 200, `/landing/bela-demo-720p.mp4` 200, `/landing/BELA-Proposal-Teknis.pdf` 200, `/landing/og-cover.png` 200.
   - `/api/health` 200, `/api/health?deep=1` 200 (`db=ok`, `storage=ok`).
-- **Playwright — pengukuran 6 viewport** (screenshot di `/tmp/route-landing/landing-*.png` dan `/tmp/route-landing/ruang-insiden-*.png`, laporan `/tmp/route-landing/report.json`; tidak di-commit; semua screenshot dibuka & diperiksa visual):
+- **Playwright, pengukuran 6 viewport** (screenshot di `/tmp/route-landing/landing-*.png` dan `/tmp/route-landing/ruang-insiden-*.png`, laporan `/tmp/route-landing/report.json`; tidak di-commit; semua screenshot dibuka & diperiksa visual):
 
 | Viewport | Header bottom | Eyebrow top (gap) | Primary rect | Secondary rect | Header CTA rect | Overflow X | CTA dalam viewport tanpa scroll | Konsol/page error |
 |---|---:|---:|---|---|---|---|---|---|---|
@@ -235,6 +235,12 @@ Koreksi owner atas lockup lama (`B` polos + `BELA.` terbaca "B BELA", terlalu hi
   - Reduced motion (`prefers-reduced-motion: reduce`): `transition-duration`/`animation-duration` 0,01 ms, `scroll-behavior: auto`, 0 animasi berjalan; tidak ada error.
 - **Cek hardcode URL ruang insiden:** `IncidentRoom.tsx` sebelumnya memakai `window.history.replaceState(null, "", "/?id=...")` dan `"/"`; diperbaiki ke `const ROOM_PATH = "/ruang-insiden"` (dan ditambah asersi regresi R03). Playwright: setelah consent + `Mulai unggah`, URL menjadi `http://127.0.0.1:3216/ruang-insiden?id=<uuid>`; reload tetap di `/ruang-insiden?id=<uuid>` dengan heading `Ruang insiden`, 0 console/page error. Adapter API tetap memakai path relatif `/api/*` same-origin.
 - **Smoke end-to-end lokal (rute baru):** `node scripts/smoke.mjs --base-url http://127.0.0.1:3216` → **15/15 PASS** (timer server 215 ms, client 1251 ms); `--scenario askback --fixture fixtures/screenshots/sintetis-02-bukti-kurang.png` → **15/15 PASS** (timer server 2113 ms, client 3150 ms); `node scripts/verify-demo-script.mjs --base-url http://127.0.0.1:3216` → lulus (2 bukti case-03 → `menunggu/menunggu_persetujuan`, 3 dokumen DRAF, 2 ask-back identitas). `scripts/record-demo.mjs` diperbarui (`/` → klik `Mulai buat laporan` → `/ruang-insiden`; `node --check` lulus; video tidak direkam ulang).
+<<<<<<< HEAD
+- **Proposal PDF:** 6 halaman (≤10), `docs/BELA-Proposal-Teknis.pdf` = `public/landing/BELA-Proposal-Teknis.pdf`, sha256 **`6e741dc3e1d6014049aaa306b4b5fca837bcecd19b52e3c59cfdafc95bdc2db0`**, 152.895 B, metadata Title `BELA: Proposal Teknis`, Author `Tim BELA · Tech League 2026`, Subject rute deployment; link deployment di teks = `Landing: https://web-production-25e004d4.up.railway.app/` + `Demo aplikasi: https://web-production-25e004d4.up.railway.app/ruang-insiden`.
+- **QR/poster & video:** poster tidak diubah; `poster/src/config.json` `url` = `https://web-production-25e004d4.up.railway.app` (root), sejak rute baru root menampilkan landing lalu satu klik ke `/ruang-insiden`, QR tetap valid tanpa cetak ulang. Video final & evidence historis tidak diubah (video lama mulai di landing → demo, tetap masuk akal; skrip perekam sudah mengikuti rute baru).
+- **Sisa:** commit/push/deploy oleh Vibe coder; verifikasi ulang smoke/Playwright di URL publik setelah deploy.
+=======
 - **Proposal PDF final:** versi **9 halaman (≤10) MTD owner** (commit remote `mozatech-dev` 21 Des 2026, termasuk `43afe0f`), identitas tim terisi (MozaTech-Dev (MTD): Jasson 4342611015, Shalahuddin Al-Ayyubi/Awang 4332311020, Zhafran An-Nawawi 4342611001, Ammar 4342611026); `docs/BELA-Proposal-Teknis.pdf` = `public/landing/BELA-Proposal-Teknis.pdf`, sha256 **`06b8ef9e09df2f0c0ef3e16b9ff4abf2d88a32c36e65b3e76c55fdbf1af307e5`** (233.105 B), metadata Title `BELA - Proposal Teknis | MozaTech-Dev (MTD)`. PDF menyebut URL deployment root `https://web-production-25e004d4.up.railway.app` (kini landing); rute demo `/ruang-insiden` tercantum di README & landing. Regenerasi 6 halaman worker dibuang saat rebase (digantikan versi MTD owner).
-- **QR/poster & video:** poster tidak diubah; `poster/src/config.json` `url` = `https://web-production-25e004d4.up.railway.app` (root) — sejak rute baru root menampilkan landing lalu satu klik ke `/ruang-insiden`, QR tetap valid tanpa cetak ulang. Video final & evidence historis tidak diubah (video lama mulai di landing → demo, tetap masuk akal; skrip perekam sudah mengikuti rute baru).
-- **Live pasca-deploy (Vibe coder, 21 Des 2026 20:04–20:08 UTC):** main `47a5c64` (rebase route change di atas `43afe0f` = backdrop hero kontur teal + proposal MTD 9 halaman), deploy Railway `da91388f-cde9-48be-9e16-3a857ea92945` **SUCCESS**, CI GitHub `50887029529` **success**. HTTP live: `/` 200 (landing; 16 tautan `/ruang-insiden`, 9 `Mulai buat laporan`, 0 `href="/landing"`), `/ruang-insiden` 200 (title `Ruang Insiden — BELA`, `noindex`, `Kembali ke landing BELA`), `/landing` 308 → `/`, `/landing?x=1` 308 → `/?x=1`, `/demo` 308 → `/ruang-insiden`, aset `/landing/**` 200, `/api/health?deep=1` 200 (`db/storage ok`), PDF live sha256 `06b8ef9e…f307e5`. Playwright live 6 viewport (`/tmp/route-live/landing-*.png`, `ruang-insiden-*.png`, `video-dialog.png`, `report.json`; tidak di-commit): 0 overflow (`docW=winW`), 0 console/page error; gap header→eyebrow 96 px di 1920/1366/1280, 72 px di 768, 40 px di 390/320; primary `Mulai buat laporan` above-the-fold di semua viewport (y 595–643 / 585–633 / 381–429 / 419–467 / 490–538), secondary `Tonton video` juga terlihat; header CTA `Buka demo live` → `/ruang-insiden`; klik primary → `/ruang-insiden` (heading `Mulai dari bukti yang Anda punya`), wordmark ruang insiden → `/`; secondary membuka `<dialog>` dengan `<source src="/landing/bela-demo-720p.mp4">` dan Escape menutup; navigasi `/landing` berakhir di `/`; focus-visible primary outline solid 2 px putih (inset -4 px); backdrop kontur teal `43afe0f` tampil halus tanpa mengganggu kontras. Tidak ada blocker deploy tersisa.
+- **QR/poster & video:** poster tidak diubah; `poster/src/config.json` `url` = `https://web-production-25e004d4.up.railway.app` (root), sejak rute baru root menampilkan landing lalu satu klik ke `/ruang-insiden`, QR tetap valid tanpa cetak ulang. Video final & evidence historis tidak diubah (video lama mulai di landing → demo, tetap masuk akal; skrip perekam sudah mengikuti rute baru).
+- **Live pasca-deploy (Vibe coder, 21 Des 2026 20:04–20:08 UTC):** main `47a5c64` (rebase route change di atas `43afe0f` = backdrop hero kontur teal + proposal MTD 9 halaman), deploy Railway `da91388f-cde9-48be-9e16-3a857ea92945` **SUCCESS**, CI GitHub `50887029529` **success**. HTTP live: `/` 200 (landing; 16 tautan `/ruang-insiden`, 9 `Mulai buat laporan`, 0 `href="/landing"`), `/ruang-insiden` 200 (title `Ruang Insiden, BELA`, `noindex`, `Kembali ke landing BELA`), `/landing` 308 → `/`, `/landing?x=1` 308 → `/?x=1`, `/demo` 308 → `/ruang-insiden`, aset `/landing/**` 200, `/api/health?deep=1` 200 (`db/storage ok`), PDF live sha256 `06b8ef9e…f307e5`. Playwright live 6 viewport (`/tmp/route-live/landing-*.png`, `ruang-insiden-*.png`, `video-dialog.png`, `report.json`; tidak di-commit): 0 overflow (`docW=winW`), 0 console/page error; gap header→eyebrow 96 px di 1920/1366/1280, 72 px di 768, 40 px di 390/320; primary `Mulai buat laporan` above-the-fold di semua viewport (y 595–643 / 585–633 / 381–429 / 419–467 / 490–538), secondary `Tonton video` juga terlihat; header CTA `Buka demo live` → `/ruang-insiden`; klik primary → `/ruang-insiden` (heading `Mulai dari bukti yang Anda punya`), wordmark ruang insiden → `/`; secondary membuka `<dialog>` dengan `<source src="/landing/bela-demo-720p.mp4">` dan Escape menutup; navigasi `/landing` berakhir di `/`; focus-visible primary outline solid 2 px putih (inset -4 px); backdrop kontur teal `43afe0f` tampil halus tanpa mengganggu kontras. Tidak ada blocker deploy tersisa.
+>>>>>>> c409b0058ed11d6032a919d43588553a16fd1946

@@ -1,6 +1,6 @@
-# Sprint 1 — Alur inti (mulai 19 Des 2026 → G2 · 28 Des 2026)
+# Sprint 1, Alur inti (mulai 19 Des 2026 → G2 · 28 Des 2026)
 
-Gerbang **G2 · 28 Des**: alur end-to-end lulus di deployment publik tanpa login — buat insiden, unggah bukti, enam langkah agen, ask-back, review + 2 gerbang, tiga dokumen, Setujui, kirim, audit.
+Gerbang **G2 · 28 Des**: alur end-to-end lulus di deployment publik tanpa login, buat insiden, unggah bukti, enam langkah agen, ask-back, review + 2 gerbang, tiga dokumen, Setujui, kirim, audit.
 
 Acuan: [README.md](../README.md), [docs/SPEC.md](SPEC.md) §14, [docs/ARCHITECTURE.md](ARCHITECTURE.md) §7 & §12, [docs/UX-FLOW.md](UX-FLOW.md), [docs/EXTRACTION-CONTRACT.md](EXTRACTION-CONTRACT.md).
 

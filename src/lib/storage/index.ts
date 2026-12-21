@@ -1,5 +1,5 @@
 /**
- * BELA — singleton object storage berdasarkan konfigurasi (local default).
+ * BELA: singleton object storage berdasarkan konfigurasi (local default).
  */
 
 import { getConfig } from "../config";

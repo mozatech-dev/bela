@@ -1,6 +1,6 @@
 {
   "sintetis": true,
-  "label": "SINTETIS — data buatan untuk uji, bukan data asli",
+  "label": "SINTETIS: data buatan untuk uji, bukan data asli",
   "catatan": "Field wajib kosong: bukti transfer tanpa nama pemilik rekening (a.n) -> bankTargets.accountHolder null + pertanyaan spesifik.",
   "caseId": "case_sintetis_10",
   "createdAt": "2026-12-19T09:00:00+07:00",

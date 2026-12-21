@@ -1,5 +1,5 @@
 /**
- * BELA — error domain orkestrator/API dengan kode dan HTTP status konsisten.
+ * BELA: error domain orkestrator/API dengan kode dan HTTP status konsisten.
  */
 
 export type DomainErrorCode =

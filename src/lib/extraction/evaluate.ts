@@ -1,5 +1,5 @@
 /**
- * BELA AI — evaluasi 10 kasus uji sintetis (Sprint 2).
+ * BELA AI, evaluasi 10 kasus uji sintetis (Sprint 2).
  *
  * Menjalankan pipeline nyata: fixture -> extractEvidence -> buildReportDraft ->
  * validateReportDraft, lalu membandingkan hasil dengan `harapan` tiap fixture.

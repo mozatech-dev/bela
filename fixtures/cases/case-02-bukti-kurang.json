@@ -1,6 +1,6 @@
 {
   "sintetis": true,
-  "label": "SINTETIS — data buatan untuk uji, bukan data asli",
+  "label": "SINTETIS: data buatan untuk uji, bukan data asli",
   "catatan": "Bukti kurang: hanya chat singkat; tidak ada bank/rekening/pemilik/metode; nominal hanya harga ('2jt aja'); tanggal relatif 'kemarin'.",
   "caseId": "case_sintetis_02",
   "createdAt": "2026-12-19T09:00:00+07:00",

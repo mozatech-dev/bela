@@ -1,4 +1,4 @@
-# `src/lib/extraction` — Implementasi TypeScript `vision.extract` (Sprint 1)
+# `src/lib/extraction`: Implementasi TypeScript `vision.extract` (Sprint 1)
 
 Modul ekstraksi bukti BELA AI, mengikuti `docs/EXTRACTION-CONTRACT.md` v1.0 dan tipe `src/lib/contracts/tools.ts` (`VisionExtractInput` / `VisionExtractOutput`) + `src/lib/contracts/report.ts` (`ReportDraft` v1.0).
 
@@ -78,11 +78,11 @@ Hitung ulang **derived fields** (`timeline`, `missingFields`, `openQuestions`, `
 
 ### Helper fixture (untuk demo/test)
 
-- `buildFixtureInputs(caseId): VisionExtractInput[]` — bentuk input tool untuk semua bukti dalam satu fixture sintetis (sudah membawa `storageKey`, `sha256`, `hints: ["fixture:<caseId>:<evidenceId>"]`, `referenceDate`).
+- `buildFixtureInputs(caseId): VisionExtractInput[]`: bentuk input tool untuk semua bukti dalam satu fixture sintetis (sudah membawa `storageKey`, `sha256`, `hints: ["fixture:<caseId>:<evidenceId>"]`, `referenceDate`).
 - `getFixtureCase(caseId)`, `listFixtureCaseIds()`, `resolveFixtureEvidence(input)`.
 - `clearFixtureCache()` dipakai tes bila env `BELA_FIXTURE_CASES_DIR` berubah.
 
-**Pencocokan fixture di mode fixture (eksplisit saja):** hanya kecocokan eksplisit yang diterima — `storageKey` fixture (`fixture://<caseId>/<evidenceId>` atau path `file` fixture), `sha256` fixture, basename `fileName` yang sama dengan `file` fixture, atau hint `fixture:<caseId>:<evidenceId>` (atau `case:<caseId>:<evidenceId>`). Hint `fixture:<caseId>` tanpa evidenceId hanya dipakai bila tepat satu bukti berjenis sama di kasus itu; bila ambigu → tidak cocok. **`evidenceId` saja (mis. `ev_01`) tidak pernah dipakai untuk memilih fixture** — upload arbitrer tanpa kecocokan ditandai `unreadable`/`gagal` (field `null`, tanpa karangan), termasuk pada fallback live/auto. Untuk demo mode, backend cukup memanggil `buildFixtureInputs(caseId)` atau menambahkan hint `fixture:<caseId>:<evidenceId>` pada input bukti. Fixture dengan `sintetis !== true` diabaikan/ditolak.
+**Pencocokan fixture di mode fixture (eksplisit saja):** hanya kecocokan eksplisit yang diterima, `storageKey` fixture (`fixture://<caseId>/<evidenceId>` atau path `file` fixture), `sha256` fixture, basename `fileName` yang sama dengan `file` fixture, atau hint `fixture:<caseId>:<evidenceId>` (atau `case:<caseId>:<evidenceId>`). Hint `fixture:<caseId>` tanpa evidenceId hanya dipakai bila tepat satu bukti berjenis sama di kasus itu; bila ambigu → tidak cocok. **`evidenceId` saja (mis. `ev_01`) tidak pernah dipakai untuk memilih fixture**: upload arbitrer tanpa kecocokan ditandai `unreadable`/`gagal` (field `null`, tanpa karangan), termasuk pada fallback live/auto. Untuk demo mode, backend cukup memanggil `buildFixtureInputs(caseId)` atau menambahkan hint `fixture:<caseId>:<evidenceId>` pada input bukti. Fixture dengan `sintetis !== true` diabaikan/ditolak.
 
 ### `validateReportDraft`
 

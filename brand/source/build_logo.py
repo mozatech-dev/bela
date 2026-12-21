@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BELA — generator aset logo (Meja Periksa / titik akhir teal).
+"""BELA: generator aset logo (Meja Periksa / titik akhir teal).
 
 Menghasilkan master SVG di brand/source/ dan aset siap pakai di
 public/landing/brand/. Jalankan dari mana saja:
@@ -281,13 +281,13 @@ for pub, src in public_map.items():
 EXP_DIR = os.path.join(SRC_DIR, "eksplorasi")
 os.makedirs(EXP_DIR, exist_ok=True)
 
-# Arah A — "Titik Akhir": wordmark + titik akhir teal.
+# Arah A, "Titik Akhir": wordmark + titik akhir teal.
 open(os.path.join(EXP_DIR, "arah-a-titik-akhir.svg"), "w").write(svg_wordmark(INK, TEAL))
 
-# Arah B — "Monogram B. Berkas": monogram B + titik akhir teal.
+# Arah B, "Monogram B. Berkas": monogram B + titik akhir teal.
 open(os.path.join(EXP_DIR, "arah-b-monogram-berkas.svg"), "w").write(svg_mark(INK, TEAL))
 
-# Arah C — "Tanda Tangan": wordmark dengan garis paraf dari kaki L + titik akhir.
+# Arah C, "Tanda Tangan": wordmark dengan garis paraf dari kaki L + titik akhir.
 L_ORIGIN_FONT = 1246.0
 SIG_Y = CAP + 2 * S
 SIG_X1 = (L_ORIGIN_FONT - 72.0) * S
@@ -297,7 +297,7 @@ C_DOT_CX = WM_W + 90 * S
 C_DOT_CY = CAP + 15 * S
 C_DOT_R = 72 * S
 svg_c = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 172 62" width="172" height="62" role="img" aria-label="BELA">
-  <title>Eksplorasi arah C — tanda tangan</title>
+  <title>Eksplorasi arah C, tanda tangan</title>
   <g id="wordmark-BELA" fill="{INK}">
 {WM.paths(0, CAP, INK)}
   </g>

@@ -73,7 +73,7 @@ export default function ProductTour() {
               <div className="lp-shot-frame">
                 <Image
                   src="/landing/assets/03-review-docs.webp"
-                  alt="Potongan layar review: panel dokumen dengan ringkasan tiga poin, tautan pratinjau, dan tombol Salin ke WhatsApp, berlabel Draft siap unggah — belum dikirim."
+                  alt="Potongan layar review: panel dokumen dengan ringkasan tiga poin, tautan pratinjau, dan tombol Salin ke WhatsApp, berlabel Draft siap unggah, belum dikirim."
                   width={680}
                   height={1780}
                   sizes="(min-width: 900px) 360px, 100vw"
@@ -85,7 +85,7 @@ export default function ProductTour() {
               <span className="lp-fig-tag">Data sintetis</span>
               <strong>Layar review.</strong> Gerbang 1 dan Gerbang 2 di layar yang sama. Field
               menampilkan keyakinan dan sumber; KTP diblur; dokumen ber-watermark DRAF menunggu
-              Setujui. Contoh ini memakai satu rekening tujuan: tiga dokumen draf — Form IASC,
+              Setujui. Contoh ini memakai satu rekening tujuan: tiga dokumen draf, Form IASC,
               surat pengaduan bank, dan aduan CekRekening.
             </figcaption>
           </figure>

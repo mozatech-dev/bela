@@ -1,5 +1,5 @@
 /**
- * BELA — pemuat fixture sintetis untuk mode fixture ekstraksi.
+ * BELA: pemuat fixture sintetis untuk mode fixture ekstraksi.
  *
  * Fixture dibaca dari `fixtures/cases/*.json` (dapat diarahkan lewat env
  * `BELA_FIXTURE_CASES_DIR`). Setiap fixture wajib `sintetis: true`.

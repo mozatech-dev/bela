@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { OG_IMAGE_URL, SITE_URL } from "@/lib/landing/content";
 import "./globals.css";
 
-const title = "BELA — Ruang insiden penipuan belanja online";
+const title = "BELA: Ruang insiden penipuan belanja online";
 const description =
   "Unggah bukti penipuan belanja online, periksa fakta, dan siapkan tiga dokumen laporan. Semua dokumen adalah draft untuk diperiksa sebelum lapor.";
 

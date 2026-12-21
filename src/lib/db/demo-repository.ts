@@ -1,5 +1,5 @@
 /**
- * BELA — repository demo berbasis file JSON lokal (tanpa DB).
+ * BELA: repository demo berbasis file JSON lokal (tanpa DB).
  *
  * - Satu file state (default: <dataDir>/demo-db.json), ditulis atomik
  *   (tmp + rename) dan diserialkan dengan mutex tulis in-process.

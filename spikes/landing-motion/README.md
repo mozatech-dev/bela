@@ -1,13 +1,13 @@
-# spikes/landing-motion — Riset & bukti prototipe motion BELA
+# spikes/landing-motion, Riset & bukti prototipe motion BELA
 
 Sprint Landing 0 · Pemilik: **BELA Motion Engineer**.
 
 Folder ini berisi dua lapis pekerjaan:
 
-1. **Komponen final "Meja Periksa"** (`src/components/landing/motion/**`) —
-   `GateDemo`, `StepsProgress`, `Reveal` — plus **harness React** yang menguji
+1. **Komponen final "Meja Periksa"** (`src/components/landing/motion/**`) -
+   `GateDemo`, `StepsProgress`, `Reveal`: plus **harness React** yang menguji
    komponen asli bersama `StepsSection` dan `landing.css` milik Landing Engineer.
-2. **Prototipe eksplorasi standalone** (`index.html` + `*.css` + `*.js`) —
+2. **Prototipe eksplorasi standalone** (`index.html` + `*.css` + `*.js`) -
    riset hero hidup dan scroll storytelling sebelum `CONCEPT.md` ada. Prototipe
    ini **tidak diintegrasikan**; arah final yang disetujui adalah "Meja Periksa"
    (hero `GateDemo` interaktif + rail langkah + pita Berhenti). Disimpan sebagai
@@ -43,27 +43,27 @@ node spikes/landing-motion/react-harness/build-ssr.mjs   # SSR tanpa-JS -> react
 node spikes/landing-motion/test-react.cjs                # 98 pemeriksaan Playwright
 ```
 
-- `react-preview/index.html` — harness React (GateDemo + StepsSection + StepsProgress + Reveal).
+- `react-preview/index.html`: harness React (GateDemo + StepsSection + StepsProgress + Reveal).
   Jalankan server statis dari root repo lalu buka
   `http://127.0.0.1:<port>/spikes/landing-motion/react-preview/index.html`.
-- `react-preview/ssr.html` — HTML SSR `GateDemo` (tanpa bundle JS) untuk membuktikan
+- `react-preview/ssr.html`: HTML SSR `GateDemo` (tanpa bundle JS) untuk membuktikan
   state `menunggu`, fieldset disabled, stempel DRAF, dan teks alasan tanpa JavaScript.
-- `test-react.cjs` — uji 3 state + batal/ulang, keyboard Tab/Enter, fokus, aria-live,
+- `test-react.cjs`: uji 3 state + batal/ulang, keyboard Tab/Enter, fokus, aria-live,
   stempel (320ms/240ms, hanya opacity/transform), reduced-motion, SSR/no-JS,
   StepsProgress (desktop aktif, 768/390 statis, `aria-current`, node aktif, sticky CSS),
   Reveal, overflow 320/390/768/1440, audit CSS, ukuran.
-- `evidence/react-report.json` + `evidence/react-*.png` — hasil uji dan tangkapan layar.
-- `evidence/next-landing-*.png` — verifikasi integrasi nyata pada `/landing`
+- `evidence/react-report.json` + `evidence/react-*.png`: hasil uji dan tangkapan layar.
+- `evidence/next-landing-*.png`: verifikasi integrasi nyata pada `/landing`
   di server preview Next Landing Engineer (1440 / 390, state disetujui, rail langkah aktif).
-- `react-harness/size-entry.ts` — entry pengukuran ukuran komponen (JS minified
+- `react-harness/size-entry.ts`: entry pengukuran ukuran komponen (JS minified
   ±4,3 KB gzip di luar React/lucide-react; CSS module ±4,0 KB gzip).
 
 ## B. Prototipe eksplorasi standalone (pre-CONCEPT)
 
-- `index.html` — satu halaman berisi:
+- `index.html`: satu halaman berisi:
   - **Hero "Meja bukti → berkas siap"**: 4 kartu bukti berserakan (chat, transfer,
     mutasi, tautan) dipindai garis `--primary`, larut ke 3 lembar dokumen
-    ber-watermark `DRAF — BELUM DISETUJUI`, lalu kursor manusia menekan `Setujui`
+    ber-watermark `DRAF: BELUM DISETUJUI`, lalu kursor manusia menekan `Setujui`
     di Gerbang 2 → stempel `FINAL`, tombol `Putar ulang`/`Lewati animasi`.
     Timeline 2,9 dtk CSS keyframes (hanya `transform`/`opacity`), state default =
     state akhir statis untuk reduced-motion/tanpa JS.

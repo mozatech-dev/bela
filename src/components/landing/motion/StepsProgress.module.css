@@ -1,4 +1,4 @@
-/* StepsProgress — rail sticky "Langkah N dari 6" + penanda aria-current.
+/* StepsProgress, rail sticky "Langkah N dari 6" + penanda aria-current.
    Desktop >=1024 & non-reduced-motion: rail aktif + IntersectionObserver.
    <1024 atau reduced-motion: rail statis "Enam langkah agen", tanpa observer.
    Tanpa scroll-jacking; sticky murni CSS dari .lp-split-aside milik Landing Engineer. */

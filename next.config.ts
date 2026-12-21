@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-// BELA — header keamanan global (SEC-02/SEC-08) dan konfigurasi minimal.
+// BELA: header keamanan global (SEC-02/SEC-08) dan konfigurasi minimal.
 // Font/gambar lokal (tidak ada CDN eksternal); CSP mengizinkan inline script
 // Next.js dan JSON-LD landing, tanpa mengizinkan framing pihak ketiga.
 const isProd = process.env.NODE_ENV === "production";

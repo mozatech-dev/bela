@@ -1,5 +1,5 @@
 /**
- * BELA — worker retensi 24 jam.
+ * BELA: worker retensi 24 jam.
  *
  * Menjalankan pembersihan insiden kedaluwarsa (repo + object storage)
  * segera saat start lalu setiap 15 menit. Tidak menerima PII/hewan di log.

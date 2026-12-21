@@ -1,4 +1,4 @@
-# Sprint 0 — Fondasi (19–21 Des 2026)
+# Sprint 0, Fondasi (19–21 Des 2026)
 
 Gerbang **G1 · 21 Des**: demo internal 60 detik, spesifikasi & wireframe ruang insiden terkunci, repo + CI siap, spike terberat (screenshot chat → JSON laporan) jalan.
 

@@ -85,14 +85,14 @@ export const STEPS: Step[] = [
   {
     number: "01",
     title: "Kumpulkan bukti",
-    body: "Anda mengunggah screenshot chat, bukti transfer, mutasi, atau tautan. Agen membaca field-nya dengan tingkat keyakinan. Nominal, nomor rekening, dan tanggal diurai ulang oleh parser deterministik — bukan disalin mentah, bukan ditebak.",
+    body: "Anda mengunggah screenshot chat, bukti transfer, mutasi, atau tautan. Agen membaca field-nya dengan tingkat keyakinan. Nominal, nomor rekening, dan tanggal diurai ulang oleh parser deterministik, bukan disalin mentah, bukan ditebak.",
     tool: "vision.extract · parser deterministik",
     icon: Upload,
   },
   {
     number: "02",
     title: "Susun kronologi",
-    body: "Fakta disusun ke urutan kejadian. Field yang kosong ditandai; dua bukti yang bertabrakan tidak dipilih diam-diam. Kalau ada data wajib yang kurang, agen bertanya spesifik — maksimal tiga pertanyaan sekaligus.",
+    body: "Fakta disusun ke urutan kejadian. Field yang kosong ditandai; dua bukti yang bertabrakan tidak dipilih diam-diam. Kalau ada data wajib yang kurang, agen bertanya spesifik, maksimal tiga pertanyaan sekaligus.",
     tool: "parser · kontrak laporan v1.0",
     icon: ListChecks,
   },
@@ -106,14 +106,14 @@ export const STEPS: Step[] = [
   {
     number: "04",
     title: "Pilih jalur laporan",
-    body: "Form IASC untuk setiap rekening tujuan unik, surat pengaduan untuk setiap bank tujuan, dan aduan CekRekening. Tautan ke formulir IASC dan kanal CekRekening disertakan untuk Anda kirim sendiri — BELA tidak mengisi portal mana pun secara otomatis.",
+    body: "Form IASC untuk setiap rekening tujuan unik, surat pengaduan untuk setiap bank tujuan, dan aduan CekRekening. Tautan ke formulir IASC dan kanal CekRekening disertakan untuk Anda kirim sendiri, BELA tidak mengisi portal mana pun secara otomatis.",
     tool: "aturan jalur deterministik",
     icon: Route,
   },
   {
     number: "05",
     title: "Rakit dokumen",
-    body: "Template Bahasa Indonesia awam, PDF ber-watermark DRAF — BELUM DISETUJUI, ringkasan tiga poin per dokumen, dan teks siap salin ke WhatsApp. Setiap versi punya hash sendiri.",
+    body: "Template Bahasa Indonesia awam, PDF ber-watermark DRAF: BELUM DISETUJUI, ringkasan tiga poin per dokumen, dan teks siap salin ke WhatsApp. Setiap versi punya hash sendiri.",
     tool: "pdf.render",
     icon: FileText,
   },
@@ -139,8 +139,8 @@ export const STEP_RAIL_INITIAL = {
 } as const;
 
 export const GATE1_CALLOUTS = [
-  "Keyakinan 92% · Sedang — perlu dicek, dan tetap bisa dikoreksi.",
-  "KTP diblur — hanya field yang perlu masuk berkas.",
+  "Keyakinan 92% · Sedang, perlu dicek, dan tetap bisa dikoreksi.",
+  "KTP diblur, hanya field yang perlu masuk berkas.",
   "Setelah koreksi tersimpan, dokumen dirakit ulang. Versi lama ditandai usang.",
 ] as const;
 
@@ -267,7 +267,7 @@ export const FAQS: FaqItem[] = [
   {
     question: "Apakah dokumen langsung terkirim dari BELA?",
     answer:
-      "Tidak. Sebelum Anda menekan Setujui, yang ada hanya draf ber-watermark DRAF — BELUM DISETUJUI. Setujui mengunci berkas; pengiriman ke email bank tetap aksi kedua yang eksplisit, yaitu Kirim ke bank.",
+      "Tidak. Sebelum Anda menekan Setujui, yang ada hanya draf ber-watermark DRAF: BELUM DISETUJUI. Setujui mengunci berkas; pengiriman ke email bank tetap aksi kedua yang eksplisit, yaitu Kirim ke bank.",
   },
   {
     question: "Apakah BELA memberi nasihat hukum?",

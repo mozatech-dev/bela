@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BELA — generator brand/brand-sheet.html (self-contained, inline SVG).
+"""BELA: generator brand/brand-sheet.html (self-contained, inline SVG).
 
     python3 brand/source/build_brand_sheet.py
 
@@ -286,7 +286,7 @@ def footer_mock() -> str:
             <ul><li>Tim BELA · Tech League 2026</li><li>Kode: lisensi MIT</li><li>Ikon: Lucide (ISC)</li><li>Font: Plus Jakarta Sans (OFL)</li></ul>
           </div>
         </div>
-        <p class="mock-disclaimer">Semua dokumen adalah draft untuk diperiksa sebelum lapor. BELA mempercepat dan melengkapi laporan — berkas siap kirim, Anda yang mengirim. Tidak ada janji hasil.</p>
+        <p class="mock-disclaimer">Semua dokumen adalah draft untuk diperiksa sebelum lapor. BELA mempercepat dan melengkapi laporan, berkas siap kirim, Anda yang mengirim. Tidak ada janji hasil.</p>
         <p class="mock-meta">Data demo sintetis berlabel. Tidak ada data pribadi asli. Demo publik direncanakan hidup sampai 19 Jan 2027.</p>
         <p class="mock-meta">© 2026 Tim BELA.</p>
       </footer>
@@ -344,7 +344,7 @@ explore = f"""
       <p class="card-kicker">Arah A</p>
       <div class="stage stage-sm">{inline("bela-wordmark.svg", 44)}</div>
       <h3>Titik Akhir</h3>
-      <p class="card-text">Wordmark Plus Jakarta Sans Bold ditutup titik akhir teal yang sama dengan H1. Paling setia pada Meja Periksa, tetapi sebagai tanda diri ia hanya teks bertitik — tidak punya bentuk untuk favicon atau ruang sempit.</p>
+      <p class="card-text">Wordmark Plus Jakarta Sans Bold ditutup titik akhir teal yang sama dengan H1. Paling setia pada Meja Periksa, tetapi sebagai tanda diri ia hanya teks bertitik, tidak punya bentuk untuk favicon atau ruang sempit.</p>
       <ul class="card-list">
         <li>+ Langsung nyambung ke H1</li>
         <li>+ Bersih di semua ukuran</li>
@@ -358,7 +358,7 @@ explore = f"""
       </div>
       <div class="stage stage-sm">{inline("bela-mark.svg", 64)}</div>
       <h3>Monogram B. Berkas</h3>
-      <p class="card-text">Huruf B disusun dari dua bidang berkas dengan sudut formulir (7/8 pada grid 48), lalu ditutup titik akhir teal di baseline. Berdiri sendiri sebagai “B.” — <em>Berkas.</em> — dan menyatu dengan wordmark sebagai <em>B. BELA.</em></p>
+      <p class="card-text">Huruf B disusun dari dua bidang berkas dengan sudut formulir (7/8 pada grid 48), lalu ditutup titik akhir teal di baseline. Berdiri sendiri sebagai “B.”, <em>Berkas.</em>, dan menyatu dengan wordmark sebagai <em>B. BELA.</em></p>
       <ul class="card-list">
         <li>+ Bentuk sendiri yang tetap tajam di 16px</li>
         <li>+ Satu warna: titik boleh ikut warna tinta</li>
@@ -385,7 +385,7 @@ konstruksi = f"""
   <div class="sec-head">
     <p class="eyebrow">02 · Konstruksi</p>
     <h2>Dua bentuk, satu titik.</h2>
-    <p class="sec-lead">Semua ukuran diturunkan dari satu satuan: <strong>X = tinggi kapital wordmark = 48 unit</strong>. Huruf memakai Plus Jakarta Sans Bold (OFL) yang sudah di-outline dengan tracking −0,02em — tanpa dependensi font saat render.</p>
+    <p class="sec-lead">Semua ukuran diturunkan dari satu satuan: <strong>X = tinggi kapital wordmark = 48 unit</strong>. Huruf memakai Plus Jakarta Sans Bold (OFL) yang sudah di-outline dengan tracking −0,02em, tanpa dependensi font saat render.</p>
   </div>
   <div class="grid-12">
     <div class="panel span-7">
@@ -403,8 +403,8 @@ konstruksi = f"""
       {diagram_monogram()}
       <ul class="spec-list">
         <li><strong>Batang</strong> 10 (0,208X); mangkuk atas lebar 33, bawah 37.</li>
-        <li><strong>Radius luar</strong> 7 (atas) dan 8 (bawah) — sudut formulir, bukan lingkaran.</li>
-        <li><strong>Counter</strong> 13×10 dan 17×10, ujung kapsul 5 — tetap terbuka di 16px.</li>
+        <li><strong>Radius luar</strong> 7 (atas) dan 8 (bawah), sudut formulir, bukan lingkaran.</li>
+        <li><strong>Counter</strong> 13×10 dan 17×10, ujung kapsul 5, tetap terbuka di 16px.</li>
         <li><strong>Titik</strong> Ø 12 (0,25 × tinggi B), jarak 8 dari B, duduk di baseline.</li>
       </ul>
     </div>
@@ -416,9 +416,9 @@ konstruksi = f"""
         </div>
         <div class="clear-copy">
           <h3>Beri napas setengah kapital.</h3>
-          <p>Clear space minimum adalah <strong>X/2</strong> di semua sisi — sekitar <strong>0,41 × tinggi gambar lockup</strong>. Tidak boleh ada teks, garis, ikon, tombol, atau tepi kontainer lain yang masuk ke bidang ini.</p>
+          <p>Clear space minimum adalah <strong>X/2</strong> di semua sisi, sekitar <strong>0,41 × tinggi gambar lockup</strong>. Tidak boleh ada teks, garis, ikon, tombol, atau tepi kontainer lain yang masuk ke bidang ini.</p>
           <ul class="spec-list">
-            <li>Navbar 72px dengan logo 26px menyisakan 23px atas/bawah &gt; X/2 (10,8px) — aman.</li>
+            <li>Navbar 72px dengan logo 26px menyisakan 23px atas/bawah &gt; X/2 (10,8px), aman.</li>
             <li>Di footer, beri jarak ≥ 14px antara logo 30px dan tagline agar napas X/2 (12,4px) tetap terjaga.</li>
             <li>Untuk versi cetak, gunakan aturan yang sama kelipatan dari tinggi kapital.</li>
           </ul>
@@ -434,7 +434,7 @@ konstruksi = f"""
         <tr><td>Lockup horizontal</td><td>tinggi 16px · lebar ±65px</td><td>lebar 28mm</td><td>Batas bawah; di bawah 16px counter B mulai menutup.</td></tr>
         <tr><td>Wordmark</td><td>tinggi 16px · lebar ±53px</td><td>lebar 22mm</td><td>Titik akhir selalu ikut; jangan dipotong.</td></tr>
         <tr><td>Monogram B.</td><td>tinggi 16px · lebar ±19px</td><td>tinggi 6mm</td><td>Di bawah 16px pakai ubin favicon.</td></tr>
-        <tr><td>Favicon / app icon</td><td>16×16px</td><td>—</td><td>Ubin teal dengan B putih; 16px masih terbaca.</td></tr>
+        <tr><td>Favicon / app icon</td><td>16×16px</td><td>-</td><td>Ubin teal dengan B putih; 16px masih terbaca.</td></tr>
       </tbody>
     </table>
   </div>
@@ -548,7 +548,7 @@ donts = """
   </div>
   <div class="dont-list">
     <div class="dont-item"><span class="x">×</span><div><h3>Jangan ketik ulang wordmark</h3><p>Selalu pakai SVG. “BELA” sudah di-outline dari Plus Jakarta Sans Bold; jangan ganti font, bobot, atau tracking.</p></div></div>
-    <div class="dont-item"><span class="x">×</span><div><h3>Jangan ubah titik akhir</h3><p>Ukuran, posisi, bentuk bulat, dan warnanya tetap. Titik adalah tanda tangan — jangan pindahkan ke dalam huruf, jadikan kotak, atau hilangkan.</p></div></div>
+    <div class="dont-item"><span class="x">×</span><div><h3>Jangan ubah titik akhir</h3><p>Ukuran, posisi, bentuk bulat, dan warnanya tetap. Titik adalah tanda tangan, jangan pindahkan ke dalam huruf, jadikan kotak, atau hilangkan.</p></div></div>
     <div class="dont-item"><span class="x">×</span><div><h3>Jangan bingkai atau beri kartu</h3><p>Tanpa garis luar, kapsul, lencana, atau bentuk latar tambahan. Satu-satunya latar resmi adalah ubin favicon/app icon.</p></div></div>
     <div class="dont-item"><span class="x">×</span><div><h3>Jangan tambah simbol lain</h3><p>Tanpa perisai, centang, gelembung chat, timbangan, robot, globe, kunci, koper, huruf B kedua, atau ikon Lucide yang dicampur ke logo.</p></div></div>
     <div class="dont-item"><span class="x">×</span><div><h3>Jangan pakai putih di atas kertas</h3><p>Varian putih hanya untuk latar teal/gelap. Di kertas dan permukaan putih pakai primary, teal, atau mono ink.</p></div></div>
@@ -562,13 +562,13 @@ favicon = f"""
   <div class="sec-head">
     <p class="eyebrow">07 · Favicon &amp; app icon</p>
     <h2>B di ubin teal.</h2>
-    <p class="sec-lead">Di 16px, monogram bertitik terlalu rapat. Favicon memakai versi paling tegas: ubin teal <code>#0B5563</code> bersudut 6/32 dengan B putih setinggi 18/32 — satu bentuk, kontras 8,42:1.</p>
+    <p class="sec-lead">Di 16px, monogram bertitik terlalu rapat. Favicon memakai versi paling tegas: ubin teal <code>#0B5563</code> bersudut 6/32 dengan B putih setinggi 18/32, satu bentuk, kontras 8,42:1.</p>
   </div>
   <div class="fav-grid">
     <div class="panel fav-panel">
       <p class="panel-kicker">Tab browser · 16px</p>
       <div class="tabbar">
-        <div class="tab tab-active">{inline("bela-favicon.svg", 16)}<span>BELA — Bukti jadi berkas.</span></div>
+        <div class="tab tab-active">{inline("bela-favicon.svg", 16)}<span>BELA: Bukti jadi berkas.</span></div>
         <div class="tab tab-idle"><span class="tab-dot"></span><span>Tab lain</span></div>
       </div>
       <div class="fav-sizes">
@@ -588,7 +588,7 @@ favicon = f"""
       <ul class="spec-list">
         <li>Ubin: <code>#0B5563</code>, radius 6/32 (18,75%), sudut transparan.</li>
         <li>B: <code>#FFFFFF</code>, tinggi 18/32 (56,25%), batang 3,75/32.</li>
-        <li>Tanpa titik pada ubin — bentuk B sudah menjadi tanda diri di 16px.</li>
+        <li>Tanpa titik pada ubin, bentuk B sudah menjadi tanda diri di 16px.</li>
         <li><code>bela-favicon.svg</code> · {fsize('bela-favicon.svg')} · <code>bela-favicon-32.png</code> · {fsize('bela-favicon-32.png')} · <code>bela-favicon-512.png</code> · {fsize('bela-favicon-512.png')}</li>
       </ul>
     </div>
@@ -601,7 +601,7 @@ integrasi = f"""
   <div class="sec-head">
     <p class="eyebrow">08 · Integrasi</p>
     <h2>Untuk Landing Engineer.</h2>
-    <p class="sec-lead">Aset final sudah di <code>public/landing/brand/</code>. Ganti teks wordmark di header dan footer dengan <code>&lt;img&gt;</code> — tanpa dependensi baru, tanpa mengubah token.</p>
+    <p class="sec-lead">Aset final sudah di <code>public/landing/brand/</code>. Ganti teks wordmark di header dan footer dengan <code>&lt;img&gt;</code>, tanpa dependensi baru, tanpa mengubah token.</p>
   </div>
   <div class="grid-12">
     <div class="span-5">
@@ -625,8 +625,8 @@ integrasi = f"""
     </div>
     <div class="span-7 code-col">
       <div class="code-block">
-        <p class="code-title">SiteHeader.tsx — ganti <code>.lp-brand-mark</code></p>
-<pre><code>&lt;a className="lp-brand" href="#atas" aria-label="BELA — kembali ke atas"&gt;
+        <p class="code-title">SiteHeader.tsx, ganti <code>.lp-brand-mark</code></p>
+<pre><code>&lt;a className="lp-brand" href="#atas" aria-label="BELA: kembali ke atas"&gt;
   &lt;img
     className="lp-brand-logo"
     src="/landing/brand/bela-logo-primary.svg"
@@ -637,7 +637,7 @@ integrasi = f"""
 &lt;/a&gt;</code></pre>
       </div>
       <div class="code-block">
-        <p class="code-title">SiteFooter.tsx — ganti <code>.lp-footer-mark</code></p>
+        <p class="code-title">SiteFooter.tsx, ganti <code>.lp-footer-mark</code></p>
 <pre><code>&lt;div className="lp-footer-brand"&gt;
   &lt;img
     className="lp-footer-logo"
@@ -651,7 +651,7 @@ integrasi = f"""
 &lt;/div&gt;</code></pre>
       </div>
       <div class="code-block">
-        <p class="code-title">landing.css — tambahan</p>
+        <p class="code-title">landing.css, tambahan</p>
 <pre><code>.lp-brand-logo {{ display: block; height: 24px; width: auto; }}
 @media (min-width: 768px) {{ .lp-brand-logo {{ height: 26px; }} }}
 .lp-footer-logo {{ display: block; height: 30px; width: auto; margin-bottom: 14px; }}
@@ -668,7 +668,7 @@ integrasi = f"""
 }}</code></pre>
       </div>
       <ul class="spec-list code-notes">
-        <li>Pertahankan <code>aria-label="BELA — kembali ke atas"</code> pada tautan header; <code>alt="BELA"</code> tidak diulang oleh pembaca layar untuk tautan berlabel.</li>
+        <li>Pertahankan <code>aria-label="BELA: kembali ke atas"</code> pada tautan header; <code>alt="BELA"</code> tidak diulang oleh pembaca layar untuk tautan berlabel.</li>
         <li><code>width</code>/<code>height</code> mencegah CLS; CSS <code>height</code> + <code>width:auto</code> menjaga rasio 4,09:1 (lockup).</li>
         <li>Di pita teal <em>Berhenti untuk manusia.</em> pakai <code>bela-logo-white.svg</code> (bukan primary).</li>
         <li>Jangan ubah file di <code>public/landing/brand/</code> atau membuat ulang wordmark dengan teks CSS.</li>
@@ -851,7 +851,7 @@ page = f"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BELA — Brand Sheet Logo · Meja Periksa</title>
+<title>BELA: Brand Sheet Logo · Meja Periksa</title>
 <style>{CSS}</style>
 </head>
 <body>
@@ -924,7 +924,7 @@ page = f"""<!doctype html>
   {integrasi}
 
   <footer class="sheet-footer">
-    <span><strong>BELA — Identitas Logo v1.0</strong> · 20 Des 2026 · BELA Brand Designer</span>
+    <span><strong>BELA: Identitas Logo v1.0</strong> · 20 Des 2026 · BELA Brand Designer</span>
     <span>Dokumen lengkap: brand/LOGO-CONCEPT.md · Sumber: brand/source/ · Token: docs/DESIGN.md §1</span>
   </footer>
 </div>

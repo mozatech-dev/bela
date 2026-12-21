@@ -1,5 +1,5 @@
 /**
- * BELA — error terstruktur untuk tool layer.
+ * BELA: error terstruktur untuk tool layer.
  * Tidak pernah menelan error: kode + pesan jujur untuk UI/audit.
  */
 

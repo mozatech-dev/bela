@@ -1,5 +1,5 @@
 /**
- * BELA — adapter API UI (kontrak ARCHITECTURE §7).
+ * BELA: adapter API UI (kontrak ARCHITECTURE §7).
  *
  * Semua mutasi lewat modul ini: fetch same-origin + credentials "same-origin",
  * penanganan error seragam `{ error: { code, message, details? } }`,
@@ -79,7 +79,7 @@ function labelBlockerGerbang1(raw: string): string {
     return `${nilai} pertanyaan wajib masih menunggu jawaban`;
   }
   if (jenis === "low_confidence" && nilai) {
-    return `${labelField(nilai)} berkeyakinan rendah — perlu dikonfirmasi`;
+    return `${labelField(nilai)} berkeyakinan rendah, perlu dikonfirmasi`;
   }
   if (jenis === "dokumen_belum_ada") {
     return nilai ? `dokumen ${nilai} belum dibuat` : "dokumen belum dibuat";

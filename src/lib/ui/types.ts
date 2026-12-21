@@ -1,5 +1,5 @@
 /**
- * BELA — tipe view-model UI ruang insiden (UX-FLOW §10.4).
+ * BELA: tipe view-model UI ruang insiden (UX-FLOW §10.4).
  * Diturunkan dari respons API / laporan ReportDraft v1.0. Tidak menyimpan
  * salinan field laporan terpisah: semua baris field diturunkan dari `laporan`.
  */

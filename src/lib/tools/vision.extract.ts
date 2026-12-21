@@ -1,5 +1,5 @@
 /**
- * BELA — tool `vision.extract` (adapter tipis ke `src/lib/extraction`).
+ * BELA: tool `vision.extract` (adapter tipis ke `src/lib/extraction`).
  *
  * Tidak menduplikasi parser: memanggil `extractEvidence` milik modul BELA AI.
  * Pemetaan fixture sintetis dilakukan di sini berdasarkan nama berkas

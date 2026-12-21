@@ -68,13 +68,13 @@
         "docType": "form_iasc",
         "watermark": "DRAFT",
         "status": "siap",
-        "judul": "Form IASC — Rekening BCA 5271••••392"
+        "judul": "Form IASC, Rekening BCA 5271••••392"
       },
       {
         "docType": "surat_bank",
         "watermark": "DRAFT",
         "status": "siap",
-        "judul": "Surat Pengaduan Bank — BCA"
+        "judul": "Surat Pengaduan Bank, BCA"
       },
       {
         "docType": "aduan_cekrekening",

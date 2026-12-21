@@ -1,4 +1,4 @@
-# WIREFRAME — Layar Ruang Insiden BELA
+# WIREFRAME, Layar Ruang Insiden BELA
 
 Sprint 0 · Gerbang G1 · 21 Des 2026 · Pemilik: **BELA Frontend** · Review: Vibe coder sebelum dikunci di G1.
 
@@ -10,7 +10,7 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 - Ponsel acuan: 390×844, satu kolom, padding 16px, **action bar sticky di bawah** (tinggi 72px + safe-area).
 - Simbol: `[ ... ]` tombol sekunder · `([[ ... ]])` tombol primer · `( )` radio · `[x]` checkbox · `[ikon: Nama]` ikon Lucide · `░░▒▒▓▓` pratinjau yang sengaja diblur · `▸` elemen yang bisa dilipat.
 - Semua label UI dalam Bahasa Indonesia; tidak ada emoji; ikon hanya Lucide.
-- Contoh kasus dipakai konsisten: **Insiden #S-1218 (sintetis)** — pelapor Rina W. (0812••••3456), akun penjual `toko-style-id` / domain `toko-style-id.shop` (umur domain 2 hari, sintetis), nominal `Rp18.500.000`, metode transfer bank, 14 Des 2026 19:42 WIB, rekening tujuan BCA `8830••••429` atas nama Budi S.; bukti: 3 screenshot chat, 1 bukti transfer, 1 mutasi, 1 KTP.
+- Contoh kasus dipakai konsisten: **Insiden #S-1218 (sintetis)**: pelapor Rina W. (0812••••3456), akun penjual `toko-style-id` / domain `toko-style-id.shop` (umur domain 2 hari, sintetis), nominal `Rp18.500.000`, metode transfer bank, 14 Des 2026 19:42 WIB, rekening tujuan BCA `8830••••429` atas nama Budi S.; bukti: 3 screenshot chat, 1 bukti transfer, 1 mutasi, 1 KTP.
 
 ### Anatomi header global ruang insiden
 
@@ -35,14 +35,14 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 | R3 | Kartu bukti (anatomi) | semua | §4 |
 | R4 | Timeline agen 6 langkah (anatomi) | `memeriksa` / `menunggu` | §5 |
 | R5 | Kartu pertanyaan balik ke korban | `menunggu` · menunggu jawaban | §6 |
-| R6 | Layar review — Gerbang 1 & Gerbang 2 | `menunggu` · menunggu persetujuan | §7 |
-| R7 | Layar `disetujui` — siap kirim eksplisit | `disetujui` | §8 |
-| R8 | Layar `terkirim` — hasil | `terkirim` | §9 |
+| R6 | Layar review, Gerbang 1 & Gerbang 2 | `menunggu` · menunggu persetujuan | §7 |
+| R7 | Layar `disetujui`: siap kirim eksplisit | `disetujui` | §8 |
+| R8 | Layar `terkirim`: hasil | `terkirim` | §9 |
 | R9 | State global: error, kosong, loading, dialog, tepi | semua | §10 |
 
 ---
 
-## 1. R0 — Halaman mulai + ruang insiden kosong
+## 1. R0, Halaman mulai + ruang insiden kosong
 
 **Tujuan:** korban paham dalam 5 detik apa yang bisa dilakukan, memberi consent, dan mulai mengunggah tanpa login.
 **Status:** `menunggu` · sub-label `Menunggu bukti`. **Timer:** `00:00`, belum mulai ("Timer mulai saat bukti pertama diunggah").
@@ -92,7 +92,7 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 
 **Hierarki visual R0:**
 1. `h1` + satu kalimat penjelasan (28–36px, `--ink`).
-2. Dropzone (area terbesar, garis `--line-strong`, ikon `Upload` 24px) — target utama.
+2. Dropzone (area terbesar, garis `--line-strong`, ikon `Upload` 24px), target utama.
 3. Tombol primer `Mulai unggah` (biru-teal `--primary`, nonaktif sampai consent).
 4. Panel privasi (permukaan putih, garis 1px, teks 14px).
 5. Daftar 6 langkah (kolapsibel di ponsel / ringkas di bawah dropzone).
@@ -106,12 +106,12 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 
 ---
 
-## 2. R1 — Panel unggah & state unggah
+## 2. R1, Panel unggah & state unggah
 
 **Tujuan:** memberi umpan balik per file saat upload dan saat unggahan pertama memicu timer + status `memeriksa`.
 
 ```
- Panel unggah — setelah 1 file dipilih
+ Panel unggah, setelah 1 file dipilih
 ┌──────────────────────────────────────────────────────────────────────┐
 │ h2 Bukti (3 file)                                      [+ Tambah bukti]│
 │ ┌──────────────────────────────────────────────────────────────────┐ │
@@ -122,7 +122,7 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 │ │ [ikon: CircleCheck] Selesai · terbaca: Rp18.500.000 · 19:42      │ │
 │ ├──────────────────────────────────────────────────────────────────┤ │
 │ │ [ikon: MessageSquare] chat-2.png · 380 KB                        │ │
-│ │ [ikon: CircleAlert] Gagal diunggah — koneksi terputus            │ │
+│ │ [ikon: CircleAlert] Gagal diunggah, koneksi terputus            │ │
 │ │   "Belum tersimpan di BELA."        [ Coba unggah lagi ]         │ │
 │ └──────────────────────────────────────────────────────────────────┘ │
 │ Batas: 20 gambar per kasus · JPG, PNG, PDF · maks. 10 MB per file    │
@@ -138,7 +138,7 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 
 ---
 
-## 3. R2 — Ruang insiden saat agen bekerja (`memeriksa`)
+## 3. R2, Ruang insiden saat agen bekerja (`memeriksa`)
 
 **Tujuan:** korban melihat agen bekerja dengan jujur (langkah, tool, durasi) tanpa perlu memahami istilah teknis; kartu bukti dan panel samping tetap terlihat.
 
@@ -189,7 +189,7 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 
 ---
 
-## 4. R3 — Kartu bukti (anatomi)
+## 4. R3, Kartu bukti (anatomi)
 
 ```
  ┌───────────────────────────────────────────────────────────────┐
@@ -205,7 +205,7 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
  ┌───────────────────────────────────────────────────────────────┐
  │ ┌────────┐  [ikon: IdCard] KTP                                │
  │ │░░▒▒▓▓▒░│  ktp-rina.jpg · 640 KB                             │
- │ │░▒▓▓▒░ ░│  [ikon: EyeOff] KTP diblur — hanya field yang perlu │
+ │ │░▒▓▓▒░ ░│  [ikon: EyeOff] KTP diblur, hanya field yang perlu │
  │ └────────┘  masuk berkas                                      │
  │             Terbaca: Nama Rina W. · NIK 32•••••••••01         │
  │             [ Lihat detail ]  [ikon: Trash2] Hapus bukti      │
@@ -222,7 +222,7 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 
 ---
 
-## 5. R4 — Timeline agen 6 langkah (anatomi)
+## 5. R4, Timeline agen 6 langkah (anatomi)
 
 ```
  ┌────────────────────────────────────────────────────────────────────────────┐
@@ -253,10 +253,10 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 ```
 
 **Anatomi tiap baris langkah:**
-- Rel kiri: titik status (selesai `●` hijau-teal, berjalan `◐` biru bertepi putus-putus, menunggu `○` abu, gagal `!` merah) — selalu disertai ikon Lucide (`CircleCheck`, `LoaderCircle`, `Circle`, `CircleAlert`) dan label status.
+- Rel kiri: titik status (selesai `●` hijau-teal, berjalan `◐` biru bertepi putus-putus, menunggu `○` abu, gagal `!` merah), selalu disertai ikon Lucide (`CircleCheck`, `LoaderCircle`, `Circle`, `CircleAlert`) dan label status.
 - Judul langkah (16/600) + durasi tabular di kanan.
 - Chip tool (caption 12px, latar `--bg`, mono opsional) hanya untuk tool resmi: `vision.extract`, `rdap.lookup`, `webrisk.lookup`, `laporan.search`, `pdf.render`, `smtp.send`, `calendar.schedule`.
-- Ringkasan hasil 1–2 baris; `▸ Lihat rincian` membuka jejak mentah (input/output ringkas tool, waktu, error) — untuk audit, bukan default.
+- Ringkasan hasil 1–2 baris; `▸ Lihat rincian` membuka jejak mentah (input/output ringkas tool, waktu, error), untuk audit, bukan default.
 - Event `tanya`/`jawab`/`gerbang`/`kirim` disisipkan sesuai urutan waktu (lihat R5 dan R6) dengan ikon masing-masing.
 - Langkah 6 menampilkan status gerbang: "Menunggu Anda memeriksa fakta" / "Menunggu Anda menekan Setujui" / "Disetujui 10:41" / "Terkirim 10:42".
 - Semua waktu nyata dari server; tidak ada durasi estimasi palsu.
@@ -264,7 +264,7 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 
 ---
 
-## 6. R5 — Kartu pertanyaan balik ke korban
+## 6. R5, Kartu pertanyaan balik ke korban
 
 **Tujuan:** agen meminta data spesifik yang kurang, tanpa mengarang, saat status `menunggu` · `Menunggu jawaban Anda`.
 
@@ -313,7 +313,7 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 
 ---
 
-## 7. R6 — Layar review (Gerbang 1 & Gerbang 2)
+## 7. R6, Layar review (Gerbang 1 & Gerbang 2)
 
 **Tujuan:** satu tempat untuk memeriksa semua fakta (Gerbang 1), melihat 3 dokumen, dan menyetujui (Gerbang 2). Status: `menunggu` · `Menunggu persetujuan Anda`. Timer **beku**: `03:12 · 3 dokumen siap`.
 
@@ -333,7 +333,7 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 │ │                      Keyakinan 99% (Tinggi)           │ │  └─────────────────────────────┘ │
 │ │                      [FileSearch] Isian awal · 2      │ │  ┌─ DOKUMEN · 3 draf siap ─────┐ │
 │ │                                           [ Ubah ]    │ │  │ [ikon: FileText] Form IASC  │ │
-│ │ Nama pemilik rek.    Budi S.                          │ │  │  DRAF — BELUM DISETUJUI     │ │
+│ │ Nama pemilik rek.    Budi S.                          │ │  │  DRAF: BELUM DISETUJUI     │ │
 │ │                      Keyakinan 58% (Rendah)           │ │  │  BCA 8830••••429 · 2 hlm    │ │
 │ │                      [CircleAlert] Perlu Anda cek     │ │  │  [Pratinjau] [Unduh draf]   │ │
 │ │                      [ Ya, ini benar ]  [ Ubah ]      │ │  │  [ Salin ke WhatsApp ]      │ │
@@ -353,7 +353,7 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 │ ┌─ Bukti identitas (KTP diblur) ────────────────────────┐ │  │ Setujui mengunci berkas.    │ │
 │ │ ┌──────────────────────────────┐                      │ │  │ terpisah setelahnya.        │ │
 │ │ │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│  [ikon: EyeOff]      │ │  │                             │ │
-│ │ │░░▒▒▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▒▒░░░░░│  KTP diblur — hanya  │ │  │ ([[ Setujui ]])             │ │
+│ │ │░░▒▒▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▒▒░░░░░│  KTP diblur, hanya  │ │  │ ([[ Setujui ]])             │ │
 │ │ │░░▒▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▒░░░░│  field yang perlu    │ │  │                             │ │
 │ │ │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│  masuk berkas.       │ │  │ [ikon: Lock] Tombol aktif   │ │
 │ │ └──────────────────────────────┘  Tidak ditampilkan   │ │  │ setelah Gerbang 1 lulus.    │ │
@@ -389,7 +389,7 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
  │ [FileSearch] Bukti transfer · 14 Des 2026 19:42                            │
  └────────────────────────────────────────────────────────────────────────────┘
 
- Keyakinan rendah — wajib dikonfirmasi (Gerbang 1)
+ Keyakinan rendah, wajib dikonfirmasi (Gerbang 1)
  ┌────────────────────────────────────────────────────────────────────────────┐
  │ Nama pemilik rekening                           [ Ubah ]                   │
  │ Budi S.                                                                    │
@@ -412,18 +412,18 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 - Setiap baris field: label 14/500 `--ink-2`, nilai 16/400 `--ink`, confidence + status verifikasi (`perlu_dicek` untuk semua field `belum_diverifikasi`, badge "Terbaca otomatis" terpisah bila hasil parser; `terverifikasi` hanya setelah dikonfirmasi manusia) + chip sumber di baris metadata, tombol `Ubah` (ghost) di kanan. Wireframe di atas meringkas sebagian baris; implementasi menampilkan 9 field wajib `docs/EXTRACTION-CONTRACT.md` §4 (termasuk telepon pelapor, nama penjual/akun, metode pembayaran) + kronologi singkat + temuan.
 - Input edit memiliki label programatik, `aria-describedby` untuk pesan bantuan/error, dan tombol `Simpan koreksi` primer-kecil + `Batal`.
 - Validasi: rekening hanya angka (6–20 digit), nominal > 0, tanggal valid; error inline `CircleAlert` + saran.
- Field `belum_ada`: tampil dengan latar `#FDF3DC` tipis, teks "Belum ada — jawab pertanyaan atau tambah bukti", tombol `Tambah bukti` / `Lihat pertanyaan`.
-- Semua pratinjau/unduhan sebelum **Setujui** memakai watermark `DRAF — BELUM DISETUJUI` dan bukan berkas final; dokumen final (`v1 · terkunci`, tanpa watermark) tersedia setelah persetujuan. Jika korban mengubah field setelah disetujui, persetujuan dicabut dan dokumen kembali menjadi draf (lihat `docs/SPEC.md` §4 langkah 5 & §5).
+ Field `belum_ada`: tampil dengan latar `#FDF3DC` tipis, teks "Belum ada, jawab pertanyaan atau tambah bukti", tombol `Tambah bukti` / `Lihat pertanyaan`.
+- Semua pratinjau/unduhan sebelum **Setujui** memakai watermark `DRAF: BELUM DISETUJUI` dan bukan berkas final; dokumen final (`v1 · terkunci`, tanpa watermark) tersedia setelah persetujuan. Jika korban mengubah field setelah disetujui, persetujuan dicabut dan dokumen kembali menjadi draf (lihat `docs/SPEC.md` §4 langkah 5 & §5).
 - Field `konflik` (dua sumber berbeda, mis. nominal di bukti transfer vs mutasi): kedua nilai ditampilkan berdampingan dengan chip sumber masing-masing, tidak ada yang dipilih otomatis; korban memilih salah satu atau mengoreksi. Gerbang 1 tidak lulus selama masih ada `konflik`.
 - `Kembalikan ke nilai bukti` tersedia saat `nilai !== nilaiEkstraksi`.
-- **Watermark draf di layar review:** semua pratinjau/unduhan sebelum **Setujui** bertanda `DRAF — BELUM DISETUJUI` (di header dokumen dan sudut tiap halaman); tombol berbunyi `Pratinjau` dan `Unduh draf`. Berkas final dan tombol unduh final baru muncul di R7 setelah **Setujui**.
+- **Watermark draf di layar review:** semua pratinjau/unduhan sebelum **Setujui** bertanda `DRAF: BELUM DISETUJUI` (di header dokumen dan sudut tiap halaman); tombol berbunyi `Pratinjau` dan `Unduh draf`. Berkas final dan tombol unduh final baru muncul di R7 setelah **Setujui**.
 
 ### 7.3 Blok KTP diblur di layar review (bukti kepatuhan)
 
 - Pratinjau KTP di layar review **selalu terblur**:
   - Sumber gambar yang dikirim ke UI adalah **derivatif terblur server-side** (bukan file asli dengan CSS blur saja); CSS `filter: blur(24px)` dipakai sebagai lapis kedua, `pointer-events: none`, tidak bisa di-zoom karena tidak ada viewer/unduh di review.
   - Tidak ada tombol "tampilkan", "perbesar", atau "unduh KTP" di layar review; KTP juga tidak dilampirkan otomatis ke dokumen mana pun.
-  - Label wajib: ikon `EyeOff` + **"KTP diblur — hanya field yang perlu masuk berkas. Tidak ditampilkan tajam di layar ini."** (12–14px, `--ink-2`, bukan tooltip saja).
+  - Label wajib: ikon `EyeOff` + **"KTP diblur, hanya field yang perlu masuk berkas. Tidak ditampilkan tajam di layar ini."** (12–14px, `--ink-2`, bukan tooltip saja).
   - `alt="Pratinjau KTP diblur"`; area pratinjau tidak menjadi target keyboard.
   - Field hasil ekstraksi (nama, NIK termask `32•••••••••01`) tetap tampil sebagai baris field yang bisa dikoreksi; hanya field itu yang boleh masuk dokumen.
   - Bukti verifikasi: tangkapan layar layar review pada 390px dan 1440px yang menunjukkan pratinjau tidak terbaca + label terlihat (lihat DESIGN §11 poin 9).
@@ -454,9 +454,9 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 │                                                                    │
 │ Anda akan mengunci 3 dokumen dengan data yang sudah Anda periksa:  │
 │                                                                    │
-│  [FileText] Form IASC — BCA 8830••••429 · 2 halaman                │
-│  [FileText] Surat pengaduan bank — 1 halaman                       │
-│  [FileText] Aduan CekRekening — 1 halaman                          │
+│  [FileText] Form IASC, BCA 8830••••429 · 2 halaman                │
+│  [FileText] Surat pengaduan bank, 1 halaman                       │
+│  [FileText] Aduan CekRekening, 1 halaman                          │
 │                                                                    │
 │ Belum ada yang dikirim. Setelah disetujui, Anda masih perlu        │
 │ menekan "Kirim ke bank" untuk mengirim email pengaduan.            │
@@ -475,13 +475,13 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 1. `h1 Periksa berkas laporan` + kalimat draft (paling atas, `--ink`).
 2. Panel kanan: progres Gerbang 1 + **tombol primer `Setujui`** (satu-satunya tombol primer di layar; di ponsel: action bar bawah).
 3. Baris field dengan penanda keyakinan rendah (penanda warna `--danger` + ikon + teks; harus ditemukan cepat).
-4. Kartu dokumen (3 kartu berlabel `DRAF — BELUM DISETUJUI`; tombol `Pratinjau`/`Unduh draf` sekunder).
+4. Kartu dokumen (3 kartu berlabel `DRAF: BELUM DISETUJUI`; tombol `Pratinjau`/`Unduh draf` sekunder).
 5. Blok KTP diblur dengan label jelas.
 6. Temuan pemeriksaan dan jejak agen terlipat (lebih rendah, tidak bersaing dengan aksi).
 
 ---
 
-## 8. R7 — Layar `disetujui` (siap kirim eksplisit)
+## 8. R7, Layar `disetujui` (siap kirim eksplisit)
 
 **Tujuan:** menunjukkan bahwa berkas sudah dikunci tetapi **belum dikirim**, lalu menyediakan aksi kirim eksplisit. Status `disetujui` · sub `Siap dikirim`.
 
@@ -497,14 +497,14 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 │ h1 Berkas siap. Anda yang menentukan kapan dikirim.       │  │ Lampiran: 3 dokumen PDF     │ │
 │                                                           │  │                             │ │
 │ ┌─ Dokumen terkunci ───────────────────────────────────┐ │  │ ([[ Kirim ke bank ]])       │ │
-│ │ [FileText] Form IASC — BCA 8830••••429 · v1 · terkunci│ │  │                             │ │
+│ │ [FileText] Form IASC, BCA 8830••••429 · v1 · terkunci│ │  │                             │ │
 │ │  [Pratinjau] [Unduh PDF] [Salin ke WhatsApp]          │ │  │ [ Batalkan persetujuan ]    │ │
 │ │ [FileText] Surat pengaduan bank · v1 · terkunci        │ │  │ (hanya sebelum terkirim)    │ │
 │ │  [Pratinjau] [Unduh PDF]                             │ │  └─────────────────────────────┘ │
 │ │ [FileText] Aduan CekRekening · v1 · terkunci          │ │                                   │
 │ │  [Pratinjau] [Unduh PDF]                             │ │  ┌─ Kirim sendiri (opsional) ──┐ │
 │ └──────────────────────────────────────────────────────┘ │  │ [ikon: Link] Buka formulir  │ │
-│                                                           │  │ IASC di situs resmi — Anda  │ │
+│                                                           │  │ IASC di situs resmi, Anda  │ │
 │ [ikon: Link] Formulir IASC diisi dan dikirim sendiri oleh │  │ yang mengirim. BELA tidak   │ │
 │ Anda lewat tautan resmi. BELA tidak tersambung ke IASC.   │  │ tersambung ke IASC.         │ │
 │                                                           │  └─────────────────────────────┘ │
@@ -520,7 +520,7 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 │                                                                    │
 │ Yang akan dikirim:                                                  │
 │  Email ke: pengaduan@bank-demo.test (email uji demo)               │
-│  Subjek: "Pengaduan transaksi — Rina W. — 14 Des 2026"             │
+│  Subjek: "Pengaduan transaksi, Rina W., 14 Des 2026"             │
 │  Lampiran: Form IASC, Surat pengaduan bank, Aduan CekRekening (PDF)│
 │                                                                    │
 │ Email berikut dikirim atas persetujuan Anda pukul 10:41.           │
@@ -539,7 +539,7 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 
 ---
 
-## 9. R8 — Layar `terkirim` (hasil)
+## 9. R8, Layar `terkirim` (hasil)
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────────────────────┐
@@ -554,11 +554,11 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 │  │ Unggah → 3 dokumen siap   03:12       │  │ [✓] Email ke bank terkirim (10:42 WIB)     │  │
 │  │ Total sampai terkirim     04:05       │  │ [✓] Pengingat follow-up: 17 Des 2026       │  │
 │  │ Rata-rata korban lapor    12 jam      │  │     (di kalender Anda)                     │  │
-│  │ (IASC/OJK, 2026)                      │  │ [—] IASC: tidak dikirim otomatis. Buka     │  │
+│  │ (IASC/OJK, 2026)                      │  │ [-] IASC: tidak dikirim otomatis. Buka     │  │
 │  └────────────────────────────────────────┘  │     formulir resmi dan kirim sendiri.     │  │
 │                                               └────────────────────────────────────────────┘  │
 │  ┌─ Dokumen Anda (3) ──────────────────────────────────────────────────────────────────┐    │
-│  │ [FileText] Form IASC — BCA 8830••••429     [Pratinjau] [Unduh PDF] [Salin WA]        │    │
+│  │ [FileText] Form IASC, BCA 8830••••429     [Pratinjau] [Unduh PDF] [Salin WA]        │    │
 │  │ [FileText] Surat pengaduan bank            [Pratinjau] [Unduh PDF] [Salin WA]        │    │
 │  │ [FileText] Aduan CekRekening               [Pratinjau] [Unduh PDF] [Salin WA]        │    │
 │  └──────────────────────────────────────────────────────────────────────────────────────┘    │
@@ -578,7 +578,7 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 
 ---
 
-## 10. R9 — State global & overlay
+## 10. R9, State global & overlay
 
 ### 10.1 Banner error (di atas konten terkait; `role="alert"` untuk kritis)
 
@@ -655,13 +655,13 @@ Wireframe tekstual (ASCII) dan deskripsi layout per layar. Acuan aturan visual: 
 
 | Layar | Kosong | Loading/berjalan | Error | Sukses/parsial |
 |---|---|---|---|---|
-| R0 | belum ada bukti (default) | — | unggah gagal / format / batas | — |
-| R1 | — | progress per file | file gagal, duplikat, batas 20 | file selesai terbaca |
+| R0 | belum ada bukti (default) |, | unggah gagal / format / batas |, |
+| R1 |, | progress per file | file gagal, duplikat, batas 20 | file selesai terbaca |
 | R2 | timeline semua `Menunggu` (sebelum unggah) | langkah berjalan + tool chips | banner tool gagal / `Sebagian` / terhenti + `Coba lagi` | langkah selesai |
 | R5 | tidak tampil | `Mengirim…` | jawaban tidak valid / gagal simpan | pertanyaan dijawab → timeline |
 | R6 | field belum ada, dokumen belum dibuat | simpan field `Menyimpan…`, render ulang dokumen, tombol Setujui `Memproses…` | simpan gagal, render gagal, dokumen usang | Gerbang 1 lulus, Setujui aktif |
-| R7 | — | `Mengirim…`, status sub `Sedang mengirim…` | SMTP gagal → tetap `disetujui` + `Coba kirim lagi` | `terkirim` |
-| R8 | — | — | follow-up gagal (status tetap `terkirim`) | `terkirim` penuh |
+| R7 |, | `Mengirim…`, status sub `Sedang mengirim…` | SMTP gagal → tetap `disetujui` + `Coba kirim lagi` | `terkirim` |
+| R8 |, |, | follow-up gagal (status tetap `terkirim`) | `terkirim` penuh |
 
 ---
 

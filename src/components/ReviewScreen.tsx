@@ -326,7 +326,7 @@ function FieldRow({
           <p className={`field-value${!adaNilai ? " is-empty" : ""}`}>
             {isMissing
               ? row.wajib
-                ? "Belum ada — jawab pertanyaan atau tambah bukti."
+                ? "Belum ada, jawab pertanyaan atau tambah bukti."
                 : "Belum diisi (opsional)."
               : isConflict
                 ? "Ada nilai berbeda di bukti. Pilih salah satu atau koreksi manual."
@@ -717,10 +717,10 @@ function TemuanBlock({ temuan }: { temuan: TemuanLawanTransaksi | null }) {
             {temuan.webRisk.tingkat === "tidak_ada_temuan"
               ? "Web Risk: tidak ada temuan"
               : temuan.webRisk.tingkat === "ada_temuan"
-                ? `Web Risk: ada temuan${temuan.webRisk.detail ? ` — ${temuan.webRisk.detail}` : ""}`
+                ? `Web Risk: ada temuan${temuan.webRisk.detail ? `: ${temuan.webRisk.detail}` : ""}`
                 : "Web Risk: tidak tersedia saat ini"}
             {temuan.webRisk.tingkat === "tidak_tersedia" && temuan.webRisk.detail
-              ? ` — ${temuan.webRisk.detail}`
+              ? `: ${temuan.webRisk.detail}`
               : ""}{" "}
             <span className="caption muted">({temuan.webRisk.sumber})</span>
           </span>
@@ -805,7 +805,7 @@ export function DocCard({
       </div>
 
       {!isFinal ? (
-        <span className="watermark-label">DRAF — BELUM DISETUJUI</span>
+        <span className="watermark-label">DRAF: BELUM DISETUJUI</span>
       ) : null}
 
       {usang ? (
@@ -1099,7 +1099,7 @@ export default function ReviewScreen({
                         <p className="ktp-blur-label">
                           <EyeOff size={18} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
                           <span>
-                            KTP diblur — hanya field yang perlu masuk berkas. Tidak
+                            KTP diblur, hanya field yang perlu masuk berkas. Tidak
                             ditampilkan tajam di layar ini.
                           </span>
                         </p>
@@ -1267,7 +1267,7 @@ export default function ReviewScreen({
               </div>
             )}
             <p className="field-help">
-              Draft siap unggah — belum dikirim. Unduhan sebelum Setujui selalu versi draf
+              Draft siap unggah, belum dikirim. Unduhan sebelum Setujui selalu versi draf
               ber-watermark.
             </p>
           </section>

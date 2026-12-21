@@ -1,12 +1,12 @@
-# Template Surat Orisinalitas dan Deklarasi AI — BELA
+# Template Surat Orisinalitas dan Deklarasi AI, BELA
 
 > **Status:** final draf (20 Des 2026) untuk identitas sementara **Tim BELA · Tech League 2026**. Bagian yang wajib diisi manusia sebelum unggah: nama lengkap, NIM, peran, kota/tanggal, dan tanda tangan seluruh anggota. Jangan menaruh dokumen bertanda tangan berisi data pribadi asli di repo publik; simpan salinan fisik/PDF final di kanal pengumpulan resmi.
 
-## Bagian A — Surat Orisinalitas Karya
+## Bagian A, Surat Orisinalitas Karya
 
 **SURAT PERNYATAAN ORISINALITAS KARYA**
 
-Yang bertanda tangan di bawah ini, anggota tim **Tim BELA · Tech League 2026** peserta **Tech League 2026 — Software Development**:
+Yang bertanda tangan di bawah ini, anggota tim **Tim BELA · Tech League 2026** peserta **Tech League 2026, Software Development**:
 
 | No. | Nama Lengkap | NIM / Identitas | Peran dalam Tim | Tanda Tangan |
 |---:|---|---|---|---|
@@ -15,7 +15,7 @@ Yang bertanda tangan di bawah ini, anggota tim **Tim BELA · Tech League 2026** 
 | 3 | [Nama 3] | [NIM 3] | [Peran 3] |  |
 | 4 | [Nama 4] | [NIM 4] | [Peran 4] |  |
 
-Dengan ini menyatakan bahwa karya berjudul **"BELA — agen tanggap darurat penipuan belanja online"** yang kami kirimkan untuk **Tech League 2026 — Software Development** adalah:
+Dengan ini menyatakan bahwa karya berjudul **"BELA: agen tanggap darurat penipuan belanja online"** yang kami kirimkan untuk **Tech League 2026, Software Development** adalah:
 
 1. **Karya asli** hasil kerja tim kami sendiri, bukan plagiasi, bukan salinan karya pihak lain, dan tidak melanggar hak cipta atau hak kekayaan intelektual pihak ketiga.
 2. **Dikembangkan dan dipahami bersama** oleh seluruh anggota tim; setiap anggota mampu menjelaskan alur produk, arsitektur, agen enam langkah, dua gerbang manusia, dan bagian kode yang menjadi tanggung jawabnya.
@@ -30,15 +30,15 @@ Dibuat di: **[Kota]**
 Tanggal: **[Tanggal, sebelum 6 Januari 2027]**
 
 Mengetahui/Menyetujui,
-Ketua Tim: [Nama Ketua] — Tanda tangan: ____________________
+Ketua Tim: [Nama Ketua], Tanda tangan: ____________________
 
 ---
 
-## Bagian B — Deklarasi Penggunaan Kecerdasan Artifisial (AI)
+## Bagian B, Deklarasi Penggunaan Kecerdasan Artifisial (AI)
 
 **DEKLARASI PENGGUNAAN AI**
 
-Kami, tim **Tim BELA · Tech League 2026**, dengan ini menyatakan secara jujur penggunaan alat kecerdasan artifisial (AI) dalam proses pengerjaan karya **BELA** untuk **Tech League 2026 — Software Development**:
+Kami, tim **Tim BELA · Tech League 2026**, dengan ini menyatakan secara jujur penggunaan alat kecerdasan artifisial (AI) dalam proses pengerjaan karya **BELA** untuk **Tech League 2026, Software Development**:
 
 ### B.1 Daftar alat AI yang digunakan
 

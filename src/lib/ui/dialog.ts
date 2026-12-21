@@ -1,5 +1,5 @@
 /**
- * BELA — helper murni untuk perilaku modal/dialog (L06-01).
+ * BELA: helper murni untuk perilaku modal/dialog (L06-01).
  *
  * Dialog menutup lewat backdrop dengan `onClick` (bukan `onMouseDown`) agar
  * fokus default mousedown browser tidak berpindah ke <body> setelah dialog

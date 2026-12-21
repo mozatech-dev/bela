@@ -1,5 +1,5 @@
 /**
- * BELA — helper follow-up/ICS (L16-06) dan teks atribusi Sent screen (X-01).
+ * BELA: helper follow-up/ICS (L16-06) dan teks atribusi Sent screen (X-01).
  */
 
 type Rec = Record<string, unknown>;
@@ -50,7 +50,7 @@ export function ambilUrlIcs(fuRaw: unknown): string | null {
   return null;
 }
 
-/** Atribusi angka pembanding di layar terkirim — selaras dengan landing/README. */
+/** Atribusi angka pembanding di layar terkirim, selaras dengan landing/README. */
 export const CAPTION_WAKTU_LAPOR =
   "80% korban baru melapor ke IASC setelah 12 jam (IASC/OJK via Kontan, 17 Nov 2026). Angka timer dari timestamp server; tidak diedit.";
 

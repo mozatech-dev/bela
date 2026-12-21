@@ -1,4 +1,4 @@
-# DESIGN — Aturan Taste & Disiplin Hallmark BELA
+# DESIGN, Aturan Taste & Disiplin Hallmark BELA
 
 Sprint 0 · Gerbang G1 · 21 Des 2026 · Pemilik: **BELA Frontend** · Gate review: Vibe coder.
 
@@ -15,7 +15,7 @@ Kata kunci yang dipakai di dokumen ini: **Hallmark** = standar rasa dan disiplin
 3. **Tenang dan tepercaya.** Korban sampai di BELA saat panik. UI menurunkan beban kognitif: bahasa awam, langkah berikutnya selalu terlihat, tidak ada alarm palsu, tidak ada tekanan waktu buatan.
 4. **Jujur secara visual.** Tidak ada hasil palsu, tidak ada grafik hias, tidak ada persentase buatan, tidak ada sukses yang belum terjadi. Error terlihat jelas, sama jelasnya dengan sukses.
 5. **Konsisten tanpa pengecualian.** Token, komponen, dan copy dipakai ulang. Variasi visual hanya untuk perbedaan makna.
-6. **Sisanya cuma hiasan — buang.** Kalau elemen tidak membantu keputusan atau kepercayaan, hapus.
+6. **Sisanya cuma hiasan, buang.** Kalau elemen tidak membantu keputusan atau kepercayaan, hapus.
 7. **Aksesibel sejak awal.** Kontras, keyboard, fokus, label, dan reduced-motion bukan tambahan di akhir.
 8. **Bukti visual, bukan klaim.** Setiap perubahan UI diverifikasi dengan tangkapan layar, axe, keyboard, dan reduced-motion sebelum di-review (lihat §9).
 
@@ -29,15 +29,15 @@ Hanya token di bawah ini yang boleh dipakai. Nilai kontras **sudah dihitung** de
 
 | Token | Hex | Pakai untuk | Kontras terverifikasi |
 |---|---|---|---|
-| `--bg` | `#F7F6F3` | Latar halaman (kertas hangat) | — |
-| `--surface` | `#FFFFFF` | Kartu, panel, input, dialog | — |
+| `--bg` | `#F7F6F3` | Latar halaman (kertas hangat) |, |
+| `--surface` | `#FFFFFF` | Kartu, panel, input, dialog |, |
 | `--ink` | `#1A1D21` | Teks utama, judul, nilai field | 15,65:1 di `--bg` · 16,91:1 di `--surface` |
 | `--ink-2` | `#3F4650` | Teks sekunder penting (kronologi, deskripsi) | 9,53:1 di `--surface` · 8,82:1 di `--bg` |
 | `--muted` | `#55606C` | Label bantu, caption, metadata | 6,41:1 di `--surface` · 5,93:1 di `--bg` |
 | `--placeholder` | `#5B6470` | Placeholder input, teks nonaktif | 6,00:1 di `--surface` · 4,99:1 di `#ECEAE4` |
-| `--line` | `#E3E0DA` | Garis pemisah dekoratif (bukan satu-satunya penanda kontrol) | — |
+| `--line` | `#E3E0DA` | Garis pemisah dekoratif (bukan satu-satunya penanda kontrol) |, |
 | `--line-strong` | `#8A867C` | Batas input, checkbox, tombol sekunder (komponen UI) | 3,63:1 di `--surface` · 3,36:1 di `--bg` (≥ 3:1 non-teks) |
-| `--disabled-bg` | `#ECEAE4` | Latar tombol/input nonaktif | — |
+| `--disabled-bg` | `#ECEAE4` | Latar tombol/input nonaktif |, |
 
 ### 1.2 Aksi & umpan balik
 
@@ -47,9 +47,9 @@ Hanya token di bawah ini yang boleh dipakai. Nilai kontras **sudah dihitung** de
 | `--primary-hover` | `#094450` | Hover/pressed tombol primer | Lebih gelap dari primary |
 | `--primary-tint` | `#E3F2EF` | Latar chip/label terpilih netral | Primary di atasnya **7,30:1** |
 | `--danger` | `#B42318` | Error, teks bahaya, tombol hapus | Di `--surface` **6,57:1** · di `#FDECEA` **5,75:1** |
-| `--danger-tint` | `#FDECEA` | Latar banner error | — |
+| `--danger-tint` | `#FDECEA` | Latar banner error |, |
 | `--success` | `#1B6B3A` | Status `terkirim`, konfirmasi sukses | Putih di atasnya **6,54:1** · di `--surface` **6,54:1** · di `#E7F4EC` **5,78:1** |
-| `--success-tint` | `#E7F4EC` | Latar konfirmasi sukses | — |
+| `--success-tint` | `#E7F4EC` | Latar konfirmasi sukses |, |
 
 ### 1.3 Status insiden (hanya untuk 4 status; sekaligus ikon + teks)
 
@@ -141,7 +141,7 @@ Aturan warna:
 | KTP diblur | `EyeOff` |
 | Tutup | `X` |
 
-- **Emoji dilarang total** di UI, copy, email/dokumen keluaran, pesan error, toast, maupun poster. Ikon hanya Lucide; jika sebuah makna belum ada di tabel, usulkan penambahan di PR — jangan memakai emoji.
+- **Emoji dilarang total** di UI, copy, email/dokumen keluaran, pesan error, toast, maupun poster. Ikon hanya Lucide; jika sebuah makna belum ada di tabel, usulkan penambahan di PR, jangan memakai emoji.
 - Tombol ikon-saja wajib punya `aria-label` dan tooltip; status tidak pernah ikon-saja.
 
 ---
@@ -177,7 +177,7 @@ Aturan warna:
 | **Toast** | Hanya untuk umpan balik ringan yang tidak wajib (`Tersimpan`, `Disalin`); tidak pernah untuk error penting atau persetujuan; hilang otomatis 4 detik dan selalu bisa diabaikan; `aria-live="polite"`. |
 | **Skeleton** | Bentuk mengikuti layout sebenarnya, warna `#ECEAE4` tanpa shimmer (atau shimmer sangat halus yang hilang di reduced-motion), selalu disertai teks state di area timeline. Tidak ada spinner layar penuh. |
 | **Dropzone** | Area besar dengan border putus-putus `--line-strong`, ikon `Upload`, teks "Tarik file ke sini atau pilih dari perangkat", daftar format & batas (JPG, PNG, PDF; maks. 10 MB/file; 20 gambar/kasus). Klik dan keyboard sama-sama membuka file picker (`2.5.7`). |
-| **Zona blur KTP** | Gambar KTP selalu derivatif terblur (≥ 20px pada ukuran tampil), label `EyeOff` "KTP diblur — hanya field yang perlu masuk berkas", tanpa kontrol membuka blur. |
+| **Zona blur KTP** | Gambar KTP selalu derivatif terblur (≥ 20px pada ukuran tampil), label `EyeOff` "KTP diblur, hanya field yang perlu masuk berkas", tanpa kontrol membuka blur. |
 | **Timer** | `role="timer"` `aria-live="off"`, tabular-nums, ikon `Timer`, tanpa animasi denyut; angka beku saat 3 dokumen siap. |
 | **Action bar sticky** | Di ponsel menempel bawah dengan latar `--surface`, garis atas `--line`, safe-area padding; di desktop menjadi panel kanan. Memuat aksi utama + teks bantuan kenapa nonaktif. Wajib `scroll-padding-bottom` agar tidak menutupi field yang difokus (2.4.11). |
 
@@ -224,7 +224,7 @@ Aturan warna:
 
 - **Error:** *apa yang gagal* + *apakah data aman* + *langkah berikutnya*. Contoh: "Email ke bank belum terkirim. Berkas tetap tersimpan dan berstatus disetujui. Coba kirim lagi."
 - **Kosong:** *apa yang diharapkan di sini* + *cara mengisinya*. Contoh: "Belum ada dokumen. Dokumen dirakit setelah Langkah 5 selesai."
-- **Nonaktif:** *kenapa nonaktif* + *cara mengaktifkan*. Contoh: "Setujui aktif setelah semua field wajib diperiksa — tersisa 2 field."
+- **Nonaktif:** *kenapa nonaktif* + *cara mengaktifkan*. Contoh: "Setujui aktif setelah semua field wajib diperiksa, tersisa 2 field."
 - **Konfirmasi berkonsekuensi:** *apa yang akan terjadi* + *apa yang tidak terjadi*. Contoh dialog Setujui: "Belum ada yang dikirim. Setelah disetujui, Anda masih perlu menekan Kirim ke bank."
 - **Sukses:** *apa yang terjadi* + *apa berikutnya*. Contoh: "Tersimpan. Dokumen diperbarui."
 
@@ -246,7 +246,7 @@ Wajib untuk semua layar ruang insiden dan poster mengikuti prinsip yang sama (ko
 ### 8.2 Operabilitas
 
 - Semua fungsi bisa dengan **keyboard saja** (2.1.1), tanpa jebakan fokus (2.1.2).
-- Urutan fokus mengikuti urutan baca visual (2.4.3); `focus-visible` jelas: outline 2px `--primary` + offset 2px (2.4.7); fokus tidak tertutup action bar sticky (2.4.11) — pakai `scroll-margin`/`scroll-padding`.
+- Urutan fokus mengikuti urutan baca visual (2.4.3); `focus-visible` jelas: outline 2px `--primary` + offset 2px (2.4.7); fokus tidak tertutup action bar sticky (2.4.11), pakai `scroll-margin`/`scroll-padding`.
 - Target sentuh ≥ **44×44 px** di ponsel (melebihi minimum 24px WCAG 2.5.8), ≥ 32px di desktop; jarak antar-target cukup.
 - Tidak ada gerakan yang wajib; drag-and-drop selalu punya alternatif klik/keyboard (2.5.7).
 - Tidak ada batas waktu yang memaksa keputusan (timer hanya informasi). Auto-hapus 24 jam adalah kebijakan privasi yang dijelaskan di consent dan sebelum unggah, bukan pressure timer.

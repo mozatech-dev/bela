@@ -158,7 +158,7 @@ export default function ApprovedScreen({
         <CircleCheck size={24} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
         <div>
           <strong>
-            Berkas disetujui{jamSetuju !== "—" ? ` pukul ${jamSetuju}` : ""}. Field terkunci.
+            Berkas disetujui{jamSetuju !== "-" ? ` pukul ${jamSetuju}` : ""}. Field terkunci.
             {sedangMengirim ? " Pengiriman sedang berjalan…" : " Belum ada yang dikirim ke bank."}
           </strong>
           <span className="small">
@@ -426,7 +426,7 @@ export default function ApprovedScreen({
               </li>
             </ul>
             <p>
-              Email dikirim atas persetujuan Anda{jamSetuju !== "—" ? ` pukul ${jamSetuju}` : ""}.
+              Email dikirim atas persetujuan Anda{jamSetuju !== "-" ? ` pukul ${jamSetuju}` : ""}.
               Tidak dikirim ke IASC atau pihak lain. Dokumen tetap draft untuk diperiksa.
             </p>
             {galatKirim ? (

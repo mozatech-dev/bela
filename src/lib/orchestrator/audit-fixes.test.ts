@@ -134,7 +134,7 @@ async function readRepo(
 }
 
 // ---------------------------------------------------------------------------
-// L02-01 — serialisasi per insiden
+// L02-01, serialisasi per insiden
 // ---------------------------------------------------------------------------
 
 test("L02-01 approve bersamaan: satu approval, satu set FINAL (3 dokumen, bukan 6)", async () => {
@@ -375,7 +375,7 @@ test("L02-01 repo Postgres: advisory lock per insiden dipakai dan dilepas, error
 });
 
 // ---------------------------------------------------------------------------
-// L02-02 — routePlan & dokumen dibangun ulang
+// L02-02, routePlan & dokumen dibangun ulang
 // ---------------------------------------------------------------------------
 
 test("L02-02 edit bank BCA→BRI membangun ulang routePlan + DRAFT BRI, dokumen BCA usang, approve konsisten", async () => {
@@ -403,7 +403,7 @@ test("L02-02 edit bank BCA→BRI membangun ulang routePlan + DRAFT BRI, dokumen 
     );
     assert.ok(
       edited.routePlan.some(
-        (i) => i.docType === "surat_bank" && i.judul === "Surat Pengaduan Bank — BRI",
+        (i) => i.docType === "surat_bank" && i.judul === "Surat Pengaduan Bank, BRI",
       ),
     );
     const saved = await readRepo(repo, edited.id);
@@ -418,7 +418,7 @@ test("L02-02 edit bank BCA→BRI membangun ulang routePlan + DRAFT BRI, dokumen 
     );
     assert.ok(
       active.some(
-        (d) => d.docType === "surat_bank" && d.judul === "Surat Pengaduan Bank — BRI",
+        (d) => d.docType === "surat_bank" && d.judul === "Surat Pengaduan Bank, BRI",
       ),
     );
     assert.ok(
@@ -447,7 +447,7 @@ test("L02-02 edit bank BCA→BRI membangun ulang routePlan + DRAFT BRI, dokumen 
     );
     assert.equal(finals.length, 3);
     assert.ok(finals.some((d) => d.docType === "form_iasc" && d.judul.includes("BRI")));
-    assert.ok(finals.some((d) => d.judul === "Surat Pengaduan Bank — BRI"));
+    assert.ok(finals.some((d) => d.judul === "Surat Pengaduan Bank, BRI"));
     assert.ok(finals.every((d) => !d.judul.includes("BCA")));
     const env = buildEnvelope(approved, deps);
     assert.equal(env.dokumen.filter((d) => d.status === "final").length, 3);
@@ -480,10 +480,10 @@ test("L02-02 tambah rekening kedua di Gerbang 1 menghasilkan 5 DRAFT lalu 5 FINA
     const titles = active.map((d) => d.judul).sort();
     assert.deepEqual(titles, [
       "Aduan CekRekening",
-      "Form IASC — Rekening BCA 5271••••392",
-      "Form IASC — Rekening BRI 3170••••765",
-      "Surat Pengaduan Bank — BCA",
-      "Surat Pengaduan Bank — BRI",
+      "Form IASC, Rekening BCA 5271••••392",
+      "Form IASC, Rekening BRI 3170••••765",
+      "Surat Pengaduan Bank, BCA",
+      "Surat Pengaduan Bank, BRI",
     ].sort());
     assert.equal(
       active.filter((d) => d.judul.includes("BCA")).length,
@@ -593,7 +593,7 @@ test("L02-02 upload awal case-05 (2 rekening) tetap menghasilkan 5 dokumen", asy
 });
 
 // ---------------------------------------------------------------------------
-// L04-02 — retensi & hapus membersihkan outbox + tool_cache + storage + DB
+// L04-02, retensi & hapus membersihkan outbox + tool_cache + storage + DB
 // ---------------------------------------------------------------------------
 
 test("L04-02 purgeExpired menghapus outbox (state+file), tool_cache, storage, dan insiden", async () => {

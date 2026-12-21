@@ -1,10 +1,10 @@
-# Sprint 3 — Kunci & kirim (3–6 Jan 2027 → G4 · 4 Jan)
+# Sprint 3, Kunci & kirim (3–6 Jan 2027 → G4 · 4 Jan)
 
 Gerbang **G4 · 4 Jan**: latihan 10 kali, **freeze fitur 4 Jan**, semua deliverable final. Target unggah **5 Jan**, submit **6 Jan sebelum 15.00 WIB** (buffer 9 jam; deadline resmi 6 Jan 23:59 WIB).
 
 ## Checklist kunci
 
-- [ ] **Freeze fitur 4 Jan** — setelah ini tidak ada fitur baru; hanya perbaikan bug kritis/klaim/teks.
+- [ ] **Freeze fitur 4 Jan**: setelah ini tidak ada fitur baru; hanya perbaikan bug kritis/klaim/teks.
 - [ ] **10 latihan alur inti** (T01–T10) lulus di URL publik; catat hasil & waktu (< 5 menit dari unggah ke 3 dokumen siap).
 - [ ] **3 skenario fixture** (F1–F3) lulus; error state jujur.
 - [ ] **0 dokumen terkirim tanpa Setujui**; guard approval/hash/revoke terbukti di uji.
@@ -19,11 +19,11 @@ Gerbang **G4 · 4 Jan**: latihan 10 kali, **freeze fitur 4 Jan**, semua delivera
 
 ## Peran saat kunci
 
-- **Vibe coder** — koordinator akhir, audit kelengkapan & klaim, commit/tag final, laporan ke pemilik.
-- **BELA Backend** — stabilitas deployment, bug kritis, env/healthcheck, backup data sintetis.
-- **BELA Frontend** — UI final, poster final, screenshot/video quality, aksesibilitas.
-- **BELA AI** — ekstraksi & evaluasi final, dokumentasi keterbatasan (mock vs live) jujur.
-- **BELA QA** — latihan 10 kali, checklist G4, bukti uji, pastikan tidak ada klaim terlarang.
-- **Pemilik/tim** — login Railway, identitas tim, tanda tangan surat, rekam video, submit resmi.
+- **Vibe coder**: koordinator akhir, audit kelengkapan & klaim, commit/tag final, laporan ke pemilik.
+- **BELA Backend**: stabilitas deployment, bug kritis, env/healthcheck, backup data sintetis.
+- **BELA Frontend**: UI final, poster final, screenshot/video quality, aksesibilitas.
+- **BELA AI**: ekstraksi & evaluasi final, dokumentasi keterbatasan (mock vs live) jujur.
+- **BELA QA**: latihan 10 kali, checklist G4, bukti uji, pastikan tidak ada klaim terlarang.
+- **Pemilik/tim**: login Railway, identitas tim, tanda tangan surat, rekam video, submit resmi.
 
 Urutan pemotongan bila gerbang meleset (dari memo): (1) follow-up otomatis, (2) draft LP, (3) mode cek pra-transfer. Core yang tidak boleh gagal: **screenshot, laporan siap, Setujui**.

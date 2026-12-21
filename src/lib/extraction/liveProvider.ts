@@ -1,5 +1,5 @@
 /**
- * BELA — adapter vision live opsional (lewat env, tanpa secret di repo).
+ * BELA: adapter vision live opsional (lewat env, tanpa secret di repo).
  *
  * Env:
  *   BELA_VISION_ENDPOINT   URL endpoint live (POST JSON). Wajib untuk mode live.

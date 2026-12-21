@@ -59,7 +59,7 @@ export default function SentScreen({
           <h1>Terkirim</h1>
           <p className="prose" style={{ marginBottom: 4 }}>
             Surat pengaduan dikirim ke <strong>{tujuan}</strong>
-            {jamKirim !== "—" ? ` pukul ${jamKirim}` : ""}.
+            {jamKirim !== "-" ? ` pukul ${jamKirim}` : ""}.
           </p>
           <p className="small muted" style={{ marginBottom: 0 }}>
             Dokumen tetap draft untuk diperiksa sebelum lapor.
@@ -76,7 +76,7 @@ export default function SentScreen({
           </div>
           <div className="time-stat">
             <span>Total sampai terkirim</span>
-            <strong>{totalKirim !== null ? formatTimer(totalKirim) : "—"}</strong>
+            <strong>{totalKirim !== null ? formatTimer(totalKirim) : "-"}</strong>
           </div>
           <div className="time-stat">
             <span>Pembanding: lapor ke IASC</span>
@@ -95,7 +95,7 @@ export default function SentScreen({
                 <CircleCheck size={18} />
               </span>
               <span>
-                Email ke bank terkirim{jamKirim !== "—" ? ` (${jamKirim})` : ""}
+                Email ke bank terkirim{jamKirim !== "-" ? ` (${jamKirim})` : ""}
                 {pengiriman.pesanId ? (
                   <>
                     <br />

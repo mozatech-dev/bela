@@ -62,7 +62,7 @@ export default function SiteFooter() {
 
         <p className="lp-footer-disclaimer">
           Semua dokumen adalah draft untuk diperiksa sebelum lapor. BELA mempercepat dan
-          melengkapi laporan — berkas siap kirim, Anda yang mengirim. Tidak ada janji hasil.
+          melengkapi laporan, berkas siap kirim, Anda yang mengirim. Tidak ada janji hasil.
         </p>
 
         <p className="lp-footer-meta">

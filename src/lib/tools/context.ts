@@ -1,5 +1,5 @@
 /**
- * BELA — konteks eksekusi tool yang diinjeksi (repository, storage, config,
+ * BELA: konteks eksekusi tool yang diinjeksi (repository, storage, config,
  * jam, dan opsional insiden untuk pencatatan tool_calls/audit).
  */
 

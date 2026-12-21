@@ -1,6 +1,6 @@
 {
   "sintetis": true,
-  "label": "SINTETIS — data buatan untuk uji, bukan data asli",
+  "label": "SINTETIS: data buatan untuk uji, bukan data asli",
   "catatan": "Kasus 1: screenshot chat lengkap (penjual, bank, rekening, pemilik, nominal, tanggal, waktu). Semua nama, nomor, dan transaksi fiktif.",
   "input": {
     "caseId": "case_sintetis_01",

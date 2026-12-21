@@ -3,7 +3,7 @@
   "caseId": "case_sintetis_03",
   "createdAt": "2026-12-19T09:10:00+07:00",
   "sintetis": true,
-  "label": "SINTETIS — data buatan untuk uji, bukan data asli",
+  "label": "SINTETIS: data buatan untuk uji, bukan data asli",
   "incidentStatus": "menunggu",
   "extraction": {
     "mode": "mock_vision",
@@ -29,7 +29,7 @@
       }
     ],
     "errors": [
-      "ev_02: vision gagal — vision_timeout (simulasi kegagalan provider)"
+      "ev_02: vision gagal, vision_timeout (simulasi kegagalan provider)"
     ],
     "warnings": [
       "ev_02: memakai fallback deterministik dari ocr_text; confidence dibatasi 0,70",

@@ -1,5 +1,5 @@
 /**
- * BELA — penyusun teks dokumen (Form IASC, Surat Pengaduan Bank, Aduan
+ * BELA: penyusun teks dokumen (Form IASC, Surat Pengaduan Bank, Aduan
  * CekRekening), ringkasan 3 poin, dan teks WhatsApp.
  *
  * Murni/deterministik: tidak ada I/O, tidak ada timestamp acak. Dipakai oleh
@@ -438,11 +438,11 @@ export function buildDocumentTitle(
   const masked = maskAccount(resolved.target?.accountNumber);
   switch (docType) {
     case "form_iasc":
-      return `Form IASC — Rekening ${bank} ${masked}`;
+      return `Form IASC, Rekening ${bank} ${masked}`;
     case "surat_bank":
-      return `Surat Pengaduan Bank — ${bank}`;
+      return `Surat Pengaduan Bank, ${bank}`;
     case "aduan_cekrekening":
-      return `Aduan CekRekening — Rekening ${bank} ${masked}`;
+      return `Aduan CekRekening, Rekening ${bank} ${masked}`;
   }
 }
 
@@ -456,7 +456,7 @@ function timelineLines(timeline: ReportTimelineEntry[]): string[] {
     const when = entry.at ? formatTanggal(entry.at) : "Waktu tidak diketahui";
     const label = orMissing(entry.label);
     const detail = nonEmpty(entry.detail) ?? "";
-    return `- ${when}: ${label}${detail ? ` — ${detail}` : ""}`;
+    return `- ${when}: ${label}${detail ? `: ${detail}` : ""}`;
   });
 }
 
@@ -464,7 +464,7 @@ function evidenceLines(evidence: ResolvedSnapshot["evidence"]): string[] {
   if (evidence.length === 0) return ["Belum ada bukti terlampir."];
   return evidence.map(
     (ev) =>
-      `- ${ev.id}: ${ev.kind} — ${orMissing(ev.fileName)}${
+      `- ${ev.id}: ${ev.kind}, ${orMissing(ev.fileName)}${
         ev.ok === false ? " (gagal diekstrak)" : ""
       }`,
   );
@@ -485,7 +485,7 @@ function temuanLines(temuan: Temuan | undefined): string[] {
     const w = temuan.webRisk;
     lines.push(
       `- Web Risk: tingkat ${w.tingkat}, sumber ${w.sumber}${
-        w.detail ? ` — ${w.detail}` : ""
+        w.detail ? `: ${w.detail}` : ""
       }.`,
     );
   }

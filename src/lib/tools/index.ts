@@ -1,5 +1,5 @@
 /**
- * BELA — entry point tool layer (Phase 1).
+ * BELA: entry point tool layer (Phase 1).
  */
 
 export { TOOLS, executeTool, redactToolInput, toolCacheKey, ToolError } from "./registry";

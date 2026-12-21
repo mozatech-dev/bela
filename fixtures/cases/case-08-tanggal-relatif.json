@@ -1,6 +1,6 @@
 {
   "sintetis": true,
-  "label": "SINTETIS — data buatan untuk uji, bukan data asli",
+  "label": "SINTETIS: data buatan untuk uji, bukan data asli",
   "catatan": "Tanggal relatif: 'kemarin' diselesaikan terhadap referenceDate 2026-12-19 -> 2026-12-18 (conf 0,60), memicu ask-back.",
   "caseId": "case_sintetis_08",
   "createdAt": "2026-12-19T09:00:00+07:00",

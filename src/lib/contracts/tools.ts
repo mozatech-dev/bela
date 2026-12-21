@@ -1,5 +1,5 @@
 /**
- * BELA — registry stub 7 tool (Sprint 0, selaras docs/ARCHITECTURE.md §4.2–4.8).
+ * BELA: registry stub 7 tool (Sprint 0, selaras docs/ARCHITECTURE.md §4.2–4.8).
  *
  * Implementasi nyata (panggilan jaringan, penyimpanan, PDF, SMTP, kalender)
  * menyusul di Sprint 1. File ini hanya tipe + metadata deterministik; TIDAK

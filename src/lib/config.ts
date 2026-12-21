@@ -1,5 +1,5 @@
 /**
- * BELA — konfigurasi runtime yang dibaca dari `process.env` setiap pemanggilan.
+ * BELA: konfigurasi runtime yang dibaca dari `process.env` setiap pemanggilan.
  *
  * Fungsi ini murni/testable: tidak menyimpan state dan tidak pernah memuat
  * secret asli. Semua nilai default aman untuk mode demo/fixture.
