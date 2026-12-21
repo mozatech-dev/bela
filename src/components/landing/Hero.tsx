@@ -32,7 +32,7 @@ export default function Hero() {
                 <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
               </a>
               <VideoDialogButton className="lp-btn lp-btn-secondary" showIcon>
-                Tonton video · 110 detik
+                Tonton video · 151 detik
               </VideoDialogButton>
             </div>
 

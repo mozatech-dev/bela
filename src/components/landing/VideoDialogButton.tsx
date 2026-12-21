@@ -62,7 +62,7 @@ export default function VideoDialogButton({
         <div className="lp-dialog-panel">
           <div className="lp-dialog-head">
             <h2 id={titleId} className="lp-dialog-title">
-              Demo BELA · alur lengkap dalam 110 detik
+              Demo BELA · alur lengkap dalam 151 detik
             </h2>
             <button
               type="button"
@@ -118,7 +118,7 @@ export default function VideoDialogButton({
             </ol>
           </div>
 
-          <p className="lp-dialog-note">Video tanpa audio. Semua data sintetis.</p>
+          <p className="lp-dialog-note">Video dengan takarir Bahasa Indonesia (tanpa audio). Semua data sintetis.</p>
         </div>
       </dialog>
     </>

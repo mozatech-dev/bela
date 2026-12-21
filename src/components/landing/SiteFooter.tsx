@@ -38,7 +38,7 @@ export default function SiteFooter() {
               </li>
               <li>
                 <VideoDialogButton className="lp-footer-linkbtn" showIcon>
-                  Video demo · 110 detik, tanpa suara
+                  Video demo · 151 detik, takarir Indonesia
                 </VideoDialogButton>
               </li>
               <li>
