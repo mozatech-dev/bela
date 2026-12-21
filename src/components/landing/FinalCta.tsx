@@ -30,7 +30,7 @@ export default function FinalCta() {
             rel="noopener noreferrer"
           >
             <FileText size={16} strokeWidth={1.75} aria-hidden="true" />
-            Baca proposal teknis (PDF, 6 halaman)
+            Baca proposal teknis (PDF, 9 halaman)
             <span className="lp-sr"> (membuka tab baru)</span>
           </a>
         </div>
