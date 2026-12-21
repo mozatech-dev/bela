@@ -209,7 +209,7 @@ Total **11 blok** + header/footer. Anchor: `#masalah`, `#cara-kerja`, `#dua-gerb
 | 9 | **CTA akhir** | Memberi satu langkah berikutnya yang jelas ke produk nyata | Dilihat: H2 besar "Bukti Anda sudah ada. Mari jadi berkas.", tombol `Buka demo live`, tautan video & proposal, microcopy. Didengar: —. Dirasakan: siap mencoba. | `FinalCta` | — |
 | 10 | **Footer** | Penutup, atribusi, disclaimer, status demo | Dilihat: logo BELA `BELA.` 30px + tagline, 3 kolom tautan, bar disclaimer, lisensi ikon/font, catatan demo hidup s.d. 19 Jan 2027. Didengar: —. Dirasakan: tuntas. | `LandingFooter` | `/landing/brand/bela-logo-primary.svg` (30px, §4.7) |
 
-**Tidak ada suara/audio di halaman.** Video demo (110 detik, tanpa suara) hanya diputar lewat dialog setelah diklik; tidak ada autoplay.
+**Tidak ada suara/audio di halaman.** Video demo final (151 detik, tanpa audio dengan takarir Bahasa Indonesia terbakar) hanya diputar lewat dialog setelah diklik; tidak ada autoplay.
 
 ### 5.1 Wireframe teks — desktop (1440, 12 kolom, konten 1200)
 
@@ -226,7 +226,7 @@ Total **11 blok** + header/footer. Anchor: `#masalah`, `#cara-kerja`, `#dua-gerb
 │ kirim. Agen bekerja sampai gerbang terakhir, lalu      │  │ Rina W. · Rp18.500.000 ·     │  │
 │ berhenti. Anda yang memeriksa. Anda yang mengirim.     │  │ 14 Des 2026 19:42 · Budi S.  │  │
 │                                                        │  │      DRAF — BELUM DISETUJUI  │  │
-│ [Buka demo live →]  [▶ Tonton video · 110 dtk]         │  └──────────────────────────────│  │
+│ [Buka demo live →]  [▶ Tonton video · 151 dtk]         │  └──────────────────────────────│  │
 │ [FileText Baca proposal teknis]                         │                              │  │
 │ Tanpa login. Data demo sintetis. Sesi terhapus         │ [ Setujui ]  (primer)        │  │
 │ otomatis dalam 24 jam.                                 │ Belum ada yang dikirim. ...  │  │
@@ -289,7 +289,7 @@ Total **11 blok** + header/footer. Anchor: `#masalah`, `#cara-kerja`, `#dua-gerb
 │ H2 kiri (5)                 │  7 <details> penuh lebar 7 kolom                            │
 ├─ CTA AKHIR ──────────────────────────────────────────────────────────────────────────┤
 │ Bukti Anda sudah ada. Mari jadi berkas.                                               │
-│ [Buka demo live →]  [▶ Tonton video 110 detik]  [Baca proposal teknis (PDF)]           │
+│ [Buka demo live →]  [▶ Tonton video 151 detik]  [Baca proposal teknis (PDF)]           │
 ├─ FOOTER ─────────────────────────────────────────────────────────────────────────────┤
 │ BELA / tagline │ Produk (5 tautan) │ Coba (3 tautan) │ Tentang & lisensi                 │
 │ Bar disclaimer draft · data sintetis · demo hidup s.d. 19 Jan 2027                    │
@@ -301,7 +301,7 @@ Total **11 blok** + header/footer. Anchor: `#masalah`, `#cara-kerja`, `#dua-gerb
 ```
 NAV:  BELA                               [Buka demo live]   (tanpa tautan anchor)
 HERO: eyebrow → H1 "Bukti jadi / berkas." (44–52px, 2 baris) → lead → [Buka demo live →] (full-width 48px)
-      [▶ Tonton video · 110 dtk] (full-width sekunder) → "Baca proposal teknis" (teks) → microcopy
+      [▶ Tonton video · 151 dtk] (full-width sekunder) → "Baca proposal teknis" (teks) → microcopy
       GateDemo (full-width, di bawah microcopy; sama persis state-nya)
 STAT STRIP: grid 2×2, hairline pemisah, sel: 6 / 2 / 3 / < 5 menit
 01 MASALAH: eyebrow → H2 → lead → Rp104,3 T → 3 baris stat (80/3/12) → diagram 12 jam (bar penuh, label di bawah) → kalimat pivot
@@ -420,7 +420,7 @@ Semua komponen baru — **lokasi final:** `src/app/landing/page.tsx` & `layout.t
 
 **Tautan & aset yang dipakai:**
 - CTA utama `Buka demo live`: `/` pada deployment yang sama (ruang insiden live, tanpa login; di R0 ada tombol `Coba dengan data demo sintetis`). Jika landing dipreview di tempat lain, arahkan ke `https://web-production-25e004d4.up.railway.app`. Buka di tab yang sama.
-- CTA video: `/landing/bela-demo-720p.mp4` (salin dari `docs/assets/BELA-demo-720p.mp4`, 110 dtk, 720p, tanpa suara) dengan poster frame `/landing/bela-demo-poster.webp`.
+- CTA video: `/landing/bela-demo-720p.mp4` (salin dari `docs/assets/BELA-demo-720p.mp4`, 151 dtk / 2:31, 720p, tanpa audio, takarir Indonesia terbakar) dengan poster frame `/landing/bela-demo-poster.webp`.
 - CTA proposal: `/landing/BELA-Proposal-Teknis.pdf` (salin dari `docs/BELA-Proposal-Teknis.pdf`, 6 halaman).
 - OG image: `/landing/og-cover.png` (1200×630), alt sesuai COPY §0; canonical `/landing`, `robots: index, follow`.
 - Logo & favicon: `public/landing/brand/` — `bela-logo-primary.svg` (nav 26/24px, footer 30px), `bela-logo-white.svg` (pita teal 30px), `bela-logo-teal.svg`, `bela-logo-mono.svg`, `bela-logo-mono-white.svg`, `bela-wordmark*.svg`, `bela-mark*.svg`, `bela-favicon.svg`, `bela-favicon-32.png`, `bela-favicon-512.png`, `bela-app-icon.svg` (total ±17,6 KB, tanpa dependensi baru; lihat §4.7).
@@ -473,7 +473,7 @@ Semua komponen baru — **lokasi final:** `src/app/landing/page.tsx` & `layout.t
 - **LCP = teks H1** (tanpa gambar di hero). Font Plus Jakarta Sans via `next/font/local` dari `src/app/landing/fonts/` (4 bobot: 400/500/600/700, `display: swap`, `preload: true`, fallback system-ui); tanpa request font eksternal.
 - **JS:** tanpa pustaka animasi; client components hanya `GateDemo`, `VideoDialogButton`, `StepsProgress` (observer), dan komponen `Reveal` (motion); sisanya Server Components. Impor ikon Lucide per-ikon (`import { Clock } from "lucide-react"`) agar tree-shaken. Anggaran JS tambahan route `/landing` ≤ 90 KB gzip (di luar runtime Next).
 - **Gambar:** aset final WebP di `public/landing/assets/` (8 file); dirender `next/image` dengan `sizes` dan `width`/`height` eksplisit (`unoptimized` pada aset statis final), `alt` sesuai COPY §14; tidak ada gambar di hero; og-cover.png hanya untuk metadata OG.
-- **Video:** `preload="none"`; elemen `<video>` baru dibuat saat dialog dibuka; file 110 dtk 720p sudah 2,5 MB — salin apa adanya (atau remux faststart), jangan autoplay/loop. Poster frame WebP ≤ 40 KB.
+- **Video:** `preload="none"`; elemen `<video>` baru dibuat saat dialog dibuka; file 151 dtk 720p ±5,0 MB (5.159.459 B) — salin apa adanya (sudah faststart), jangan autoplay/loop. Poster frame WebP ≤ 40 KB.
 - **CSS:** CSS Modules/Tailwind sesuai setup repo (Landing Engineer mengikuti `src/app/globals.css` + token yang ada); tidak ada `backdrop-filter`, tidak ada `filter` berat, tidak ada animasi properti layout (`width/height/top/left`).
 - **Font display:** `font-display: swap`; ukur ulang CLS dengan fallback metrics Next (`adjustFontFallback`).
 - **Logo & favicon:** SVG lockup ±902 B (path ter-outline, tanpa request font), favicon SVG 371 B + PNG 32px 656 B + PNG 512px 9,8 KB; `width`/`height` eksplisit pada `<img>` logo mencegah CLS; logo nav/footer dimuat ringan tanpa `next/image`.
@@ -488,7 +488,7 @@ Semua komponen baru — **lokasi final:** `src/app/landing/page.tsx` & `layout.t
 |---|---|---|
 | `public/landing/assets/*` (final, WebP) | `01-mulai.webp` (1200×750), `02-langkah.webp` (1200×1042), `03-review.webp` (1200×1833), `03-review-docs.webp` (680×1780), `03-review-field.webp` (830×1030), `03-review-ktp.webp` (620×330), `04-review-ponsel-atas.webp` (780×2300), `05-terkirim.webp` (1200×1359) | `GatesSection` (field, ktp) & `ProductTour` (6 gambar lainnya); alt ada di COPY §14 |
 | `public/landing/og-cover.png` | OG image 1200×630 (kartu judul + tangkapan layar asli layar review) | `metadata.openGraph.images` / Twitter card (`src/app/landing/layout.tsx`) |
-| `public/landing/bela-demo-720p.mp4` + `bela-demo-poster.webp` | Video 110 dtk, 720p, tanpa suara, satu take + poster frame | `VideoDialogButton` |
+| `public/landing/bela-demo-720p.mp4` + `bela-demo-poster.webp` | Video final 151 dtk (2:31), 720p, tanpa audio + takarir Indonesia terbakar, satu take + poster frame | `VideoDialogButton` |
 | `public/landing/BELA-Proposal-Teknis.pdf` | Proposal teknis 6 halaman | Tautan CTA hero, CTA akhir, footer |
 | `public/landing/brand/*` (±17,6 KB) | Logo lockup primary/white/teal/mono, wordmark, mark, favicon SVG + PNG 32/512, app icon | Nav, footer, pita teal, favicon — rincian §4.7 |
 | `docs/assets/review-desktop.png` (1440×4140, 1×) | Sumber mentah layar review R6 (fixture sintetis), KTP diblur, field confidence, tombol `Setujui` | Bahan crop capture final; tidak dipakai langsung di landing |
