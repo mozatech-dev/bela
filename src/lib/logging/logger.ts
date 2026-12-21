@@ -43,8 +43,16 @@ export function logError(
   error: unknown,
   fields: Record<string, unknown> = {},
 ): void {
+  const pg = error as { code?: unknown; constraint?: unknown; detail?: unknown } | null;
+  const pgFields: Record<string, unknown> = {};
+  if (pg && typeof pg.code === "string") pgFields.errorCode = pg.code;
+  if (pg && typeof pg.constraint === "string") pgFields.errorConstraint = pg.constraint;
+  if (pg && typeof pg.detail === "string") {
+    pgFields.errorDetail = sanitizeErrorMessage(pg.detail);
+  }
   logStructured("error", event, {
     ...fields,
+    ...pgFields,
     errorName: error instanceof Error ? error.name : "Error",
     errorMessage: sanitizeErrorMessage(error),
   });
