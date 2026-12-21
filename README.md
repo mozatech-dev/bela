@@ -147,7 +147,7 @@ Langkah deploy dan variabel lingkungan (nama variabel saja, tanpa nilai rahasia)
 **Rubrik penilaian utama (total 100%):** Implementasi agen & kolaborasi manusia 25% · Fungsi & kualitas teknis 20% · Identifikasi masalah & nilai solusi 20% · Arsitektur & rekayasa 15% · UI/UX & poster 10% · Dampak & keberlanjutan 10%.
 **Final:** live demo 30% · penguasaan teknis 25% · stabilitas 20%.
 
-**Status QA — putaran publik 20 Des 2026 (https://web-production-25e004d4.up.railway.app, tanpa login; suite repo 223/223 lulus pada main `a979175` — uji regresi sintetis, bukan klaim bebas bug/100%; tes ekstraksi 44/44, UI 76/76, statis 4/4; `npm run typecheck`/`build` bersih, `npm run lint` 0 error/4 warning (3 `no-img-element` + 1 variabel tak terpakai di `scripts/record-demo.mjs`); tanggal verifikasi 21 Des 2026):**
+**Status QA — putaran publik 20 Des 2026 (https://web-production-25e004d4.up.railway.app, tanpa login; suite repo 223/223 lulus pada main `a979175` — uji regresi sintetis, bukan klaim bebas bug/100%; tes ekstraksi 44/44, UI 76/76, statis 4/4; `npm run typecheck`/`build` bersih, `npm run lint` 0 error/3 warning (`no-img-element` di komponen landing); tanggal verifikasi 21 Des 2026):**
 
 | Evaluasi | Status | Bukti |
 |---|---|---|

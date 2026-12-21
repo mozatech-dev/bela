@@ -51,7 +51,7 @@ Perubahan Wave 1/2/2A/2B/Frontend sudah di-merge ke `main` `2d40b79`; verifikasi
 
 | Uji | Hasil |
 |---|---|
-| `npm test` (QA lokal) | **223/223 pass** (21 Des 2026, main `a979175`; uji regresi sintetis, bukan klaim bebas bug/100%); ekstraksi 44/44, UI 76/76, statis 4/4; `npm run typecheck`, `npm run build` lulus; `npm run lint` 0 error/4 warning (3 `no-img-element` + 1 variabel tak terpakai di `scripts/record-demo.mjs`) |
+| `npm test` (QA lokal) | **223/223 pass** (21 Des 2026, main `a979175`; uji regresi sintetis, bukan klaim bebas bug/100%); ekstraksi 44/44, UI 76/76, statis 4/4; `npm run typecheck`, `npm run build` lulus; `npm run lint` 0 error/3 warning (`no-img-element` di komponen landing) |
 | Smoke lokal build `main` `2d40b79` (QA, port 3120, mode demo/fixture/sandbox) | **standard 15/15 PASS** (timer server 181 ms) dan **askback 15/15 PASS** (timer server 2.167 ms) |
 | Dry-run skrip demo lokal (`verify-demo-script.mjs`) | **5/5 PASS**: 2 bukti case-03 → `menunggu/menunggu_persetujuan`, 2 ask-back identitas, 3 dokumen DRAF, tanpa konflik; bukti `docs/qa-evidence/verify-demo-script.json` |
 | Read-only URL publik (QA, 20 Des 2026) | `GET /api/health` 200; `GET /api/health?deep=1` 200 `status=ok`, `checks.db=ok`, `checks.storage=ok`; `GET /` 200 |

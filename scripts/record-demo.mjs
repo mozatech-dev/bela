@@ -258,7 +258,6 @@ async function main() {
     await route.fulfill({ response: resp, headers });
   });
 
-  const incidentIdHolder = { id: null };
   const state = {};
 
   try {

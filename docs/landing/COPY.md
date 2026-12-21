@@ -471,7 +471,7 @@ Gunakan `<details><summary>` native. Ikon `Plus` di kanan `summary` (berputar 45
 
 - **Judul dialog (`aria-labelledby`):** `Demo BELA · alur lengkap dalam 151 detik`
 - **Caption di bawah player:** `Rekaman satu kali jalan tanpa potongan (server lokal mode demo/fixture/sandbox, build main yang sama; URL publik tampil di penutup): consent, dua bukti sintetis case-03, dua pertanyaan balik, enam langkah agen, koreksi Gerbang 1, tiga dokumen draf, Setujui, Kirim ke bank, layar terkirim, follow-up. Tanpa audio; takarir Bahasa Indonesia terbakar.`
-  - **Catatan implementasi 21 Des 2026:** judul dialog, catatan dialog, dan footer sudah sesuai di kode (`VideoDialogButton.tsx`, `SiteFooter.tsx`); caption di atas dan dua poin pertama ringkasan **belum** disinkronkan di `VideoDialogButton.tsx`/`src/lib/landing/content.ts` (kode masih berbunyi "di deployment publik", "empat bukti sintetis", "satu pertanyaan balik") — perlu update Landing Engineer; string di sini adalah versi akurat mengikuti take final.
+  - **Catatan implementasi 21 Des 2026:** judul dialog, caption, ringkasan, catatan dialog, dan footer sudah disinkronkan di kode (`VideoDialogButton.tsx`, `src/lib/landing/content.ts`, `SiteFooter.tsx`) mengikuti take final 151 dtk (lihat catatan sinkronisasi Wave 3b).
 - **Ringkasan isi video (`Yang terlihat di video:` sebagai `<ol>`):**
   1. `Consent dicentang, lalu dua bukti sintetis (screenshot chat + bukti transfer case-03) diunggah. Timer mulai saat bukti pertama diterima.`
   2. `Enam langkah agen berjalan di timeline, termasuk dua pertanyaan balik identitas pelapor dan jawabannya.`

@@ -105,8 +105,11 @@ export default function VideoDialogButton({
           ) : null}
 
           <p className="lp-dialog-caption">
-            Rekaman satu kali jalan di deployment publik: consent, unggah bukti sintetis,
-            enam langkah agen, dua gerbang manusia, tiga dokumen. Tanpa suara.
+            Rekaman satu kali jalan tanpa potongan (server lokal mode demo/fixture/sandbox,
+            build main yang sama; URL publik tampil di penutup): consent, dua bukti sintetis
+            case-03, dua pertanyaan balik, enam langkah agen, koreksi Gerbang 1, tiga dokumen
+            draf, Setujui, Kirim ke bank, layar terkirim, follow-up. Tanpa audio; takarir
+            Bahasa Indonesia terbakar.
           </p>
 
           <div className="lp-dialog-summary">

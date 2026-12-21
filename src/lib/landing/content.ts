@@ -292,8 +292,8 @@ export const FAQS: FaqItem[] = [
 ];
 
 export const VIDEO_SUMMARY = [
-  "Consent dicentang, lalu empat bukti sintetis diunggah. Timer mulai saat bukti pertama diterima.",
-  "Enam langkah agen berjalan di timeline, termasuk satu pertanyaan balik dan jawabannya.",
+  "Consent dicentang, lalu dua bukti sintetis (screenshot chat + bukti transfer case-03) diunggah. Timer mulai saat bukti pertama diterima.",
+  "Enam langkah agen berjalan di timeline, termasuk dua pertanyaan balik identitas pelapor dan jawabannya.",
   "Gerbang 1: satu field nominal dikoreksi; dokumen dirakit ulang.",
   "Gerbang 2: Setujui mengunci berkas. Kirim ke bank adalah aksi kedua. Status menjadi terkirim.",
 ] as const;
