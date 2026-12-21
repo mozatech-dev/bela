@@ -194,3 +194,7 @@ Hasil:
 ---
 
 **Kesimpulan:** Landing `/landing` memenuhi seluruh kriteria fungsional, visual, aksesibilitas, SEO, performa lokal, dan identitas merek; **LULUS** untuk merge/deploy dengan 0 blocker. Tindak lanjut non-blocking: sinkronkan COPY.md/OG alt/alt gambar (F-01–F-03) dan pertimbangkan nit `aria-modal`/fieldset (F-04–F-05).
+
+### 5.x Koreksi jarak hero atas (21 Des 2026)
+
+Koreksi owner: di desktop lebar, `padding-top: 96px` + `align-items: center` pada grid hero membuat eyebrow turun ke y≈285px (gap navbar→eyebrow ±212px dari bawah navbar y=73px) karena kolom teks dipusatkan terhadap kartu `GateDemo` setinggi ±796px. Perbaikan di `src/app/landing/landing.css`: mobile `padding-top: 40px` (sebelumnya 48px); desktop `padding-top: 72px`, grid `align-items: start`, kolom teks `padding-top: 24px` → gap navbar→eyebrow **96px**; tablet tetap 72px. Diverifikasi dengan Playwright pada build lokal: 1920×959 & 1440×900 (eyebrow y=169, kartu y=145, CTA 595–643, microcopy 711–733), 1366×768 (semua teks + microcopy terlihat tanpa scroll), 1280×720 (dua CTA 585–633, tautan proposal 649–693; microcopy 701–723), 1024×768 (eyebrow 169, microcopy 697–719), 390×844 (eyebrow y=105, CTA 419–527, microcopy 595–639), 320×720 (tanpa overflow horizontal); 0 console error; focus/keyboard terlihat. Tidak ada elemen lain yang diubah.

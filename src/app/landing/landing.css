@@ -319,7 +319,9 @@
 /* ---------- Hero ---------- */
 
 .lp-hero {
-  padding: 48px 0 0;
+  /* Jarak navbar→eyebrow dijaga tetap terkendali: 40px ponsel, 72px tablet,
+     72px + offset 24px kolom teks di desktop = 96px. */
+  padding: 40px 0 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -331,7 +333,7 @@
 
 @media (min-width: 1024px) {
   .lp-hero {
-    padding-top: 96px;
+    padding-top: 72px;
   }
 }
 
@@ -345,12 +347,20 @@
   .lp-hero-grid {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     gap: 24px;
-    align-items: center;
+    align-items: start;
   }
 }
 
 .lp-hero-copy {
   min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .lp-hero-copy {
+    /* Sedikit lebih rendah dari atas kartu simulasi kanan agar tidak terasa
+       menggantung, tanpa mendorong CTA keluar lipatan layar laptop. */
+    padding-top: 24px;
+  }
 }
 
 .lp-hero-title {
