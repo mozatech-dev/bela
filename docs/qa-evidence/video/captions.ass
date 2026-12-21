@@ -1,0 +1,43 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1280
+PlayResY: 720
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+YCbCr Matrix: TV.709
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Caption,DejaVu Sans,19,&H00FFFFFF,&H000000FF,&H00000000,&H99000000,-1,0,0,0,100,100,0,0,3,7,0,2,24,24,10,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:02.78,0:00:08.01,Caption,,0,0,0,,BELA — agen tanggap darurat penipuan belanja online. Tanpa login; semua data demo sintetis.
+Dialogue: 0,0:00:08.01,0:00:12.37,Caption,,0,0,0,,Satu ruang insiden. Enam langkah agen. Satu tombol manusia.
+Dialogue: 0,0:00:12.37,0:00:16.91,Caption,,0,0,0,,Halaman awal BELA tanpa login: mulai dari bukti yang Anda punya. Data sintetis berlabel.
+Dialogue: 0,0:00:16.91,0:00:19.13,Caption,,0,0,0,,Persetujuan dicentang lebih dulu sebelum mengunggah.
+Dialogue: 0,0:00:19.13,0:00:23.12,Caption,,0,0,0,,Unggah tepat dua bukti sintetis: screenshot chat dan bukti transfer. Timer mulai berjalan.
+Dialogue: 0,0:00:23.12,0:00:30.63,Caption,,0,0,0,,Dua kartu bukti muncul; timer berjalan; agen berstatus memeriksa.
+Dialogue: 0,0:00:30.63,0:00:37.07,Caption,,0,0,0,,Agen bertanya balik karena data wajib belum ada: nama dan nomor telepon pelapor.
+Dialogue: 0,0:00:37.07,0:00:40.04,Caption,,0,0,0,,Saya jawab: Rina Kartika dan 0812-0000-0001. Agen melanjutkan, bukan mengarang.
+Dialogue: 0,0:00:40.04,0:00:44.05,Caption,,0,0,0,,Agen selesai enam langkah dan berhenti di layar review; timer berhenti.
+Dialogue: 0,0:00:44.05,0:00:48.03,Caption,,0,0,0,,Setiap field menampilkan nilai, keyakinan, sumber bukti, dan status Perlu dicek.
+Dialogue: 0,0:00:48.03,0:00:53.24,Caption,,0,0,0,,Enam langkah selesai: kumpulkan bukti, kronologi, periksa lawan transaksi, pilih jalur, rakit dokumen, berhenti.
+Dialogue: 0,0:00:53.24,0:00:57.67,Caption,,0,0,0,,Kegagalan tool dan fallback deterministik ditulis jujur; temuan adalah indikasi, bukan putusan hukum.
+Dialogue: 0,0:00:57.67,0:01:00.63,Caption,,0,0,0,,Gerbang 1: manusia memeriksa fakta. Saya koreksi nominal kerugian menjadi Rp1.510.000.
+Dialogue: 0,0:01:00.63,0:01:02.25,Caption,,0,0,0,,Simpan koreksi: perubahan tercatat di jejak audit dan dokumen langsung dirakit ulang.
+Dialogue: 0,0:01:02.25,0:01:06.36,Caption,,0,0,0,,Tersimpan: Rp1.510.000, keyakinan Tinggi, status Anda koreksi. Gerbang 1 lulus.
+Dialogue: 0,0:01:06.36,0:01:10.60,Caption,,0,0,0,,Tiga dokumen siap: Form IASC, surat pengaduan bank, dan aduan CekRekening — semua masih DRAF.
+Dialogue: 0,0:01:10.60,0:01:12.80,Caption,,0,0,0,,Setiap draf ber-watermark DRAF — BELUM DISETUJUI, ringkasan tiga poin, dan tombol Salin ke WhatsApp.
+Dialogue: 0,0:01:12.80,0:01:23.31,Caption,,0,0,0,,Buka pratinjau dokumen pertama: PDF asli menampilkan watermark DRAF dan ringkasan laporan.
+Dialogue: 0,0:01:23.31,0:01:26.72,Caption,,0,0,0,,Sebelum disetujui: nol dokumen terkirim dan panel Kirim ke bank masih terkunci.
+Dialogue: 0,0:01:26.72,0:01:33.31,Caption,,0,0,0,,Klik Setujui: dialog menegaskan “Belum ada yang dikirim” dan berkas belum terkirim otomatis.
+Dialogue: 0,0:01:33.31,0:01:38.34,Caption,,0,0,0,,Status kini disetujui; berkas final terkunci ber-hash. Tetap belum ada yang dikirim ke bank.
+Dialogue: 0,0:01:38.34,0:01:44.63,Caption,,0,0,0,,Kirim ke bank adalah aksi eksplisit kedua: penerima demo, subjek, dan tiga lampiran PDF.
+Dialogue: 0,0:01:44.63,0:01:50.85,Caption,,0,0,0,,Status terkirim dengan ID pesan. Email hanya ke alamat demo sandbox; pengingat follow-up dijadwalkan.
+Dialogue: 0,0:01:50.85,0:01:57.56,Caption,,0,0,0,,Pengingat follow-up terjadwal. Formulir IASC dibuka dan dikirim sendiri lewat tautan resmi.
+Dialogue: 0,0:01:57.56,0:02:07.12,Caption,,0,0,0,,Tiga dokumen final dapat diunduh atau disalin ke WhatsApp — berkas siap kirim, Anda yang mengirim.
+Dialogue: 0,0:02:07.12,0:02:10.76,Caption,,0,0,0,,BELA mempercepat dan melengkapi laporan — berkas siap kirim, Anda yang mengirim.
+Dialogue: 0,0:02:10.76,0:02:13.98,Caption,,0,0,0,,Satu ruang insiden. Enam langkah agen. Satu tombol manusia.
+Dialogue: 0,0:02:13.98,0:02:16.78,Caption,,0,0,0,,Semua dokumen adalah draft untuk diperiksa sebelum lapor. Berkas siap kirim, Anda yang mengirim.
+Dialogue: 0,0:02:16.78,0:02:31.36,Caption,,0,0,0,,BELA · web-production-25e004d4.up.railway.app · Data demo sintetis berlabel. Tidak ada janji hasil.

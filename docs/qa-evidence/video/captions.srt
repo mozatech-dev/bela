@@ -1,0 +1,115 @@
+1
+00:00:02,780 --> 00:00:08,010
+BELA — agen tanggap darurat penipuan belanja online. Tanpa login; semua data demo sintetis.
+
+2
+00:00:08,010 --> 00:00:12,370
+Satu ruang insiden. Enam langkah agen. Satu tombol manusia.
+
+3
+00:00:12,370 --> 00:00:16,910
+Halaman awal BELA tanpa login: mulai dari bukti yang Anda punya. Data sintetis berlabel.
+
+4
+00:00:16,910 --> 00:00:19,130
+Persetujuan dicentang lebih dulu sebelum mengunggah.
+
+5
+00:00:19,130 --> 00:00:23,120
+Unggah tepat dua bukti sintetis: screenshot chat dan bukti transfer. Timer mulai berjalan.
+
+6
+00:00:23,120 --> 00:00:30,630
+Dua kartu bukti muncul; timer berjalan; agen berstatus memeriksa.
+
+7
+00:00:30,630 --> 00:00:37,070
+Agen bertanya balik karena data wajib belum ada: nama dan nomor telepon pelapor.
+
+8
+00:00:37,070 --> 00:00:40,040
+Saya jawab: Rina Kartika dan 0812-0000-0001. Agen melanjutkan, bukan mengarang.
+
+9
+00:00:40,040 --> 00:00:44,050
+Agen selesai enam langkah dan berhenti di layar review; timer berhenti.
+
+10
+00:00:44,050 --> 00:00:48,030
+Setiap field menampilkan nilai, keyakinan, sumber bukti, dan status Perlu dicek.
+
+11
+00:00:48,030 --> 00:00:53,240
+Enam langkah selesai: kumpulkan bukti, kronologi, periksa lawan transaksi, pilih jalur, rakit dokumen, berhenti.
+
+12
+00:00:53,240 --> 00:00:57,670
+Kegagalan tool dan fallback deterministik ditulis jujur; temuan adalah indikasi, bukan putusan hukum.
+
+13
+00:00:57,670 --> 00:01:00,630
+Gerbang 1: manusia memeriksa fakta. Saya koreksi nominal kerugian menjadi Rp1.510.000.
+
+14
+00:01:00,630 --> 00:01:02,250
+Simpan koreksi: perubahan tercatat di jejak audit dan dokumen langsung dirakit ulang.
+
+15
+00:01:02,250 --> 00:01:06,360
+Tersimpan: Rp1.510.000, keyakinan Tinggi, status Anda koreksi. Gerbang 1 lulus.
+
+16
+00:01:06,360 --> 00:01:10,600
+Tiga dokumen siap: Form IASC, surat pengaduan bank, dan aduan CekRekening — semua masih DRAF.
+
+17
+00:01:10,600 --> 00:01:12,800
+Setiap draf ber-watermark DRAF — BELUM DISETUJUI, ringkasan tiga poin, dan tombol Salin ke WhatsApp.
+
+18
+00:01:12,800 --> 00:01:23,310
+Buka pratinjau dokumen pertama: PDF asli menampilkan watermark DRAF dan ringkasan laporan.
+
+19
+00:01:23,310 --> 00:01:26,720
+Sebelum disetujui: nol dokumen terkirim dan panel Kirim ke bank masih terkunci.
+
+20
+00:01:26,720 --> 00:01:33,310
+Klik Setujui: dialog menegaskan “Belum ada yang dikirim” dan berkas belum terkirim otomatis.
+
+21
+00:01:33,310 --> 00:01:38,340
+Status kini disetujui; berkas final terkunci ber-hash. Tetap belum ada yang dikirim ke bank.
+
+22
+00:01:38,340 --> 00:01:44,630
+Kirim ke bank adalah aksi eksplisit kedua: penerima demo, subjek, dan tiga lampiran PDF.
+
+23
+00:01:44,630 --> 00:01:50,850
+Status terkirim dengan ID pesan. Email hanya ke alamat demo sandbox; pengingat follow-up dijadwalkan.
+
+24
+00:01:50,850 --> 00:01:57,560
+Pengingat follow-up terjadwal. Formulir IASC dibuka dan dikirim sendiri lewat tautan resmi.
+
+25
+00:01:57,560 --> 00:02:07,120
+Tiga dokumen final dapat diunduh atau disalin ke WhatsApp — berkas siap kirim, Anda yang mengirim.
+
+26
+00:02:07,120 --> 00:02:10,760
+BELA mempercepat dan melengkapi laporan — berkas siap kirim, Anda yang mengirim.
+
+27
+00:02:10,760 --> 00:02:13,980
+Satu ruang insiden. Enam langkah agen. Satu tombol manusia.
+
+28
+00:02:13,980 --> 00:02:16,780
+Semua dokumen adalah draft untuk diperiksa sebelum lapor. Berkas siap kirim, Anda yang mengirim.
+
+29
+00:02:16,780 --> 00:02:31,360
+BELA · web-production-25e004d4.up.railway.app · Data demo sintetis berlabel. Tidak ada janji hasil.
