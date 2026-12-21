@@ -98,7 +98,7 @@ import { Reveal } from "@/components/landing/motion";
   `node spikes/landing-motion/test-react.cjs` → **98/98 pemeriksaan lulus**
   (3 state + fokus + aria-live + keyboard + SSR tanpa JS + reduced-motion +
   StepsProgress desktop/768/390 + Reveal + 320/390/1440 overflow).
-- Integrasi nyata `/landing` diuji pada server preview Next Landing Engineer:
+- Integrasi nyata landing (dulu `/landing`, kini `/`) diuji pada server preview Next Landing Engineer:
   hidrasi, transisi state, fokus, rail langkah aktif (`langkah-03`), dan rail
   statis mobile berjalan tanpa console error.
 - Ukuran (gzip level 9): JS komponen minified di luar React/lucide-react

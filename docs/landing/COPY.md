@@ -48,7 +48,7 @@
 - **Lead (`p.lead`):** `BELA mengubah screenshot chat, bukti transfer, dan mutasi yang berserakan menjadi tiga dokumen siap kirim. Agen bekerja sampai gerbang terakhir, lalu berhenti. Anda yang memeriksa. Anda yang mengirim.`
 - **CTA primer:** `Mulai buat laporan` (ikon `ArrowRight`, href `/ruang-insiden`)
 - **CTA sekunder:** `Tonton video` (ikon `Play`, membuka dialog video; durasi 151 detik ada di judul dialog)
-- **CTA tersier (tautan teks):** `Baca proposal teknis` (ikon `FileText`, PDF 6 halaman)
+- **CTA tersier (tautan teks):** `Baca proposal teknis` (ikon `FileText`, PDF 9 halaman)
 - **Microcopy di bawah CTA:** `Tanpa login · data demo sintetis · sesi terhapus otomatis dalam 24 jam`
 
 **Strip fakta (4 sel, `<dl>`)**
@@ -430,7 +430,7 @@ Gunakan `<details><summary>` native. Ikon `Plus` di kanan `summary` (berputar 45
 - **Isi:** `Buka ruang insiden di browser ini. Tanpa login, tanpa formulir panjang. Pilih Coba dengan data demo sintetis kalau ingin melihat alurnya lebih dulu.`
 - **Tombol primer:** `Mulai buat laporan` (ikon `ArrowRight`, → `/ruang-insiden`)
 - **Tombol sekunder:** `Tonton video` (ikon `Play`, membuka dialog video)
-- **Tautan tersier:** `Baca proposal teknis (PDF, 6 halaman)` (ikon `FileText`)
+- **Tautan tersier:** `Baca proposal teknis (PDF, 9 halaman)` (ikon `FileText`)
 - **Microcopy:** `Data demo sintetis berlabel · sesi terhapus otomatis dalam 24 jam · tidak ada yang dikirim tanpa Setujui dan Kirim ke bank.`
 
 ---
@@ -450,7 +450,7 @@ Gunakan `<details><summary>` native. Ikon `Plus` di kanan `summary` (berputar 45
 **Kolom `Coba`**
 - `Mulai buat laporan` (→ `/ruang-insiden`)
 - `Video demo · 151 detik, takarir Indonesia` (membuka dialog video)
-- `Proposal teknis · PDF, 6 halaman` (PDF)
+- `Proposal teknis · PDF, 9 halaman` (PDF)
 
 **Kolom `Tentang & lisensi`**
 - `Tim BELA · Tech League 2026`
@@ -604,9 +604,9 @@ Catatan: angka di tabel adalah **anggaran maksimum**, bukan hasil ukur. Jika per
 2. **Angka produk & klaim QA (audit J-12/LEAD-02):** `< 5 menit` selalu disebut sebagai **target** ("target dari unggah ke tiga dokumen siap"). Klaim QA di landing memakai rumusan akurat: `10/10 kriteria cakupan T01–T10 terverifikasi lewat smoke/API/UI di URL publik; 10 putaran penuh dijadwalkan sebelum 4 Jan 2027` — jangan menulis klaim 10/10 latihan lulus tanpa kaveat sampai 10 putaran penuh dijalankan dan buktinya tersimpan. `0 dokumen keluar tanpa Setujui` tetap dipakai (lulus QA 20 Des 2026).
 3. **Contoh di GateDemo & figure Gerbang 1:** `03:12`, `04:05`, `sha256 9f2c…c41e`, `Rina W.`, `toko-style-id`, `Rp18.500.000`, `BCA 8830••••429`, `Budi S.`, serta keyakinan `92% (Sedang)` di crop field semuanya contoh/sintetis berlabel; timer dan keyakinan adalah tampilan contoh, bukan statistik produk.
 4. **Video:** `docs/assets/BELA-demo-720p.mp4` berdurasi **151,367 detik (2:31)**, 1280×720, 30 fps, tanpa audio dengan **takarir Bahasa Indonesia terbakar** (29 caption), satu take (README §1, DELIVERABLES; F-QA-07 ditutup 21 Des 2026). Take final direkam dari server lokal mode demo/fixture/sandbox (build main sama), URL publik tampil di penutup — jangan menulis "direkam dari URL publik". Jika video diganti, perbarui angka `151 detik` di CTA, footer, dan dialog.
-5. **Proposal:** `docs/BELA-Proposal-Teknis.pdf` 6 halaman (DELIVERABLES). Jika berubah, perbarui `6 halaman`.
+5. **Proposal:** `docs/BELA-Proposal-Teknis.pdf` 9 halaman versi MTD owner (DELIVERABLES). Jika berubah, perbarui `9 halaman`.
 6. **Uptime:** `Demo publik direncanakan hidup sampai 19 Jan 2027` — sesuai target README §7, belum klaim selesai.
-7. **Repo belum publik:** jangan menautkan PDF/video ke GitHub; sajikan lewat `/landing/...` (lihat CONCEPT §9).
+7. **Repo sudah publik** (https://github.com/mozatech-dev/bela, 21 Des 2026, CI hijau): landing tetap menyajikan PDF/video lewat `/landing/...` (lihat CONCEPT §9).
 8. **Logo:** Arah B (`B.` Berkas + wordmark `BELA.` + titik akhir teal) oleh BELA Brand Designer sudah disetujui; aset final di `public/landing/brand/`, aturan pakai di CONCEPT §4.7. Copy tidak berubah karena logo tidak memuat teks selain nama `BELA`; jangan mengetik ulang wordmark sebagai teks.
 9. **Sinkronisasi pasca-QA final (20 Des 2026):** F-01 keyakinan contoh `92%`, caption Figure C satu rekening tujuan/tiga dokumen draf, label meta description `135 karakter`; F-02 OG image alt sesuai `layout.tsx`; F-03 alt gambar & diagram disamakan dengan `GatesSection.tsx`, `ProductTour.tsx`, `ProblemSection.tsx`; F-04/F-05 `aria-modal="true"` pada dialog video dan `<fieldset disabled>` + `aria-describedby` pada `GateDemo` sudah terverifikasi ada di kode final; catatan `aria-labelledby` versi lama sudah dihapus/diganti sesuai implementasi final.
 10. **FAQ AI — DIPUTUSKAN (audit L3-13, 21 Des 2026):** jawaban FAQ 6 diganti agar jujur soal demo publik (`mock_vision`/transkrip sintetis, adapter live belum diuji ke produksi). String final di §10 FAQ 6; Landing Engineer memperbarui `FAQS[5].answer` di `src/lib/landing/content.ts` (JSON-LD FAQ mengikuti otomatis).

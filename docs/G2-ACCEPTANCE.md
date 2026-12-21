@@ -40,7 +40,7 @@ URL publik: **https://web-production-25e004d4.up.railway.app** (Railway, HTTPS, 
 | `node tests/qa-fixture-cases.mjs --base-url https://web-production-25e004d4.up.railway.app --report docs/qa-evidence/public/fixture-cases-final.json` (setelah `BELA_REFERENCE_DATE=2026-12-19` diset di Railway, 20 Des 2026 07:59 UTC) | **7/7 PASS** case-04..10, termasuk **case-08 strict PASS** dan case-05 multi-rekening **5 dokumen DRAF** default. Verifikasi fresh case-08 (18:00 UTC): **1/1 PASS** (`docs/qa-evidence/public/fixture-case08-fresh-2026-12-20.json`) → **F-QA-06 ditutup**. Run gagal pagi hari sudah dipindah ke `superseded/` dan bukan status aktif |
 | `curl https://web-production-25e004d4.up.railway.app/` | HTTP 200, 7616 byte, 0,41 dtk; halaman awal memuat BELA/Ruang insiden; tanpa login |
 | `node --test tests/qa-static.test.mjs` (repo main) | **4/4 pass** (klaim terlarang, secret, fixture sintetis, KTP blur) |
-| `npx tsx --test src/lib/ui/*.test.ts` (repo main) | **46/46 pass saat putaran publik; terkini 79/79** (21 Des 2026, branch `feat/landing-at-root`; sebelumnya 76/76 di main `a979175`) |
+| `npx tsx --test src/lib/ui/*.test.ts` (repo main) | **46/46 pass saat putaran publik; terkini 79/79** (21 Des 2026, main `47a5c64`; sebelumnya 76/76 di main `a979175`) |
 | `git grep` secret di tracked files | 0 pola private key/API key; `.env.example` hanya placeholder |
 
 **Kesimpulan G2:** 10/10 kriteria `SPEC.md` §14 lulus di deployment publik tanpa login pada putaran 20 Des 2026 (sebelum merge remediasi). F-QA-06 sudah ditutup dengan bukti fresh case-08 strict PASS (20 Des 2026); video final 151,367 dtk tersedia (F-QA-07 ditutup 21 Des 2026); semua status/error memakai empat status resmi; 0 dokumen keluar tanpa Setujui. Catatan terbuka: verifikasi publik lengkap pasca-remediasi belum dijalankan ulang (lihat bagian berikut), F-QA-05 (E02/E08/E12 end-to-end), 10 putaran penuh T01–T10 belum dijalankan.
@@ -51,11 +51,11 @@ Perubahan Wave 1/2/2A/2B/Frontend sudah di-merge ke `main` `2d40b79`; verifikasi
 
 | Uji | Hasil |
 |---|---|
-| `npm test` (QA lokal) | **226/226 pass** (21 Des 2026, branch `feat/landing-at-root`; sebelumnya 223/223 di main `a979175`; uji regresi sintetis, bukan klaim bebas bug/100%); ekstraksi 44/44, UI 79/79 (sebelumnya 76/76), statis 4/4; `npm run typecheck`, `npm run build` lulus; `npm run lint` 0 error/3 warning (`no-img-element` di komponen landing) |
+| `npm test` (QA lokal) | **226/226 pass** (21 Des 2026, main `47a5c64`; sebelumnya 223/223 di main `a979175`; uji regresi sintetis, bukan klaim bebas bug/100%); ekstraksi 44/44, UI 79/79 (sebelumnya 76/76), statis 4/4; `npm run typecheck`, `npm run build` lulus; `npm run lint` 0 error/3 warning (`no-img-element` di komponen landing) |
 | Smoke lokal build `main` `2d40b79` (QA, port 3120, mode demo/fixture/sandbox) | **standard 15/15 PASS** (timer server 181 ms) dan **askback 15/15 PASS** (timer server 2.167 ms) |
 | Dry-run skrip demo lokal (`verify-demo-script.mjs`) | **5/5 PASS**: 2 bukti case-03 → `menunggu/menunggu_persetujuan`, 2 ask-back identitas, 3 dokumen DRAF, tanpa konflik; bukti `docs/qa-evidence/verify-demo-script.json` |
 | Read-only URL publik (QA, 20 Des 2026) | `GET /api/health` 200; `GET /api/health?deep=1` 200 `status=ok`, `checks.db=ok`, `checks.storage=ok`; `GET /` 200 |
-| Dilaporkan Vibe coder (20–21 Des 2026) | Deployment Railway pasca-merge `main` `2d40b79` **SUCCESS**; smoke standard live **15/15**. Deploy kode pasca-fix mirror Postgres + logging (`5e9b4295…`) **SUCCESS**; `tests/qa-api-scenarios.mjs` live **6/6 PASS**; `/api/health?deep=1` 200; deploy final setelah merge dokumen akan diverifikasi ulang |
+| Dilaporkan Vibe coder (20–21 Des 2026) | Deployment Railway pasca-merge `main` `2d40b79` **SUCCESS**; smoke standard live **15/15**. Deploy kode pasca-fix mirror Postgres + logging (`5e9b4295…`) **SUCCESS**; `tests/qa-api-scenarios.mjs` live **6/6 PASS**; `/api/health?deep=1` 200; Deploy final `da91388f…` (main `47a5c64`) SUCCESS 21 Des 2026, `/api/health?deep=1` 200 live; CI `50887029529` success |
 | **Belum dijalankan ulang** | Smoke askback live, skenario API publik, fixture case-04..10, visual browser UI Wave 3, uji KTP/duplikat/follow-up `.ics` end-to-end di URL publik |
 
 Ini bukan klaim G2 penuh baru; G2 10/10 di atas tetap merujuk putaran publik 20 Des 2026 sebelum remediasi. Verifikasi ulang publik dicatat sebagai rencana di `docs/QA-STATUS.md`.
@@ -83,20 +83,20 @@ Base URL `http://127.0.0.1:3499` (Railway-lokal mode demo, `BELA_REPO_DRIVER=dem
 | `node scripts/smoke.mjs --base-url http://127.0.0.1:3499 --scenario askback --fixture fixtures/screenshots/sintetis-02-bukti-kurang.png --report docs/qa-evidence/public/smoke-askback.json` | **15/15 PASS**, durasi 3629 ms; server timer 2147 ms; 3 pertanyaan/3 putaran jawaban |
 | `node tests/qa-api-scenarios.mjs --base-url http://127.0.0.1:3499 --report docs/qa-evidence/public/api-scenarios-final.json` | **6/6 PASS**: F1 lengkap (fallback conf 0,70, docs 3, timer 145 ms), F2 bukti kurang (3 pertanyaan awal, tanpa karangan, 2 putaran jawaban), F3a duplikat (upload kedua HTTP 200, bukti tetap 1), F3b multi-bukti (3 bukti unik, 3 dokumen), KTP (derivatif SVG `feGaussianBlur`, `diblur: true`, tidak masuk `laporan.evidence`), E03 (gif → 415, >10MB → 413, bukti 0) |
 | Multi-rekening (fixture `case-05`, override sementara `BELA_FIXTURE_CASES_DIR` + server port 3511, direktori data sementara di luar repo) | PASS saat file fixture diberi nama: 2 rekening tujuan (BCA 5271048392 a.n Budi Santoso; BRI 3170098765 a.n Siti Aminah) → **5 dokumen DRAFT** (2 Form IASC, 2 surat bank, 1 aduan CekRekening). **Temuan:** di fixture default `case-04..10` punya `file: null` sehingga tidak dapat dipilih lewat upload API tanpa override |
-| `npx tsx --test src/lib/ui/*.test.ts` | **42/42 pass** saat itu; terkini **79/79** (21 Des 2026, branch `feat/landing-at-root`; sebelumnya 76/76 di main `2d40b79`) |
+| `npx tsx --test src/lib/ui/*.test.ts` | **42/42 pass** saat itu; terkini **79/79** (21 Des 2026, main `47a5c64`; sebelumnya 76/76 di main `2d40b79`) |
 | `npx tsx -e` cek mapping | `belum_ada→belum_ada`, `belum_diverifikasi→perlu_dicek`, `terkonfirmasi→terverifikasi`, `dikoreksi→dikoreksi_manusia`, `konflik→konflik`; ambang 0,85→tinggi, 0,84/0,70→sedang, 0,69→rendah |
 | `node --test tests/qa-static.test.mjs` | **4/4 pass** (fixture SINTETIS, klaim terlarang, secret, KTP blur) |
-| `npm test` | **133 pass / 0 fail** saat putaran 19 Des; terkini **226/226** (21 Des 2026, branch `feat/landing-at-root`; main `a979175`: 223/223) |
+| `npm test` | **133 pass / 0 fail** saat putaran 19 Des; terkini **226/226** (21 Des 2026, main `47a5c64`; main `a979175`: 223/223) |
 | `curl http://127.0.0.1:3499/` | HTTP 200, 7616 byte (halaman awal memuat BELA/Ruang insiden) |
 
-## Verifikasi lokal perubahan rute 21 Des 2026 (branch `feat/landing-at-root`, basis main `5fb6490`)
+## Verifikasi perubahan rute 21 Des 2026 (main `47a5c64`, live deploy `da91388f…`)
 
 - **Build/tes:** `npm run typecheck` lulus; `npm run lint` 0 error/3 warning (`no-img-element` di komponen landing); `npm test` **226/226** (ekstraksi 44/44, UI 79/79, statis 4/4; 3 tes regresi rute R01–R03); `npm run build` lulus (route statis `/` dan `/ruang-insiden`).
 - **HTTP lokal (server produksi port 3216, mode demo/fixture/sandbox):** `GET /` 200 (landing "Bukti jadi berkas." + CTA "Mulai buat laporan" → `/ruang-insiden`); `GET /landing` 308 `location: /`; `GET /landing?x=1` 308 `location: /?x=1`; `GET /ruang-insiden` 200 ("Mulai dari bukti yang Anda punya"); `GET /demo` 308 `location: /ruang-insiden`; aset `/landing/brand/bela-logo-tile.svg`, `/landing/brand/bela-logo-tile-white.svg`, `/landing/bela-demo-720p.mp4`, `/landing/BELA-Proposal-Teknis.pdf` 200; `/api/health` dan `/api/health?deep=1` 200.
 - **Smoke & dry-run:** `scripts/smoke.mjs` standard **15/15 PASS** (timer server 215 ms), askback **15/15 PASS** (timer server 2.113 ms), `scripts/verify-demo-script.mjs` lulus (2 bukti case-03 → 3 dokumen DRAF, 2 ask-back identitas).
 - **Playwright 6 viewport** (1920×959, 1366×768, 1280×720, 768×1024, 390×844, 320×720): 0 overflow horizontal, 0 console/page error; CTA utama/sekunder/header CTA di dalam viewport tanpa scroll; gap header→eyebrow 96 px desktop (sesuai `2131bc7`), 72 px 768, 40 px 390/320; primary → `/ruang-insiden`, secondary membuka dialog video, header CTA → `/ruang-insiden`, logo/footer kembali → `/`; focus-visible & reduced-motion lulus. Screenshot di `/tmp/route-landing/` (tidak di-commit).
-- **Proposal PDF:** 6 halaman, dua salinan identik `docs/BELA-Proposal-Teknis.pdf` + `public/landing/BELA-Proposal-Teknis.pdf`, sha256 `6e741dc3e1d6014049aaa306b4b5fca837bcecd19b52e3c59cfdafc95bdc2db0` (152.895 B).
-- **Belum:** commit/push/deploy (oleh Vibe coder); smoke/Playwright di URL publik pasca-deploy.
+- **Proposal PDF final:** versi MTD owner 9 halaman (≤10; identitas tim terisi), dua salinan identik `docs/BELA-Proposal-Teknis.pdf` + `public/landing/BELA-Proposal-Teknis.pdf`, sha256 `06b8ef9e09df2f0c0ef3e16b9ff4abf2d88a32c36e65b3e76c55fdbf1af307e5` (233.105 B).
+- **Live (21 Des 2026):** deploy Railway `da91388f-cde9-48be-9e16-3a857ea92945` **SUCCESS** (main `47a5c64`, rebase di atas `43afe0f`), CI GitHub `50887029529` **success**; live `/` 200 landing, `/ruang-insiden` 200, `/landing` 308 → `/`, `/demo` 308 → `/ruang-insiden`, aset `/landing/**` 200, `/api/health?deep=1` 200; Playwright live 6 viewport 0 overflow/0 console error, gap 96 px desktop, primary/secondary/header CTA above-the-fold, primary → `/ruang-insiden`, dialog video + Escape, `/landing` berakhir di `/`; screenshot `/tmp/route-live/` (tidak di-commit).
 
 ## Ringkasan bukti minimum per putaran
 

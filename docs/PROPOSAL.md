@@ -1,5 +1,7 @@
 # BELA — Proposal Teknis
 
+> **Catatan PDF final (21 Des 2026):** PDF final `docs/BELA-Proposal-Teknis.pdf` adalah **versi MTD 9 halaman** yang disiapkan owner (identitas tim terisi: MozaTech-Dev (MTD), empat anggota + NIM). Dokumen markdown ini adalah draf sumber dengan placeholder identitas dan rute Landing `/` + Demo aplikasi `/ruang-insiden`.
+
 **Tech League 2026 · Software Development**
 **Tim:** Tim BELA · Tech League 2026 · **Anggota:** [Nama 1 / NIM 1], [Nama 2 / NIM 2], [Nama 3 / NIM 3], [Nama 4 / NIM 4]
 **Deployment publik:** Landing: https://web-production-25e004d4.up.railway.app/ · Demo aplikasi: https://web-production-25e004d4.up.railway.app/ruang-insiden (tanpa login; alias lama `/landing` → `/` dan `/demo` → `/ruang-insiden` berupa redirect permanen) · **Tanggal:** 20 Desember 2026 (rute diperbarui 21 Desember 2026) · **Tenggat:** 6 Januari 2027, 23:59 WIB

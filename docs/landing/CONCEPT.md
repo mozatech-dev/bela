@@ -427,11 +427,11 @@ Semua komponen baru — **lokasi final:** `src/app/page.tsx` (landing di route `
 **Tautan & aset yang dipakai:**
 - CTA utama `Mulai buat laporan` (hero/CTA akhir/footer/produk/GateDemo) dan header `Buka demo live`: `/ruang-insiden` pada deployment yang sama (ruang insiden live, tanpa login). Jika landing dipreview di tempat lain, arahkan ke `https://web-production-25e004d4.up.railway.app/ruang-insiden`. Buka di tab yang sama; hero sekunder `Tonton video` membuka dialog video.
 - CTA video: `/landing/bela-demo-720p.mp4` (salin dari `docs/assets/BELA-demo-720p.mp4`, 151 dtk / 2:31, 720p, tanpa audio, takarir Indonesia terbakar) dengan poster frame `/landing/bela-demo-poster.webp`.
-- CTA proposal: `/landing/BELA-Proposal-Teknis.pdf` (salin dari `docs/BELA-Proposal-Teknis.pdf`, 6 halaman).
+- CTA proposal: `/landing/BELA-Proposal-Teknis.pdf` (salin dari `docs/BELA-Proposal-Teknis.pdf`, 9 halaman versi MTD owner).
 - OG image: `/landing/og-cover.png` (1200×630), alt sesuai COPY §0; canonical `/` (root), `robots: index, follow`.
 - Logo & favicon: `public/landing/brand/` — `bela-logo-tile.svg` (nav 26/24px, footer 30px), `bela-logo-tile-white.svg` (pita teal 30px), `bela-logo-teal.svg`, `bela-logo-mono.svg`, `bela-logo-mono-white.svg`, `bela-wordmark*.svg`, `bela-mark*.svg`, `bela-favicon.svg`, `bela-favicon-32.png`, `bela-favicon-512.png`, `bela-app-icon.svg` (total ±17,6 KB, tanpa dependensi baru; lihat §4.7).
 - Favicon: sudah dipasang lewat `metadata.icons` di `src/app/page.tsx` (`/landing/brand/bela-favicon.svg` + PNG 32, `apple-touch-icon` 512); `icon.svg` sementara sudah dihapus sehingga tidak ada dua ikon bersaing.
-- Catatan: repo GitHub belum publik (lihat `docs/DELIVERABLES.md`), jadi jangan menautkan PDF/video ke GitHub — sajikan sebagai aset statis di `public/landing/`.
+- Catatan: repo GitHub sudah publik (https://github.com/mozatech-dev/bela, 21 Des 2026, CI hijau), tetapi jangan menautkan PDF/video ke GitHub — landing tetap menyajikan aset statis di `public/landing/`.
 
 ---
 
@@ -493,9 +493,9 @@ Semua komponen baru — **lokasi final:** `src/app/page.tsx` (landing di route `
 | Aset | Isi | Pakai di |
 |---|---|---|
 | `public/landing/assets/*` (final, WebP) | `01-mulai.webp` (1200×750), `02-langkah.webp` (1200×1042), `03-review.webp` (1200×1833), `03-review-docs.webp` (680×1780), `03-review-field.webp` (830×1030), `03-review-ktp.webp` (620×330), `04-review-ponsel-atas.webp` (780×2300), `05-terkirim.webp` (1200×1359) | `GatesSection` (field, ktp) & `ProductTour` (6 gambar lainnya); alt ada di COPY §14 |
-| `public/landing/og-cover.png` | OG image 1200×630 (kartu judul + tangkapan layar asli layar review) | `metadata.openGraph.images` / Twitter card (`src/app/landing/layout.tsx`) |
+| `public/landing/og-cover.png` | OG image 1200×630 (kartu judul + tangkapan layar asli layar review) | `metadata.openGraph.images` / Twitter card (`src/app/page.tsx`) |
 | `public/landing/bela-demo-720p.mp4` + `bela-demo-poster.webp` | Video final 151 dtk (2:31), 720p, tanpa audio + takarir Indonesia terbakar, satu take + poster frame | `VideoDialogButton` |
-| `public/landing/BELA-Proposal-Teknis.pdf` | Proposal teknis 6 halaman | Tautan CTA hero, CTA akhir, footer |
+| `public/landing/BELA-Proposal-Teknis.pdf` | Proposal teknis 9 halaman (versi MTD owner) | Tautan CTA hero, CTA akhir, footer |
 | `public/landing/brand/*` (±17,6 KB) | Logo lockup primary/white/teal/mono, wordmark, mark, favicon SVG + PNG 32/512, app icon | Nav, footer, pita teal, favicon — rincian §4.7 |
 | `docs/assets/review-desktop.png` (1440×4140, 1×) | Sumber mentah layar review R6 (fixture sintetis), KTP diblur, field confidence, tombol `Setujui` | Bahan crop capture final; tidak dipakai langsung di landing |
 | `docs/assets/review-mobile.png` (780×15408, DPR 2 → 390 CSS) | Sumber mentah layar review ponsel 390×844 penuh | Bahan crop atas final; tidak dipakai langsung |
@@ -546,7 +546,7 @@ Semua capture final sudah diambil dari **deployment publik** `https://web-produc
 4. **Timer & keyakinan adalah contoh tampilan.** `03:12` dan total `04:05` di GateDemo serta `Keyakinan 92% (Sedang)` di crop Gerbang 1 adalah contoh berlabel/sintetis, bukan statistik produk atau klaim waktu nyata.
 5. **`< 5 menit` adalah target produk**, bukan rata-rata terukur; selalu tulis "target < 5 menit dari unggah ke tiga dokumen siap".
 6. **Route & aset — FINAL (diperbarui 21 Des 2026).** Landing di `/` (`src/app/page.tsx`), ruang insiden di `/ruang-insiden`, redirect `/landing` → `/` dan `/demo` → `/ruang-insiden`, CTA utama ke `/ruang-insiden`, aset final tetap di `public/landing/` (lihat §9, §12, §13); komponen final dipetakan di §9.
-7. **Static serving PDF/video.** Repo GitHub belum publik per 20 Des 2026; video & PDF disajikan dari `public/landing/`.
+7. **Static serving PDF/video.** Repo GitHub sudah publik (https://github.com/mozatech-dev/bela, 21 Des 2026); video & PDF tetap disajikan dari `public/landing/`.
 8. **Capture final.** Aset final di `public/landing/assets/` (01-mulai, 02-langkah, 03-review*, 04-review-ponsel-atas, 05-terkirim) dan `public/landing/og-cover.png`; `docs/assets/*` tetap sebagai sumber mentah. Protokol & pemetaan di §12.2.
 9. **Logo BELA.** Arah B (monogram `B.` Berkas + wordmark `BELA.` + titik akhir teal) disetujui; konstruksi & verifikasi di `brand/LOGO-CONCEPT.md`; aset final di `public/landing/brand/`; favicon dipasang lewat `metadata.icons` (`icon.svg` sementara sudah dihapus).
 10. **Daftar perubahan untuk Landing Engineer (J-05, J-12/LEAD-02, L3-13).** Art Director hanya mengubah `docs/landing/COPY.md` dan `docs/landing/CONCEPT.md`; Landing Engineer menerapkan string final di kode: (a) `src/lib/landing/content.ts` `STATS[0..4]` — text/source sesuai butir 1 (termasuk `korban yang melapor ke otoritas.` untuk 3%); (b) `src/lib/landing/content.ts` `FAQS[5].answer` — string butir 3; (c) `src/components/landing/ProblemSection.tsx` footnote — string butir 1; (d) `src/components/landing/ProductTour.tsx` catatan QA — string butir 2. Tabel lengkap lama → baru ada di COPY §19. Setelah itu jalankan build/QA dan grep atribusi OJK pada statistik, klaim 10/10 tanpa kaveat, serta `model vision` tanpa kaveat demo untuk memastikan tidak ada sisa klaim lama.

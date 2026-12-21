@@ -12,7 +12,7 @@
 
 Kalimat produk: **Satu ruang insiden. Enam langkah agen. Satu tombol manusia.**
 
-- **Rute publik (diperbarui 21 Des 2026):** Landing: https://web-production-25e004d4.up.railway.app/ · Demo aplikasi (ruang insiden): https://web-production-25e004d4.up.railway.app/ruang-insiden · Alias lama `/landing` → `/` dan `/demo` → `/ruang-insiden` berupa redirect permanen 308. Aset publik tetap di `/landing/...`.
+- **Rute publik (diperbarui 21 Des 2026):** Landing: https://web-production-25e004d4.up.railway.app/ · Demo aplikasi (ruang insiden): https://web-production-25e004d4.up.railway.app/ruang-insiden · Alias lama `/landing` → `/` dan `/demo` → `/ruang-insiden` berupa redirect permanen 308. Aset publik tetap di `/landing/...`. Rute ini live sejak deploy `da91388f-cde9-48be-9e16-3a857ea92945` SUCCESS (21 Des 2026, CI `50887029529` success).
 
 - **Metrik utama:** waktu dari unggah bukti sampai tiga dokumen siap **< 5 menit** (dari rata-rata 12 jam).
 - **Definisi selesai:** < 5 menit dari unggah ke tiga dokumen siap; **0 dokumen terkirim tanpa Setujui**; 10/10 latihan alur inti lulus; deployment publik tanpa login hidup sampai 19 Jan 2027.

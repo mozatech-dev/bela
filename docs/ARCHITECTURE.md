@@ -403,7 +403,7 @@ Aturan & batas saat ini (jujur):
 - Migrasi & seed siap (`db/`), koneksi `pg`, adapter storage lokal.
 - Implementasi 7 tool + mode fixture; registry tervalidasi zod.
 - Orkestrator 6 langkah (`runAgent` sinkron) + API route §7 + UI integration (Frontend); worker retensi terpisah.
-- Test unit status machine, guard approval (`smtp.send` tanpa approval ditolak), tool fixture, alur end-to-end fixture; per 21 Des 2026 suite **226 tes regresi sintetis** lulus (termasuk 3 tes regresi rute: landing di root, redirect `/landing` → `/` dan `/demo` → `/ruang-insiden`, canonical/CTA) (bukan klaim bebas bug/100%); 10 putaran penuh T01–T10 dijadwalkan sebelum 4 Jan 2027 (bersama QA).
+- Test unit status machine, guard approval (`smtp.send` tanpa approval ditolak), tool fixture, alur end-to-end fixture; per 21 Des 2026 suite **226 tes regresi sintetis** lulus (termasuk 3 tes regresi rute: landing di root, redirect `/landing` → `/` dan `/demo` → `/ruang-insiden`, canonical/CTA); live deploy `da91388f…` SUCCESS + CI `50887029529` success (bukan klaim bebas bug/100%); 10 putaran penuh T01–T10 dijadwalkan sebelum 4 Jan 2027 (bersama QA).
 - Deploy publik tanpa login + smoke test + uptime monitor (G2 · 28 Des).
 
 ---
