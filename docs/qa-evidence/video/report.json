@@ -1,0 +1,370 @@
+{
+  "recordedAt": "2026-12-21T00:41:07.008Z",
+  "baseUrl": "http://127.0.0.1:4011",
+  "incidentId": "47cee10e-2494-42b8-a1d8-e2c07297f53d",
+  "syntheticData": {
+    "reporterName": "Rina Kartika",
+    "reporterPhone": "0812-0000-0001",
+    "fixtures": [
+      "fixtures/screenshots/sintetis-03-chat.png",
+      "fixtures/screenshots/sintetis-03-bukti-transfer.png"
+    ]
+  },
+  "take": "single take",
+  "note": "single take",
+  "durationSec": 151.367,
+  "width": 1280,
+  "height": 720,
+  "fps": 30,
+  "codec": "h264",
+  "pixFmt": "yuv420p",
+  "faststart": true,
+  "sizeBytes": 5159459,
+  "publicCopySizeBytes": 5159459,
+  "sha256": "820683669269648c31df11c04cd796a390d8e96f2f8db206e07117fa2d3f16e4",
+  "publicCopySha256": "820683669269648c31df11c04cd796a390d8e96f2f8db206e07117fa2d3f16e4",
+  "audio": "none (burned-in Indonesian captions)",
+  "captions": {
+    "count": 29,
+    "burnedIn": true,
+    "fileAss": "docs/qa-evidence/video/captions.ass",
+    "fileSrt": "docs/qa-evidence/video/captions.srt",
+    "summary": [
+      {
+        "index": 1,
+        "startSec": 2.78,
+        "endSec": 8.01,
+        "text": "BELA — agen tanggap darurat penipuan belanja online. Tanpa login; semua data demo sintetis."
+      },
+      {
+        "index": 2,
+        "startSec": 8.01,
+        "endSec": 12.37,
+        "text": "Satu ruang insiden. Enam langkah agen. Satu tombol manusia."
+      },
+      {
+        "index": 3,
+        "startSec": 12.37,
+        "endSec": 16.91,
+        "text": "Halaman awal BELA tanpa login: mulai dari bukti yang Anda punya. Data sintetis berlabel."
+      },
+      {
+        "index": 4,
+        "startSec": 16.91,
+        "endSec": 19.13,
+        "text": "Persetujuan dicentang lebih dulu sebelum mengunggah."
+      },
+      {
+        "index": 5,
+        "startSec": 19.13,
+        "endSec": 23.12,
+        "text": "Unggah tepat dua bukti sintetis: screenshot chat dan bukti transfer. Timer mulai berjalan."
+      },
+      {
+        "index": 6,
+        "startSec": 23.12,
+        "endSec": 30.63,
+        "text": "Dua kartu bukti muncul; timer berjalan; agen berstatus memeriksa."
+      },
+      {
+        "index": 7,
+        "startSec": 30.63,
+        "endSec": 37.07,
+        "text": "Agen bertanya balik karena data wajib belum ada: nama dan nomor telepon pelapor."
+      },
+      {
+        "index": 8,
+        "startSec": 37.07,
+        "endSec": 40.04,
+        "text": "Saya jawab: Rina Kartika dan 0812-0000-0001. Agen melanjutkan, bukan mengarang."
+      },
+      {
+        "index": 9,
+        "startSec": 40.04,
+        "endSec": 44.05,
+        "text": "Agen selesai enam langkah dan berhenti di layar review; timer berhenti."
+      },
+      {
+        "index": 10,
+        "startSec": 44.05,
+        "endSec": 48.03,
+        "text": "Setiap field menampilkan nilai, keyakinan, sumber bukti, dan status Perlu dicek."
+      },
+      {
+        "index": 11,
+        "startSec": 48.03,
+        "endSec": 53.24,
+        "text": "Enam langkah selesai: kumpulkan bukti, kronologi, periksa lawan transaksi, pilih jalur, rakit dokumen, berhenti."
+      },
+      {
+        "index": 12,
+        "startSec": 53.24,
+        "endSec": 57.67,
+        "text": "Kegagalan tool dan fallback deterministik ditulis jujur; temuan adalah indikasi, bukan putusan hukum."
+      },
+      {
+        "index": 13,
+        "startSec": 57.67,
+        "endSec": 60.63,
+        "text": "Gerbang 1: manusia memeriksa fakta. Saya koreksi nominal kerugian menjadi Rp1.510.000."
+      },
+      {
+        "index": 14,
+        "startSec": 60.63,
+        "endSec": 62.25,
+        "text": "Simpan koreksi: perubahan tercatat di jejak audit dan dokumen langsung dirakit ulang."
+      },
+      {
+        "index": 15,
+        "startSec": 62.25,
+        "endSec": 66.36,
+        "text": "Tersimpan: Rp1.510.000, keyakinan Tinggi, status Anda koreksi. Gerbang 1 lulus."
+      },
+      {
+        "index": 16,
+        "startSec": 66.36,
+        "endSec": 70.6,
+        "text": "Tiga dokumen siap: Form IASC, surat pengaduan bank, dan aduan CekRekening — semua masih DRAF."
+      },
+      {
+        "index": 17,
+        "startSec": 70.6,
+        "endSec": 72.8,
+        "text": "Setiap draf ber-watermark DRAF — BELUM DISETUJUI, ringkasan tiga poin, dan tombol Salin ke WhatsApp."
+      },
+      {
+        "index": 18,
+        "startSec": 72.8,
+        "endSec": 83.31,
+        "text": "Buka pratinjau dokumen pertama: PDF asli menampilkan watermark DRAF dan ringkasan laporan."
+      },
+      {
+        "index": 19,
+        "startSec": 83.31,
+        "endSec": 86.72,
+        "text": "Sebelum disetujui: nol dokumen terkirim dan panel Kirim ke bank masih terkunci."
+      },
+      {
+        "index": 20,
+        "startSec": 86.72,
+        "endSec": 93.31,
+        "text": "Klik Setujui: dialog menegaskan “Belum ada yang dikirim” dan berkas belum terkirim otomatis."
+      },
+      {
+        "index": 21,
+        "startSec": 93.31,
+        "endSec": 98.34,
+        "text": "Status kini disetujui; berkas final terkunci ber-hash. Tetap belum ada yang dikirim ke bank."
+      },
+      {
+        "index": 22,
+        "startSec": 98.34,
+        "endSec": 104.63,
+        "text": "Kirim ke bank adalah aksi eksplisit kedua: penerima demo, subjek, dan tiga lampiran PDF."
+      },
+      {
+        "index": 23,
+        "startSec": 104.63,
+        "endSec": 110.85,
+        "text": "Status terkirim dengan ID pesan. Email hanya ke alamat demo sandbox; pengingat follow-up dijadwalkan."
+      },
+      {
+        "index": 24,
+        "startSec": 110.85,
+        "endSec": 117.56,
+        "text": "Pengingat follow-up terjadwal. Formulir IASC dibuka dan dikirim sendiri lewat tautan resmi."
+      },
+      {
+        "index": 25,
+        "startSec": 117.56,
+        "endSec": 127.12,
+        "text": "Tiga dokumen final dapat diunduh atau disalin ke WhatsApp — berkas siap kirim, Anda yang mengirim."
+      },
+      {
+        "index": 26,
+        "startSec": 127.12,
+        "endSec": 130.76,
+        "text": "BELA mempercepat dan melengkapi laporan — berkas siap kirim, Anda yang mengirim."
+      },
+      {
+        "index": 27,
+        "startSec": 130.76,
+        "endSec": 133.98,
+        "text": "Satu ruang insiden. Enam langkah agen. Satu tombol manusia."
+      },
+      {
+        "index": 28,
+        "startSec": 133.98,
+        "endSec": 136.78,
+        "text": "Semua dokumen adalah draft untuk diperiksa sebelum lapor. Berkas siap kirim, Anda yang mengirim."
+      },
+      {
+        "index": 29,
+        "startSec": 136.78,
+        "endSec": 151.37,
+        "text": "BELA · web-production-25e004d4.up.railway.app · Data demo sintetis berlabel. Tidak ada janji hasil."
+      }
+    ]
+  },
+  "forbiddenClaimsCheck": "pass (captions + key on-screen text)",
+  "frames": [
+    {
+      "name": "01-landing-hero",
+      "timestampSec": 7.08,
+      "file": "docs/qa-evidence/video/frame-01-landing-hero.jpg"
+    },
+    {
+      "name": "02-landing-tagline",
+      "timestampSec": 11.21,
+      "file": "docs/qa-evidence/video/frame-02-landing-tagline.jpg"
+    },
+    {
+      "name": "03-start",
+      "timestampSec": 15.97,
+      "file": "docs/qa-evidence/video/frame-03-start.jpg"
+    },
+    {
+      "name": "04-memeriksa",
+      "timestampSec": 19.21,
+      "file": "docs/qa-evidence/video/frame-04-memeriksa.jpg"
+    },
+    {
+      "name": "04b-memeriksa-cards",
+      "timestampSec": 23.12,
+      "file": "docs/qa-evidence/video/frame-04b-memeriksa-cards.jpg"
+    },
+    {
+      "name": "05-askback",
+      "timestampSec": 33.23,
+      "file": "docs/qa-evidence/video/frame-05-askback.jpg"
+    },
+    {
+      "name": "05b-askback-filled",
+      "timestampSec": 37.07,
+      "file": "docs/qa-evidence/video/frame-05b-askback-filled.jpg"
+    },
+    {
+      "name": "06-review",
+      "timestampSec": 40.04,
+      "file": "docs/qa-evidence/video/frame-06-review.jpg"
+    },
+    {
+      "name": "06b-review-fields",
+      "timestampSec": 46.66,
+      "file": "docs/qa-evidence/video/frame-06b-review-fields.jpg"
+    },
+    {
+      "name": "07-timeline",
+      "timestampSec": 48.03,
+      "file": "docs/qa-evidence/video/frame-07-timeline.jpg"
+    },
+    {
+      "name": "07b-timeline-tools",
+      "timestampSec": 53.24,
+      "file": "docs/qa-evidence/video/frame-07b-timeline-tools.jpg"
+    },
+    {
+      "name": "08-gerbang1-row",
+      "timestampSec": 57.67,
+      "file": "docs/qa-evidence/video/frame-08-gerbang1-row.jpg"
+    },
+    {
+      "name": "08b-gerbang1-edit",
+      "timestampSec": 60.63,
+      "file": "docs/qa-evidence/video/frame-08b-gerbang1-edit.jpg"
+    },
+    {
+      "name": "09-gerbang1-saved",
+      "timestampSec": 62.25,
+      "file": "docs/qa-evidence/video/frame-09-gerbang1-saved.jpg"
+    },
+    {
+      "name": "09b-gate1-lulus",
+      "timestampSec": 65.06,
+      "file": "docs/qa-evidence/video/frame-09b-gate1-lulus.jpg"
+    },
+    {
+      "name": "10-docs-iasc",
+      "timestampSec": 67.77,
+      "file": "docs/qa-evidence/video/frame-10-docs-iasc.jpg"
+    },
+    {
+      "name": "10b-docs-bank",
+      "timestampSec": 69.18,
+      "file": "docs/qa-evidence/video/frame-10b-docs-bank.jpg"
+    },
+    {
+      "name": "10c-docs-cekrekening",
+      "timestampSec": 70.59,
+      "file": "docs/qa-evidence/video/frame-10c-docs-cekrekening.jpg"
+    },
+    {
+      "name": "11-preview-draf",
+      "timestampSec": 75.5,
+      "file": "docs/qa-evidence/video/frame-11-preview-draf.jpg"
+    },
+    {
+      "name": "12-gate2-locked",
+      "timestampSec": 83.31,
+      "file": "docs/qa-evidence/video/frame-12-gate2-locked.jpg"
+    },
+    {
+      "name": "13-dialog-setujui",
+      "timestampSec": 87.66,
+      "file": "docs/qa-evidence/video/frame-13-dialog-setujui.jpg"
+    },
+    {
+      "name": "14-disetujui",
+      "timestampSec": 93.31,
+      "file": "docs/qa-evidence/video/frame-14-disetujui.jpg"
+    },
+    {
+      "name": "15-dialog-kirim",
+      "timestampSec": 99.28,
+      "file": "docs/qa-evidence/video/frame-15-dialog-kirim.jpg"
+    },
+    {
+      "name": "16-terkirim",
+      "timestampSec": 104.63,
+      "file": "docs/qa-evidence/video/frame-16-terkirim.jpg"
+    },
+    {
+      "name": "16b-terkirim-followup",
+      "timestampSec": 109.04,
+      "file": "docs/qa-evidence/video/frame-16b-terkirim-followup.jpg"
+    },
+    {
+      "name": "16c-terkirim-dokumen",
+      "timestampSec": 114.96,
+      "file": "docs/qa-evidence/video/frame-16c-terkirim-dokumen.jpg"
+    },
+    {
+      "name": "16d-terkirim-actions",
+      "timestampSec": 121.57,
+      "file": "docs/qa-evidence/video/frame-16d-terkirim-actions.jpg"
+    },
+    {
+      "name": "16e-terkirim-links",
+      "timestampSec": 124.17,
+      "file": "docs/qa-evidence/video/frame-16e-terkirim-links.jpg"
+    },
+    {
+      "name": "17-final-hero",
+      "timestampSec": 129.93,
+      "file": "docs/qa-evidence/video/frame-17-final-hero.jpg"
+    },
+    {
+      "name": "18-final-footer",
+      "timestampSec": 133.98,
+      "file": "docs/qa-evidence/video/frame-18-final-footer.jpg"
+    },
+    {
+      "name": "19-final-url",
+      "timestampSec": 138.28,
+      "file": "docs/qa-evidence/video/frame-19-final-url.jpg"
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "runDelayMsForPacing": 10000
+}
