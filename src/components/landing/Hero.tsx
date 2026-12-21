@@ -40,7 +40,7 @@ export default function Hero() {
               <a href={PROPOSAL_URL} target="_blank" rel="noopener noreferrer">
                 <FileText size={16} strokeWidth={1.75} aria-hidden="true" />
                 Baca proposal teknis
-                <span className="lp-sr"> (PDF 6 halaman, membuka tab baru)</span>
+                <span className="lp-sr"> (PDF 9 halaman, membuka tab baru)</span>
               </a>
             </p>
 
