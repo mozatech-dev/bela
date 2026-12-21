@@ -463,10 +463,14 @@ test("L04-03: Postgres saveIncident UPDATE-only menolak baris hilang tanpa write
 
 test("L04-03b: ID mirror per-insiden (ev_01/q_01) di-scope agar tidak bentrok antar-insiden", async () => {
   const inserted: Array<{ table: string; id: string }> = [];
+  const deletedKeep: unknown[][] = [];
   const fakeClient = {
     query: async (text: string, params?: unknown[]) => {
       const q = text.replace(/\s+/g, " ").trim();
       if (q.startsWith("UPDATE incidents SET")) return { rows: [], rowCount: 1 };
+      if (q.startsWith("DELETE FROM evidence WHERE incident_id = $1::uuid AND NOT")) {
+        deletedKeep.push((params?.[1] as unknown[]) ?? []);
+      }
       if (q.startsWith("INSERT INTO evidence")) {
         inserted.push({ table: "evidence", id: String(params?.[0]) });
       }
@@ -524,6 +528,8 @@ test("L04-03b: ID mirror per-insiden (ev_01/q_01) di-scope agar tidak bentrok an
   assert.equal(qIds.length, 2);
   assert.notEqual(evIds[0], evIds[1]);
   assert.notEqual(qIds[0], qIds[1]);
+  // DELETE harus memakai ID scoped yang sama dengan INSERT (bukan id lama).
+  assert.deepEqual(deletedKeep, [[evIds[0]], [evIds[1]]]);
 });
 
 test("L10-4: file JSON korup dikarantina+log lalu fresh; dua instance tidak saling menimpa", async () => {

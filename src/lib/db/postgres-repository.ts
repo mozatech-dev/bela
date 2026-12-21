@@ -308,7 +308,7 @@ export class PostgresRepository implements BelaRepository {
     } else {
       await client.query(
         "DELETE FROM evidence WHERE incident_id = $1::uuid AND NOT (id = ANY($2::uuid[]))",
-        [incidentUuid, nonKtp.map((e) => toPgUuid(e.id))],
+        [incidentUuid, nonKtp.map((e) => scopedUuid(rec.id, "evidence", e.id))],
       );
     }
     for (const ev of nonKtp) {
