@@ -6,7 +6,7 @@ import type { InsidenUI } from "@/lib/ui/types";
 import { NAV_LINKS } from "@/lib/landing/content";
 import { formatTimer } from "@/lib/ui/format";
 import { timerBeku } from "@/lib/ui/timer";
-import { ArrowLeft, Clock, LoaderCircle, Send, ShieldCheck, Timer, Trash2 } from "./icons";
+import { ArrowLeft, Clock, LoaderCircle, Send, ShieldCheck, Trash2 } from "./icons";
 
 export function statusText(status: InsidenUI["status"]): string {
   switch (status) {
@@ -111,6 +111,7 @@ export default function RoomHeader({
             decoding="async"
           />
         </Link>
+        <span className="header-divider" aria-hidden="true" />
         <div className="header-context">
           {insiden ? (
             <>
@@ -118,11 +119,14 @@ export default function RoomHeader({
                 Insiden #{insiden.id}
               </span>
               {insiden.modeDemoSintetis ? (
-                <span className="chip chip-demo">Data sintetis</span>
+                <>
+                  <span className="pill-divider" aria-hidden="true" />
+                  <span className="demo-label">Data sintetis</span>
+                </>
               ) : null}
             </>
           ) : (
-            <span className="chip chip-demo">Data sintetis</span>
+            <span className="demo-label">Data sintetis</span>
           )}
         </div>
 
@@ -136,43 +140,37 @@ export default function RoomHeader({
 
         {insiden ? (
           <div className="header-right">
-            <div className="header-status-wrap">
-              <span
-                className={`chip chip-status status-${insiden.status}`}
-                aria-live="polite"
-                role="status"
-              >
-                <StatusIcon status={insiden.status} />
-                <span>{statusText(insiden.status)}</span>
-              </span>
-              <span className="header-sub">
+            <div className={`status-pill status-${insiden.status}`}>
+              <StatusIcon status={insiden.status} />
+              <span className="header-sub" aria-live="polite" role="status">
+                <span className="sr-only">{statusText(insiden.status)}: </span>
                 {sedangMengirim ? "Sedang mengirim…" : subStatusText(insiden)}
               </span>
+              <span className="pill-divider" aria-hidden="true" />
+              <span
+                className="header-timer tabular"
+                role="timer"
+                aria-live="off"
+                title={
+                  timerStarted
+                    ? frozen
+                      ? "Timer berhenti saat dokumen siap"
+                      : "Timer berjalan sejak bukti pertama diunggah"
+                    : "Timer mulai saat bukti pertama diunggah"
+                }
+              >
+                {timerLabel}
+              </span>
             </div>
-            <span
-              className="chip chip-timer"
-              role="timer"
-              aria-live="off"
-              title={
-                timerStarted
-                  ? frozen
-                    ? "Timer berhenti saat dokumen siap"
-                    : "Timer berjalan sejak bukti pertama diunggah"
-                  : "Timer mulai saat bukti pertama diunggah"
-              }
-            >
-              <Timer size={16} />
-              <span className="tabular">{timerLabel}</span>
-            </span>
             {onDelete ? (
               <button
                 type="button"
-                className="btn btn-ghost btn-icon"
+                className="btn btn-icon header-delete"
                 aria-label="Hapus insiden"
                 title="Hapus insiden"
                 onClick={onDelete}
               >
-                <Trash2 size={20} />
+                <Trash2 size={18} />
               </button>
             ) : null}
           </div>

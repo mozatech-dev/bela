@@ -153,29 +153,9 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background:
-    radial-gradient(420px 110px at 84% 0%, rgba(151, 211, 193, 0.26), transparent 72%),
-    linear-gradient(180deg, #fffdfa 0%, #f8f6f1 100%);
-  border-bottom: 0;
-  box-shadow: 0 1px 0 rgba(227, 224, 218, 0.9);
-}
-
-.room .room-header::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(151, 211, 193, 0.85) 20%,
-    rgba(11, 85, 99, 0.38) 56%,
-    rgba(243, 230, 204, 0.95) 82%,
-    transparent 100%
-  );
-  pointer-events: none;
+  background: #ffffff;
+  border-bottom: 1px solid #e6e9e6;
+  box-shadow: none;
 }
 
 .room .room-header-inner {
@@ -183,12 +163,12 @@
   z-index: 1;
   max-width: var(--room-container);
   margin: 0 auto;
-  min-height: 64px;
+  min-height: 72px;
   padding: 10px 20px;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 10px;
+  gap: 8px 12px;
 }
 
 .room .wordmark {
@@ -204,41 +184,60 @@
 .room .wordmark-logo {
   display: block;
   width: auto;
-  height: 24px;
+  height: 26px;
   max-width: none;
+}
+
+.room .header-divider {
+  flex: none;
+  width: 1px;
+  height: 30px;
+  background: #e3e7e3;
 }
 
 .room .header-context {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 8px;
+  flex-wrap: nowrap;
+  gap: 10px;
   min-width: 0;
+  padding: 8px 12px;
+  background: #ffffff;
+  border: 1px solid #e2e8e2;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(26, 29, 33, 0.04);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
 }
 
 .room .incident-id {
-  font-size: 11.5px;
-  line-height: 18px;
-  color: var(--muted);
-  max-width: 110px;
+  color: #6b7280;
+  max-width: 150px;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.room .header-context .chip {
+.room .demo-label {
   flex: none;
-  font-size: 11px;
-  line-height: 16px;
-  padding: 3px 7px;
+  color: #0b7a6e;
+  font-weight: 500;
+}
+
+.room .pill-divider {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  background: #e5e9e5;
 }
 
 .room .room-nav {
   display: none;
   align-items: center;
-  gap: 10px;
-  margin-left: auto;
+  gap: 26px;
+  margin-inline: auto;
 }
 
 .room .room-nav a {
@@ -246,7 +245,7 @@
   align-items: center;
   min-height: 44px;
   color: var(--ink-2);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
@@ -263,37 +262,87 @@
 .room .header-right {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   flex-wrap: nowrap;
   min-width: 0;
 }
 
-.room .header-right .chip {
-  font-size: 11px;
-  line-height: 16px;
-  padding: 3px 7px;
-  flex: none;
-  white-space: nowrap;
-}
-
-.room .header-right .chip-timer .tabular {
-  white-space: nowrap;
-}
-
-.room .header-status-wrap {
+.room .status-pill {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  max-width: 150px;
+  align-items: center;
+  gap: 9px;
   min-width: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.room .status-pill svg {
+  flex: none;
+}
+
+.room .status-pill.status-menunggu {
+  background: #fbf0cb;
+  color: #7a5000;
+}
+
+.room .status-pill.status-memeriksa {
+  background: var(--info-tint);
+  color: var(--info);
+}
+
+.room .status-pill.status-disetujui {
+  background: var(--primary-tint);
+  color: var(--primary);
+}
+
+.room .status-pill.status-terkirim {
+  background: var(--success-tint);
+  color: var(--success);
+}
+
+.room .status-pill .pill-divider {
+  background: currentColor;
+  opacity: 0.28;
 }
 
 .room .header-sub {
-  font-size: 11px;
-  line-height: 14px;
-  color: var(--muted);
-  text-align: right;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.room .header-timer {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.room .header-delete {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 1px solid #e2e6e2;
+  border-radius: 10px;
+  color: #6b7280;
+  box-shadow: 0 1px 2px rgba(26, 29, 33, 0.04);
+}
+
+.room .header-delete:hover {
+  background: var(--danger-tint);
+  border-color: #efc4c0;
+  color: var(--danger);
 }
 
 .room .header-cta-wrap {
@@ -303,10 +352,20 @@
 
 .room .room-header-cta {
   min-height: 44px;
-  padding: 6px 12px;
-  gap: 6px;
-  font-size: 13px;
+  padding: 9px 16px;
+  gap: 8px;
+  border-radius: 10px;
+  background: #0a4a56;
+  border-color: #0a4a56;
+  box-shadow: none;
+  font-size: 13.5px;
   white-space: nowrap;
+}
+
+.room .room-header-cta:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: #083d47;
+  border-color: #083d47;
+  box-shadow: none;
 }
 
 /* ---------- Tipografi editorial & eyebrow ---------- */
@@ -522,7 +581,7 @@
 
 @media (min-width: 1024px) {
   .room .room-header-inner {
-    padding: 10px 48px;
+    padding: 10px 32px;
   }
 
   .room .main-content {
@@ -1545,10 +1604,13 @@
 /* ---------- Ponsel & tablet ---------- */
 
 @media (max-width: 1279px) {
+  .room .header-divider {
+    display: none;
+  }
+
   .room .header-context {
     order: 3;
-    flex: 1 1 100%;
-    flex-wrap: nowrap;
+    flex: 0 1 auto;
     min-width: 0;
   }
 
@@ -1556,11 +1618,13 @@
     order: 4;
     flex: 1 1 100%;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 6px 8px;
-    padding-top: 6px;
-    border-top: 1px solid rgba(11, 85, 99, 0.1);
+    gap: 8px;
+  }
+
+  .room .status-pill {
+    min-width: 0;
   }
 
   .room .header-cta-wrap {
@@ -1568,16 +1632,7 @@
   }
 
   .room .room-header-inner {
-    row-gap: 6px;
-  }
-
-  .room .header-status-wrap {
-    align-items: flex-start;
-    max-width: none;
-  }
-
-  .room .header-sub {
-    text-align: left;
+    row-gap: 8px;
   }
 }
 
@@ -1696,21 +1751,19 @@
   }
 
   .room .header-right {
-    gap: 6px;
+    gap: 8px;
   }
 
-  .room .header-sub {
-    font-size: 10.5px;
-    line-height: 13px;
+  .room .header-context {
+    padding: 8px 10px;
+    gap: 8px;
+    font-size: 12px;
   }
 
-  .room .header-right .chip {
-    padding: 3px 6px;
-    font-size: 10.5px;
-  }
-
-  .room .header-right {
-    gap: 6px;
+  .room .status-pill {
+    padding: 8px 12px;
+    gap: 8px;
+    font-size: 12px;
   }
 
   .room .chip {
