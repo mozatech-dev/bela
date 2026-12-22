@@ -272,7 +272,8 @@ export default function UploadPanel({
   };
 
   return (
-    <div className="card">
+    <div className="card upload-panel">
+      <p className="room-eyebrow">Panel unggah</p>
       <div className="kind-select-row">
         <label className="field-label" htmlFor="upload-kind">
           Jenis bukti (opsional)

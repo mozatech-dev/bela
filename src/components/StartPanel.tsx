@@ -55,14 +55,15 @@ export default function StartPanel({
   const adaGalatPelapor = Object.keys(galatPelapor).length > 0;
 
   return (
-    <div>
+    <div className="start-panel">
       <section className="start-hero">
-        <h1>Mulai dari bukti yang Anda punya</h1>
-        <p className="prose muted">
+        <p className="room-eyebrow">Ruang insiden · tanpa login</p>
+        <h1 className="room-page-title">Mulai dari bukti yang Anda punya</h1>
+        <p className="prose room-lead">
           Unggah screenshot chat, bukti transfer, dan mutasi rekening. Agen merapikan
           bukti menjadi draft laporan; Anda yang memeriksa fakta dan menyetujui.
         </p>
-        <div className="row-wrap" style={{ marginTop: 8 }}>
+        <div className="row-wrap" style={{ marginTop: 12 }}>
           <span className="chip chip-timer" role="timer" aria-live="off">
             <Timer size={16} aria-hidden="true" /> <span className="tabular">00:00</span>
           </span>
@@ -72,7 +73,7 @@ export default function StartPanel({
 
       <div className="start-layout">
         <div>
-          <div className="card">
+          <div className="card start-upload-card">
             <div className="dropzone" aria-disabled="true" role="group" aria-label="Panel unggah belum aktif">
               <Upload size={24} aria-hidden="true" />
               <span className="dropzone-title">Tarik file ke sini atau pilih dari perangkat</span>
@@ -85,7 +86,8 @@ export default function StartPanel({
               </span>
             </div>
 
-            <h2 className="small" style={{ marginTop: 16, marginBottom: 8 }}>
+            <p className="room-eyebrow start-card-eyebrow">Contoh bukti</p>
+            <h2 className="small" style={{ marginBottom: 8 }}>
               Yang bisa diunggah
             </h2>
             <ul className="evidence-types">
@@ -111,7 +113,8 @@ export default function StartPanel({
             </p>
           </div>
 
-          <div className="section" style={{ marginTop: 24 }}>
+          <div className="section" style={{ marginTop: 28 }}>
+            <p className="room-eyebrow">Alur agen</p>
             <h2>Langkah setelah Anda unggah</h2>
             <ol className="steps-preview">
               {LANGKAH.map((step, i) => (
@@ -126,7 +129,8 @@ export default function StartPanel({
           </div>
         </div>
 
-        <aside className="card card-pad-lg" aria-labelledby="privacy-title">
+        <aside className="card card-pad-lg consent-card" aria-labelledby="privacy-title">
+          <p className="room-eyebrow">Sebelum mulai</p>
           <h2 id="privacy-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <ShieldCheck size={20} aria-hidden="true" />
             Privasi &amp; persetujuan
@@ -252,7 +256,7 @@ export default function StartPanel({
             Apa yang terjadi dengan data saya?
           </button>
           {privacyOpen ? (
-            <div id="privacy-detail" className="card" style={{ marginTop: 8, background: "var(--bg)" }}>
+            <div id="privacy-detail" className="card privacy-detail">
               <p className="small" style={{ marginBottom: 8 }}>
                 Bukti dan jawaban Anda hanya dipakai untuk menyusun tiga dokumen draft di
                 ruang insiden ini. Agen tidak mengirim apa pun ke bank atau portal luar

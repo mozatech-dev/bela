@@ -1024,13 +1024,15 @@ export default function ReviewScreen({
             </Banner>
           ) : null}
 
-          <h1>Periksa berkas laporan</h1>
-          <p className="prose muted">
+          <p className="room-eyebrow">Ruang insiden · gerbang 1</p>
+          <h1 className="room-page-title">Periksa berkas laporan</h1>
+          <p className="prose room-lead">
             Semua dokumen adalah draft untuk diperiksa sebelum lapor. Belum ada yang dikirim
             ke bank atau portal.
           </p>
 
           <section className="section" aria-labelledby="field-review-title">
+            <p className="room-eyebrow">Fakta laporan</p>
             <h2 id="field-review-title">Data laporan</h2>
             <div className="card review-fields-card">
               {grup.map((g) => (
@@ -1072,8 +1074,9 @@ export default function ReviewScreen({
           </section>
 
           <section className="section" aria-labelledby="ktp-title">
+            <p className="room-eyebrow">Identitas · diblur</p>
             <h2 id="ktp-title">Bukti identitas (KTP diblur)</h2>
-            <div className="card">
+            <div className="card ktp-card">
               {ktpList.length === 0 ? (
                 <p className="muted small" style={{ margin: 0 }}>
                   Belum ada bukti KTP. Jika ada, pratinjaunya selalu diblur dan hanya field
@@ -1117,6 +1120,7 @@ export default function ReviewScreen({
           </section>
 
           <section className="section" aria-labelledby="kronologi-title">
+            <p className="room-eyebrow">Urutan kejadian</p>
             <h2 id="kronologi-title">Kronologi singkat</h2>
             <div className="card">
               {insiden.kronologi.length === 0 ? (
@@ -1148,6 +1152,7 @@ export default function ReviewScreen({
           </section>
 
           <section className="section" aria-labelledby="temuan-title">
+            <p className="room-eyebrow">Pemeriksaan lawan transaksi</p>
             <h2 id="temuan-title">Temuan pemeriksaan</h2>
             <div className="card">
               <p className="caption muted" style={{ marginTop: 0 }}>
@@ -1175,7 +1180,8 @@ export default function ReviewScreen({
         </div>
 
         <aside className="aside-sticky" aria-label="Ringkasan gerbang dan dokumen">
-          <section className="card" aria-labelledby="gate1-title">
+          <section className="card gate-card" aria-labelledby="gate1-title">
+            <p className="room-eyebrow">Gerbang 1</p>
             <h2 id="gate1-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
               {gate.lulus ? (
                 <CircleCheck size={20} aria-hidden="true" style={{ color: "var(--success)" }} />
@@ -1237,7 +1243,8 @@ export default function ReviewScreen({
             </p>
           </section>
 
-          <section className="card" aria-labelledby="docs-title">
+          <section className="card docs-card" aria-labelledby="docs-title">
+            <p className="room-eyebrow">Tiga dokumen</p>
             <h2 id="docs-title">
               Dokumen ·{" "}
               {insiden.dokumen.length === 0
@@ -1272,7 +1279,8 @@ export default function ReviewScreen({
             </p>
           </section>
 
-          <section className="card" aria-labelledby="gate2-title">
+          <section className="card gate-card" aria-labelledby="gate2-title">
+            <p className="room-eyebrow">Gerbang 2</p>
             <h2 id="gate2-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <ShieldCheck size={20} aria-hidden="true" /> Gerbang 2 · Persetujuan kirim
             </h2>

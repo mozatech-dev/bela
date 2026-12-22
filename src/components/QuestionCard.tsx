@@ -204,6 +204,7 @@ export default function QuestionCard({
         <div className="question-card-head">
           <CircleHelp size={24} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
           <div>
+            <p className="room-eyebrow">Agen menunggu jawaban</p>
             <h2 id="pertanyaan-title" style={{ margin: 0 }}>
               Pertanyaan dari agen
             </h2>

@@ -1,6 +1,37 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import localFont from "next/font/local";
 import { SITE_URL } from "@/lib/landing/content";
+import "./room.css";
+
+const jakarta = localFont({
+  src: [
+    {
+      path: "../fonts/PlusJakartaSans-Regular.ttf",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../fonts/PlusJakartaSans-Medium.ttf",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "../fonts/PlusJakartaSans-SemiBold.ttf",
+      weight: "600",
+      style: "normal",
+    },
+    {
+      path: "../fonts/PlusJakartaSans-Bold.ttf",
+      weight: "700",
+      style: "normal",
+    },
+  ],
+  variable: "--font-room",
+  display: "swap",
+  preload: true,
+  fallback: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "Arial", "sans-serif"],
+});
 
 const title = "Ruang Insiden, BELA";
 const description =
@@ -34,5 +65,5 @@ export const metadata: Metadata = {
 };
 
 export default function RuangInsidenLayout({ children }: { children: ReactNode }) {
-  return <>{children}</>;
+  return <div className={`room ${jakarta.variable}`}>{children}</div>;
 }

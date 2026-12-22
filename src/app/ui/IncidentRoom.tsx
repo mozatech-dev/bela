@@ -50,13 +50,14 @@ import ErrorScreen, { LoadingRoom } from "@/components/ErrorScreens";
 import EvidencePanel from "@/components/EvidencePanel";
 import QuestionCard from "@/components/QuestionCard";
 import ReviewScreen from "@/components/ReviewScreen";
+import RoomDecor from "@/components/RoomDecor";
 import RoomHeader from "@/components/RoomHeader";
 import SentScreen from "@/components/SentScreen";
 import StartPanel from "@/components/StartPanel";
 import TimelineAgen from "@/components/TimelineAgen";
 import Toast from "@/components/Toast";
 import UploadPanel from "@/components/UploadPanel";
-import { CircleCheck, RotateCw } from "@/components/icons";
+import { ArrowLeft, CircleCheck, RotateCw } from "@/components/icons";
 
 const STORAGE_KEY = "bela.incidentId";
 const ROOM_PATH = "/ruang-insiden";
@@ -919,6 +920,7 @@ export default function IncidentRoom() {
 
   return (
     <div className="app-shell">
+      <RoomDecor />
       <a className="skip-link" href="#konten-utama">
         Lewati ke konten utama
       </a>
@@ -1139,10 +1141,11 @@ export default function IncidentRoom() {
                 }}
               />
             ) : (
-              <div className="layout-two-col">
+              <div className="layout-two-col workflow-screen">
                 <div>
-                  <h1>Ruang insiden</h1>
-                  <p className="prose muted">
+                  <p className="room-eyebrow">Ruang insiden · tanpa login</p>
+                  <h1 className="room-page-title">Ruang insiden</h1>
+                  <p className="prose room-lead">
                     {terbukA.length > 0
                       ? "Agen berhenti dan menunggu jawaban Anda. Anda bisa menambah bukti kapan saja."
                       : insiden.status === "memeriksa"
@@ -1204,7 +1207,8 @@ export default function IncidentRoom() {
                       setDeleteTargetBukti(b);
                     }}
                   />
-                  <section className="card" aria-labelledby="tentang-ruang-title">
+                  <section className="card about-card" aria-labelledby="tentang-ruang-title">
+                    <p className="room-eyebrow">Konteks</p>
                     <h2 id="tentang-ruang-title" className="small">
                       Tentang ruang insiden ini
                     </h2>
@@ -1230,8 +1234,33 @@ export default function IncidentRoom() {
       </main>
 
       <footer className={`site-footer${tampilReview ? " has-actionbar" : ""}`}>
-        BELA: draft untuk diperiksa sebelum lapor. Berkas siap kirim, Anda yang mengirim.{" "}
-        <Link href="/">Kembali ke landing BELA</Link>
+        <RoomDecor variant="footer" />
+        <div className="site-footer-inner">
+          <div className="site-footer-brand">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              className="site-footer-logo"
+              src="/landing/brand/bela-logo-tile-white.svg"
+              alt="BELA"
+              width={136}
+              height={30}
+              loading="lazy"
+              decoding="async"
+            />
+            <p className="site-footer-note">
+              BELA: draft untuk diperiksa sebelum lapor. Berkas siap kirim, Anda yang
+              mengirim.
+            </p>
+          </div>
+          <Link className="site-footer-link" href="/">
+            <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />
+            Kembali ke landing BELA
+          </Link>
+        </div>
+        <p className="site-footer-meta">
+          Data demo sintetis berlabel. Tidak ada data pribadi asli. Sesi terhapus otomatis
+          dalam 24 jam.
+        </p>
       </footer>
 
       {auditOpen && insiden ? (

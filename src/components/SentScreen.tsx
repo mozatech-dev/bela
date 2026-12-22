@@ -56,7 +56,8 @@ export default function SentScreen({
       <div className="sent-hero">
         <CircleCheck size={40} aria-hidden="true" className="sent-hero-icon" />
         <div>
-          <h1>Terkirim</h1>
+          <p className="room-eyebrow">Ruang insiden · laporan terkirim</p>
+          <h1 className="room-page-title">Terkirim</h1>
           <p className="prose" style={{ marginBottom: 4 }}>
             Surat pengaduan dikirim ke <strong>{tujuan}</strong>
             {jamKirim !== "-" ? ` pukul ${jamKirim}` : ""}.
@@ -69,6 +70,7 @@ export default function SentScreen({
 
       <div className="recap-grid">
         <section className="card" aria-labelledby="waktu-title">
+          <p className="room-eyebrow">Ringkasan waktu</p>
           <h2 id="waktu-title">Waktu</h2>
           <div className="time-stat">
             <span>Unggah → 3 dokumen siap</span>
@@ -88,6 +90,7 @@ export default function SentScreen({
         </section>
 
         <section className="card" aria-labelledby="kejadian-title">
+          <p className="room-eyebrow">Yang terjadi</p>
           <h2 id="kejadian-title">Apa yang terjadi</h2>
           <ul className="recap-list">
             <li className="recap-item">
@@ -160,6 +163,7 @@ export default function SentScreen({
       </div>
 
       <section className="section" aria-labelledby="dokumen-anda-title">
+        <p className="room-eyebrow">Berkas final</p>
         <h2 id="dokumen-anda-title">Dokumen Anda ({docs.length})</h2>
         <div className="doc-list">
           {docs.map((doc) => (
@@ -196,6 +200,7 @@ export default function SentScreen({
       </div>
 
       <section className="card" aria-labelledby="hapus-title">
+        <p className="room-eyebrow">Retensi data</p>
         <h2 id="hapus-title" className="small">
           Data insiden
         </h2>

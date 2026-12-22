@@ -182,6 +182,7 @@ export default function TimelineAgen({ insiden, nowMs }: TimelineAgenProps) {
 
   return (
     <section className="timeline-wrap" aria-labelledby="timeline-title">
+      <p className="room-eyebrow">Jejak agen</p>
       <div className="row-wrap" style={{ justifyContent: "space-between", marginBottom: 4 }}>
         <h2 id="timeline-title" style={{ margin: 0 }}>
           Timeline agen

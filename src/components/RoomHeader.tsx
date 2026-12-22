@@ -3,9 +3,10 @@
 import Link from "next/link";
 
 import type { InsidenUI } from "@/lib/ui/types";
+import { NAV_LINKS } from "@/lib/landing/content";
 import { formatTimer } from "@/lib/ui/format";
 import { timerBeku } from "@/lib/ui/timer";
-import { Clock, LoaderCircle, Send, ShieldCheck, Timer, Trash2 } from "./icons";
+import { ArrowLeft, Clock, LoaderCircle, Send, ShieldCheck, Timer, Trash2 } from "./icons";
 
 export function statusText(status: InsidenUI["status"]): string {
   switch (status) {
@@ -99,11 +100,23 @@ export default function RoomHeader({
   return (
     <header className="room-header">
       <div className="room-header-inner">
-        <div className="header-left">
-          <Link className="wordmark" href="/" aria-label="BELA: kembali ke landing">BELA</Link>
+        <Link className="wordmark" href="/" aria-label="BELA: kembali ke landing">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className="wordmark-logo"
+            src="/landing/brand/bela-logo-tile.svg"
+            alt="BELA"
+            width={118}
+            height={26}
+            decoding="async"
+          />
+        </Link>
+        <div className="header-context">
           {insiden ? (
             <>
-              <span className="incident-id">Insiden #{insiden.id}</span>
+              <span className="incident-id" title={`Insiden #${insiden.id}`}>
+                Insiden #{insiden.id}
+              </span>
               {insiden.modeDemoSintetis ? (
                 <span className="chip chip-demo">Data sintetis</span>
               ) : null}
@@ -112,6 +125,15 @@ export default function RoomHeader({
             <span className="chip chip-demo">Data sintetis</span>
           )}
         </div>
+
+        <nav className="room-nav" aria-label="Navigasi ke landing BELA">
+          {NAV_LINKS.map((link) => (
+            <a key={link.href} href={`/${link.href}`}>
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
         {insiden ? (
           <div className="header-right">
             <div className="header-status-wrap">
@@ -155,6 +177,13 @@ export default function RoomHeader({
             ) : null}
           </div>
         ) : null}
+
+        <div className="header-cta-wrap">
+          <Link className="btn btn-primary btn-sm room-header-cta" href="/">
+            <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />
+            Kembali ke landing
+          </Link>
+        </div>
       </div>
     </header>
   );

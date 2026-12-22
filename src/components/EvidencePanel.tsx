@@ -235,7 +235,8 @@ export default function EvidencePanel({
   onHapusBukti,
 }: EvidencePanelProps) {
   return (
-    <section className="section" aria-labelledby="bukti-title">
+    <section className="section evidence-panel" aria-labelledby="bukti-title">
+      <p className="room-eyebrow">Berkas terlampir</p>
       <div className="row-wrap" style={{ justifyContent: "space-between", marginBottom: 8 }}>
         <h2 id="bukti-title" style={{ margin: 0 }}>
           Bukti · {insiden.bukti.length} berkas

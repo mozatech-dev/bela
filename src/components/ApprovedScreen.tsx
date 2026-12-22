@@ -176,10 +176,11 @@ export default function ApprovedScreen({
         </Banner>
       ) : null}
 
-      <div className="layout-two-col">
+      <div className="layout-two-col approved-layout">
         <div>
-          <h1>Berkas siap. Anda yang menentukan kapan dikirim.</h1>
-          <p className="prose muted">
+          <p className="room-eyebrow">Ruang insiden · gerbang 2</p>
+          <h1 className="room-page-title">Berkas siap. Anda yang menentukan kapan dikirim.</h1>
+          <p className="prose room-lead">
             Dokumen terkunci dengan data yang sudah Anda setujui. Melihat atau mengunduh
             berkas tidak mengirim apa pun.
           </p>
@@ -204,6 +205,7 @@ export default function ApprovedScreen({
           ) : null}
 
           <section className="section" aria-labelledby="dok-locked-title">
+            <p className="room-eyebrow">Berkas final</p>
             <h2 id="dok-locked-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <Lock size={20} aria-hidden="true" /> Dokumen terkunci
             </h2>
@@ -228,6 +230,7 @@ export default function ApprovedScreen({
           </section>
 
           <section className="section" aria-labelledby="iasc-info-title">
+            <p className="room-eyebrow">Kanal mandiri</p>
             <h2 id="iasc-info-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <ExternalLink size={20} aria-hidden="true" /> Kirim sendiri via IASC
             </h2>
@@ -277,7 +280,8 @@ export default function ApprovedScreen({
         </div>
 
         <aside className="aside-sticky" aria-label="Kirim ke bank">
-          <section className="card" aria-labelledby="kirim-title">
+          <section className="card kirim-card" aria-labelledby="kirim-title">
+            <p className="room-eyebrow">Langkah terpisah</p>
             <h2 id="kirim-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <Send size={20} aria-hidden="true" /> KIRIM KE BANK
             </h2>
