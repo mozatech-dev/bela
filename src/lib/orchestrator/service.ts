@@ -775,106 +775,160 @@ async function gatherTemuan(
   const phones = (report.counterparty.phones ?? []).filter(Boolean);
   const toolCtx = entryToolCtx(deps, record, { runId, stepNo: 3 });
 
+  const nonKtp = record.evidences.filter((e) => e.kind !== "ktp");
+  const allUnreadable =
+    nonKtp.length > 0 && nonKtp.every((e) => e.ok === false);
+
   // --- RDAP ---
-  const placeholderDomain = domains.length === 0;
-  const domainInput = placeholderDomain ? PLACEHOLDER_DOMAIN : domains[0];
-  const rdapRes = await executeTool("rdap.lookup", { domain: domainInput }, toolCtx);
   let temuanDomain: NonNullable<Temuan["domain"]>;
-  if (placeholderDomain) {
+  if (domains.length === 0 && allUnreadable) {
     temuanDomain = {
-      nilai: PLACEHOLDER_DOMAIN,
+      nilai: "",
       umurHari: null,
       status: "tidak_tersedia",
       sumber: "rdap.lookup",
       catatan:
-        "Domain lawan transaksi tidak ditemukan di bukti; pemeriksaan RDAP dijalankan pada domain placeholder sintetis.",
-      ...toolModeMeta(rdapRes),
+        "Tidak ada domain lawan transaksi karena bukti belum terbaca; pemeriksaan RDAP dilewati.",
     };
-  } else if (rdapRes.ok) {
-    const out = rdapRes.output;
-    if (out.error === "not_found") {
+    audit(
+      record,
+      {
+        actorType: "agent",
+        actorRef: runId,
+        eventType: "tool.skipped",
+        payload: {
+          runId,
+          stepNo: 3,
+          tool: "rdap.lookup",
+          reason: "no_domain_in_evidence",
+        },
+      },
+      deps,
+    );
+  } else {
+    const placeholderDomain = domains.length === 0;
+    const domainInput = placeholderDomain ? PLACEHOLDER_DOMAIN : domains[0];
+    const rdapRes = await executeTool("rdap.lookup", { domain: domainInput }, toolCtx);
+    if (placeholderDomain) {
       temuanDomain = {
-        nilai: domainInput,
+        nilai: PLACEHOLDER_DOMAIN,
         umurHari: null,
         status: "tidak_tersedia",
         sumber: "rdap.lookup",
-        catatan: "Domain tidak terdaftar (not_found).",
+        catatan:
+          "Domain lawan transaksi tidak ditemukan di bukti; pemeriksaan RDAP dijalankan pada domain placeholder sintetis.",
         ...toolModeMeta(rdapRes),
       };
-    } else if (out.error) {
-      temuanDomain = {
-        nilai: domainInput,
-        umurHari: null,
-        status: "tidak_tersedia",
-        sumber: "rdap.lookup",
-        catatan: `RDAP ${out.error}.`,
-        ...toolModeMeta(rdapRes),
-      };
+    } else if (rdapRes.ok) {
+      const out = rdapRes.output;
+      if (out.error === "not_found") {
+        temuanDomain = {
+          nilai: domainInput,
+          umurHari: null,
+          status: "tidak_tersedia",
+          sumber: "rdap.lookup",
+          catatan: "Domain tidak terdaftar (not_found).",
+          ...toolModeMeta(rdapRes),
+        };
+      } else if (out.error) {
+        temuanDomain = {
+          nilai: domainInput,
+          umurHari: null,
+          status: "tidak_tersedia",
+          sumber: "rdap.lookup",
+          catatan: `RDAP ${out.error}.`,
+          ...toolModeMeta(rdapRes),
+        };
+      } else {
+        temuanDomain = {
+          nilai: domainInput,
+          umurHari: out.ageDays,
+          status: "ok",
+          sumber: "rdap.lookup",
+          ...(out.registrar ? { catatan: `Registrar: ${out.registrar}` } : {}),
+          ...toolModeMeta(rdapRes),
+        };
+      }
     } else {
       temuanDomain = {
         nilai: domainInput,
-        umurHari: out.ageDays,
-        status: "ok",
+        umurHari: null,
+        status: "tidak_tersedia",
         sumber: "rdap.lookup",
-        ...(out.registrar ? { catatan: `Registrar: ${out.registrar}` } : {}),
+        catatan: rdapRes.error.message,
         ...toolModeMeta(rdapRes),
       };
     }
-  } else {
-    temuanDomain = {
-      nilai: domainInput,
-      umurHari: null,
-      status: "tidak_tersedia",
-      sumber: "rdap.lookup",
-      catatan: rdapRes.error.message,
-      ...toolModeMeta(rdapRes),
-    };
   }
 
   // --- Web Risk ---
-  const placeholderUrl = urls.length === 0;
-  const urlInput = placeholderUrl ? `https://${PLACEHOLDER_DOMAIN}/` : urls[0];
-  const webRes = await executeTool("webrisk.lookup", { url: urlInput }, toolCtx);
   let webRisk: NonNullable<Temuan["webRisk"]>;
-  if (placeholderUrl) {
+  if (urls.length === 0 && allUnreadable) {
     webRisk = {
       tingkat: "tidak_tersedia",
       detail:
-        "URL lawan transaksi tidak ditemukan di bukti; pemeriksaan Web Risk dijalankan pada URL placeholder sintetis.",
+        "Tidak ada URL lawan transaksi karena bukti belum terbaca; pemeriksaan Web Risk dilewati.",
       sumber: "webrisk.lookup",
-      ...toolModeMeta(webRes),
     };
-  } else if (webRes.ok) {
-    const out = webRes.output;
-    if (out.verdict === "safe") {
+    audit(
+      record,
+      {
+        actorType: "agent",
+        actorRef: runId,
+        eventType: "tool.skipped",
+        payload: {
+          runId,
+          stepNo: 3,
+          tool: "webrisk.lookup",
+          reason: "no_url_in_evidence",
+        },
+      },
+      deps,
+    );
+  } else {
+    const placeholderUrl = urls.length === 0;
+    const urlInput = placeholderUrl ? `https://${PLACEHOLDER_DOMAIN}/` : urls[0];
+    const webRes = await executeTool("webrisk.lookup", { url: urlInput }, toolCtx);
+    if (placeholderUrl) {
       webRisk = {
-        tingkat: "tidak_ada_temuan",
-        detail: `Tidak ada temuan Web Risk untuk ${urlInput}.`,
+        tingkat: "tidak_tersedia",
+        detail:
+          "URL lawan transaksi tidak ditemukan di bukti; pemeriksaan Web Risk dijalankan pada URL placeholder sintetis.",
         sumber: "webrisk.lookup",
         ...toolModeMeta(webRes),
       };
-    } else if (out.verdict === "suspicious" || out.verdict === "malicious") {
-      webRisk = {
-        tingkat: "ada_temuan",
-        detail: `${out.verdict}: ${out.threatTypes.join(", ") || "-"}`,
-        sumber: "webrisk.lookup",
-        ...toolModeMeta(webRes),
-      };
+    } else if (webRes.ok) {
+      const out = webRes.output;
+      if (out.verdict === "safe") {
+        webRisk = {
+          tingkat: "tidak_ada_temuan",
+          detail: `Tidak ada temuan Web Risk untuk ${urlInput}.`,
+          sumber: "webrisk.lookup",
+          ...toolModeMeta(webRes),
+        };
+      } else if (out.verdict === "suspicious" || out.verdict === "malicious") {
+        webRisk = {
+          tingkat: "ada_temuan",
+          detail: `${out.verdict}: ${out.threatTypes.join(", ") || "-"}`,
+          sumber: "webrisk.lookup",
+          ...toolModeMeta(webRes),
+        };
+      } else {
+        webRisk = {
+          tingkat: "tidak_tersedia",
+          detail: out.error ?? "Web Risk tidak dapat menentukan reputasi URL.",
+          sumber: "webrisk.lookup",
+          ...toolModeMeta(webRes),
+        };
+      }
     } else {
       webRisk = {
         tingkat: "tidak_tersedia",
-        detail: out.error ?? "Web Risk tidak dapat menentukan reputasi URL.",
+        detail: webRes.error.message,
         sumber: "webrisk.lookup",
         ...toolModeMeta(webRes),
       };
     }
-  } else {
-    webRisk = {
-      tingkat: "tidak_tersedia",
-      detail: webRes.error.message,
-      sumber: "webrisk.lookup",
-      ...toolModeMeta(webRes),
-    };
   }
 
   // --- Laporan search ---
@@ -1056,9 +1110,24 @@ function updateTimerStoppedIfReady(
   record.timer.stoppedAt = deps.now().toISOString();
 }
 
+export interface AgentProgressEvent {
+  type: "step";
+  runId: string;
+  stepNo: 1 | 2 | 3 | 4 | 5 | 6;
+  name: string;
+  status: "running" | "completed" | "failed";
+  summary: string | null;
+  ts: string;
+}
+
+export interface RunAgentOptions {
+  onProgress?: (event: AgentProgressEvent) => void;
+}
+
 async function runAgentLocked(
   deps: ServiceDeps,
   record: IncidentRecord,
+  opts: RunAgentOptions = {},
 ): Promise<IncidentRecord> {
   if (record.status === "disetujui" || record.status === "terkirim") {
     throw new DomainError(
@@ -1137,6 +1206,27 @@ async function runAgentLocked(
     return s;
   };
   let currentStep = 1;
+  const emitProgress = (
+    stepNo: 1 | 2 | 3 | 4 | 5 | 6,
+    name: string,
+    status: "running" | "completed" | "failed",
+    summary: string | null,
+    ts: string,
+  ): void => {
+    try {
+      opts.onProgress?.({
+        type: "step",
+        runId: run.id,
+        stepNo,
+        name,
+        status,
+        summary,
+        ts,
+      });
+    } catch {
+      // callback progress tidak boleh menggagalkan orkestrator
+    }
+  };
   const startStep = (n: number): void => {
     currentStep = n;
     const s = getStep(n);
@@ -1144,6 +1234,7 @@ async function runAgentLocked(
     s.startedAt = deps.now().toISOString();
     run.currentStep = n;
     record.updatedAt = s.startedAt;
+    emitProgress(s.stepNo, s.name, "running", null, s.startedAt);
   };
   const finishStep = (
     n: number,
@@ -1156,6 +1247,13 @@ async function runAgentLocked(
     s.finishedAt = deps.now().toISOString();
     s.summary = summary;
     if (output !== undefined) s.output = output;
+    emitProgress(
+      s.stepNo,
+      s.name,
+      status === "failed" ? "failed" : "completed",
+      summary,
+      s.finishedAt,
+    );
     audit(
       record,
       {
@@ -1343,6 +1441,7 @@ async function runAgentLocked(
           : "Fakta wajib belum lengkap; menunggu jawaban/koreksi pengguna"
         : "Menunggu persetujuan pengguna";
     st6.output = { reason, openHigh };
+    emitProgress(6, st6.name, "completed", st6.summary, st6.finishedAt);
     audit(
       record,
       {
@@ -1385,6 +1484,7 @@ async function runAgentLocked(
     failed.status = "failed";
     failed.finishedAt = nowErr;
     failed.summary = message;
+    emitProgress(failed.stepNo, failed.name, "failed", message, nowErr);
     for (const s of steps) {
       if (s.status === "pending") {
         s.status = "skipped";
@@ -2474,9 +2574,10 @@ export async function addEvidence(
 export async function runAgent(
   deps: ServiceDeps,
   record: IncidentRecord,
+  opts?: RunAgentOptions,
 ): Promise<IncidentRecord> {
   return withIncidentMutation(deps, record, "run", null, (fresh) =>
-    runAgentLocked(deps, fresh),
+    runAgentLocked(deps, fresh, opts),
   );
 }
 

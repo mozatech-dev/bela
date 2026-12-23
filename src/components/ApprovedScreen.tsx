@@ -7,6 +7,7 @@ import { ApiError, petakanErrorApi } from "@/lib/ui/api";
 import { sedangMengirimServer } from "@/lib/ui/pengiriman";
 import Banner from "./Banner";
 import Dialog from "./Dialog";
+import IascQuickCopy from "./IascQuickCopy";
 import { DocCard } from "./ReviewScreen";
 import {
   CircleCheck,
@@ -248,6 +249,7 @@ export default function ApprovedScreen({
                 <ExternalLink size={16} aria-hidden="true" /> Buka formulir IASC (Anda yang
                 mengirim)
               </a>
+              <IascQuickCopy insiden={insiden} />
             </div>
           </section>
 

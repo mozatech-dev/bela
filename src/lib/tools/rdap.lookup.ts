@@ -238,6 +238,17 @@ export const rdapLookupTool: ToolImpl<RdapLookupInput, RdapLookupOutput> = {
     if (ctx.mode === "fixture") {
       return fixtureRdapLookup(domain, ctx.now());
     }
-    return liveRdapLookup(domain, ctx.now(), ctx.config.rdapBaseUrl);
+    const live = await liveRdapLookup(domain, ctx.now(), ctx.config.rdapBaseUrl);
+    // Di mode auto pada domain sintetis demo yang memang tidak terdaftar di RDAP publik,
+    // kembalikan error unavailable agar registry fallback jujur ke fixture demo.
+    if (
+      live.error === "not_found" &&
+      ctx.config.toolMode === "auto" &&
+      !ctx.config.rdapBaseUrl &&
+      Boolean(KNOWN_FIXTURE_DOMAINS[domain])
+    ) {
+      return { ...live, error: "unavailable" };
+    }
+    return live;
   },
 };

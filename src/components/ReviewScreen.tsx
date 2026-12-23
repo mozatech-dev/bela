@@ -703,7 +703,9 @@ function TemuanBlock({ temuan }: { temuan: TemuanLawanTransaksi | null }) {
               </>
             ) : (
               <>
-                Pemeriksaan umur domain tidak tersedia saat ini (RDAP).{" "}
+                {temuan.domain.catatan
+                  ? temuan.domain.catatan
+                  : "Pemeriksaan umur domain tidak tersedia saat ini (RDAP)."}{" "}
                 <span className="caption muted">Tidak ada hasil yang dikarang.</span>
               </>
             )}

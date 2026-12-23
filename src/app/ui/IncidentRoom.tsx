@@ -23,10 +23,11 @@ import {
   petakanErrorApi,
   renderDocuments,
   revokeApproval,
-  runIncident,
+  runIncidentStream,
   submitAnswers,
   tebakJenisBukti,
   uploadEvidence,
+  type AgentStreamStep,
   type AnswerInput,
   type PatchFactBody,
 } from "@/lib/ui/api";
@@ -57,7 +58,7 @@ import StartPanel from "@/components/StartPanel";
 import TimelineAgen from "@/components/TimelineAgen";
 import Toast from "@/components/Toast";
 import UploadPanel from "@/components/UploadPanel";
-import { ArrowLeft, CircleCheck, RotateCw } from "@/components/icons";
+import { ArrowLeft, CircleCheck, LoaderCircle, RotateCw } from "@/components/icons";
 
 const STORAGE_KEY = "bela.incidentId";
 const ROOM_PATH = "/ruang-insiden";
@@ -178,6 +179,7 @@ export default function IncidentRoom() {
   const [pollingError, setPollingError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [bannerRevoked, setBannerRevoked] = useState<string | null>(null);
+  const [liveSteps, setLiveSteps] = useState<Record<number, AgentStreamStep>>({});
   const [jawabanAnnounce, setJawabanAnnounce] = useState<string | null>(null);
   const [showUpload, setShowUpload] = useState(false);
   const [busyAction, setBusyAction] = useState<BusyAction>(null);
@@ -464,8 +466,13 @@ export default function IncidentRoom() {
     busyRef.current = true;
     setBusyAction("run");
     setBannerError(null);
+    setLiveSteps({});
     try {
-      const data = await runIncident(id);
+      const data = await runIncidentStream(id, {
+        onStep: (step) => {
+          setLiveSteps((prev) => ({ ...prev, [step.stepNo]: step }));
+        },
+      });
       if (hasFullIncidentState(data)) {
         terapkanInsiden(normalisasiInsidenResponse(data, id));
       } else {
@@ -488,6 +495,7 @@ export default function IncidentRoom() {
       }
     } finally {
       busyRef.current = false;
+      setLiveSteps({});
       setBusyAction((prev) => (prev === "run" ? null : prev));
     }
   }, [refreshIncident, tanganiErrorSesi, terapkanInsiden]);
@@ -882,6 +890,20 @@ export default function IncidentRoom() {
       (insiden.subStatus === "menunggu_persetujuan" || insiden.dokumen.length > 0),
   );
 
+  const nonKtpBukti = insiden
+    ? insiden.bukti.filter((b) => b.kind !== "ktp")
+    : [];
+  const semuaBuktiGagalEkstrak = Boolean(
+    insiden &&
+      insiden.status === "menunggu" &&
+      nonKtpBukti.length > 0 &&
+      nonKtpBukti.every((b) => b.ok === false) &&
+      insiden.gerbang.gerbang1.fieldSelesai === 0,
+  );
+  const alasanGagalEkstrak = nonKtpBukti
+    .map((b) => b.error)
+    .filter((e): e is string => typeof e === "string" && e.trim().length > 0)[0] ?? null;
+
   const gagalEvents = insiden
     ? insiden.timelineAgen.filter((e) => e.status === "gagal" || e.status === "sebagian")
     : [];
@@ -1019,6 +1041,107 @@ export default function IncidentRoom() {
                 }
               >
                 {pollingError}
+              </Banner>
+            ) : null}
+
+            {busyAction === "run" ? (
+              <section
+                className="card"
+                role="status"
+                aria-live="polite"
+                style={{ marginBottom: 16 }}
+              >
+                <p className="room-eyebrow" style={{ marginBottom: 4 }}>
+                  Progres agen real-time
+                </p>
+                <p className="small" style={{ margin: "0 0 10px", display: "flex", alignItems: "center", gap: 8 }}>
+                  <LoaderCircle size={16} className="spin" aria-hidden="true" />
+                  <strong>Agen sedang menjalankan 6 langkah pemeriksaan…</strong>
+                </p>
+                <ol
+                  style={{
+                    listStyle: "none",
+                    padding: 0,
+                    margin: 0,
+                    display: "grid",
+                    gap: 6,
+                  }}
+                >
+                  {[
+                    [1, "Kumpulkan bukti"],
+                    [2, "Susun kronologi"],
+                    [3, "Periksa lawan transaksi"],
+                    [4, "Pilih jalur laporan"],
+                    [5, "Rakit dokumen"],
+                    [6, "Berhenti untuk manusia"],
+                  ].map(([num, label]) => {
+                    const step: AgentStreamStep | undefined = liveSteps[num as number];
+                    const isPending = !step;
+                    const status = step?.status;
+                    return (
+                      <li
+                        key={num}
+                        className="small"
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 8,
+                          opacity: isPending ? 0.55 : 1,
+                        }}
+                      >
+                        {status === "running" ? (
+                          <LoaderCircle size={14} className="spin" aria-hidden="true" />
+                        ) : status === "completed" ? (
+                          <CircleCheck size={14} aria-hidden="true" />
+                        ) : (
+                          <span aria-hidden="true">·</span>
+                        )}
+                        <span>
+                          <strong>Langkah {num}:</strong> {step?.name ?? label}
+                          {step?.summary ? (
+                            <span className="caption muted"> — {step.summary}</span>
+                          ) : null}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+            ) : null}
+
+            {semuaBuktiGagalEkstrak ? (
+              <Banner
+                variant="warning"
+                title="Bukti belum berhasil dibaca otomatis (0 dari 9 data wajib terbaca)"
+                actions={
+                  <>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => {
+                        const el = document.querySelector<HTMLElement>(".upload-panel");
+                        el?.scrollIntoView({ behavior: "smooth", block: "center" });
+                      }}
+                    >
+                      Unggah bukti lain / contoh sintetis
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => void jalankanAgen()}
+                      disabled={busyAction === "run"}
+                    >
+                      <RotateCw size={16} /> Coba baca ulang
+                    </button>
+                  </>
+                }
+              >
+                {alasanGagalEkstrak
+                  ? `Detail ekstraktor: ${alasanGagalEkstrak}. `
+                  : ""}
+                BELA tidak mengarang data yang tidak terbaca. Anda dapat mengunggah gambar yang
+                lebih jelas, menempel tautan/teks chat, mencoba contoh kasus sintetis, atau tetap
+                melanjutkan pengisian lewat pertanyaan di bawah.
               </Banner>
             ) : null}
 

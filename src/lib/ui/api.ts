@@ -451,6 +451,142 @@ export function runIncident(id: string): Promise<unknown> {
   return apiRequest(`${base(id)}/run`, { method: "POST", json: {}, timeoutMs: 120_000 });
 }
 
+export interface AgentStreamStep {
+  stepNo: 1 | 2 | 3 | 4 | 5 | 6;
+  name: string;
+  status: "running" | "completed" | "failed";
+  summary: string | null;
+  ts: string;
+}
+
+/**
+ * Jalankan agen via SSE (`POST /api/incidents/:id/run/stream`) agar progres
+ * 6 langkah tampil real-time. Fallback otomatis ke `runIncident` bila endpoint
+ * stream tidak tersedia.
+ */
+export async function runIncidentStream(
+  id: string,
+  opts: {
+    onStep?: (step: AgentStreamStep) => void;
+    timeoutMs?: number;
+  } = {},
+): Promise<unknown> {
+  const timeoutMs = opts.timeoutMs ?? 120_000;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(`${base(id)}/run/stream`, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {
+        "content-type": "application/json",
+        accept: "text/event-stream",
+      },
+      body: "{}",
+      signal: controller.signal,
+    });
+
+    if (res.status === 404 || res.status === 405) {
+      return runIncident(id);
+    }
+
+    const ct = (res.headers.get("content-type") ?? "").toLowerCase();
+    if (!res.ok) {
+      let data: unknown = null;
+      try {
+        data = await res.json();
+      } catch {
+        // abaikan
+      }
+      const errObj =
+        data && typeof data === "object" && "error" in data
+          ? (data as { error?: { code?: string; message?: string; details?: unknown } }).error
+          : undefined;
+      throw new ApiError({
+        status: res.status,
+        code: errObj?.code ?? (res.status === 409 ? "ILLEGAL_TRANSITION" : "INTERNAL_ERROR"),
+        message: errObj?.message ?? `Permintaan gagal (HTTP ${res.status}).`,
+        details: errObj?.details,
+      });
+    }
+
+    if (!ct.includes("text/event-stream") || !res.body) {
+      return res.json();
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    let buffer = "";
+    let finalIncident: unknown = null;
+
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let sep = buffer.indexOf("\n\n");
+      while (sep >= 0) {
+        const block = buffer.slice(0, sep);
+        buffer = buffer.slice(sep + 2);
+        sep = buffer.indexOf("\n\n");
+        const dataLine = block
+          .split(/\r?\n/)
+          .filter((l) => l.startsWith("data:"))
+          .map((l) => l.slice(5).trim())
+          .join("\n");
+        if (!dataLine) continue;
+        let evt: Record<string, unknown>;
+        try {
+          evt = JSON.parse(dataLine) as Record<string, unknown>;
+        } catch {
+          continue;
+        }
+        if (evt.type === "step" && typeof evt.stepNo === "number") {
+          opts.onStep?.({
+            stepNo: evt.stepNo as 1 | 2 | 3 | 4 | 5 | 6,
+            name: typeof evt.name === "string" ? evt.name : `Langkah ${evt.stepNo}`,
+            status:
+              evt.status === "completed" || evt.status === "failed"
+                ? evt.status
+                : "running",
+            summary: typeof evt.summary === "string" ? evt.summary : null,
+            ts: typeof evt.ts === "string" ? evt.ts : new Date().toISOString(),
+          });
+        } else if (evt.type === "done" && "incident" in evt) {
+          finalIncident = evt.incident;
+        } else if (evt.type === "error") {
+          const errObj =
+            evt.error && typeof evt.error === "object"
+              ? (evt.error as { code?: string; message?: string })
+              : undefined;
+          throw new ApiError({
+            status: 500,
+            code: errObj?.code ?? "INTERNAL_ERROR",
+            message: errObj?.message ?? "Agen gagal dijalankan.",
+          });
+        }
+      }
+    }
+
+    return finalIncident;
+  } catch (err) {
+    if (err instanceof ApiError) throw err;
+    if (err instanceof Error && err.name === "AbortError") {
+      throw new ApiError({
+        code: "TIMEOUT",
+        message: "Permintaan ke agen terlalu lama. Coba lagi.",
+        isNetwork: true,
+      });
+    }
+    throw new ApiError({
+      code: "NETWORK_ERROR",
+      message: "Koneksi ke server terputus saat menjalankan agen.",
+      isNetwork: true,
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export interface AnswerInput {
   questionId: string;
   field?: string;
@@ -716,9 +852,11 @@ const MIME_DIIZINKAN = new Set([
   "image/png",
   "image/webp",
   "application/pdf",
+  "text/plain",
+  "text/uri-list",
 ]);
 
-const EKSTENSI_DIIZINKAN = [".jpg", ".jpeg", ".png", ".webp", ".pdf"];
+const EKSTENSI_DIIZINKAN = [".jpg", ".jpeg", ".png", ".webp", ".pdf", ".txt"];
 
 export function validasiFileBukti(
   file: Pick<File, "name" | "type" | "size">,
@@ -729,7 +867,7 @@ export function validasiFileBukti(
   if (!extOk && !mimeOk) {
     return {
       ok: false,
-      alasan: `File ${file.name} tidak bisa dibaca. Format yang didukung: JPG, PNG, PDF, maks. 10 MB.`,
+      alasan: `File ${file.name} tidak bisa dibaca. Format yang didukung: JPG, PNG, PDF, TXT, maks. 10 MB.`,
     };
   }
   if (file.size > MAKS_UKURAN_BYTES) {
@@ -748,6 +886,7 @@ export function validasiFileBukti(
 export function tebakJenisBukti(fileName: string): string | undefined {
   const n = fileName.toLowerCase();
   if (/\bktp\b|kartu-identitas|identitas/.test(n)) return "ktp";
+  if (/tautan|link|url/.test(n)) return "tautan";
   if (/transfer|bukti-transfer|receipt/.test(n)) return "bukti_transfer";
   if (/mutasi|statement|rekening/.test(n)) return "mutasi";
   if (/chat|screenshot|percakapan/.test(n)) return "screenshot_chat";

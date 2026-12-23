@@ -98,12 +98,15 @@ function buildFromLines(params: BuildFromLinesParams): ExtractionOutput {
   warnings.push(...extracted.warnings);
 
   const fields = input.kind === "tautan" ? [] : extracted.fields;
-  const counterparty: CounterpartyEvidenceMeta =
-    input.kind === "tautan"
-      ? extracted.counterparty
-      : extracted.counterparty;
+  const counterparty: CounterpartyEvidenceMeta = extracted.counterparty;
+  const hasCounterpartyMeta =
+    counterparty.urls.length > 0 ||
+    counterparty.domains.length > 0 ||
+    counterparty.phones.length > 0;
   const status: ExtractionStatus =
-    fields.length > 0 ? "lengkap" : "sebagian";
+    fields.length > 0 || (input.kind === "tautan" && hasCounterpartyMeta)
+      ? "lengkap"
+      : "sebagian";
   const extraction: ExtractionMetadata = {
     mode,
     modesUsed: [mode],
@@ -284,8 +287,11 @@ function runFixture(input: VisionExtractInput, match: FixtureMatch): ExtractionO
 }
 
 function resolveVisionMode(): "fixture" | "live" | "auto" {
-  const raw = (process.env.BELA_VISION_MODE ?? "fixture").trim().toLowerCase();
+  const raw = (process.env.BELA_VISION_MODE ?? "").trim().toLowerCase();
+  if (raw === "fixture") return "fixture";
   if (raw === "live" || raw === "auto") return raw;
+  // Bila GEMINI_API_KEY diisi tanpa override BELA_VISION_MODE, aktifkan mode auto (Gemini Vision + fallback aman).
+  if (process.env.GEMINI_API_KEY?.trim()) return "auto";
   return "fixture";
 }
 
@@ -295,9 +301,48 @@ function resolveVisionMode(): "fixture" | "live" | "auto" {
  * di `extraction.errors/warnings` dan `unreadable`.
  */
 export async function extractEvidence(input: VisionExtractInput): Promise<ExtractionOutput> {
-  // L3-02: bukti teks/tautan (text/plain, text/uri-list) belum memiliki konten
-  // teks di VisionExtractInput. Jangan mengklaim mock_vision ok/lineCount fixture;
-  // tandai tidak didukung/tidak terbaca secara jujur tanpa mengarang field.
+  // Bukti teks / tautan: bila `textContent` diteruskan oleh tool adapter dari storage,
+  // ekstrak secara deterministik (URL, domain, telepon, serta field chat/transfer untuk teks non-tautan).
+  if (typeof input.textContent === "string") {
+    const textLines = input.textContent
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => l.length > 0);
+    if (textLines.length === 0) {
+      return unreadableOutput({
+        input,
+        attempts: [
+          {
+            provider: "text_evidence",
+            evidenceId: input.evidenceId,
+            ok: false,
+            error: "berkas teks/tautan kosong",
+          },
+        ],
+        errors: [`${input.evidenceId}: berkas teks/tautan kosong; tidak ada data untuk diekstrak`],
+        warnings: [],
+        providerLabel: FALLBACK_PROVIDER_LABEL,
+      });
+    }
+    return buildFromLines({
+      input,
+      lines: textLines,
+      mode: "fallback_deterministic",
+      providerLabel: "deterministic_parser (ekstraksi langsung dari teks/tautan)",
+      attempts: [
+        {
+          provider: "text_evidence",
+          evidenceId: input.evidenceId,
+          ok: true,
+          error: null,
+        },
+      ],
+      errors: [],
+      warnings: [],
+    });
+  }
+
+  // L3-02: bukti teks/tautan tanpa `textContent` tetap ditandai tidak terbaca secara jujur.
   if (input.kind === "tautan") {
     return unreadableOutput({
       input,

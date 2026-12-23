@@ -8,9 +8,9 @@ import { createHash } from "node:crypto";
 
 const SECRET_KEY_RE =
   /password|passwd|secret|token|authorization|cookie|sessionHash|session_hash/i;
-const STORAGE_KEY_RE = /^(storageKey|storage_key|icsStorageKey|ics_storage_key|icsToken)$/i;
+const STORAGE_KEY_RE = /^(storageKey|storage_key|icsStorageKey|ics_storage_key|icsToken|imageBase64|image_base64)$/i;
 const SNAPSHOT_KEY_RE = /^(dataSnapshot|data_snapshot|snapshot)$/i;
-const RAW_TEXT_KEY_RE = /^(rawText|raw_text|ocrText|ocr_text|rawOcr)$/i;
+const RAW_TEXT_KEY_RE = /^(rawText|raw_text|ocrText|ocr_text|rawOcr|textContent|text_content)$/i;
 const LINES_KEY_RE = /^(lines|ocrLines|visionLines)$/i;
 const NAME_KEY_RE =
   /^(name|nama|victimName|sellerName|accountHolder|holderName|pelaporName|counterpartyName|pemilikRekening)$/i;

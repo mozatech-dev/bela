@@ -8,6 +8,7 @@ import {
   formatTimer,
 } from "@/lib/ui/format";
 import { DocCard } from "./ReviewScreen";
+import IascQuickCopy from "./IascQuickCopy";
 import {
   CAPTION_WAKTU_LAPOR,
   FOLLOWUP_INFO_DENGAN_ICS,
@@ -197,6 +198,7 @@ export default function SentScreen({
             <ShieldCheck size={16} aria-hidden="true" /> Lihat jejak audit lengkap
           </button>
         </div>
+        <IascQuickCopy insiden={insiden} defaultOpen />
       </div>
 
       <section className="card" aria-labelledby="hapus-title">
