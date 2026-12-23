@@ -49,6 +49,10 @@ export interface VisionExtractInput {
   referenceDate?: string;
   /** Opsional: nama berkas asli untuk pemetaan fixture sintetis di tool adapter. */
   fileName?: string | null;
+  /** Opsional (runtime, tidak dicatat di audit): isi gambar base64 untuk adapter Vision LLM live. */
+  imageBase64?: string;
+  /** Opsional (runtime, tidak dicatat di audit): isi teks UTF-8 untuk bukti teks/tautan. */
+  textContent?: string;
 }
 
 export interface VisionExtractedField {

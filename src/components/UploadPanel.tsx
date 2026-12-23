@@ -62,6 +62,41 @@ const KINDS: Array<{ value: string; label: string }> = [
   { value: "ktp", label: "KTP (diblur di layar review)" },
 ];
 
+interface DemoPreset {
+  id: string;
+  label: string;
+  desc: string;
+  files: Array<{ name: string; kind: string }>;
+}
+
+const DEMO_PRESETS: DemoPreset[] = [
+  {
+    id: "lengkap",
+    label: "Kasus lengkap (2 bukti)",
+    desc: "Chat + bukti transfer sintetis → 3 dokumen siap review",
+    files: [
+      { name: "sintetis-03-chat.png", kind: "screenshot_chat" },
+      { name: "sintetis-03-bukti-transfer.png", kind: "bukti_transfer" },
+    ],
+  },
+  {
+    id: "askback",
+    label: "Bukti kurang (ask-back)",
+    desc: "1 bukti belum lengkap → agen bertanya balik",
+    files: [{ name: "sintetis-02-bukti-kurang.png", kind: "screenshot_chat" }],
+  },
+  {
+    id: "multirek",
+    label: "Multi-rekening (5 dokumen)",
+    desc: "2 rekening tujuan → 2 Form IASC + 2 Surat Bank + CekRekening",
+    files: [
+      { name: "sintetis-05-chat-a.png", kind: "screenshot_chat" },
+      { name: "sintetis-05-chat-b.png", kind: "screenshot_chat" },
+      { name: "sintetis-05-bukti-transfer.png", kind: "bukti_transfer" },
+    ],
+  },
+];
+
 function buatId(): string {
   return `up_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -79,6 +114,12 @@ export default function UploadPanel({
   const [kind, setKind] = useState("");
   const [dragActive, setDragActive] = useState(false);
   const [limitNotice, setLimitNotice] = useState<string | null>(null);
+  const [loadingPresetId, setLoadingPresetId] = useState<string | null>(null);
+  const [presetError, setPresetError] = useState<string | null>(null);
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const [pasteKind, setPasteKind] = useState<"tautan" | "screenshot_chat">("tautan");
+  const [pasteValue, setPasteValue] = useState("");
+  const [pasteError, setPasteError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const controllersRef = useRef<Map<string, AbortController>>(new Map());
   const batchCounterRef = useRef(0);
@@ -193,7 +234,7 @@ export default function UploadPanel({
   );
 
   const tambahFile = useCallback(
-    (fileList: FileList | File[]) => {
+    (fileList: FileList | File[], overrideKinds?: Array<string | undefined>) => {
       if (disabled) return;
       setLimitNotice(null);
       const files = Array.from(fileList);
@@ -204,9 +245,9 @@ export default function UploadPanel({
       const baru: UploadTask[] = [];
       let slot = Math.max(0, MAKS_BUKTI - aktifSebelumnya);
       let kenaBatas = false;
-      for (const file of files) {
+      files.forEach((file, idx) => {
         const validasi = validasiFileBukti(file);
-        const chosenKind = kind || tebakJenisBukti(file.name);
+        const chosenKind = overrideKinds?.[idx] ?? (kind || tebakJenisBukti(file.name));
         if (!validasi.ok) {
           baru.push({
             id: buatId(),
@@ -216,11 +257,11 @@ export default function UploadPanel({
             status: "gagal",
             error: validasi.alasan,
           });
-          continue;
+          return;
         }
         if (slot <= 0) {
           kenaBatas = true;
-          continue;
+          return;
         }
         slot -= 1;
         baru.push({
@@ -230,7 +271,7 @@ export default function UploadPanel({
           progress: null,
           status: "menunggu",
         });
-      }
+      });
       if (kenaBatas) {
         setLimitNotice(
           "Batas 20 gambar per kasus tercapai. Hapus satu bukti atau mulai insiden baru.",
@@ -245,6 +286,57 @@ export default function UploadPanel({
     },
     [disabled, existingCount, kind, prosesAntrean, tasks],
   );
+
+  const muatContohSintetis = async (preset: DemoPreset) => {
+    if (disabled || loadingPresetId) return;
+    setPresetError(null);
+    setLoadingPresetId(preset.id);
+    try {
+      const files: File[] = [];
+      const kinds: string[] = [];
+      for (const item of preset.files) {
+        const res = await fetch(`/api/demo-fixtures/${encodeURIComponent(item.name)}`, {
+          credentials: "same-origin",
+        });
+        if (!res.ok) {
+          throw new Error(`Gagal memuat contoh ${item.name} (HTTP ${res.status}).`);
+        }
+        const blob = await res.blob();
+        files.push(new File([blob], item.name, { type: "image/png" }));
+        kinds.push(item.kind);
+      }
+      if (mountedRef.current) {
+        tambahFile(files, kinds);
+      }
+    } catch (err) {
+      if (mountedRef.current) {
+        setPresetError(
+          err instanceof Error ? err.message : "Gagal memuat berkas contoh sintetis.",
+        );
+      }
+    } finally {
+      if (mountedRef.current) setLoadingPresetId(null);
+    }
+  };
+
+  const kirimTeksTautan = () => {
+    if (disabled) return;
+    const text = pasteValue.trim();
+    if (!text) {
+      setPasteError("Tempel tautan toko atau teks chat/transfer terlebih dahulu.");
+      return;
+    }
+    setPasteError(null);
+    const stamp = Date.now().toString(36);
+    const fileName =
+      pasteKind === "tautan"
+        ? `tautan-bukti-${stamp}.txt`
+        : `teks-chat-bukti-${stamp}.txt`;
+    const file = new File([text], fileName, { type: "text/plain" });
+    setPasteValue("");
+    setPasteOpen(false);
+    tambahFile([file], [pasteKind]);
+  };
 
   const bukaPicker = () => {
     if (disabled) return;
@@ -297,7 +389,7 @@ export default function UploadPanel({
         ref={inputRef}
         type="file"
         multiple
-        accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"
+        accept=".jpg,.jpeg,.png,.webp,.pdf,.txt,image/jpeg,image/png,image/webp,application/pdf,text/plain"
         className="sr-only"
         tabIndex={-1}
         aria-hidden="true"
@@ -336,10 +428,130 @@ export default function UploadPanel({
           <Upload size={24} />
           <span className="dropzone-title">Tarik file ke sini atau pilih dari perangkat</span>
           <span className="small muted">
-            JPG · PNG · WEBP · PDF · maks. 10 MB/file · 20 berkas per kasus
+            JPG · PNG · WEBP · PDF · TXT · maks. 10 MB/file · 20 berkas per kasus
           </span>
         </button>
       )}
+
+      {!disabled ? (
+        <div
+          style={{
+            marginTop: 14,
+            paddingTop: 14,
+            borderTop: "1px solid var(--border, #d8e5e2)",
+            display: "grid",
+            gap: 12,
+          }}
+        >
+          <div>
+            <p className="caption muted" style={{ margin: "0 0 8px" }}>
+              Coba cepat dengan <strong>data demo sintetis berlabel</strong> (tanpa perlu siapkan file):
+            </p>
+            <div className="btn-row" style={{ flexWrap: "wrap", gap: 8 }}>
+              {DEMO_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  title={preset.desc}
+                  disabled={disabled || loadingPresetId !== null}
+                  onClick={() => void muatContohSintetis(preset)}
+                >
+                  {loadingPresetId === preset.id ? (
+                    <>
+                      <LoaderCircle size={14} className="spin" aria-hidden="true" /> Memuat…
+                    </>
+                  ) : (
+                    preset.label
+                  )}
+                </button>
+              ))}
+            </div>
+            {presetError ? (
+              <p className="upload-error" role="alert" style={{ marginTop: 6 }}>
+                <CircleAlert size={16} aria-hidden="true" />
+                <span>{presetError}</span>
+              </p>
+            ) : null}
+          </div>
+
+          <div>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              aria-expanded={pasteOpen}
+              onClick={() => {
+                setPasteOpen((v) => !v);
+                setPasteError(null);
+              }}
+            >
+              {pasteOpen ? "Tutup kotak tempel tautan/teks" : "+ Tempel tautan toko atau teks chat"}
+            </button>
+            {pasteOpen ? (
+              <div
+                style={{
+                  marginTop: 10,
+                  padding: 12,
+                  borderRadius: 10,
+                  background: "var(--surface-soft, rgba(11, 79, 85, 0.04))",
+                  border: "1px solid var(--border, #d8e5e2)",
+                  display: "grid",
+                  gap: 8,
+                }}
+              >
+                <div className="row-wrap" style={{ gap: 8, alignItems: "center" }}>
+                  <label className="field-label" htmlFor="paste-kind" style={{ margin: 0 }}>
+                    Jenis teks
+                  </label>
+                  <select
+                    id="paste-kind"
+                    className="input"
+                    style={{ maxWidth: 260 }}
+                    value={pasteKind}
+                    onChange={(ev) =>
+                      setPasteKind(
+                        ev.target.value === "screenshot_chat"
+                          ? "screenshot_chat"
+                          : "tautan",
+                      )
+                    }
+                  >
+                    <option value="tautan">Tautan toko/website (cek RDAP &amp; Web Risk)</option>
+                    <option value="screenshot_chat">Salinan teks chat / detail transfer</option>
+                  </select>
+                </div>
+                <textarea
+                  className="input"
+                  rows={3}
+                  value={pasteValue}
+                  onChange={(ev) => setPasteValue(ev.target.value)}
+                  placeholder={
+                    pasteKind === "tautan"
+                      ? "Contoh: https://toko-contoh.shop atau nomor WA penjual"
+                      : "Tempel isi chat penjual, nominal transfer, nama bank, dan nomor rekening…"
+                  }
+                  aria-label="Tempel tautan atau teks bukti"
+                />
+                {pasteError ? (
+                  <p className="upload-error" role="alert" style={{ margin: 0 }}>
+                    <CircleAlert size={16} aria-hidden="true" />
+                    <span>{pasteError}</span>
+                  </p>
+                ) : null}
+                <div className="btn-row">
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={kirimTeksTautan}
+                  >
+                    Tambahkan sebagai bukti
+                  </button>
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
 
       <p className="field-help">
         Batas: 20 berkas per kasus. File yang gagal tidak tersimpan setengah jadi.

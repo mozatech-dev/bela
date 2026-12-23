@@ -185,9 +185,20 @@ function drawPageFooter(
   }
 }
 
+export interface EmbeddedEvidenceAttachment {
+  id: string;
+  kind: string;
+  fileName: string | null;
+  mimeType: string;
+  bytes: Uint8Array;
+}
+
+const MAX_EMBEDDED_IMAGES = 6;
+
 async function renderDocumentPdf(
   content: DocumentTextContent,
   now: Date,
+  attachments: EmbeddedEvidenceAttachment[] = [],
 ): Promise<{ bytes: Uint8Array; pageCount: number }> {
   const doc = await PDFDocument.create();
   doc.setTitle(asciiSafe(content.title));
@@ -254,6 +265,89 @@ async function renderDocumentPdf(
       }
     }
     y -= 9;
+  }
+
+  // Lampiran bukti visual (hanya non-KTP PNG/JPEG; KTP tidak pernah disimpan atau dilampirkan).
+  if (attachments.length > 0) {
+    const validImgs: Array<{
+      att: EmbeddedEvidenceAttachment;
+      embedded: Awaited<ReturnType<PDFDocument["embedPng"]>>;
+    }> = [];
+    for (const att of attachments.slice(0, MAX_EMBEDDED_IMAGES)) {
+      try {
+        const mime = att.mimeType.toLowerCase();
+        const embedded =
+          mime === "image/png"
+            ? await doc.embedPng(att.bytes)
+            : mime === "image/jpeg" || mime === "image/jpg"
+              ? await doc.embedJpg(att.bytes)
+              : null;
+        if (embedded) validImgs.push({ att, embedded });
+      } catch {
+        // Lewati gambar yang tidak bisa di-embed (mis. berkas sintetis non-standar) tanpa menggagalkan PDF.
+      }
+    }
+    if (validImgs.length > 0) {
+      newPage();
+      page.drawText("LAMPIRAN BUKTI VISUAL (NON-KTP)", {
+        x: MARGIN,
+        y,
+        size: 10,
+        font: fonts.bold,
+        color: rgb(0.12, 0.16, 0.24),
+      });
+      y -= 14;
+      page.drawText(
+        "Catatan privasi: gambar KTP tidak pernah disimpan dan tidak dilampirkan di berkas PDF.",
+        {
+          x: MARGIN,
+          y,
+          size: 8.5,
+          font: fonts.regular,
+          color: rgb(0.35, 0.38, 0.44),
+        },
+      );
+      y -= 18;
+
+      const maxImgHeight = 270;
+      for (const { att, embedded } of validImgs) {
+        const dims = embedded.scale(1);
+        const scale = Math.min(
+          1,
+          maxWidth / Math.max(1, dims.width),
+          maxImgHeight / Math.max(1, dims.height),
+        );
+        const drawW = dims.width * scale;
+        const drawH = dims.height * scale;
+        ensureSpace(drawH + 34);
+        const caption = asciiSafe(
+          `${att.id} · ${att.kind}${att.fileName ? ` · ${att.fileName}` : ""}`,
+        );
+        page.drawText(caption, {
+          x: MARGIN,
+          y,
+          size: 8.5,
+          font: fonts.bold,
+          color: rgb(0.15, 0.2, 0.28),
+        });
+        y -= 8;
+        page.drawImage(embedded, {
+          x: MARGIN,
+          y: y - drawH,
+          width: drawW,
+          height: drawH,
+        });
+        page.drawRectangle({
+          x: MARGIN,
+          y: y - drawH,
+          width: drawW,
+          height: drawH,
+          borderColor: rgb(0.75, 0.78, 0.82),
+          borderWidth: 0.6,
+        });
+        y -= drawH + 18;
+      }
+    }
   }
 
   const pages = doc.getPages();
@@ -324,7 +418,32 @@ export const pdfRenderTool: ToolImpl<PdfRenderInput, PdfRenderOutput> = {
       input.watermark,
       extras,
     );
-    const { bytes, pageCount } = await renderDocumentPdf(content, now);
+    const attachments: EmbeddedEvidenceAttachment[] = [];
+    if (ctx.incident && Array.isArray(ctx.incident.evidences)) {
+      for (const ev of ctx.incident.evidences) {
+        if (attachments.length >= MAX_EMBEDDED_IMAGES) break;
+        if (ev.kind === "ktp") continue;
+        const mime = ev.mimeType.trim().toLowerCase();
+        if (mime !== "image/png" && mime !== "image/jpeg" && mime !== "image/jpg") {
+          continue;
+        }
+        try {
+          const buf = await ctx.storage.get(ev.storageKey);
+          if (buf && buf.byteLength > 0) {
+            attachments.push({
+              id: ev.id,
+              kind: ev.kind,
+              fileName: ev.fileName,
+              mimeType: mime,
+              bytes: new Uint8Array(buf),
+            });
+          }
+        } catch {
+          // Abaikan bila berkas tidak ada di storage (mis. uji terisolasi)
+        }
+      }
+    }
+    const { bytes, pageCount } = await renderDocumentPdf(content, now, attachments);
     const sha256 = createHash("sha256").update(Buffer.from(bytes)).digest("hex");
     const documentId = ctx.documentId ?? `doc_${randomUUID()}`;
     const version = ctx.version ?? 1;

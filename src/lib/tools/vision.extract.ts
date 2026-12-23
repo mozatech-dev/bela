@@ -100,6 +100,10 @@ export function buildEffectiveVisionInput(
   };
 }
 
+const MAX_TEXT_EVIDENCE_BYTES = 32 * 1024;
+const IMAGE_MIME_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+const TEXT_MIME_TYPES = new Set(["text/plain", "text/uri-list"]);
+
 const inputSchema = z.object({
   evidenceId: z.string().min(1),
   kind: z.enum(["screenshot_chat", "bukti_transfer", "mutasi", "tautan"]),
@@ -109,6 +113,8 @@ const inputSchema = z.object({
   hints: z.array(z.string()).optional(),
   referenceDate: z.string().optional(),
   fileName: z.string().nullable().optional(),
+  imageBase64: z.string().optional(),
+  textContent: z.string().optional(),
 });
 
 export const visionExtractTool: ToolImpl<
@@ -129,6 +135,42 @@ export const visionExtractTool: ToolImpl<
   },
   async run(input, ctx) {
     const effective = buildEffectiveVisionInput(input, ctx.now());
+    const mime = effective.mimeType.trim().toLowerCase();
+
+    // Baca isi berkas privat dari storage saat tersedia untuk teks/tautan
+    // atau gambar (agar adapter Gemini Vision live bisa membaca byte gambar asli).
+    if (
+      !effective.textContent &&
+      (effective.kind === "tautan" || TEXT_MIME_TYPES.has(mime))
+    ) {
+      try {
+        const buf = await ctx.storage.get(effective.storageKey);
+        if (buf && buf.byteLength > 0) {
+          effective.textContent = buf
+            .subarray(0, MAX_TEXT_EVIDENCE_BYTES)
+            .toString("utf8");
+        }
+      } catch {
+        // biarkan extractEvidence melaporkan unreadable secara jujur
+      }
+    } else if (!effective.imageBase64 && IMAGE_MIME_TYPES.has(mime)) {
+      const visionMode = (process.env.BELA_VISION_MODE ?? "").trim().toLowerCase();
+      const shouldReadImage =
+        visionMode === "live" ||
+        visionMode === "auto" ||
+        (visionMode === "" && Boolean(process.env.GEMINI_API_KEY?.trim()));
+      if (shouldReadImage) {
+        try {
+          const buf = await ctx.storage.get(effective.storageKey);
+          if (buf && buf.byteLength > 0) {
+            effective.imageBase64 = buf.toString("base64");
+          }
+        } catch {
+          // biarkan provider live melaporkan error secara jujur
+        }
+      }
+    }
+
     try {
       const output = await extractEvidence(effective);
       return output as VisionExtractOutput;
